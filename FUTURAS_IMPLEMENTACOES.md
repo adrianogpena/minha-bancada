@@ -46,7 +46,7 @@ Falta:
 - `assembleia.js` (`situacao` e modalidade das contratações) e `estadual.js` (ementa das normas): só valores crus da fonte, sem
   glossário (um "?" por linha repetiria o botão em listas de 20 itens).
 - Linhas da tabela de emendas (tipo da emenda): sem "?" pelo mesmo motivo; o tipo Pix é explicado no parágrafo acima da tabela.
-- Etapas nas proposições das Assembleias: feitas para MG, GO, SC, BA e CE (`scripts/situacoes_estaduais.json`; BA e CE por regras sobre o texto livre, ~62% e ~87% classificados; "Incluída na Pauta" da BA fica sem etapa). Falta a linha do tempo de trâmites (só onde a API da UF traz movimentos; o PR não traz).
+- Etapas nas proposições das Assembleias: feitas para MG, GO, SC, BA e CE (`scripts/situacoes_estaduais.json`; BA e CE por regras sobre o texto livre, ~62% e ~87% classificados; "Incluída na Pauta" da BA fica sem etapa). Linha do tempo de trâmites (`movimentos`): feita onde a API traz. Bloqueado por dado: PR (`tramites` vazio em todas as 3.621 proposições de 2026, testado em 2026-11-28), RS (coletor só de diárias; CKAN sem proposições, site da Assembleia sem resposta) e GO (o coletor só traz requerimentos com `etapa`, sem histórico; `requerimentos/<id>` e `.../tramitacao` sem teste por timeout da rede local, repetir de outra rede).
 
 ## Nível 2: raspagem ou chave de API
 

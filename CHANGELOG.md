@@ -5,6 +5,10 @@ Regra: toda fonte nova ou mudança de coleta ganha uma entrada aqui, no mesmo co
 Datas dos conjuntos que já existiam vêm do primeiro commit que os trouxe (`git log --diff-filter=A`).
 Todas as coletas rodam sozinhas no GitHub Actions (`.github/workflows/atualizar.yml`, todo dia às 05:00 de Brasília), salvo onde indicado.
 
+## Plano de ação do Transferegov nas emendas Pix (2026-11-28)
+
+Sem host novo (`api-publica.transferegov.gestao.gov.br`, já em `ENDPOINTS.md`). `gerar_emendas.py` lê `dados/transferegov/` (coletado por `coletar_transferegov_especiais.py`) e liga cada plano de ação à emenda Pix pelo código de 12 dígitos (`emenda` do plano = `codigo` da emenda), sem comparar nomes. A emenda Pix em `site/dados/emendas/<pessoa>.json` ganha `planos` ([{situacao, objeto, beneficiario, executores:[{nome, cnpj}]}]) e a lista de emendas mostra situação, objeto e executor. Sem a coleta, nada muda. Ainda não medido: quantos planos não casam com emenda do Portal (os dados chegam ao git na primeira coleta do Actions).
+
 ## Movimentos das proposições de SC (2026-11-28)
 
 Sem host novo (e-Legis, já em `ENDPOINTS.md`). `coletar_estadual_sc.py` lê `GET portalelegis.alesc.sc.gov.br/proposicoes/<codigo>` (um GET por projeto de deputado; ~33 KB) e grava `movimentos` ([{data, texto, orgao?}] em ordem cronológica, órgão = setor de destino) em `materias_<ano>.json`, com `vistas` ({chave: dia da leitura}). Nunca lido: lê; ano corrente: releitura escalonada de 14 a 27 dias; anos encerrados não são relidos. No máximo 400 leituras por execução, então a primeira carga leva alguns dias.

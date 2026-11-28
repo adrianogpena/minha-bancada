@@ -10,6 +10,9 @@ funcao, subfuncao, empenhado, liquidado, pago}]}. Valores em reais; o link da fo
 
 Emenda Pix é a emenda individual de "Transferências Especiais" (a verba vai direto ao caixa do município, sem convênio).
 O código IBGE vem de dados/municipios_nomes.json (gerar_municipios_ibge.py --nomes).
+
+Cada emenda Pix ganha `planos` quando o Transferegov tem plano de ação com o código dela (dados/transferegov/, coletar_transferegov_especiais.py):
+[{situacao, objeto, beneficiario, executores:[{nome, cnpj}]}]. A ligação é pelo código de 12 dígitos (`emenda` do plano = `codigo` da emenda), sem nome.
 """
 
 from collections import defaultdict
@@ -20,7 +23,8 @@ import estaduais_comum as comum
 import gerar_municipios_ibge as ibge_nomes
 
 NOMES = comum.RAIZ / "dados" / "municipios_nomes.json"
-CAMPOS_ITEM = ("codigo", "ano", "tipo", "numero", "local", "funcao", "subfuncao", "empenhado", "liquidado", "pago")
+TRANSFEREGOV = comum.RAIZ / "dados" / "transferegov"
+CAMPOS_ITEM = ("codigo", "ano", "tipo", "numero", "local", "funcao", "subfuncao", "empenhado", "liquidado", "pago", "planos")
 
 
 # (UF, nome como o Portal da Transparência escreve, sem acento) -> nome do TSE (sem acento), para o que o IBGE e o TSE grafam diferente
@@ -62,14 +66,31 @@ def soma(itens: list[dict], campo: str) -> float:
     return round(sum(i.get(campo) or 0 for i in itens), 2)
 
 
-def construir(emendas: list[dict], nomes: dict | None = None) -> dict[str, dict]:
-    """{pessoa: arquivo}. `emendas`: itens ligados, cada um com `pessoa`; `nomes`: {código IBGE: [UF, nome]}."""
+def planos_por_emenda(pasta: Path = TRANSFEREGOV) -> dict[str, list[dict]]:
+    """{código da emenda: [plano resumido]} dos planos de ação das transferências especiais; vazio sem a coleta."""
+    benef = (comum.ler(pasta / "beneficiarios.json", {}) or {}).get("itens", {})
+    saida = defaultdict(list)
+    for arq in sorted((pasta / "especiais").glob("[0-9]*.json")):
+        for p in (comum.ler(arq, {}) or {}).get("planos", []):
+            if not p.get("emenda"):
+                continue
+            plano = {"situacao": p.get("situacao"), "objeto": p.get("objeto"), "beneficiario": (benef.get(str(p.get("beneficiario"))) or {}).get("nome"),
+                     "executores": [{k: e[k] for k in ("nome", "cnpj") if e.get(k)} for e in p.get("executores", [])]}
+            saida[p["emenda"]].append({k: v for k, v in plano.items() if v})
+    return dict(saida)
+
+
+def construir(emendas: list[dict], nomes: dict | None = None, planos: dict | None = None) -> dict[str, dict]:
+    """{pessoa: arquivo}. `emendas`: itens ligados, cada um com `pessoa`; `nomes`: {código IBGE: [UF, nome]}; `planos`: planos_por_emenda()."""
     indice = indice_municipios(nomes or {})
+    planos = planos or {}
     por_pessoa = defaultdict(list)
     for e in emendas:
         # o município sai do `local` aqui, não do que o coletor gravou: os anos encerrados não são baixados de novo
         # e os arquivos antigos têm "SANTOS - SP" sem município e "SÃO PAULO (UF)" como se fosse município
         e = {**e, **dict(zip(("municipio", "uf"), coletar_emendas.destino(e.get("local"))))} if "local" in e else e
+        if eh_pix(e.get("tipo")) and planos.get(e["codigo"]):
+            e = {**e, "planos": planos[e["codigo"]]}
         por_pessoa[e["pessoa"]].append(e)
     saida = {}
     for pid, itens in por_pessoa.items():
@@ -113,7 +134,7 @@ def municipio(nome: str, uf: str, itens: list[dict], indice: dict) -> dict:
 
 def salvar(emendas: list[dict], saida: Path, nomes: dict | None = None) -> int:
     nomes = comum.ler(NOMES, {}) if nomes is None else nomes
-    arquivos = construir(emendas, nomes)
+    arquivos = construir(emendas, nomes, planos_por_emenda())
     for pid, arq in arquivos.items():
         comum.salvar(saida / "emendas" / f"{pid}.json", arq)
     return len(arquivos)

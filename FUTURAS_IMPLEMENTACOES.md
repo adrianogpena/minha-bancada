@@ -58,11 +58,8 @@ Falta, com a chave `PORTAL_TRANSPARENCIA_CHAVE` já no Actions:
 - 747 autores de emenda ficaram sem ligação (`semLigacao.emendas`; vale ver quantos são bancada, comissão ou nome repetido).
 - Regravar a amostra de contrato (`tests/fixtures/contratos/portal_transparencia_emendas.json`, hoje reconstruída dos itens coletados) com a
   resposta crua da API (`PORTAL_TRANSPARENCIA_CHAVE=... python scripts/coletar_emendas.py --amostra`).
-- Emendas Pix com o favorecido e o plano de ação do Transferegov. A coleta existe (`coletar_transferegov_especiais.py`, dados em
-  `dados/transferegov/`; API `https://api-publica.transferegov.gestao.gov.br/especiais`, sem chave; o host antigo foi desativado). O plano de
-  ação liga à emenda do Portal pelo código de 12 dígitos (`numero_emenda_parlamentar_plano_acao` = `codigoEmenda`), sem comparar nomes.
-  Falta: `gerar_emendas` juntar isso às emendas Pix da ficha (executor, objeto e situação do plano por emenda; registrar a ligação em
-  `site/mapa-dados.html`), conferir quantos planos não casam com emenda do Portal, e pagamentos e favorecidos finais
+- Emendas Pix: o plano de ação (executor, objeto e situação) já aparece na ficha (ligação pelo código da emenda). Falta conferir, depois da
+  primeira coleta no Actions, quantos planos não casam com emenda do Portal, e pagamentos e favorecidos finais
   (`/gestao-financeira-subtransacoes-especiais`, `/relatorios-gestao-documento-liquidacao-especiais`,
   `/ordens-pagamentos-ordens-bancarias-especiais`, `/empenhos-especiais`).
 - Viagens a serviço e cargos do Executivo federal (ver 2.2).

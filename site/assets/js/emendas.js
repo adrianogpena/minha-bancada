@@ -11,6 +11,9 @@ const MUNICIPIOS_EXIBIDOS = 15;
 /* Emenda Pix: emenda individual de "Transferências Especiais" (a verba vai direto ao caixa do município). */
 export const ehPix = (tipo) => semAcento(tipo || "").toLowerCase().includes("transferencias especiais");
 
+/* Plano de ação do Transferegov da emenda Pix: quem executa a verba, o objeto e a situação (ligação pelo código da emenda). */
+const planoPix = (i) => (i.planos || []).map((p) => `<br><small>Plano: ${esc(p.situacao || "")}${p.objeto ? ` · ${esc(p.objeto)}` : ""}${p.executores?.length ? ` · Executor: ${esc(p.executores.map((e) => e.nome).filter(Boolean).join(", "))}` : ""}</small>`).join("");
+
 export async function carregarEmendas(pessoa) {
   if (!pessoa || !/^[\w-]+$/.test(pessoa)) return null;
   try { return await carregar(`dados/emendas/${pessoa}.json`); } catch { return null; }
@@ -39,7 +42,7 @@ export function painelEmendas(e) {
       </tbody></table></div>` : ""}
     <details><summary>Emendas ${itens.length > ITENS_EXIBIDOS ? `(as ${ITENS_EXIBIDOS} maiores de ${itens.length})` : `(${itens.length})`}</summary>
       <div class="rolagem"><table class="tabela"><thead><tr><th>Ano</th><th>Número</th><th>Tipo</th><th>Local</th><th>Área</th><th>Empenhado</th><th>Pago</th></tr></thead><tbody>
-        ${itens.slice(0, ITENS_EXIBIDOS).map((i) => `<tr><td>${esc(i.ano)}</td><td>${esc(i.numero || i.codigo)}</td><td>${esc(i.tipo || "")}</td><td>${esc(i.local || "")}</td><td>${esc([i.funcao, i.subfuncao].filter(Boolean).join(" / "))}</td><td>${reaisCentavos(i.empenhado)}</td><td>${reaisCentavos(i.pago)}</td></tr>`).join("")}
+        ${itens.slice(0, ITENS_EXIBIDOS).map((i) => `<tr><td>${esc(i.ano)}</td><td>${esc(i.numero || i.codigo)}</td><td>${esc(i.tipo || "")}</td><td>${esc(i.local || "")}${planoPix(i)}</td><td>${esc([i.funcao, i.subfuncao].filter(Boolean).join(" / "))}</td><td>${reaisCentavos(i.empenhado)}</td><td>${reaisCentavos(i.pago)}</td></tr>`).join("")}
       </tbody></table></div>
     </details>
     ${fontes(e.anos.map((a) => [`Emendas de ${a.ano} (Portal da Transparência)`, `${PORTAL_EMENDAS}?ano=${encodeURIComponent(a.ano)}`]))}`;

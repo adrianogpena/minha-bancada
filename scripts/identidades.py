@@ -55,6 +55,7 @@ import unicodedata
 from collections import Counter, defaultdict
 from pathlib import Path
 
+import coletar_vereadores
 import estaduais_comum as comum
 import ministerios
 from fornecedores import nome_chave
@@ -110,6 +111,11 @@ def sem_acento(texto: str | None) -> str:
 def norm_nome(nome: str | None) -> str:
     """Nome sem acento, minúsculo, sem o apelido entre parênteses e com espaços simples."""
     return " ".join(sem_acento(re.sub(r"\s*\(.*?\)", "", nome or "")).lower().split())
+
+
+def norm_municipio(nome: str | None) -> str:
+    """Nome de município sem acento, minúsculo e sem pontuação (apóstrofo e hífen viram espaço)."""
+    return " ".join(re.sub(r"[^a-z0-9]+", " ", sem_acento(nome).lower()).split())
 
 
 def _chave_partido(sigla: str) -> str:
@@ -804,6 +810,140 @@ def ligar_autoria_senado(autorias, senadores: list[dict]) -> dict:
     return saida
 
 
+# ---------------------------------------------------------------- vereadores em exercício (folha do TCE) -> eleito de 2024
+
+FONTES_VEREADORES = {"PE": "vereador_pe", "PB": "vereador_pb"}
+FONTE_VEREADOR_SAPL = "vereador_sapl"                        # as outras UFs: SAPL de cada Câmara (coletar_vereadores_sapl.py)
+GRAFIAS_MUNICIPIO = {("PE", "sao caetano"): "sao caitano", ("PA", "eldorado do carajas"): "eldorado dos carajas",
+                     ("RO", "espigao d oeste"): "espigao do oeste"}   # (UF, nome do TCE) -> nome do TSE, ambos por `norm_municipio`
+
+# Municípios com eleição de vereador em 2024 mas sem resultado no TSE (candidaturas `#NE`, resultado `#NULO`): nossa coleta só guarda
+# eleitos e não tem o código. (UF, nome por `norm_municipio`) -> código TSE (SG_UE do `consulta_cand_2024`).
+CODIGOS_SEM_RESULTADO = {("PI", "caraubas do piaui"): "12670"}
+
+
+def _itens_sapl(arquivo: Path) -> list:
+    """Vereadores de uma UF no SAPL, no formato da folha do TCE: `unidade` = URL da Câmara (a fonte), `matricula` = id no SAPL, `urna` =
+    nome parlamentar, `cpf` = id no SAPL (o SAPL não traz CPF; o id separa homônimos e une afastamentos da mesma pessoa). Câmara com erro
+    e sem itens, ou sem vereadores, não entra: o município fica como estava."""
+    itens = []
+    for url, c in sorted(((ler(arquivo, {}) or {}).get("camaras") or {}).items()):
+        for it in c.get("itens") or []:
+            if it.get("nome") and it.get("municipio"):
+                itens.append({"municipio": it["municipio"], "unidade": url, "matricula": str(it["idParlamentar"]), "nome": it["nome"],
+                              "urna": it.get("nomeParlamentar"), "cpf": f"sapl{it['idParlamentar']}", "ingresso": it.get("ingresso"),
+                              "afastamento": it.get("afastamento")})
+    return itens
+
+
+def itens_vereadores(bruto: Path) -> list:
+    """[(UF, fonte, vereadores)] lidos de dados/municipais/: folha do TCE em PE (coletar_vereadores.py) e PB (junta os anos e deriva o
+    afastamento); nas demais UFs, o SAPL das Câmaras."""
+    pe = (ler(bruto / "municipais" / "PE" / "vereadores.json", {}) or {}).get("itens", [])
+    anos = [(ler(a, {}) or {}).get("itens", []) for a in sorted((bruto / "municipais" / "PB").glob("vereadores_*.json"))]
+    saida = [("PE", "vereador_pe", pe), ("PB", "vereador_pb", coletar_vereadores.mandatos_pb(anos) if anos else [])]
+    for arq in sorted((bruto / "municipais").glob("[A-Z][A-Z]/vereadores_sapl.json")):
+        if arq.parent.name not in FONTES_VEREADORES:
+            saida.append((arq.parent.name, FONTE_VEREADOR_SAPL, _itens_sapl(arq)))
+    return saida
+
+
+def _eleitos_parecidos(nome: str, eleitos: list) -> list:
+    """Eleitos (id, civil, urna) cujo nome civil é quase igual a `nome` (já normalizado: similaridade >= 0,85) ou tem as palavras de um nome
+    dentro do outro (o menor com ao menos 2 palavras)."""
+    palavras = set(nome.split())
+    achados = []
+    for e in eleitos:
+        outras = set(e[1].split())
+        menor = min(palavras, outras, key=len)
+        if difflib.SequenceMatcher(None, nome, e[1]).ratio() >= 0.85 or (len(menor) >= 2 and (palavras <= outras or outras <= palavras)):
+            achados.append(e)
+    return achados
+
+
+def _similares_vereadores(nomes: dict, eleitos: list) -> dict:
+    """Do SAPL de um município: {nome normalizado -> id do eleito} só para o nome sem par exato que tem um único eleito parecido, ainda sem
+    par exato e que nenhum outro nome sem par também reivindica. Qualquer dúvida deixa o nome de fora."""
+    exatos = set()
+    for n, grupo in nomes.items():
+        chaves = [(1, n)] + ([(2, norm_nome(grupo[0]["urna"]))] if grupo[0].get("urna") else []) + [(2, n)]
+        for i, k in chaves:
+            exatos |= {e[0] for e in eleitos if e[i] == k}
+    livres = [e for e in eleitos if e[0] not in exatos]
+    propostas = {}
+    for n, grupo in nomes.items():
+        sem_par = not any(e[1] == n or e[2] == n or (grupo[0].get("urna") and e[2] == norm_nome(grupo[0]["urna"])) for e in eleitos)
+        if sem_par:
+            parecidos = _eleitos_parecidos(n, livres)
+            if len(parecidos) == 1:
+                propostas[n] = parecidos[0][0]
+    contagem = Counter(propostas.values())
+    return {n: i for n, i in propostas.items() if contagem[i] == 1}
+
+
+def ligar_vereadores(bruto: Path, reg: "_Registro", eleitos: dict, codigos: dict, chaves: dict, ambiguos: list, resumo, sem_ligacao) -> dict:
+    """Liga cada vereador da folha do TCE (PE, PB) ou do SAPL (demais UFs) ao eleito de 2024 do mesmo município pelo nome civil (alta) ou
+    de urna (média). `eleitos`: (UF, código TSE do município) -> [(pessoa, nome civil, urna)], já normalizados; `codigos`: (UF,
+    `norm_municipio`) -> código TSE.
+    O município da fonte vira código por `norm_municipio` e `GRAFIAS_MUNICIPIO`; o que não casa fica em `semCodigo` e não liga.
+    Nome que casa com mais de um eleito, ou que a fonte traz com duas pessoas (dois CPFs mascarados no TCE, dois ids no SAPL: homônimos),
+    não liga e não gera mandato. O CPF (no SAPL, o id) só separa homônimos e une mandatos da mesma pessoa. Sem eleito de mesmo nome, é um
+    suplente que assumiu: ganha pessoa própria (`gerar_id("pes", "<fonte>", unidade|matrícula|ingresso)`). No SAPL o nome parlamentar
+    também casa com o nome de urna do TSE (média). Sem par exato, liga por `similaridade` (baixa) só se um único eleito livre do município
+    tem nome quase igual ou contido e nenhum outro nome do SAPL o reivindica (`_similares_vereadores`); na dúvida não liga. Devolve {itens, municipios, semCodigo}: `municipios` são os (UF, código) com lista
+    completa (no SAPL, com ao menos tantos vereadores quanto eleitos; instância parcial não marca ninguém como fora de exercício) e `itens`
+    cada mandato ligado: {fonte, uf, municipio, chave, pessoa, eleito, ingresso, afastamento}."""
+    itens, municipios, sem_codigo = [], set(), defaultdict(set)
+    chave_de = lambda it: f"{it['unidade']}|{it['matricula']}|{it['ingresso'] or ''}"
+    for uf, fonte, lista in sorted(itens_vereadores(bruto)):
+        por_municipio = defaultdict(lambda: defaultdict(list))
+        for it in lista:
+            nome_m = norm_municipio(it["municipio"])
+            codigo = codigos.get((uf, GRAFIAS_MUNICIPIO.get((uf, nome_m), nome_m)))
+            if codigo:
+                por_municipio[codigo][norm_nome(it["nome"])].append(it)
+            else:
+                sem_codigo[uf].add(it["municipio"])
+        for codigo, nomes in sorted(por_municipio.items()):
+            if fonte != FONTE_VEREADOR_SAPL or len({chave_de(it) for g in nomes.values() for it in g}) >= len(eleitos.get((uf, codigo), [])):
+                municipios.add((uf, codigo))
+            similares = _similares_vereadores(nomes, eleitos.get((uf, codigo), [])) if fonte == FONTE_VEREADOR_SAPL else {}
+            for n, grupo in sorted(nomes.items()):
+                cpfs = sorted({it["cpf"] for it in grupo if it["cpf"]})
+                pessoas = [grupo] if len(cpfs) <= 1 else [[it for it in grupo if it["cpf"] == c] for c in cpfs]
+                sem_ligacao[fonte] += len(grupo) - sum(map(len, pessoas))
+                cand, metodo, confianca = set(), None, None
+                tentativas = [("nome+municipio", "alta", 1, n), ("urna+municipio", "média", 2, n)]
+                if fonte == FONTE_VEREADOR_SAPL and grupo[0].get("urna"):
+                    tentativas.append(("urna+municipio", "média", 2, norm_nome(grupo[0]["urna"])))
+                for metodo, confianca, i, chave_nome in tentativas:
+                    cand = {e[0] for e in eleitos.get((uf, codigo), []) if e[i] == chave_nome}
+                    if cand:
+                        break
+                if not cand and n in similares and len(pessoas) == 1:
+                    cand, metodo, confianca = {similares[n]}, "similaridade", "baixa"
+                if cand and (len(cand) > 1 or len(pessoas) > 1):
+                    ambiguos.append({"fonte": fonte, "id": f"{codigo}|{n}", "nome": grupo[0]["nome"], "uf": uf, "candidatos": sorted(cand)})
+                    sem_ligacao[fonte] += 1
+                    continue
+                for g in pessoas:
+                    g = sorted(g, key=chave_de)
+                    if cand:
+                        p = reg.por_id[next(iter(cand))]
+                        p["ligacao"][fonte] = [metodo, confianca]
+                        resumo[fonte][metodo] += 1
+                    else:
+                        p = reg.obter(fonte, chave_de(g[0]))
+                        _preencher(p, g[0]["nome"])
+                        _guardar_nome(p, g[0]["nome"])
+                        sem_ligacao[fonte] += 1
+                    for it in g:
+                        chaves[(fonte, chave_de(it))] = p["id"]
+                        itens.append({"fonte": fonte, "uf": uf, "municipio": codigo, "chave": chave_de(it), "pessoa": p["id"], "eleito": bool(cand),
+                                      "ingresso": it["ingresso"], "afastamento": it.get("afastamento")})
+    return {"itens": itens, "municipios": sorted(municipios), "semCodigo": {uf: sorted(v) for uf, v in sorted(sem_codigo.items())}}
+
+
 def gravar_ligacoes(uf: str | None = None, raiz: Path | None = None) -> None:
     """Junta o que `ligar_nomes` decidiu neste processo ao dados/estaduais/<UF>/ligacoes.json, de cada UF, para o cache do CI não perdê-lo:
     {nomes: {nome: [id, método, confiança]}, ambiguos: {nome: [ids]}, semPar: [nomes]}.
@@ -822,7 +962,7 @@ def gravar_ligacoes(uf: str | None = None, raiz: Path | None = None) -> None:
 
 def construir(deputados: dict, bruto: Path) -> dict:
     """Devolve {pessoas, partidos, ligacoes, chaves}. `chaves` liga a fonte à pessoa, em memória:
-    ("tse", ano, sequencial), ("camara", id), ("senado", id), ("estadual", uf, id) e ("planalto", pasta, nome) -> id da pessoa.
+    ("tse", ano, sequencial), ("camara", id), ("senado", id), ("estadual", uf, id), ("planalto", pasta, nome) e ("vereador_pe"/"vereador_pb", unidade|matrícula|ingresso) -> id da pessoa.
     `ministros` é a lista do Planalto já ligada (ligar_ministros)."""
     reg = _Registro()
     indice = _IndiceTse(reg.por_id)
@@ -833,6 +973,8 @@ def construir(deputados: dict, bruto: Path) -> dict:
     resumo = defaultdict(Counter)
     sem_ligacao = Counter()
     ambiguos = []
+    eleitos_ver = defaultdict(list)    # (UF, código do município) -> eleitos vereadores de 2024
+    codigos_mun = dict(CODIGOS_SEM_RESULTADO)   # (UF, norm_municipio) -> código TSE, dos candidatos de 2024
 
     def partido(sigla):
         pid = partido_id(sigla, desconhecidas)
@@ -855,6 +997,10 @@ def construir(deputados: dict, bruto: Path) -> dict:
                 indice.adicionar(p["id"], e)
                 if nome and nasc:
                     indice.por_nome_nasc[(norm_nome(nome), nasc)] = p["id"]
+                if ano == 2024 and e["cargo"] == "VEREADOR" and e.get("municipio"):
+                    codigos_mun[(e["uf"], norm_municipio(e["municipio"]))] = str(e["unidadeEleitoral"])
+                    if e.get("situacao") == "eleito" and nome:
+                        eleitos_ver[(e["uf"], str(e["unidadeEleitoral"]))].append((p["id"], norm_nome(nome), norm_nome(e.get("urna"))))
                 fed = federacao_de(e.get("federacao"), desconhecidas)
                 if fed:
                     federacoes.setdefault(fed, 0)
@@ -940,6 +1086,8 @@ def construir(deputados: dict, bruto: Path) -> dict:
     emendas = ligar_emendas([i for arq in sorted((bruto / "emendas").glob("[0-9]*.json")) for i in (ler(arq, {}) or {}).get("itens", [])],
                             reg, ambiguos, resumo, sem_ligacao)
 
+    vereadores = ligar_vereadores(bruto, reg, eleitos_ver, codigos_mun, chaves, ambiguos, resumo, sem_ligacao)
+
     pessoas = []
     for pid in sorted(reg.por_id):
         p = reg.por_id[pid]
@@ -970,9 +1118,10 @@ def construir(deputados: dict, bruto: Path) -> dict:
         "partidos": {"partidos": linhas, "federacoes": fed_saida},
         "ligacoes": {"resumo": {f: dict(c) for f, c in resumo.items()}, "semLigacao": dict(sem_ligacao),
                      "ambiguos": ambiguos, "partidosDesconhecidos": sorted(desconhecidas),
-                     "registros": registros, "resumoRegistros": resumo_registros},
+                     "registros": registros, "resumoRegistros": resumo_registros, "municipiosSemCodigo": vereadores["semCodigo"]},
         "chaves": chaves,
         "ministros": ministros,
+        "vereadores": vereadores,
         "tribunais": tribunais,
         "aposentados": aposentados,
         "inabilitados": inabilitados,

@@ -10,7 +10,7 @@ const { urlLegivel, fontes, temResultado, quorumCamara, movimentadoNoAno, desfec
 const { resumosEstadual } = js("estadual.js");
 const { linksRedes } = js("ficha.js");
 const { foto } = js("comum.js");
-const { blocoDescricao } = js("ministros.js");
+const { blocoDescricao, assuntosDosPedidos, blocoOrcamento } = js("ministros.js");
 const { painelEmendas, ehPix } = js("emendas.js");
 const { painelCoautoria } = js("parlamentar.js");
 const { linkParlamentar } = js("apis.js");
@@ -230,6 +230,27 @@ test("juntarDias: mudança em qualquer dia vale para o período, falha antiga n�
   assert.equal(j.cobertura.C.status, "irrelevante");
 });
 
+test("assuntosDosPedidos conta pedidos por tema, ignora quem não tem tema e desempata pelo nome", () => {
+  const lista = [{ temas: ["Saúde", "Educação"] }, { temas: ["Saúde"] }, { temas: ["Educação", "Educação"] }, { temas: [] }, {}, { temas: ["Defesa"] }];
+  assert.deepEqual(assuntosDosPedidos(lista), [["Educação", 2], ["Saúde", 2], ["Defesa", 1]]);
+  assert.deepEqual(assuntosDosPedidos(lista, 1), [["Educação", 2]]);
+  assert.deepEqual(assuntosDosPedidos([]), []);
+});
+
+test("blocoOrcamento mostra anos do mais novo ao mais velho, o percentual pago e os órgãos do último ano; some sem dados", () => {
+  assert.equal(blocoOrcamento(undefined), "");
+  assert.equal(blocoOrcamento({ anos: {} }), "");
+  const o = { fonte: "https://portaldatransparencia.gov.br/orgaos", anos: {
+    2024: { empenhado: 100, liquidado: 80, pago: 50, orgaos: [{ nome: "Velho", pago: 50 }] },
+    2025: { empenhado: 200, liquidado: 150, pago: 100, orgaos: [{ nome: "<b>Fundo</b>", pago: 90 }, { nome: "Outro", pago: 10 }] } } };
+  const h = blocoOrcamento(o);
+  assert.ok(h.indexOf("<td>2025</td>") < h.indexOf("<td>2024</td>"));
+  assert.ok(h.includes("50%") && h.includes("Onde mais foi pago em 2025") && !h.includes("Velho") && !h.includes("<b>Fundo</b>"));
+  assert.ok(h.includes('href="https://portaldatransparencia.gov.br/orgaos"') && !h.includes("Despesa por função"));
+  const n = blocoOrcamento({ ...o, nota: { texto: "Encargos <i>especiais</i>", rotulo: "Despesa por função", url: "https://portaldatransparencia.gov.br/despesas/funcao" } });
+  assert.ok(n.includes("Encargos &lt;i&gt;especiais") && n.includes("Despesa por função") && n.includes("despesas/funcao"));
+});
+
 test("blocoDescricao mostra resumo, áreas e fontes, escapa HTML e some sem descrição", () => {
   assert.equal(blocoDescricao(undefined), "");
   assert.equal(blocoDescricao({}), "");
@@ -273,7 +294,7 @@ test("painelEmendas resume as emendas Pix e prepara o mapa só com municípios d
     municipios: [{ nome: "SANTOS", uf: "SP", ibge: "3548500", empenhado: 20, pago: 10, n: 1, pixEmpenhado: 20, pixPago: 10, pixN: 1 }, { nome: "X", uf: "SP", empenhado: 10, pago: 0, n: 1 }],
     itens: [{ codigo: "1", ano: 2024, tipo: "Emenda Individual - Transferências Especiais", empenhado: 20, pago: 10 }, { codigo: "2", ano: 2024, tipo: "Individual", empenhado: 10, pago: 0 }],
   });
-  assert.match(html, /Emendas Pix<\/b>[^<]*\(transferências especiais[^<]*<b>1<\/b>/);
+  assert.match(html, /Emendas Pix<\/button><\/b>[^<]*\(transferências especiais[^<]*<b>1<\/b>/);
   assert.match(html, /class="mapa-emendas" data-municipios="[^"]*3548500[^"]*" data-pix="1"/);
   assert.doesNotMatch(html.match(/data-municipios="[^"]*"/)[0], /&quot;X&quot;/);
   assert.match(html, /<th>Pix \(empenhado\)<\/th>/);

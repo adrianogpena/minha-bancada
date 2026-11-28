@@ -558,3 +558,36 @@ def test_coletar_regras_grava_e_levanta_sem_ato(tmp_path, monkeypatch):
     with pytest.raises(RuntimeError, match="sem ato sobre as cotas"):
         sc.coletar_regras(None, tmp_path / "outra")
     assert not (tmp_path / "outra").exists()
+
+
+def test_parse_movimentos_do_contrato():
+    movimentos = sc.parse_movimentos(amostra("estadual_sc_movimentos")["html"])
+    assert len(movimentos) == 8
+    assert movimentos[0] == {"data": "2026-11-25", "texto": "Encaminhado para leitura no Expediente", "orgao": "Diretoria Legislativa"}
+    assert [m["data"] for m in movimentos] == sorted(m["data"] for m in movimentos)
+
+
+def test_precisa_movimentos():
+    hoje = date(2026, 11, 28)
+    assert sc.precisa_movimentos("PL-1-2026", 2026, {}, hoje)
+    assert not sc.precisa_movimentos("PL-1-2026", 2026, {"PL-1-2026": "2026-11-27"}, hoje)
+    assert sc.precisa_movimentos("PL-1-2026", 2026, {"PL-1-2026": "2026-01-01"}, hoje)
+    assert not sc.precisa_movimentos("PL-1-2024", 2024, {"PL-1-2024": "2024-01-01"}, hoje)
+
+
+def test_coletar_movimentos_grava_e_nao_relê(tmp_path, monkeypatch):
+    hoje = date(2026, 11, 28)
+    pasta = tmp_path
+    comum.salvar(pasta / "materias_2026.json", {"coletadoEm": "2026-11-27", "materias": {"PL-1-2026": {"idFonte": "abcde"}}})
+    chamadas = []
+
+    class Resp:
+        text = amostra("estadual_sc_movimentos")["html"]
+
+    monkeypatch.setattr(sc, "baixar", lambda s, url, **k: chamadas.append(url) or Resp())
+    sc.coletar_movimentos(None, pasta, hoje, "2026-11-28")
+    sc.coletar_movimentos(None, pasta, hoje, "2026-11-28")
+    env = comum.ler(pasta / "materias_2026.json", {})
+    assert len(env["materias"]["PL-1-2026"]["movimentos"]) == 8
+    assert env["vistas"] == {"PL-1-2026": "2026-11-28"}
+    assert len(chamadas) == 1

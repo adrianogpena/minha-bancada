@@ -194,3 +194,48 @@ def test_regras_com_documentos_ficam_como_estao():
     r = {"ano": 2024, "fonte": "https://f", "documentos": [{"titulo": "Res. 1", "url": "https://r"}]}
     assert ge.regras_em_documentos(r) is r and ge.regras_em_documentos(None) is None
     assert ge.regras_em_documentos({"ano": 2025})["documentos"] == []
+
+
+def test_etapa_padrao_da_situacao_por_uf():
+    assert ge.etapa_estadual("MG", "Aguardando parecer em comissão") == "comissao"
+    assert ge.etapa_estadual("MG", "Pronto para ordem do dia em Plenário") == "plenario"
+    assert ge.etapa_estadual("MG", "Transformado em norma jurídica com veto parcial") == "norma"
+    assert ge.etapa_estadual("GO", "Aprovado - Respondido") == "aprovada"
+    assert ge.etapa_estadual("SC", "Arquive-se conforme determina o Regimento Interno") == "arquivada"
+    assert ge.etapa_estadual("MG", "Anexado") is None
+    assert ge.etapa_estadual("AC", "Em tramitação") is None
+    assert ge.etapa_estadual("MG", None) is None
+
+
+def test_tabela_de_situacoes_so_usa_etapas_conhecidas():
+    for uf, tabela in ge.SITUACOES.items():
+        if uf not in ("_comentario", "etapas", "regras"):
+            assert set(tabela.values()) <= set(ge.SITUACOES["etapas"]), uf
+    for uf, regras in ge.SITUACOES["regras"].items():
+        if uf != "_comentario":
+            assert {etapa for _, etapa in regras} <= set(ge.SITUACOES["etapas"]), uf
+
+
+def test_etapa_de_situacao_em_texto_livre_ba_e_ce():
+    assert ge.etapa_estadual("BA", "16/07/2024 - Distribuido para relatoria ao Deputado(a) DEPUTADA IVANA BASTOS") == "comissao"
+    assert ge.etapa_estadual("BA", "10/05/2024 - Publicada a Lei nº 14.500, de 9/5/2024, no Diário Oficial Eletrônico do Legislativo") == "norma"
+    assert ge.etapa_estadual("BA", "20/03/2024 - Retirado de tramitação, a pedido do autor.") == "arquivada"
+    assert ge.etapa_estadual("BA", "12/02/2025 - Incluída na Pauta - Data Inicial: 13/02/2025 08:00:00") is None
+    assert ge.etapa_estadual("CE", "Em 16.06.26 - Plenário, favorável/aprovado") == "aprovada"
+    assert ge.etapa_estadual("CE", "Lei 18.500") == "norma"
+    assert ge.etapa_estadual("CE", "Em 05.03.25 - 3ª Reunião Ordinária da Comissão de Constituição, Justiça e Redação, relator Dep. X") == "comissao"
+    assert ge.etapa_estadual("CE", "Em 03.02.25 - Leitura no expediente.") == "apresentada"
+    assert ge.etapa_estadual("CE", "") is None
+
+
+def test_proposicao_recebe_etapa_so_quando_a_tabela_conhece(tmp_path, monkeypatch):
+    bruto = preparar(tmp_path, monkeypatch)
+    pasta = bruto / "MG"
+    escrever(pasta, "deputados.json", {"host": "h", "deputados": [{"id": 1, "nome": "Ana", "titular": True}]})
+    escrever(pasta, "votacoes.json", {"votacoes": {}})
+    mat = {"idsDeputados": [1], "tipo": "PL", "tipoDescricao": "Projeto", "numero": 1, "ano": 2024, "dataApresentacao": "2024-02-01", "ementa": "x"}
+    escrever(pasta, "materias_2024.json", {"materias": {
+        "9": {**mat, "situacao": "Aguardando sanção"}, "8": {**mat, "numero": 2, "situacao": "Anexado"}}})
+    ge.gerar_assembleia("MG", pasta)
+    ps = {p["id"]: p for p in json.loads((tmp_path / "saida" / "estadual" / "MG" / "1.json").read_text(encoding="utf-8"))["proposicoes"]}
+    assert ps["9"]["etapa"] == "aprovada" and "etapa" not in ps["8"]

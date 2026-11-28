@@ -52,3 +52,20 @@ def test_municipio_sai_do_local_mesmo_em_arquivo_antigo_e_estado_inteiro_nao_vir
     r = ge.construir([{**base, "codigo": "1", "local": "EMBU - SP"}, {**base, "codigo": "2", "local": "SÃO PAULO (UF)", "municipio": "SÃO PAULO", "uf": "UF"}],
                      {"3515004": ["SP", "EMBU DAS ARTES"]})["pes_a"]
     assert [(m["nome"], m["uf"], m.get("ibge")) for m in r["municipios"]] == [("EMBU", "SP", "3515004")]
+
+
+def test_pix_ganha_planos_do_transferegov_pelo_codigo(tmp_path):
+    (tmp_path / "especiais").mkdir()
+    (tmp_path / "beneficiarios.json").write_text(json.dumps({"itens": {"7": {"nome": "MUNICIPIO DE SANTOS", "uf": "SP"}}}), encoding="utf-8")
+    (tmp_path / "especiais" / "2024.json").write_text(json.dumps({"planos": [
+        {"id": 1, "emenda": "202427070006", "situacao": "CIENTE", "objeto": "Obra", "beneficiario": 7,
+         "executores": [{"id": 1, "nome": "PREFEITURA", "cnpj": "12345678000195"}]},
+        {"id": 2, "emenda": "999", "situacao": "X"}]}), encoding="utf-8")
+    planos = ge.planos_por_emenda(tmp_path)
+    assert planos["202427070006"] == [{"situacao": "CIENTE", "objeto": "Obra", "beneficiario": "MUNICIPIO DE SANTOS",
+                                        "executores": [{"nome": "PREFEITURA", "cnpj": "12345678000195"}]}]
+    pix = {**item("202427070006", 2024, "SANTOS", "SP", 1.0, 0.0), "tipo": "Emenda Individual - Transferências Especiais"}
+    comum = {**item("999", 2024, "SANTOS", "SP", 1.0, 0.0)}
+    r = ge.construir([pix, comum], None, planos)["pes_a"]["itens"]
+    assert r[0]["planos"] == planos["202427070006"] and "planos" not in r[1]
+    assert ge.planos_por_emenda(tmp_path / "nada") == {}

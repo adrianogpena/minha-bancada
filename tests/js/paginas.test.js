@@ -256,7 +256,7 @@ test("avisoLicenca devolve o aviso escapado, vazio sem cargo atual, com id invá
   const m = { nome: "Ana <M>", cargos: [{ pasta: "x", cargo: "Ministro de Estado da Saúde", atual: true, inicio: "2023-01-02" }] };
   await comPagina({}, { "dados/ministro/pes_1.json": m, "dados/ministro/pes_2.json": { nome: "B", cargos: [{ cargo: "Ministro de Estado X", atual: false }] } }, async () => {
     const html = await avisoLicenca("pes_1", "deputado federal");
-    assert.match(html, /<b>Licenciado: Ministro de Estado da Saúde.<\/b> Ana &lt;M&gt; deixou o exercício do mandato de deputado federal/);
+    assert.match(html, /<b><button[^>]*>Licenciado<\/button>: Ministro de Estado da Saúde.<\/b> Ana &lt;M&gt; deixou o exercício do mandato de deputado federal/);
     assert.match(html, /desde 2 de janeiro de 2023/);
     assert.match(html, /ministro\.html\?id=pes_1/);
     assert.equal(await avisoLicenca("pes_2", "senador"), "");

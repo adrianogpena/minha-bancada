@@ -95,7 +95,9 @@ def test_coletar_camara_le_so_tramitacao_pendente(monkeypatch, tmp_path):
         "2": {"tipo": "RIC", "lidoEm": "2026-03-01", "resposta": "2026-03-01"},
         "3": {"tipo": "RIC", "lidoEm": "2026-02-01"}}})
     arquivos = {"proposicoes": [prop(1, "2026-03-01T00:00"), prop(2, "2026-04-01T00:00"), prop(3, "2026-04-01T00:00"), prop(4, "2026-04-01T00:00")],
-                "proposicoesAutores": []}
+                "proposicoesAutores": [],
+                "proposicoesTemas": [{"uriProposicao": ".../proposicoes/4", "siglaTipo": "RIC", "tema": "Saúde", "relevancia": 1},
+                                     {"uriProposicao": ".../proposicoes/4", "siglaTipo": "RIC", "tema": "Educação", "relevancia": 3}]}
     monkeypatch.setattr(m, "baixar_arquivo", lambda nome, ano: arquivos[nome])
     lidos = []
     monkeypatch.setattr(m, "ler_tramitacao", lambda id_: lidos.append(id_) or {"resposta": "2026-04-01"})
@@ -105,6 +107,30 @@ def test_coletar_camara_le_so_tramitacao_pendente(monkeypatch, tmp_path):
     assert itens["1"]["remessa"] == "2026-02-20" and itens["1"]["lidoEm"] == "2026-03-01"
     assert itens["2"]["resposta"] == "2026-03-01"
     assert itens["3"]["resposta"] == "2026-04-01" and itens["3"]["lidoEm"] == "2026-04-01"
+    assert itens["4"]["temas"] == ["Educação", "Saúde"] and itens["1"]["temas"] == []
+
+
+def test_temas_do_ano_amostra_real():
+    linhas = amostra("camara_arquivo_temas_ric")["dados"]
+    m_baixar = m.baixar_arquivo
+    m.baixar_arquivo = lambda nome, ano: linhas + [{**linhas[0], "siglaTipo": "PL", "uriProposicao": ".../proposicoes/9"}]
+    try:
+        temas = m.temas_do_ano(2026)
+    finally:
+        m.baixar_arquivo = m_baixar
+    assert list(temas) == ["2599966"] and temas["2599966"] == ["Educação", "Finanças Públicas e Orçamento"]
+
+
+def test_coletar_camara_sem_temas_mantem_os_guardados(monkeypatch, tmp_path):
+    monkeypatch.setattr(m, "PASTA", tmp_path)
+    m.comum.salvar(tmp_path / "camara_2026.json", {"itens": {"1": {"tipo": "RIC", "lidoEm": "2026-03-01", "temas": ["Saúde"]}}})
+    def baixar(nome, ano):
+        if nome == "proposicoesTemas":
+            raise OSError("fora do ar")
+        return [prop(1, "2026-03-01T00:00")] if nome == "proposicoes" else []
+    monkeypatch.setattr(m, "baixar_arquivo", baixar)
+    m.coletar_camara(2026, "2026-10-29", float("inf"))
+    assert m.comum.ler(tmp_path / "camara_2026.json")["itens"]["1"]["temas"] == ["Saúde"]
 
 
 def test_coletar_camara_prazo_esgotado_deixa_para_depois(monkeypatch, tmp_path):

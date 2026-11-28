@@ -52,6 +52,26 @@ PASTAS = {
     "transportes": ("Transportes", r"\btransportes?\b"),
     "turismo": ("Turismo", r"\bturismo\b"),
 }
+# Código do órgão superior no orçamento federal (SIAFI), que o Portal da Transparência usa em /despesas/por-orgao. Conferido em 2026-11-28 pelo
+# nome devolvido pela API. Fora da tabela: as pastas da Presidência (Casa Civil, Secretaria-Geral, Relações Institucionais, Secom e GSI),
+# que o orçamento junta no órgão 20101, sem separar cada uma.
+ORGAO_SUPERIOR = {
+    "agricultura": "22000", "ciencia": "24000", "fazenda": "25000", "educacao": "26000", "mdic": "28000", "justica": "30000",
+    "minas_energia": "32000", "previdencia": "33000", "relacoes_exteriores": "35000", "saude": "36000", "cgu": "37000",
+    "transportes": "39000", "trabalho": "40000", "comunicacoes": "41000", "cultura": "42000", "meio_ambiente": "44000",
+    "gestao": "46000", "planejamento": "47000", "mda": "49000", "esporte": "51000", "defesa": "52000", "integracao": "53000",
+    "turismo": "54000", "desenvolvimento_social": "55000", "cidades": "56000", "pesca": "58000", "agu": "63000", "mulheres": "65000",
+    "igualdade_racial": "67000", "portos": "68000", "empreendedorismo": "69000", "direitos_humanos": "81000", "povos_indigenas": "84000",
+}
+# Nota sob o orçamento de uma pasta cujo valor não é gasto de funcionamento do ministério. Medido em 2026-11-28 na API do Portal
+# (/despesas/por-funcional-programatica, função 28, ano de 2025): Encargos especiais R$ 2,83 tri, dos quais refinanciamento da dívida
+# pública federal interna R$ 1,36 tri e serviço da dívida interna R$ 0,58 tri, mais FPM e FPE.
+ORCAMENTO_NOTA = {
+    "fazenda": {"texto": "Na Fazenda, a maior parte do valor são os encargos especiais do orçamento federal, não o gasto de funcionamento do ministério: "
+                         "refinanciamento e serviço da dívida pública federal e transferências constitucionais a estados e municípios (FPE e FPM). "
+                         "Em 2025, toda a função Encargos especiais somou R$ 2,83 tri, com R$ 1,36 tri de refinanciamento e R$ 0,58 tri de serviço da dívida interna.",
+                "rotulo": "Despesa por função (Portal da Transparência)", "url": "https://portaldatransparencia.gov.br/despesas/funcao"},
+}
 _PADROES = {k: re.compile(v[1]) for k, v in PASTAS.items()}
 _CITACAO = re.compile(r"minist(?:ro|ra)s?\b|ministerio\b")
 _AUTONOMAS = ("agu", "cgu", "casa_civil")   # o chefe não leva "Ministro" no nome: vale a menção em qualquer ponto do texto

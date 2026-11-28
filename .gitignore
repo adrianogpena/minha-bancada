@@ -6,6 +6,7 @@ dados/meta.json
 __pycache__/
 *.tmp
 .venv/
+.env
 dados/senado.json
 dados/senado_autorias.json
 dados/senado_ceaps.json

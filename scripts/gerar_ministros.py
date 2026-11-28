@@ -3,6 +3,7 @@ Ministros de Estado para o site, a partir de dados/ministros/ (coletar_ministros
 
   site/dados/ministerios.json           [{pasta, nome, ministro: {pessoa, nome, inicio}|None, total, informacao, convocacao, respondidos}]
   site/dados/ministerio/<pasta>.json    {pasta, nome, descricao?: {resumo, areas, site, base: [{rotulo, url}], revisadoEm}, ministros: [{pessoa, nome, cargo, inicio, inicioFonte, nomeadoPor?, inicioUrl?, fim?, atual, requerimentos: [id]}],
+                                         orcamento?: {fonte, nota?: {texto, rotulo, url}, anos: {ano: {empenhado, liquidado, pago, orgaos: [{codigo, nome, empenhado, liquidado, pago}]}}},
                                          requerimentos: [...]}   cada requerimento aparece só na pasta em que a ementa o cita primeiro
   site/dados/indice/MIN.json            [{id: pasta, nome, cargo, pagina, codigoFeed: min:<pasta>}] o ministro atual de cada pasta, para o "Fique informado"
   site/dados/ministros_autores.json     {id do deputado: nome} dos autores que não estão em deputados.json (já saíram da Câmara)
@@ -11,7 +12,7 @@ Ministros de Estado para o site, a partir de dados/ministros/ (coletar_ministros
 
 Requerimento: {id, fonte: camara|senado, idFonte, tipo, natureza: informacao|convocacao|convite, numero, ano, ementa, data, situacao,
   autores: [id do deputado ou do senador], autoria? (texto do Senado, só quando algum autor não foi ligado), pastas? (outras pastas citadas),
-  remessa?, prazoFim?, resposta? (RIC), deliberacao?, dataDeliberacao?, tramitando?, documento? (Senado)}. A pasta de cada pedido vem de
+  remessa?, prazoFim?, resposta?, temas? (RIC; temas oficiais da Câmara), deliberacao?, dataDeliberacao?, tramitando?, documento? (Senado)}. A pasta de cada pedido vem de
 `ministerios.pastas_do_texto` e a ligação com o ministro e com o senador, de `identidades` (registrada em `ligacoes["ministros"]`).
 """
 
@@ -25,7 +26,7 @@ from estaduais_comum import avisar, sem_acento
 from gerar_politicos import ler, salvar
 
 DESCRICAO = Path(__file__).with_name("ministerios_descricao.json")   # escrito à mão, por chave de ministerios.PASTAS
-CAMPOS_CAMARA = ("tipo", "numero", "ano", "ementa", "situacao", "remessa", "prazoFim", "resposta")
+CAMPOS_CAMARA = ("tipo", "numero", "ano", "ementa", "situacao", "remessa", "prazoFim", "resposta", "temas")
 CAMPOS_SENADO = ("ementa", "deliberacao", "dataDeliberacao", "tramitando", "documento")
 
 
@@ -56,6 +57,22 @@ def requerimentos_da_camara(bruto: Path) -> tuple[list[dict], dict]:
                           "autores": [str(a[0]) for a in it.get("autores", [])]})
             nomes.update({str(a[0]): a[1] for a in it.get("autores", [])})
     return saida, nomes
+
+
+def orcamento_por_pasta(bruto: Path) -> dict:
+    """{pasta: {fonte, anos: {ano: {empenhado, liquidado, pago, orgaos: [{codigo, nome, empenhado, liquidado, pago}]}}}} de dados/orcamento_ministerios.
+    Os totais somam os órgãos do órgão superior (o próprio ministério e os vinculados)."""
+    saida: dict = {}
+    for arq in sorted((bruto / "orcamento_ministerios").glob("[0-9]*.json")):
+        dados = ler(arq, {}) or {}
+        for pasta, codigo in ministerios.ORGAO_SUPERIOR.items():
+            item = (dados.get("itens") or {}).get(codigo)
+            if not item or not item.get("orgaos"):
+                continue
+            orgaos = item["orgaos"]
+            total = {k: round(sum(o.get(k) or 0 for o in orgaos), 2) for k in ("empenhado", "liquidado", "pago")}
+            saida.setdefault(pasta, {"fonte": dados.get("fonte"), "anos": {}, **({"nota": ministerios.ORCAMENTO_NOTA[pasta]} if pasta in ministerios.ORCAMENTO_NOTA else {})})["anos"][arq.stem] = {**total, "orgaos": orgaos}
+    return saida
 
 
 def requerimentos_do_senado(bruto: Path) -> list[dict]:
@@ -113,6 +130,7 @@ def construir(bruto: Path, nucleo: dict, senadores: list[dict], deputados: dict 
             "requerimentos": sorted(por_ministro.get((m["pessoa"], m["pasta"]), []))})
 
     descricao = descricoes()
+    orcamento = orcamento_por_pasta(bruto)
     pessoas = {p["id"]: p for p in nucleo["pessoas"]}
     saida = {"ministerio": {}, "ministro": {}}
     resumo = []
@@ -122,7 +140,7 @@ def construir(bruto: Path, nucleo: dict, senadores: list[dict], deputados: dict 
             continue
         titulares = sorted(cargos.get(pasta, []), key=lambda c: c["inicio"], reverse=True)
         saida["ministerio"][pasta] = {"pasta": pasta, "nome": nome, **({"descricao": descricao[pasta]} if pasta in descricao else {}),
-                                     "ministros": titulares, "requerimentos": lista}
+                                     **({"orcamento": orcamento[pasta]} if pasta in orcamento else {}), "ministros": titulares, "requerimentos": lista}
         atual = next((c for c in titulares if c["atual"]), None)
         resumo.append({"pasta": pasta, "nome": nome,
                        "ministro": {k: atual[k] for k in ("pessoa", "nome", "inicio")} if atual else None,

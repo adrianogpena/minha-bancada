@@ -18,9 +18,9 @@ Status de cada pacote (também repetido sob cada título; ao concluir um pacote,
 |---|---|---|
 | 1.1 | Restos de pacotes feitos | Disponível |
 | 1.2 | Glossário e "O que isso significou" nas demais páginas | Disponível |
-| 2.1 | Emendas e Portal da Transparência | Disponível |
+| 2.1 | Emendas e Portal da Transparência | Bloqueado |
 | 2.2 | Ministros de Estado: o que fica para depois | Parcial |
-| 2.3 | Ministérios em números | Disponível |
+| 2.3 | Ministérios em números | Parcial |
 | 2.4 | Atuação de cada ministro | Parcial |
 | 3.1 | Assembleias e Câmaras Municipais | Parcial |
 | 3.2 | Ministros dos tribunais superiores | Bloqueado |
@@ -52,12 +52,10 @@ Falta:
 
 ### 2.1 Emendas e Portal da Transparência
 
-**Status: Disponível** (chave no Actions; a API do Transferegov não pede chave).
+**Status: Bloqueado** (os itens pedem o `dados/` completo do Actions, que não existe neste checkout, ou a chave `PORTAL_TRANSPARENCIA_CHAVE` localmente; a API do Transferegov não pede chave). Medido em 2026-11-28: dos autores sem ligação, 71 são coletivos e 7 ambíguos; a contagem dos demais só vale com os deputados federais coletados.
 
 Falta, com a chave `PORTAL_TRANSPARENCIA_CHAVE` já no Actions:
 - 747 autores de emenda ficaram sem ligação (`semLigacao.emendas`; vale ver quantos são bancada, comissão ou nome repetido).
-- Regravar a amostra de contrato (`tests/fixtures/contratos/portal_transparencia_emendas.json`, hoje reconstruída dos itens coletados) com a
-  resposta crua da API (`PORTAL_TRANSPARENCIA_CHAVE=... python scripts/coletar_emendas.py --amostra`).
 - Emendas Pix: o plano de ação (executor, objeto e situação) já aparece na ficha (ligação pelo código da emenda). Falta conferir, depois da
   primeira coleta no Actions, quantos planos não casam com emenda do Portal, e pagamentos e favorecidos finais
   (`/gestao-financeira-subtransacoes-especiais`, `/relatorios-gestao-documento-liquidacao-especiais`,
@@ -90,7 +88,7 @@ Descartado: Wikidata (consulta SPARQL de 2026-10-29 trouxe 6 ministros sem data 
 
 ### 2.3 Ministérios em números
 
-**Status: Disponível** (orçamento e contratos pela chave do Portal; pedidos por assunto já têm dados). Os `vinculados` das 28 pastas ficam bloqueados: o Planalto bloqueia a coleta do decreto de estrutura.
+**Status: Parcial.** Feitos em 2026-11-28: pedidos por assunto (só RIC da Câmara) e orçamento (empenhado, liquidado e pago por órgão, sem a dotação autorizada; 33 pastas, sem as 5 da Presidência). Disponível: contratos e convênios (Portal, com chave) e servidores (Painel Estatístico de Pessoal, fonte não medida). Os `vinculados` das 28 pastas ficam bloqueados: o Planalto bloqueia a coleta do decreto de estrutura.
 
 **Restos da descrição de cada pasta:**
 - `vinculados` só existe em 10 pastas, copiados da página de vinculadas do ministério em gov.br. As outras 28 não têm página
@@ -103,13 +101,12 @@ Números de cada ministério em `ministerios.html?pasta=...`:
 
 | Ideia | Fonte | Situação em 2026-10-30 | O que daria no site |
 |---|---|---|---|
-| Orçamento: dotação, empenhado e pago por ministério | Portal da Transparência (chave do 2.1) ou SIOP | não medido | "A pasta tem R$ X bi este ano e pagou Y%", com série por ano |
+| Dotação autorizada por ministério (falta; o Portal só traz empenhado, liquidado e pago) | SIOP ou Portal (`/despesas/por-funcional-programatica`, não testado) | não medido | "A pasta tinha R$ X bi autorizados e pagou Y%" |
 | Servidores da pasta | Painel Estatístico de Pessoal | não medido | quantos servidores e quanto custam |
 | Contratos e convênios | Portal da Transparência | não medido | maiores fornecedores da pasta, ligados a `nucleo/fornecedores` |
-| Pedidos do Congresso por assunto | já em `ministerio/<pasta>.json` | dados existem | "sobre o que mais perguntam a esta pasta" |
 
-Exige ligar o código de órgão do orçamento à chave de `PASTAS` (tabela versionada, não por nome) e, para valores,
-normalizar como o resto do projeto (`valor_br`, ids por `ids.gerar_id`).
+O código de órgão do orçamento já está ligado à chave de `PASTAS` (`ministerios.ORGAO_SUPERIOR`, não por nome); novos números seguem as
+regras do projeto (`valor_br`, ids por `ids.gerar_id`).
 
 ### 2.4 Atuação de cada ministro
 

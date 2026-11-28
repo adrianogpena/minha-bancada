@@ -1,5 +1,5 @@
 /* Ministros de Estado e ministérios (dados/ministerios.json, dados/ministerio/<pasta>.json, dados/ministro/<pessoa>.json; scripts/gerar_ministros.py). */
-import { $, esc, data, param, carregar, numeroBr, pct, urlSegura } from "./util.js";
+import { $, esc, data, param, carregar, numeroBr, pct, urlSegura, reais } from "./util.js";
 import { termo } from "./glossario.js";
 import { erro, listaPaginada, abas, ligarAbas, foto, itemFicha } from "./comum.js";
 import { fontes, CAMARA_API, SENADO_API, linkTramitacao, linkParlamentar } from "./apis.js";
@@ -68,12 +68,35 @@ function renderPedido(r, ctx) {
   </li>`;
 }
 
+/* Os `max` temas mais frequentes entre os pedidos, como [[tema, quantos pedidos]]; empate pela ordem alfabética. */
+export function assuntosDosPedidos(lista, max = 12) {
+  const n = new Map();
+  for (const r of lista) for (const t of new Set(r.temas || [])) n.set(t, (n.get(t) || 0) + 1);
+  return [...n].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "pt-BR")).slice(0, max);
+}
+
+/* Bloco "Orçamento" de uma pasta: o que o órgão superior (o ministério e os vinculados) empenhou, liquidou e pagou por ano, e os órgãos do ano mais recente. */
+export function blocoOrcamento(o) {
+  const anos = Object.keys(o?.anos || {}).sort().reverse();
+  if (!anos.length) return "";
+  const url = urlSegura(o.fonte) ? o.fonte : "https://portaldatransparencia.gov.br/orgaos";
+  const linhas = anos.map((a) => { const x = o.anos[a]; return `<tr><td>${esc(a)}</td><td>${reais(x.empenhado)}</td><td>${reais(x.liquidado)}</td><td>${reais(x.pago)}</td><td>${x.empenhado ? pct(x.pago, x.empenhado) : "—"}</td></tr>`; }).join("");
+  const orgaos = o.anos[anos[0]].orgaos.slice(0, 8).map((g) => `<li>${esc(g.nome)}: ${reais(g.pago)} pagos</li>`).join("");
+  return `<h2>Orçamento</h2>
+    <p class="nota-lista">Valores do órgão superior do orçamento federal: o ministério e os órgãos vinculados. <b>Empenhado</b> é o valor reservado para uma despesa; <b>liquidado</b>, o que já foi entregue e conferido; <b>pago</b>, o que saiu do caixa. O ano em curso está incompleto.
+      ${fontes([["Despesas por órgão (Portal da Transparência)", url]])}</p>
+    ${o.nota ? `<p class="nota-lista">${esc(o.nota.texto)} ${urlSegura(o.nota.url) ? fontes([[o.nota.rotulo, o.nota.url]]) : ""}</p>` : ""}
+    <div class="rolagem"><table class="tabela"><thead><tr><th>Ano</th><th>Empenhado</th><th>Liquidado</th><th>Pago</th><th>Pago / empenhado</th></tr></thead><tbody>${linhas}</tbody></table></div>
+    <h3>Onde mais foi pago em ${esc(anos[0])}</h3><ul class="lista-simples">${orgaos}</ul>`;
+}
+
 /* Números, filtros e lista de pedidos de uma pasta ou de um ministro. `ctx`: nomes de deputados e senadores, autores que já saíram, nome das pastas. */
 function montarPedidos(alvo, lista, ctx, aviso = "") {
   const infos = lista.filter((r) => r.natureza === "informacao" && r.fonte === "camara");
   const cont = (c) => infos.filter((r) => situacaoPedido(r)?.[2] === c).length;
   const respondidos = cont("respondido") + cont("no-prazo") + cont("fora-do-prazo");
   const convs = lista.filter((r) => r.natureza !== "informacao");
+  const assuntos = assuntosDosPedidos(lista);
   alvo.innerHTML = `
     <div class="numeros">
       <div><b>${numeroBr(lista.length)}</b><span>pedidos no total</span></div>
@@ -85,23 +108,29 @@ function montarPedidos(alvo, lista, ctx, aviso = "") {
     </div>
     ${aviso}
     <div class="abas" id="abas-pedidos"></div>
+    ${assuntos.length ? `<h3>Sobre o que mais perguntam</h3>
+    <p class="nota-lista">Tema oficial que a Câmara dá a cada requerimento de informação (um pedido pode ter mais de um). Convocações, convites e pedidos do Senado não têm tema.
+      ${fontes([...new Set(lista.filter((r) => r.temas?.length && r.ano).map((r) => r.ano))].sort().map((ano) => [`Temas das proposições de ${ano} (Câmara)`, `https://dadosabertos.camara.leg.br/arquivos/proposicoesTemas/json/proposicoesTemas-${ano}.json`]))}</p>
+    <div class="abas" id="abas-temas"></div>` : ""}
     <div id="lista-pedidos"></div>`;
   const filtros = {
     todos: () => true, informacao: (r) => r.natureza === "informacao", convocacao: (r) => r.natureza !== "informacao",
     "no-prazo": (r) => situacaoPedido(r)?.[2] === "no-prazo", "fora-do-prazo": (r) => situacaoPedido(r)?.[2] === "fora-do-prazo",
     vencido: (r) => situacaoPedido(r)?.[2] === "vencido", aguardando: (r) => situacaoPedido(r)?.[2] === "aguardando",
   };
-  const mostrar = (f) => listaPaginada($("#lista-pedidos", alvo), lista.filter(filtros[f]), (r) => renderPedido(r, ctx), 10, "Nenhum pedido nesse filtro.");
+  let filtro = "todos", tema = "";
+  const mostrar = () => listaPaginada($("#lista-pedidos", alvo), lista.filter((r) => filtros[filtro](r) && (!tema || (r.temas || []).includes(tema))), (r) => renderPedido(r, ctx), 10, "Nenhum pedido nesse filtro.");
+  if (assuntos.length) abas($("#abas-temas", alvo), [{ valor: "", rotulo: "Todos os assuntos" }, ...assuntos.map(([t, n]) => ({ valor: t, rotulo: `${t} (${numeroBr(n)})` }))], (t) => { tema = t; mostrar(); });
   abas($("#abas-pedidos", alvo), [["todos", "Todos"], ["informacao", "Informações"], ["convocacao", "Convocações e convites"], ["no-prazo", "Respondidos no prazo"],
-    ["fora-do-prazo", "Respondidos fora do prazo"], ["vencido", "Prazo vencido sem resposta"], ["aguardando", "Aguardando resposta"]].map(([valor, rotulo]) => ({ valor, rotulo })), mostrar);
-  mostrar("todos");
+    ["fora-do-prazo", "Respondidos fora do prazo"], ["vencido", "Prazo vencido sem resposta"], ["aguardando", "Aguardando resposta"]].map(([valor, rotulo]) => ({ valor, rotulo })), (f) => { filtro = f; mostrar(); });
+  mostrar();
 }
 
 async function contexto() {
   const [deps, sens, fora, resumo] = await Promise.all([carregar("dados/deputados.json").catch(() => []), carregar("dados/senadores.json").catch(() => []),
     carregar("dados/ministros_autores.json").catch(() => ({})), carregar("dados/ministerios.json").catch(() => [])]);
   return { deputados: new Map(deps.map((d) => [String(d.id), d.nome])), senadores: new Map(sens.map((s) => [String(s.id), s.nome])), fora,
-    nomes: Object.fromEntries(resumo.map((m) => [m.pasta, m.nome])) };
+    nomes: Object.fromEntries(resumo.map((m) => [m.pasta, m.nome]))};
 }
 
 const nomeCargo = (c) => c.cargo.replace(/^Ministr[oa] de Estado\s*/i, "Ministro de Estado ").trim();
@@ -218,6 +247,7 @@ async function paginaMinisterio(alvo, pasta) {
       <br><span class="quando">${m.atual ? "No cargo" : "Saiu da lista do Planalto"}${m.inicioFonte === "wikipedia" ? `, desde ${esc(data(m.inicio, true))} (posse; nomeado por ${esc(m.nomeadoPor)})` : m.inicioFonte === "licenca" ? `, desde ${esc(data(m.inicio, true))} (dia da licença do mandato)` : `, na lista do Planalto desde ${esc(data(m.inicio, true))} (o Planalto não publica a data da posse)`}${m.fim ? ` até ${esc(data(m.fim, true))}` : ""}</span></li>`).join("")}</ul>`
       : `<p class="vazio">Nenhum ministro desta pasta na lista atual do Planalto.</p>`}
     ${fontes([["Ministros e Ministras (Planalto)", PLANALTO]])}
+    ${blocoOrcamento(p.orcamento)}
     <h2>Pedidos do Congresso à pasta</h2>
     <p><b>Pasta</b> é o outro nome de um ministério: a área de governo que o ministro comanda. Todos os pedidos que citam esta pasta, de quem era o ministro na época ou não. A pasta pode ter mudado de nome ou de titular.</p>
     <div id="pedidos"></div>`;

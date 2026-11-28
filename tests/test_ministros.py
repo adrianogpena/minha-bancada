@@ -130,6 +130,16 @@ def test_natureza_do_requerimento():
     assert gerar_ministros.natureza("REQ", "Requer o convite ao Ministro") == "convite"
 
 
+def test_requerimento_da_camara_leva_os_temas_do_ric(tmp_path):
+    (tmp_path / "ministros").mkdir()
+    gerar_ministros.salvar(tmp_path / "ministros" / "camara_2026.json", {"itens": {
+        "1": {"tipo": "RIC", "numero": 1, "ano": 2026, "ementa": "Requer informações ao Ministro", "temas": ["Saúde", "Educação"], "autores": [[7, "A"]]},
+        "2": {"tipo": "REQ", "numero": 2, "ano": 2026, "ementa": "Requer a convocação do Ministro", "autores": []}}})
+    pedidos, _ = gerar_ministros.requerimentos_da_camara(tmp_path)
+    por_id = {p["idFonte"]: p for p in pedidos}
+    assert por_id["1"]["temas"] == ["Saúde", "Educação"] and "temas" not in por_id["2"]
+
+
 def test_mandato_de_ministro_sem_prazo_e_encerrado_quando_sai_da_lista(tmp_path):
     nucleo = {"chaves": {}, "ministros": [
         {"pasta": "saude", "cargo": "Ministro de Estado da Saúde", "nome": "A B", "pessoa": "pes_a", "inicio": "2025-03-10", "inicioFonte": "licenca"},

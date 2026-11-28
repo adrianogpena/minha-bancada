@@ -6,9 +6,9 @@ Grava em dados/ministros/ (vai para o git; o histórico de quem passou pela past
       lista da página "Ministros e Ministras" do Planalto, que não tem datas: `vistoDesde`/`vistoAte` são os dias da coleta
       em que o par cargo+nome apareceu e sumiu (na primeira coleta, o próprio dia). `atualizadoEm` é o "Atualizado em" da página.
   camara_<ano>.json  {coletadoEm, fonte, itens:{id:{tipo, numero, ano, ementa, dataApresentacao, inteiroTeor, situacao,
-      tramitacao, dataStatus, orgao, autores:[[idDeputado, nome]], remessa?, prazoFim?, resposta?, lidoEm?}}}
+      tramitacao, dataStatus, orgao, autores:[[idDeputado, nome]], remessa?, prazoFim?, resposta?, lidoEm?, temas?}}}
       requerimentos de informação (RIC) a ministro e requerimentos de convocação/convite de ministro (REQ), do arquivo
-      anual da Câmara. Nos RIC, `remessa` (ofício ao ministério), `prazoFim` e `resposta` saem da tramitação, relida só
+      anual da Câmara. Nos RIC, `temas` são os temas oficiais da Câmara (proposicoesTemas; lista vazia quando ela não classificou). Nos RIC, `remessa` (ofício ao ministério), `prazoFim` e `resposta` saem da tramitação, relida só
       quando o último status muda (`lidoEm` guarda a data do status lido) e até chegar a resposta.
   senado_<ano>.json  {coletadoEm, fonte, itens:{id:{identificacao, tipoConteudo, ementa, autoria, dataApresentacao,
       tramitando, deliberacao, dataDeliberacao, documento}}}
@@ -120,6 +120,17 @@ def filtrar_camara(props: list, autores: list) -> dict:
     return itens
 
 
+def temas_do_ano(ano: int) -> dict[str, list[str]]:
+    """{id do RIC: temas oficiais da Câmara, do mais ao menos relevante}, do arquivo anual proposicoesTemas. Só os RIC têm tema
+    nesse arquivo; convocações (REQ) ficam sem."""
+    por_id: dict[str, list[str]] = {}
+    for lin in sorted(baixar_arquivo("proposicoesTemas", ano), key=lambda x: -(x.get("relevancia") or 0)):
+        m = re.search(r"/proposicoes/(\d+)/?$", lin.get("uriProposicao") or "")
+        if m and lin.get("siglaTipo") == "RIC" and lin.get("tema") and lin["tema"] not in por_id.setdefault(m.group(1), []):
+            por_id[m.group(1)].append(lin["tema"])
+    return por_id
+
+
 PRAZO = re.compile(r"a (\d\d/\d\d/\d{4})\)")
 
 
@@ -145,14 +156,21 @@ def pendente(novo: dict, velho: dict | None) -> bool:
 def coletar_camara(ano: int, hoje: str, fim: float) -> None:
     arq = PASTA / f"camara_{ano}.json"
     antigo = (comum.ler(arq) or {}).get("itens", {})
-    if comum.ano_encerrado(ano, dt.date.fromisoformat(hoje), arq) and all(i["tipo"] != "RIC" or i.get("lidoEm") for i in antigo.values()):
+    if comum.ano_encerrado(ano, dt.date.fromisoformat(hoje), arq) and all(i["tipo"] != "RIC" or (i.get("lidoEm") and "temas" in i) for i in antigo.values()):
         return   # ano encerrado só para de ser lido depois que todas as tramitações foram lidas uma vez
     itens = filtrar_camara(baixar_arquivo("proposicoes", ano), baixar_arquivo("proposicoesAutores", ano))
-    leitura = ("remessa", "prazoFim", "resposta", "lidoEm")
+    leitura = ("remessa", "prazoFim", "resposta", "lidoEm", "temas")
+    try:
+        temas = temas_do_ano(ano)
+    except Exception as e:
+        avisar(f"ministros: temas dos RIC de {ano}: {e}")
+        temas = None
     fila = []
     for id_, item in itens.items():
         velho = antigo.get(id_) or {}
         item.update({k: velho[k] for k in leitura if k in velho})
+        if temas is not None and item["tipo"] == "RIC":
+            item["temas"] = temas.get(id_, [])
         if pendente(item, velho):
             fila.append(id_)
 

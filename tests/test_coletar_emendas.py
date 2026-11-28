@@ -73,7 +73,7 @@ def test_ano_vazio_ou_com_erro_mantem_o_arquivo_anterior(monkeypatch, tmp_path):
 
 
 def test_sem_chave_nao_coleta(monkeypatch):
-    monkeypatch.delenv(em.VARIAVEL, raising=False)
+    monkeypatch.setattr(em, "chave_do_ambiente", lambda: "")
     monkeypatch.setattr(em, "coletar", lambda *a, **k: (_ for _ in ()).throw(AssertionError("coletou sem chave")))
     em.main()
 
@@ -105,3 +105,16 @@ def test_gravar_amostra_guarda_a_resposta_crua(monkeypatch, tmp_path):
     em.gravar_amostra("k", dt.date(2026, 11, 27), object())
     d = json.loads((tmp_path / "a.json").read_text(encoding="utf-8"))
     assert d["capturadoEm"] == "2026-11-27" and len(d["amostra"]) == 1
+
+
+def test_chave_vem_do_ambiente_ou_do_env(monkeypatch, tmp_path):
+    (tmp_path / "scripts").mkdir()
+    (tmp_path / ".env").write_text('OUTRA=1\nPORTAL_TRANSPARENCIA_CHAVE="abc123"\n', encoding="utf-8")
+    monkeypatch.setattr(em, "__file__", str(tmp_path / "scripts" / "coletar_emendas.py"))
+    monkeypatch.delenv(em.VARIAVEL, raising=False)
+    assert em.chave_do_ambiente() == "abc123"
+    monkeypatch.setenv(em.VARIAVEL, "do-ambiente")
+    assert em.chave_do_ambiente() == "do-ambiente"
+    monkeypatch.delenv(em.VARIAVEL)
+    (tmp_path / ".env").write_text("PORTAL_TRANSPARENCIA_CHAVE=\n", encoding="utf-8")
+    assert em.chave_do_ambiente() == ""

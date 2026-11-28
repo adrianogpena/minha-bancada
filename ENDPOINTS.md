@@ -12,7 +12,7 @@ Status: ✅ OK · ❌ ERRO (resposta com falha ou fora do ar) · ❔ não testad
 | Nome | Grupo | URL de teste | Usado em | Status | Verificado em | Detalhe |
 |---|---|---|---|---|---|---|
 | camara_deputados | Câmara | https://dadosabertos.camara.leg.br/api/v2/deputados?itens=1 | scripts/coletar.py, site/assets/app.js, scripts/coletar_ministros.py | ✅ OK | 2026-10-24 | HTTP 200, application/json |
-| camara_deputado | Câmara | https://dadosabertos.camara.leg.br/api/v2/deputados/204379 | scripts/coletar.py, site/assets/app.js | ✅ OK | 2026-10-24 | HTTP 200, application/json |
+| camara_deputado | Câmara | https://dadosabertos.camara.leg.br/api/v2/deputados/204379 | scripts/coletar.py, scripts/coletar_ministros.py, site/assets/app.js | ✅ OK | 2026-10-24 | HTTP 200, application/json |
 | camara_despesas | Câmara | https://dadosabertos.camara.leg.br/api/v2/deputados/204379/despesas?ano=2025&itens=1 | scripts/coletar.py, site/assets/app.js | ✅ OK | 2026-10-24 | HTTP 200, application/json |
 | camara_cota_csv | Câmara | https://www.camara.leg.br/cotas/Ano-2026.csv.zip | scripts/coletar.py | ✅ OK | 2026-10-24 | HTTP 200, application/zip, 4.4 MB |
 | camara_frentes_deputado | Câmara | https://dadosabertos.camara.leg.br/api/v2/deputados/204379/frentes | scripts/coletar.py, site/assets/app.js | ✅ OK | 2026-10-24 | HTTP 200, application/json |
@@ -85,6 +85,7 @@ Status: ✅ OK · ❌ ERRO (resposta com falha ou fora do ar) · ❔ não testad
 | tcu_inabilitados | TCU | https://contas.tcu.gov.br/ords/condenacao/consulta/inabilitados | scripts/coletar_tcu.py | ❔ | — | — |
 | tcu_inidoneos | TCU | https://contas.tcu.gov.br/ords/condenacao/consulta/inidoneos | scripts/coletar_tcu.py | ❔ | — | — |
 | portal_transparencia_emendas | Portal da Transparência | https://api.portaldatransparencia.gov.br/api-de-dados/emendas?ano=2024&pagina=1 (exige chave) | scripts/coletar_emendas.py | ❔ | — | — |
+| portal_transparencia_orcamento_ministerios | Portal da Transparência | https://api.portaldatransparencia.gov.br/api-de-dados/despesas/por-orgao?ano=2025&orgaoSuperior=26000&pagina=1 (exige chave) | scripts/coletar_orcamento_ministerios.py | ❔ | — | — |
 | portal_transparencia_emendas_consulta | Portal da Transparência | https://portaldatransparencia.gov.br/emendas/consulta | scripts/coletar_emendas.py (link de fonte) | ❔ | — | — |
 | transferegov_especiais | Transferegov | https://api-publica.transferegov.gestao.gov.br/especiais/data-atualizacao (planos de ação, beneficiários e executores das Emendas Pix; o host antigo api.transferegov.gestao.gov.br está bloqueado) | scripts/coletar_transferegov_especiais.py | ❔ | — | — |
 | transferegov_dados_abertos | Transferegov | https://www.gov.br/transferegov/pt-br/ferramentas-gestao/api-de-dados-abertos-transferegov.br | scripts/coletar_transferegov_especiais.py (link de fonte) | ❔ | — | — |

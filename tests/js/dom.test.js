@@ -472,6 +472,7 @@ test("itemExecutivo traduz o desfecho do projeto do presidente, escapa a ementa 
   assert.match(lei, /<b>Lei 1\/2025<\/b>/);
   assert.match(lei, /href="https:\/\/t\.exemplo\/x\.pdf" rel="noopener">Texto original/);
   assert.doesNotMatch(itemExecutivo({ ...base, inteiroTeor: "javascript:1" }), /Texto original/);
+  assert.match(vetado, /href="proposicao\.html\?k=c-77">Página no Minha Bancada/);
   assert.match(itemExecutivo({ ...base, situacao: "Aguardando Sanção" }), /Decide se sanciona[\s\S]*15 dias úteis/);
   assert.match(itemExecutivo({ ...base, tipo: "MPV" }), /Medida provisória 1\/2025[\s\S]*MP em vigor/);
   assert.match(itemExecutivo({ ...base, tipo: "MPV", situacao: "Perdeu a eficácia", dataSituacao: "2025-06-01" }), /MP deixou de valer[\s\S]*perdeu a eficácia em/);

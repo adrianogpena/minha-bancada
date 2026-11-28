@@ -33,6 +33,19 @@ DADOS = Path(__file__).resolve().parent.parent / "dados" / "emendas"
 URL = "https://api.portaldatransparencia.gov.br/api-de-dados/emendas"
 FONTE = "https://portaldatransparencia.gov.br/emendas/consulta"
 VARIAVEL = "PORTAL_TRANSPARENCIA_CHAVE"
+
+
+def chave_do_ambiente() -> str:
+    """A chave da variável de ambiente (Actions) ou, sem ela, da linha `VARIAVEL=...` do `.env` na raiz do repositório (local, fora do git)."""
+    if os.environ.get(VARIAVEL, "").strip():
+        return os.environ[VARIAVEL].strip()
+    arq = Path(__file__).resolve().parent.parent / ".env"
+    if arq.exists():
+        for linha in arq.read_text(encoding="utf-8").splitlines():
+            nome, _, valor = linha.partition("=")
+            if nome.strip() == VARIAVEL:
+                return valor.strip().strip("\"'")
+    return ""
 ANO_INICIAL = 2019   # legislatura 2019-2022 em diante
 LIMITE_PAGINAS = 5000   # ~75 mil emendas por ano; mais que isso é laço na paginação
 PAUSA = 0.7   # s entre páginas: o limite é 90 requisições/min de dia e mais alto na madrugada
@@ -140,7 +153,7 @@ def gravar_amostra(chave: str, hoje: dt.date | None = None, s=None) -> None:
 
 
 def main() -> None:
-    chave = os.environ.get(VARIAVEL, "").strip()
+    chave = chave_do_ambiente()
     if not chave:
         comum.avisar(f"emendas: {VARIAVEL} não definida; coleta pulada")
         return

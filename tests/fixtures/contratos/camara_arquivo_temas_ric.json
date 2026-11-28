@@ -1,0 +1,73 @@
+{
+ "fonte": "https://dadosabertos.camara.leg.br/arquivos/proposicoesTemas/json/proposicoesTemas-{ano}.json",
+ "capturadoEm": "2026-11-28",
+ "amostra": {
+  "dados": [
+   {
+    "uriProposicao": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2599966",
+    "siglaTipo": "RIC",
+    "numero": 1,
+    "ano": 2026,
+    "codTema": 46,
+    "tema": "Educação",
+    "relevancia": 0
+   },
+   {
+    "uriProposicao": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2599966",
+    "siglaTipo": "RIC",
+    "numero": 1,
+    "ano": 2026,
+    "codTema": 70,
+    "tema": "Finanças Públicas e Orçamento",
+    "relevancia": 0
+   }
+  ]
+ },
+ "forma": {
+  "dados": {
+   "tipos": [
+    "list"
+   ]
+  },
+  "dados[]": {
+   "tipos": [
+    "dict"
+   ]
+  },
+  "dados[].ano": {
+   "tipos": [
+    "int"
+   ]
+  },
+  "dados[].codTema": {
+   "tipos": [
+    "int"
+   ]
+  },
+  "dados[].numero": {
+   "tipos": [
+    "int"
+   ]
+  },
+  "dados[].relevancia": {
+   "tipos": [
+    "int"
+   ]
+  },
+  "dados[].siglaTipo": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "dados[].tema": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "dados[].uriProposicao": {
+   "tipos": [
+    "str"
+   ]
+  }
+ }
+}

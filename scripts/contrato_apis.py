@@ -479,6 +479,14 @@ def _(ctx):
     return {"dados": http_json(f"https://dadosabertos.camara.leg.br/arquivos/proposicoesAutores/json/proposicoesAutores-{ANO}.json")["dados"][:AMOSTRA]}
 
 
+@ep("camara_arquivo_temas_ric", "https://dadosabertos.camara.leg.br/arquivos/proposicoesTemas/json/proposicoesTemas-{ano}.json",
+    campos("dados[]", "uriProposicao", "siglaTipo", "tema", "relevancia"), independente=True)
+def _(ctx):
+    dados = http_json(f"https://dadosabertos.camara.leg.br/arquivos/proposicoesTemas/json/proposicoesTemas-{ANO}.json")["dados"]
+    ric = [d for d in dados if d["siglaTipo"] == "RIC"]
+    return {"dados": ric[:AMOSTRA] + [d for d in dados if d["siglaTipo"] != "RIC"][:3]}
+
+
 @ep("senado_afastados", f"{SENADO}/senador/lista/afastados.json",
     campos("AfastamentoAtual.Parlamentares.Parlamentar[].IdentificacaoParlamentar", "CodigoParlamentar", "NomeParlamentar")
     + ["**DescricaoCausaAfastamento", "**DescricaoCargoAssumido", "**DataInicio", "**DataFim"], independente=True)

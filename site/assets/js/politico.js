@@ -4,6 +4,7 @@ import { itemFicha, foto, listaPaginada, erro, ligarAbas } from "./comum.js";
 import { linksRedes, fonteRedesTse, divulgaUrl, linhaNoCargoAte, linhaSubsidio, blocoPatrimonioFontes, completarEleicao } from "./ficha.js";
 import { arquivoTse, fontes, UFS, carregarAposentadoria, carregarInabilitacoes, TCU_INABILITADOS } from "./apis.js";
 import { linkPolitico } from "./mapa.js";
+import { marcarTermos } from "./glossario.js";
 import { EXECUTIVOS, casaLegislativa, itemGoverno, LEGENDA_PRESIDENTE, legendaGoverno, AVISO_PRESIDENTE, AVISO_PROPOSTAS_PRESIDENTE, avisoGovernoPropostas, avisoGoverno, itemExecutivo } from "./executivo.js";
 import { painelEleicaoDe } from "./eleicao.js";
 import { montarSenador, painelAposentadoria } from "./senador.js";
@@ -56,6 +57,7 @@ export async function paginaPolitico() {
   if (p.estado === "eleito") situacao = `Eleito em 2026. Toma posse em 2027.`;
   if (p.estado === "2turno") situacao = `Disputa o 2º turno da eleição de 2026.`;
   if (p.fonte === "senado" && p.participacao && p.participacao !== "Titular") situacao += ` Em exercício como ${esc(p.participacao.toLowerCase())}.`;
+  situacao = marcarTermos(situacao);
 
   const ficha = [
     ["Nome completo", p.nomeCivil || p.nome],
@@ -74,8 +76,9 @@ export async function paginaPolitico() {
     ["E-mail", p.email ? `<a href="mailto:${esc(p.email)}">${esc(p.email)}</a>` : null, true],
     linhaSubsidio(p),
     linhaNoCargoAte(p),
+    p.camara ? ["Página na Câmara", `<a href="${esc(urlSegura(p.camara))}" rel="noopener">${esc(p.camara)}</a> <span class="fonte-link"><span class="rotulo-fonte">Fonte</span> SAPL da Câmara Municipal</span>`, true] : null,
     ["Redes e sites declarados na candidatura", linksRedes(p.redes, { ...p, fonteRedes: fonteRedesTse(p) }), true, true],
-  ].filter(([, v]) => v);
+  ].filter((l) => l && l[1]);
 
   if (p.fonte === "senado") {
     const montado = await montarSenador(alvo, p, nome, ficha);

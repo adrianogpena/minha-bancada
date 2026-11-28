@@ -6,6 +6,7 @@ Uso:
     python scripts/gerar.py
 """
 
+import json
 import re
 import shutil
 import statistics
@@ -202,6 +203,20 @@ def partidos_do_bloco(rotulo: str, blocos: list) -> set:
     return {x.upper() for x in achados[0]["partidos"] or achados[0]["nome"].split(", ")}  # blocos de um partido só vêm sem lista
 
 
+def blocos_por_data(historico: list, atual: list, rotulos: set):
+    """Função data -> {rótulo: partidos} com a composição dos blocos vigente na data: a última do histórico (dados/blocos_historico.json)
+    com `desde` até o dia; antes do primeiro registro vale o primeiro (a Câmara só publica a composição de agora). Sem histórico, a atual."""
+    versoes = sorted(historico or [], key=lambda h: h["desde"]) or [{"desde": "", "blocos": atual}]
+    prontas = {}
+
+    def na_data(dia: str) -> dict:
+        i = max([k for k, h in enumerate(versoes) if h["desde"] <= (dia or "")], default=0)
+        if i not in prontas:
+            prontas[i] = {r: partidos_do_bloco(r, versoes[i]["blocos"]) for r in rotulos}
+        return prontas[i]
+    return na_data
+
+
 def bancada_do_partido(partido: str, bancadas, blocos: dict | None = None) -> str | None:
     """Nome da bancada que orientou pelo partido numa votação: a sigla do partido, a federação ("Fdr PT-PCdoB-PV", às vezes
     truncada, como "Fdr PSDB-CIDADAN") ou o bloco ("Bl UniPpPsd...", ligado aos partidos por `blocos`: {rótulo: partidos})."""
@@ -218,16 +233,16 @@ def bancada_do_partido(partido: str, bancadas, blocos: dict | None = None) -> st
     return None
 
 
-def resumir_comportamento(votos: list, orientacoes: dict, partido: str, blocos: dict | None = None) -> dict | None:
+def resumir_comportamento(votos: list, orientacoes: dict, partido: str, blocos=None) -> dict | None:
     """Quanto o deputado votou como o partido e como o Governo orientaram, só nas votações em que votou e a bancada deu
-    orientação Sim, Não ou Obstrução (Liberado não conta). Usa o partido atual do deputado. None sem nenhuma orientação."""
+    orientação Sim, Não ou Obstrução (Liberado não conta). Usa o partido atual do deputado e os blocos da data da votação (`blocos`: dict ou função data -> dict). None sem nenhuma orientação."""
     contas = {"partido": [0, 0], "governo": [0, 0]}
     divergencias = []
     for v in votos:
         o = orientacoes.get(v["id"])
         if not o or v["voto"] not in VOTOU:
             continue
-        banc = bancada_do_partido(partido, [b for b in o if b != "Governo"], blocos)
+        banc = bancada_do_partido(partido, [b for b in o if b != "Governo"], blocos(v["data"]) if callable(blocos) else blocos)
         for chave, bancada in (("partido", banc), ("governo", "Governo" if "Governo" in o else None)):
             esperado = ORIENTACOES.get(o.get(bancada)) if bancada else None
             if not esperado:
@@ -295,6 +310,34 @@ def resumir_temas(proposicoes: list) -> list:
             c[1] += destino_projeto(p.get("situacao"), tramitacao_lida(p)) == "aprovada"
             c[2] += bool(p.get("principal"))
     return sorted(([t, *c] for t, c in por_tema.items()), key=lambda x: (-x[1], x[0]))
+
+
+COMISSOES_TEMAS = json.loads((RAIZ / "scripts" / "comissoes_temas.json").read_text(encoding="utf-8"))["comissoes"]
+
+
+def comissao_de_origem(orgao: dict) -> str | None:
+    """Sigla da comissão permanente com tema que vale para o órgão: a própria sigla, ou a de origem entre parênteses no nome
+    (subcomissão e grupo de trabalho, ex.: "(CAPADR/SUBLEITE)"). Comissão especial, externa e CPI não têm tema."""
+    if orgao.get("sigla") in COMISSOES_TEMAS:
+        return orgao["sigla"]
+    m = re.search(r"\(([A-Z]+)(?:[/ ][^)]*)?\)\s*$", orgao.get("nome") or "")
+    return m.group(1) if m and m.group(1) in COMISSOES_TEMAS else None
+
+
+def resumir_area_das_comissoes(proposicoes: list, orgaos: list) -> list:
+    """Projetos do deputado na área das comissões permanentes de que participa agora (sem data de fim), pelos temas do art. 32 do RICD
+    (`scripts/comissoes_temas.json`): [{sigla, nome, temas, projetos, aprovados}]. Um projeto conta uma vez por comissão."""
+    vistas, saida = set(), []
+    for o in orgaos:
+        sigla = comissao_de_origem(o)
+        if o.get("fim") or not sigla or sigla in vistas or not COMISSOES_TEMAS[sigla]["temas"]:
+            continue
+        vistas.add(sigla)
+        temas = [x["tema"] for x in COMISSOES_TEMAS[sigla]["temas"]]
+        dela = [p for p in proposicoes if set(p.get("temas", [])) & set(temas)]
+        saida.append({"sigla": sigla, "nome": COMISSOES_TEMAS[sigla]["nome"], "temas": temas, "projetos": len(dela),
+                      "aprovados": sum(destino_projeto(p.get("situacao"), tramitacao_lida(p)) == "aprovada" for p in dela)})
+    return saida
 
 
 def ordenar_orgaos(orgaos: list) -> list:
@@ -563,7 +606,8 @@ def main():
     recursos_camara = (ler(BRUTO / "camara_recursos.json", {}) or {}).get("recursos", {})
     medianas = medianas_sessoes(presenca)
     blocos_lista = ler(BRUTO / "blocos.json", []) or []
-    blocos = {b: partidos_do_bloco(b, blocos_lista) for b in {b for o in orientacoes.values() for b in o if b.startswith("Bl ")}}
+    blocos = blocos_por_data(ler(BRUTO / "blocos_historico.json", []) or [], blocos_lista,
+                             {b for o in orientacoes.values() for b in o if b.startswith("Bl ")})
     partidos = {str(i): d["partido"] for i, d in deputados.items() if d.get("partido")}
     relatorias = relatorias_por_deputado(deputados, detalhes)
     historicos = {str(i): d["historico"] for i, d in deputados.items() if d.get("historico")}
@@ -654,6 +698,7 @@ def main():
             "escolaridade": d.get("escolaridade"), "redesSociais": d.get("redesSociais", []),
             "proposicoes": proposicoes, "autoria": autoria, "coautoria": coautoria_dep.get(str(did)), "relatorias": relatorias.get(str(did), []),
             "temas": resumir_temas(proposicoes), "orgaos": ordenar_orgaos(orgaos.get(str(did), [])),
+            "areaComissoes": resumir_area_das_comissoes(proposicoes, orgaos.get(str(did), [])),
             "frentes": sorted(d["frentes"], key=lambda f: f["titulo"]) if d.get("frentes") is not None else None,
             **{k: d[k] for k in ("profissoes", "ocupacoes", "mandatosExternos", "historico", "discursos", "discursosResumo", "eventos") if k in d},
             "votos": votos, "comportamento": comportamento, "presenca": presenca_do_deputado(did, presenca, medianas),
@@ -709,12 +754,14 @@ def main():
     salvar(SAIDA / "inabilitados_tcu.json", dict(por_pessoa))
     print(f"Emendas parlamentares: {gerar_emendas.salvar(nucleo['emendas'], SAIDA)} políticos")
     candidaturas.salvar_candidaturas(candidaturas.construir(BRUTO, nucleo), SAIDA)
-    mandatos.salvar_mandatos(mandatos.construir(deputados, BRUTO, nucleo), SAIDA)
+    res_mandatos = mandatos.construir(deputados, BRUTO, nucleo)
+    mandatos.salvar_mandatos(res_mandatos, SAIDA)
+    camaras = mandatos.camaras_sapl(res_mandatos["mandatos"])
     nucleo_fornecedores.salvar_fornecedores(forn, SAIDA)
     doadores.salvar_doadores(cruzamento, SAIDA)
     exibidos = {f["id"] for f in forn["ranking"]["fornecedores"]} | {c["fornecedor"] for c in cruzamento["cruzamentos"]}
     empresas.salvar_empresas(empresas.construir(BRUTO, exibidos, forn["datas"]), SAIDA)
-    gerar_politicos.gerar(deputados, gerar_estaduais.gerar(), nucleo["chaves"])
+    gerar_politicos.gerar(deputados, gerar_estaduais.gerar(), nucleo["chaves"], camaras)
     gerar_prefeituras.gerar()
     gerar_eleitorado()
     if (BRUTO / "executivo.json").exists():

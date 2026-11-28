@@ -23,6 +23,7 @@ leis não exporta; a autoria vem da proposição).
 import csv
 import io
 import re
+import zlib
 from datetime import date, timedelta
 from html import unescape
 from functools import partial
@@ -52,6 +53,8 @@ FOLGA_DIAS = 1
 PRIMEIRO_ANO = 2023
 ANOS_REMUNERACAO = 2
 MESES_RECENTES = 2
+RENOVAR_MOVIMENTOS_DIAS = 14   # movimentos do ano corrente: releitura escalonada de 14 a 27 dias por proposição
+MAX_MOVIMENTOS = 400   # leituras de página por execução; a primeira carga termina em alguns dias
 ligar = partial(identidades.ligar_nomes, uf=UF)
 
 
@@ -261,6 +264,7 @@ def coletar() -> None:
     coletar_presenca(s, pasta, deputados, hoje, agora)
     coletar_remuneracao(s, pasta, hoje, agora)
     comum.tentar(UF, "proposições", partial(coletar_proposicoes, s, pasta, deputados, hoje, agora))
+    comum.tentar(UF, "movimentos das proposições", partial(coletar_movimentos, s, pasta, hoje, agora))
     comum.tentar(UF, "gabinete", partial(coletar_gabinete, s, pasta, deputados, hoje, agora))
     comum.tentar(UF, "contratos do órgão", partial(coletar_orgao, s, pasta, hoje, agora))
     comum.tentar(UF, "regras da cota", partial(coletar_regras, s, pasta))
@@ -354,10 +358,67 @@ def coletar_proposicoes(s, pasta, deputados: list[dict], hoje: date, agora: str)
         if not completa:
             materias = {**env.get("materias", {}), **materias}
             governo = {**comum.ler(pasta / f"governo_{ano}.json", {}).get("materias", {}), **governo}
+        antigas = env.get("materias", {})
+        for chave, m in materias.items():
+            if chave in antigas and antigas[chave].get("movimentos") and "movimentos" not in m:
+                m["movimentos"] = antigas[chave]["movimentos"]
+        vistas = {c: d for c, d in env.get("vistas", {}).items() if c in materias}
         comum.salvar(pasta / f"materias_{ano}.json", {"coletadoEm": agora, "completaEm": agora if completa else env.get("completaEm"),
-                                                      "fonte": PROPOSICOES_URL, "materias": materias})
+                                                      "fonte": PROPOSICOES_URL, "materias": materias, "vistas": vistas})
         comum.salvar(pasta / f"governo_{ano}.json", {"coletadoEm": agora, "fonte": PROPOSICOES_URL, "materias": governo})
         print(f"SC: {ano} proposições de deputados {len(materias)}, do governador {len(governo)}{' (completa)' if completa else ''}")
+
+
+def parse_movimentos(html: str) -> list[dict]:
+    """Linha do tempo da página da proposição: [{data, texto, orgao?}] em ordem cronológica; órgão = setor de destino."""
+    movimentos = []
+    for item in html.split('<li class="timeline-item')[1:]:
+        item = item.split("</li>")[0]
+        texto = re.search(r'<p class="mb-1 fw-bold">(.*?)</p>', item, re.S)
+        data = re.search(r"<small>\s*(\d\d/\d\d/\d{4})\s*</small>", item)
+        setores = [comum.limpar(x) for x in re.findall(r'<small class="text-center">(.*?)</small>', item, re.S)]
+        if not texto or not data:
+            continue
+        movimento = {"data": comum.data_br_iso(data.group(1)), "texto": comum.limpar(texto.group(1))}
+        if setores and setores[-1]:
+            movimento["orgao"] = setores[-1]
+        movimentos.append(movimento)
+    return sorted(movimentos, key=lambda m: m["data"] or "")
+
+
+def precisa_movimentos(chave: str, ano: int, vistas: dict, hoje: date) -> bool:
+    if chave not in vistas:
+        return True
+    prazo = RENOVAR_MOVIMENTOS_DIAS + zlib.crc32(chave.encode()) % 14
+    return ano >= hoje.year and (hoje - date.fromisoformat(vistas[chave])).days >= prazo
+
+
+def coletar_movimentos(s, pasta, hoje: date, agora: str) -> None:
+    """Uma leitura da página de cada proposição de deputado: nunca lida primeiro; as do ano corrente, releitura escalonada."""
+    lidas = 0
+    for ano in range(hoje.year, PRIMEIRO_ANO - 1, -1):
+        arq = pasta / f"materias_{ano}.json"
+        env = comum.ler(arq, {})
+        materias, vistas = env.get("materias", {}), dict(env.get("vistas", {}))
+        mudou = False
+        for chave, m in materias.items():
+            if lidas >= MAX_MOVIMENTOS:
+                break
+            if not precisa_movimentos(chave, ano, vistas, hoje):
+                continue
+            try:
+                movimentos = parse_movimentos(baixar(s, f"{ELEGIS}/proposicoes/{m['idFonte']}").text)
+            except Exception as e:  # noqa: BLE001
+                comum.avisar(f"SC: movimentos de {chave}: {e}")
+                continue
+            lidas += 1
+            vistas[chave] = agora
+            mudou = True
+            if movimentos:
+                m["movimentos"] = movimentos
+        if mudou:
+            comum.salvar(arq, {**env, "materias": materias, "vistas": vistas})
+    print(f"SC: movimentos lidos de {lidas} proposições")
 
 
 # ---------------------------------------------------------------- gabinete
@@ -555,12 +616,29 @@ def _conferir_sessoes(registro):
     return falhas, []
 
 
+def _contrato_movimentos(ctx):
+    s = comum.sessao()
+    for p in ler_proposicoes(s, date.today().year)[:10]:
+        html = baixar(s, f"{ELEGIS}/proposicoes/{p['codigo']}").text
+        if "timeline-item" in html:
+            i = html.index('<ul class="timeline">')
+            return {"html": html[i: html.index("</ul>", i) + 5]}
+    raise RuntimeError("nenhuma proposição com linha do tempo")
+
+
+def _conferir_movimentos(registro):
+    movimentos = parse_movimentos(registro["html"])
+    falhas = [] if movimentos else ["linha do tempo sem movimentos"]
+    return falhas + ["movimento sem data ou texto" for m in movimentos if not m["data"] or not m["texto"]], []
+
+
 CONTRATOS = [
     {"nome": "estadual_sc_deputados", "fonte": DEPUTADOS_URL, "buscar": _contrato_deputados, "html": _conferir_deputados},
     {"nome": "estadual_sc_contracheque", "fonte": DEPUTADOS_URL, "buscar": _contrato_contracheque, "html": _conferir_contracheque},
     {"nome": "estadual_sc_gabinetes", "fonte": f"{GABINETES_PAGINA}/dados-abertos", "buscar": _contrato_csv("gabinetes-parlamentares"), "html": _conferir_gabinetes},
     {"nome": "estadual_sc_diarias", "fonte": f"{DIARIAS_PAGINA}/dados-abertos", "buscar": _contrato_csv("diarias", "Deputado"), "html": _conferir_diarias},
     {"nome": "estadual_sc_sessoes", "fonte": SESSOES_URL, "buscar": _contrato_sessoes, "html": _conferir_sessoes},
+    {"nome": "estadual_sc_movimentos", "fonte": f"{ELEGIS}/proposicoes/<codigo>", "buscar": _contrato_movimentos, "html": _conferir_movimentos},
 ]
 
 

@@ -66,13 +66,13 @@ test("montarSenador mostra suplente, situação do mandato e página oficial só
 test("montarSenador mostra o aviso de licença do ministro e omite quando não há", async () => {
   const ministro = { nome: "Min <I>", cargos: [{ atual: true, cargo: "Ministro da Casa", inicio: "2025-03-01" }] };
   const com = await render({ ...base, ministro: "pes_9" }, {}, P, { "dados/ministro/pes_9.json": ministro });
-  assert.match(com.html, /<p class="aviso"><b>Licenciado: /);
+  assert.match(com.html, /<p class="aviso"><b><button[^>]*>Licenciado<\/button>: /);
   assert.match(com.html, /Min &lt;I&gt; deixou o exercício do mandato de senador/);
   assert.match(com.html, /href="ministro\.html\?id=pes_9"/);
   const sem = await render(base);
-  assert.doesNotMatch(sem.html, /Licenciado:/);
+  assert.doesNotMatch(sem.html, /Licenciado<\/button>:/);
   const falha = await render({ ...base, ministro: "pes_9" });
-  assert.doesNotMatch(falha.html, /Licenciado:/);
+  assert.doesNotMatch(falha.html, /Licenciado<\/button>:/);
 });
 
 test("montarSenador com cota usa o rótulo Perfil e gastos e a fonte da CEAPS", async () => {

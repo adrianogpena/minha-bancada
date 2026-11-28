@@ -5,6 +5,10 @@ Regra: toda fonte nova ou mudança de coleta ganha uma entrada aqui, no mesmo co
 Datas dos conjuntos que já existiam vêm do primeiro commit que os trouxe (`git log --diff-filter=A`).
 Todas as coletas rodam sozinhas no GitHub Actions (`.github/workflows/atualizar.yml`, todo dia às 05:00 de Brasília), salvo onde indicado.
 
+## Movimentos das proposições de SC (2026-11-28)
+
+Sem host novo (e-Legis, já em `ENDPOINTS.md`). `coletar_estadual_sc.py` lê `GET portalelegis.alesc.sc.gov.br/proposicoes/<codigo>` (um GET por projeto de deputado; ~33 KB) e grava `movimentos` ([{data, texto, orgao?}] em ordem cronológica, órgão = setor de destino) em `materias_<ano>.json`, com `vistas` ({chave: dia da leitura}). Nunca lido: lê; ano corrente: releitura escalonada de 14 a 27 dias; anos encerrados não são relidos. No máximo 400 leituras por execução, então a primeira carga leva alguns dias.
+
 ## Movimentos das proposições das Assembleias SAPL (2026-11-28)
 
 Sem host novo (os mesmos `sapl.al.<uf>.leg.br` de `ENDPOINTS.md`). `coletar_estaduais.py` lê `GET /api/materia/tramitacao/?materia=<id>` (um GET por projeto de deputado) e as tabelas `materia/statustramitacao` e `materia/unidadetramitacao`, e grava `movimentos` ([{data, texto, orgao?}], texto = status + texto da tramitação, órgão = unidade de destino) em `materias_<ano>.json`, com `vistas` ({id: dia da leitura}). Incremental: lê só o projeto sem leitura anterior e o que teve tramitação desde a coleta anterior (`data_tramitacao__gte`); no máximo 400 leituras por UF e execução, então a primeira carga leva alguns dias. O filtro `materia__ano` da API é ignorado (a listagem geral da PB tem 543 mil tramitações), por isso não há leitura em lote.

@@ -46,6 +46,16 @@ def test_juntar_relatorias_confirma_e_separa_outros():
     assert [o["nome"] for o in fora] == ["Weder De Oliveira", "Antigo Relator"]
 
 
+def test_juntar_relatorias_soma_grafias_do_mesmo_ministro():
+    ministros = [{"nome": "Rogerio Schietti Machado Cruz"}]
+    por_relator = {"ROGERIO SCHIETTI CRUZ": {"2024": 1288, "2025": 1013, "2026": 524, "2023": 1153}, "ROGERIO SCHIETTI": {"2026": 1515, "2025": 1}}
+    recentes = {"ROGERIO SCHIETTI CRUZ": [{"numero": "1", "data": "2026-03-01"}, {"numero": "2", "data": "2025-01-01"}],
+                "ROGERIO SCHIETTI": [{"numero": "3", "data": "2026-02-01"}]}
+    assert g.juntar_relatorias("STJ", ministros, por_relator, recentes, 2026) == []
+    assert ministros[0]["relatorias"] == {"2026": 2039, "2025": 1014, "2024": 1288}
+    assert [x["numero"] for x in ministros[0]["recentes"]] == ["1", "3", "2"]
+
+
 def test_id_do_ministro_estavel_e_sem_wikipedia():
     com = identidades.id_ministro_tribunal("STF", {"nome": "Gilmar Mendes", "wiki": "Gilmar_Mendes"})
     sem = identidades.id_ministro_tribunal("TST", {"nome": "Lélio Bentes Corrêa", "wiki": None})

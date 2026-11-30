@@ -73,7 +73,9 @@ def _disputas(bruto: Path, ano: int, uf: str) -> dict:
             for sigla, (legenda, nominais, federacao) in partidos[chave]["partidos"].items():
                 par = identidades.partido_id(sigla)
                 fed = identidades.federacao_de(federacao)
-                d["partidos"][par or sigla] = [legenda, nominais, *([identidades.federacao_id(fed)] if fed else [])]
+                soma = d["partidos"].setdefault(par or sigla, [0, 0, *([identidades.federacao_id(fed)] if fed else [])])
+                soma[0] += legenda    # o TSE pode escrever o mesmo partido com duas siglas ("PC do B" e "PCDOB")
+                soma[1] += nominais
         if chave in aliancas:
             membros = {}
             for sigla, i in aliancas[chave]["coligacaoDoPartido"].items():

@@ -18,6 +18,7 @@ from collections import defaultdict
 from pathlib import Path
 
 import identidades
+from coletar_relatorias import ordenar
 from estaduais_comum import sem_acento
 from gerar_politicos import ler, salvar
 
@@ -78,17 +79,22 @@ def ministro(sigla: str, m: dict, pessoas: dict, fontes: dict) -> dict:
 def juntar_relatorias(sigla: str, ministros: list[dict], por_relator: dict, recentes: dict, hoje_ano: int) -> list[dict]:
     """Acrescenta `relatorias`, `confirmado` e `recentes` aos ministros e devolve os relatores que não casam com ninguém."""
     usados: set[str] = set()
+    grafias: dict = defaultdict(list)   # posição do ministro -> grafias do relator que casam com ele
     for relator, anos in por_relator.items():
         m = casar_relator(relator, ministros)
         if not m:
             continue
         usados.add(relator)
-        total = defaultdict(int)
-        for ano, n in anos.items():
-            total[ano] += n
-        m["relatorias"] = {a: n for a, n in sorted(total.items(), reverse=True)[:ANOS_MOSTRADOS]}
-        if recentes.get(relator):
-            m["recentes"] = recentes[relator]
+        grafias[ministros.index(m)].append(relator)
+    for i, relatores in grafias.items():
+        total: dict = defaultdict(int)
+        for relator in relatores:
+            for ano, n in por_relator[relator].items():
+                total[ano] += n
+        ministros[i]["relatorias"] = {a: n for a, n in sorted(total.items(), reverse=True)[:ANOS_MOSTRADOS]}
+        listas = [recentes[relator] for relator in relatores if recentes.get(relator)]
+        if listas:
+            ministros[i]["recentes"] = listas[0] if len(listas) == 1 else ordenar([x for lista in listas for x in lista])
     for m in ministros:
         recente = m.get("relatorias", {})
         m["confirmado"] = any(recente.get(str(a)) for a in (hoje_ano, hoje_ano - 1))

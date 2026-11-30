@@ -19,6 +19,7 @@ MAX_PARCEIROS = 10
 
 def construir(deputados: dict, autorias: dict, tipos_projeto: set, sigla_em) -> tuple[dict, dict]:
     """`sigla_em(idDeputado, dia)` devolve o partido do deputado no dia (ou o atual). Devolve (por_deputado, geral)."""
+    ids = {str(i) for i in deputados}  # as chaves de `deputados` vêm inteiras de gerar.py
     projetos = {}
     for d in deputados.values():
         for p in d["proposicoes"]:
@@ -35,7 +36,7 @@ def construir(deputados: dict, autorias: dict, tipos_projeto: set, sigla_em) -> 
     lidos = 0
 
     for pid, dia in projetos.items():
-        deps = sorted({str(a[0]) for a in (autorias.get(pid) or {}).get("autores", []) if str(a[0]) in deputados})
+        deps = sorted({str(a[0]) for a in (autorias.get(pid) or {}).get("autores", []) if str(a[0]) in ids})
         if len(deps) < 2:
             continue
         if len(deps) > MAX_AUTORES:

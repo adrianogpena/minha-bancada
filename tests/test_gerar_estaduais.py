@@ -258,3 +258,35 @@ def test_pautas_ganham_especie_e_ambito_e_entram_no_indice(tmp_path, monkeypatch
     assert [(i["especie"], i["ambito"]) for i in itens] == [("pauta", "plenario"), ("pauta", "comissao"), ("ata", "comissao")]
     assert itens[0]["projetos"] == [{"tipo": "PL", "numero": "2", "ano": 2026, "ementa": "e"}]
     assert itens[1]["comissao"] == "Comissão de Constituição e Justiça" and "projetos" not in itens[1]
+
+
+def test_pncp_completa_item_do_portal_sem_duplicar():
+    def portal(titulo=None, numero=None, processo=None, id_fonte="a"):
+        return {"tipo": "contrato", "idFonte": id_fonte, "numero": numero, "titulo": titulo, "processo": processo, "fornecedor": None,
+                "nomeChave": None, "cnpj": None, "valor": None, "arquivos": [{"url": f"https://al.exemplo/{id_fonte}", "nome": "PDF"}]}
+
+    def pncp(numero, fornecedor, controle, processo=None, tipo="Contrato (termo inicial)"):
+        return {"tipo": "contrato", "idFonte": controle, "numero": numero, "fornecedor": fornecedor, "nomeChave": fornecedor.lower(),
+                "cnpj": None, "valor": 10.0, "assinatura": "2025-01-02", "processo": processo, "tipoContrato": tipo,
+                "arquivos": [{"url": f"https://pncp.exemplo/{controle}", "nome": "Contrato no PNCP"}]}
+
+    itens = {"p1": portal("Contrato nº 028 2024 ALFA COMERCIO E SERVICOS LTDA"),
+             "p2": portal("1 Aditivo ao Contrato n 029 2024 BETA", id_fonte="b"),
+             "p3": portal("Contrato n 025 2024 JOSE ANTONIO", id_fonte="c"),
+             "p4": portal("Cont029 2025 Jose Carlos Santos Curso ALESE", id_fonte="d")}
+    ge.juntar_pncp("SE", itens, {"n1": pncp("28/2024", "ALFA LTDA", "1"), "n2": pncp("29/2024", "BETA LTDA", "2"),
+                                 "n3": pncp("25/2024", "INSTITUTO DE PREVIDENCIA", "3"),
+                                 "n4": pncp("29/2025", "JOSE CARLOS SANTOS", "4")})
+    assert set(itens) == {"p1", "p2", "p3", "p4", "n2", "n3"} and itens["p4"]["pncp"] == "n4"
+    assert itens["p1"]["valor"] == 10.0 and itens["p1"]["pncp"] == "n1" and len(itens["p1"]["arquivos"]) == 2
+    assert itens["p2"]["valor"] is None and itens["p3"]["valor"] is None
+
+    itens = {"p1": portal(numero="19/2024", processo="1/2024"), "p2": portal(numero="06/2025", processo="30/2024", id_fonte="b")}
+    ge.juntar_pncp("RR", itens, {"n1": pncp("00019/2024", "POLIS", "1", processo="19/2024"),
+                                 "n2": pncp("6/2025", "DINAMICA", "2", processo="99/2025"),
+                                 "n3": pncp("00006/2025", "OUTRA", "3", processo="00030/2024"),
+                                 "n4": pncp("6/2025", "OUTRA", "4", processo="6/2025"),
+                                 "n5": pncp("19/2024", "UNALE", "5", processo="19/2024", tipo="Empenho")})
+    assert set(itens) == {"p1", "p2", "n2", "n5"}
+    assert itens["p1"]["pncp"] == "n1" and itens["p2"]["pncp"] == "n3"
+    assert [a["url"][-1] for a in itens["p2"]["arquivos"]] == ["3", "4", "b"]

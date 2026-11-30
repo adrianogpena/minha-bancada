@@ -16,6 +16,7 @@ Fonte aberta e lida aqui:
                                    `srv_` da matrícula, sem valores);
       contratos                    lista de PDFs por ano (830 itens): só título e link (fornecedor, valor e vigência estão dentro do PDF
                                    e o título é livre; não são lidos). Ata de registro de preços: título com "Registro de Preços".
+    - fornecedor, CNPJ e valor dos contratos: PNCP (CNPJ 13.170.840/0001-44), em pncp_<ano>.json (pncp.py).
 
 Não coletado:
   - Alese Legis (https://aleselegis.al.se.leg.br: fichas, proposições, normas, votações, presença, pautas, atas) não respondeu em duas
@@ -35,6 +36,7 @@ from io import BytesIO
 import estaduais_comum as comum
 import identidades
 import ids
+import pncp
 
 UF = "SE"
 HOME = "https://al.se.leg.br/"
@@ -47,6 +49,8 @@ PAGINAS = {"ressarcimento": ("ressarcimento-dos-deputados", PAGINA + "despesas/r
            "contratos": ("contratos", PAGINA + "contratos/")}
 PDF = HOME + "download/{}/?wpdmdl={}"
 FONTE_ID = "alese_se"
+CNPJ_ORGAO = "13170840000144"
+FONTE_PNCP = "alese_pncp"   # contratos no PNCP (pncp.py)
 PRIMEIRO_ANO = 2023
 PRIMEIRO_ANO_FOLHA = 2025   # a folha de 2023 e 2024 usa outro layout de PDF (matrícula de 5 dígitos, sem lotação em uma linha)
 MESES_RECENTES = 2
@@ -412,6 +416,10 @@ def coletar_contratos(s, pasta, hoje: date) -> None:
         print(f"SE: {ano} contratos {len(itens) - n_atas} e atas de registro {n_atas} do órgão (só título e link)")
 
 
+def coletar_pncp(pasta, hoje: date) -> None:
+    pncp.coletar_contratos(UF, pncp.sessao(), pasta, CNPJ_ORGAO, FONTE_PNCP, hoje)
+
+
 def coletar() -> None:
     pasta = comum.DADOS / UF
     hoje = date.today()
@@ -427,7 +435,8 @@ def coletar() -> None:
     print(f"SE: {len(deputados)} deputados")
     comum.rodar_etapas(UF, [("ressarcimento", lambda: coletar_ressarcimento(s, pasta, deputados, hoje)),
                             ("remuneração e gabinete", lambda: coletar_folha(s, pasta, deputados, hoje)),
-                            ("contratos e atas de registro do órgão", lambda: coletar_contratos(s, pasta, hoje))])
+                            ("contratos e atas de registro do órgão", lambda: coletar_contratos(s, pasta, hoje)),
+                            ("contratos no PNCP", lambda: coletar_pncp(pasta, hoje))])
 
 
 def _contrato_deputados(ctx):
@@ -520,11 +529,20 @@ def _conferir_contratos(registro):
     return falhas, []
 
 
+def _contrato_pncp(ctx):
+    return pncp.amostra(pncp.sessao(), CNPJ_ORGAO)
+
+
+def _conferir_pncp(registro):
+    return pncp.conferir_amostra(FONTE_PNCP, registro)
+
+
 CONTRATOS = [
     {"nome": "estadual_se_deputados", "fonte": HOME, "buscar": _contrato_deputados, "html": _conferir_deputados},
     {"nome": "estadual_se_ressarcimento", "fonte": PAGINAS["ressarcimento"][1], "buscar": _contrato_ressarcimento, "html": _conferir_ressarcimento},
     {"nome": "estadual_se_folha", "fonte": PAGINAS["folha"][1], "buscar": _contrato_folha, "html": _conferir_folha},
     {"nome": "estadual_se_contratos", "fonte": PAGINAS["contratos"][1], "buscar": _contrato_contratos, "html": _conferir_contratos},
+    {"nome": "estadual_se_pncp", "fonte": f"{pncp.API}/contratos", "buscar": _contrato_pncp, "html": _conferir_pncp},
 ]
 
 

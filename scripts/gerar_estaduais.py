@@ -21,6 +21,7 @@ from functools import partial
 from pathlib import Path
 
 import categorias
+import fornecedores
 from estaduais_comum import data_plausivel, sem_acento
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -239,6 +240,61 @@ def ler_licitacoes(pasta: Path) -> tuple[list, str | None]:
     return sorted(itens.values(), key=lambda i: (i["data"] or "", i["ano"], i["id"]), reverse=True), fonte
 
 
+def numero_ano(texto) -> tuple[int, int] | None:
+    """"00013/2026" -> (13, 2026)."""
+    m = re.fullmatch(r"\s*(\d+)\s*/\s*(\d{4})\s*", texto or "")
+    return (int(m[1]), int(m[2])) if m else None
+
+
+NAO_E_CONTRATO = re.compile(r"aditivo|apostil|rescis|distrato|ajuste")
+NUMERO_NO_TITULO = re.compile(r"cont(?:ratos?)?(?![a-z])[\s_]*(?:n[^a-z0-9\s]?o?\.?[\s_]*)?0*(\d{1,3})[\s\-/._]*(20\d\d)")
+PALAVRAS_COMUNS = {"ltda", "eireli", "comercio", "servicos", "industria", "empresa"}
+
+
+def palavras_do_nome(texto) -> set:
+    return {p for p in fornecedores.nome_chave(texto or "").lower().split() if len(p) > 2 and p not in PALAVRAS_COMUNS}
+
+
+def mesmo_contrato(uf: str, portal: dict, registro: dict) -> bool:
+    """O registro do PNCP é o item do portal? SE: número e ano do título do PDF e uma palavra do fornecedor no título. RR: número e
+    ano, e o mesmo processo (ou o PNCP repete o número do contrato no campo do processo). Na dúvida, não junta."""
+    numero_pncp = numero_ano(registro.get("numero"))
+    if not numero_pncp or portal["tipo"] != "contrato" or registro.get("tipoContrato") == "Empenho":
+        return False
+    if uf == "SE":
+        titulo = portal.get("titulo") or ""
+        simples = sem_acento(titulo).lower()
+        m = None if NAO_E_CONTRATO.search(simples) else NUMERO_NO_TITULO.search(simples)
+        return bool(m) and (int(m[1]), int(m[2])) == numero_pncp and bool(palavras_do_nome(registro.get("fornecedor")) & palavras_do_nome(titulo))
+    return numero_ano(portal.get("numero")) == numero_pncp and numero_ano(registro.get("processo")) in (numero_pncp, numero_ano(portal.get("processo")))
+
+
+CAMPOS_DO_PNCP = ("fornecedor", "nomeChave", "cnpj", "valor", "inicio", "fim", "objeto", "assinatura", "categoria", "tipoContrato")
+
+
+def juntar_pncp(uf: str, itens: dict, registros: dict) -> None:
+    """Junta em `itens` (do portal, sem fornecedor) os contratos do PNCP: o que é o mesmo contrato completa o item do portal (que
+    guarda o id do PNCP em `pncp`); o resto entra como item próprio. Publicação repetida no PNCP (mesmo número, fornecedor, valor
+    e assinatura) conta uma vez, a de menor número de controle."""
+    unicos = {}
+    for rid, r in sorted(registros.items(), key=lambda x: x[1]["idFonte"]):
+        chave = (numero_ano(r.get("numero")) or r["idFonte"], r.get("cnpj") or r.get("nomeChave"), r.get("valor"), r.get("assinatura"))
+        if chave in unicos:
+            unicos[chave][1]["arquivos"] += r["arquivos"]
+        else:
+            unicos[chave] = (rid, {**r, "arquivos": list(r["arquivos"])})
+    livres = sorted(itens, key=lambda i: (str(itens[i].get("idFonte")), i))
+    for rid, r in unicos.values():
+        par = next((i for i in livres if mesmo_contrato(uf, itens[i], r)), None)
+        if par is None:
+            itens[rid] = r
+            continue
+        livres.remove(par)
+        portal = itens[par]
+        itens[par] = {**portal, **{c: r.get(c) for c in CAMPOS_DO_PNCP}, "numero": portal.get("numero") or r.get("numero"), "pncp": rid,
+                      "arquivos": r["arquivos"] + portal["arquivos"]}
+
+
 def gerar_orgao(uf: str, pasta: Path) -> dict | None:
     """site/dados/orgao/<UF>.json: contratos e atas da Assembleia (despesa do órgão, não de deputado) e maiores fornecedores.
 
@@ -249,6 +305,10 @@ def gerar_orgao(uf: str, pasta: Path) -> dict | None:
         env = ler(arq, {})
         itens |= env.get("itens", {})
         fonte = env.get("fonte") or fonte
+    complemento = {}
+    for arq in sorted(pasta.glob("pncp_[0-9]*.json")):
+        complemento |= ler(arq, {}).get("itens", {})
+    juntar_pncp(uf, itens, complemento)
     regras = regras_em_documentos(ler(pasta / "regras_ressarcimento.json"))
     licitacoes, fonte_licitacoes = ler_licitacoes(pasta)
     if not itens and not regras and not licitacoes:
@@ -277,6 +337,7 @@ def gerar_orgao(uf: str, pasta: Path) -> dict | None:
                      key=lambda g: (-g["valorContratado"], -g["valorRegistrado"], g["nome"]))
     lista = sorted(({"id": iid, **i} for iid, i in itens.items()), key=lambda i: (i["inicio"] or "", i["id"]), reverse=True)
     salvar(SAIDA / "orgao" / f"{uf}.json", {"fonte": fonte, "regrasRessarcimento": regras, "fornecedores": ranking, "itens": lista,
+                                              **({"complementoPncp": True} if complemento else {}),
                                               **({"fonteLicitacoes": fonte_licitacoes, "licitacoes": licitacoes} if licitacoes else {})})
     return {"contratos": sum(i["tipo"] == "contrato" for i in lista), "atas": sum(i["tipo"] != "contrato" for i in lista),
             "fornecedores": len(ranking), "regras": len((regras or {}).get("documentos") or []),

@@ -17,7 +17,7 @@ const plural = (n, um, varios) => `${numeroBr(n)} ${n === 1 ? um : varios}`;
 
 /* "Ata de registro de preços 12/2026" ou o título do PDF quando a fonte não separa número. */
 export function tituloItem(i) {
-  const tipo = TIPOS[i.tipo] || "Contrato";
+  const tipo = i.tipoContrato === "Empenho" ? "Empenho" : TIPOS[i.tipo] || "Contrato";
   return i.numero ? `${tipo} ${i.numero}` : tipo;
 }
 
@@ -86,6 +86,8 @@ function filtrarItens(itens, busca, tipo) {
     (!b || semAcento(`${i.objeto || ""} ${i.fornecedor || ""} ${i.numero || ""}`).includes(b) || (digitos.length >= 4 && (i.cnpj || "").includes(digitos))));
 }
 
+const NOTA_PNCP = "Fornecedor, CNPJ e valor vêm do PNCP (Portal Nacional de Contratações Públicas), com link em cada contrato. Quando não dá para ter certeza de que o registro do PNCP é o mesmo do portal da Assembleia, os dois aparecem separados: o mesmo contrato pode estar na lista duas vezes, uma com valor e outra só com o PDF.";
+
 function montarContratos(alvo, o) {
   if (!o.itens.length) return;
   const sec = document.createElement("section");
@@ -93,6 +95,7 @@ function montarContratos(alvo, o) {
   sec.innerHTML = `<h2>Contratos e atas</h2>
     <div class="filtros"><label class="campo">Objeto, fornecedor, número ou CNPJ<input id="busca-orgao" type="search" autocomplete="off"></label>
       ${temAtas ? `<label class="campo">Tipo<select id="tipo-orgao"><option value="">Todos</option><option value="contrato">Contratos</option><option value="ata">Atas e adesões</option></select></label>` : ""}</div>
+    ${o.complementoPncp ? `<p class="nota-lista">${NOTA_PNCP}</p>` : ""}
     <p class="contagem" id="contagem-orgao" aria-live="polite"></p><div id="lista-orgao"></div>`;
   alvo.append(sec);
   const busca = $("#busca-orgao", sec), tipo = $("#tipo-orgao", sec);

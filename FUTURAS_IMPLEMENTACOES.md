@@ -228,13 +228,10 @@ nominais do PR (687 de 687), RN (86 de 86) e PA (81 de 157).
 | Falta | Temos | Como conseguir |
 |---|---|---|
 | "Na pauta desta semana" na proposição | RN: `processos` estruturados (5.310 de 21.282 casam com `materias` por tipo, número e ano). MS: 198 processos, mas sem `materias` | RN já dá. PR: o PDF tem texto e número (ordem do dia: 5 a 9 projetos nas 3 amostras; CCJ: 0 com a regex testada; comissões: 9 e 0 em 2). SP, RJ e PA: itens da pauta não coletados, formato a levantar |
-| Fornecedor e valor em SE | 367 itens só com título (366 contratos, com aditivos no título) | **PNCP** (`/api/consulta/v1`, CNPJ 13.170.840/0001-44): contratos 2024: 30, 2025: 73, 2026: 57; fornecedor e valor nos 130 conferidos; 10 atas sem fornecedor. 2023: 0 |
-| Fornecedor e valor em RR | 62 processos só com PDF | **PNCP** (CNPJ 34.808.220/0001-68): contratos 2024: 3, 2025: 47, 2026: 33; fornecedor e valor nos 83; 51 atas sem fornecedor. Conferir se há empenhos entre eles e se casam com os processos do portal |
 | Fornecedor e valor em MS | 100 processos com vários PDFs | PNCP sem contratos nem atas (CNPJ 03.979.390/0001-81). Resta ler PDFs escaneados: 3 de 4 contratos da amostra têm camada de OCR, com erros e vários CNPJs e valores por arquivo. Risco alto; manter só o link |
 
-- PNCP: a busca derrubou a conexão com um User-Agent próprio e respondeu com `estaduais_comum.sessao()`. O RN já usa o PNCP.
-- PDFs de SE (amostra de 8): 3 com texto, de OCR ruim. Com o PNCP não precisam ser lidos.
-- Ordem sugerida: SE e RR pelo PNCP; "na pauta" (RN, depois PR).
+- PNCP: a busca derrubou a conexão com um User-Agent próprio e respondeu com `estaduais_comum.sessao()`. RN, SE e RR usam `scripts/pncp.py`.
+- Ordem sugerida: "na pauta" (RN, depois PR).
 
 ## Pendências de cobertura do que já existe
 

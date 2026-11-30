@@ -162,23 +162,23 @@ def test_itens_do_orgao_pncp():
     assert set(por_tipo) == {"contrato", "ata_registro"} and all(k.startswith("ctr_") for k in itens)
     assert itens == rn.itens_do_orgao(a["contratos"], a["atas"])
     c = por_tipo["contrato"][0]
-    assert c["cnpj"] and c["valor"] and c["inicio"] and c["fonte"].startswith(f"{rn.PNCP_SITE}/contratos/{rn.CNPJ_ORGAO}/")
+    assert c["cnpj"] and c["valor"] and c["inicio"] and c["fonte"].startswith(f"{rn.pncp.SITE}/contratos/{rn.CNPJ_ORGAO}/")
     assert c["arquivos"][0]["url"] == c["fonte"]
     ata = por_tipo["ata_registro"][0]
-    assert ata["fornecedor"] is None and ata["valor"] is None and ata["fonte"].startswith(f"{rn.PNCP_SITE}/atas/{rn.CNPJ_ORGAO}/")
+    assert ata["fornecedor"] is None and ata["valor"] is None and ata["fonte"].startswith(f"{rn.pncp.SITE}/atas/{rn.CNPJ_ORGAO}/")
     assert rn._conferir_orgao(a) == ([], [])
 
 
 def test_links_do_pncp():
-    assert rn.link_contrato({"numeroControlePNCP": "08493371000164-2-000168/2025"}) == f"{rn.PNCP_SITE}/contratos/08493371000164/2025/168"
-    assert rn.link_ata({"numeroControlePNCPAta": "08493371000164-1-000144/2024-000001"}) == f"{rn.PNCP_SITE}/atas/08493371000164/2024/144/1"
-    assert rn.link_contrato({}) is None and rn.link_ata({"numeroControlePNCPAta": "x"}) is None
+    assert rn.pncp.link_contrato({"numeroControlePNCP": "08493371000164-2-000168/2025"}) == f"{rn.pncp.SITE}/contratos/08493371000164/2025/168"
+    assert rn.pncp.link_ata({"numeroControlePNCPAta": "08493371000164-1-000144/2024-000001"}) == f"{rn.pncp.SITE}/atas/08493371000164/2024/144/1"
+    assert rn.pncp.link_contrato({}) is None and rn.pncp.link_ata({"numeroControlePNCPAta": "x"}) is None
 
 
 def sessao_pncp_falsa(contratos, atas, chamadas, limite_429=0):
     class Sessao:
         def get(self, url, params=None, timeout=None):
-            recurso = url.replace(rn.PNCP + "/", "")
+            recurso = url.replace(rn.pncp.API + "/", "")
             chamadas.append((recurso, params["pagina"]))
             if limite_429 and chamadas.count((recurso, params["pagina"])) <= limite_429:
                 return Resp(status=429)
@@ -199,7 +199,7 @@ def test_orgao_do_ano_pagina_espera_429_e_pula_ano_encerrado(tmp_path, monkeypat
     rn.orgao_do_ano(s, tmp_path, 2026, hoje)
     env = json.loads((tmp_path / "orgao_2026.json").read_text(encoding="utf-8"))
     assert len(env["itens"]) == len(a["contratos"]) + len(a["atas"])
-    assert ("contratos", 2) in chamadas and rn.ESPERA_429 in esperas
+    assert ("contratos", 2) in chamadas and rn.pncp.ESPERA_429 in esperas
 
     chamadas.clear()
     (tmp_path / "orgao_2023.json").write_text("{}", encoding="utf-8")
@@ -218,7 +218,7 @@ def test_orgao_do_ano_sem_registro_mantem_arquivo_anterior(tmp_path, monkeypatch
 def test_pncp_desiste_depois_de_429_repetido(monkeypatch):
     monkeypatch.setattr(rn.time, "sleep", lambda x: None)
     with pytest.raises(RuntimeError, match="429"):
-        rn.pncp_pagina(sessao_pncp_falsa([], [], [], limite_429=99), "atas", pagina=1)
+        rn.pncp.pagina(sessao_pncp_falsa([], [], [], limite_429=99), "atas", pagina=1)
 
 
 def test_pauta_liga_deputado_por_id():
@@ -503,13 +503,13 @@ def test_coletar_orgao_erro_de_um_ano_nao_para_os_outros(monkeypatch, capsys, tm
 
 
 def test_pncp_pagina_204_vazio_e_erro_http_levanta():
-    assert rn.pncp_pagina(SessaoFalsa([Resp(status=204)]), "atas", pagina=1) == {"data": [], "totalPaginas": 0}
+    assert rn.pncp.pagina(SessaoFalsa([Resp(status=204)]), "atas", pagina=1) == {"data": [], "totalPaginas": 0}
     with pytest.raises(RuntimeError, match="HTTP 400"):
-        rn.pncp_pagina(SessaoFalsa([Resp(status=400)]), "contratos", pagina=1)
+        rn.pncp.pagina(SessaoFalsa([Resp(status=400)]), "contratos", pagina=1)
 
 
 def test_sessao_pncp_nao_repete_429():
-    retry = rn.sessao_pncp().get_adapter("https://pncp.gov.br").max_retries
+    retry = rn.pncp.sessao().get_adapter("https://pncp.gov.br").max_retries
     assert 429 not in retry.status_forcelist and retry.total == 2
 
 
@@ -614,7 +614,7 @@ def test_coletar_roda_etapas_em_ordem_e_falha_de_uma_nao_para_as_outras(monkeypa
     chamadas = []
     deputados = [{"id": "8"}]
     monkeypatch.setattr(rn, "sessao", lambda: "s")
-    monkeypatch.setattr(rn, "sessao_pncp", lambda: "pncp")
+    monkeypatch.setattr(rn.pncp, "sessao", lambda: "pncp")
     monkeypatch.setattr(rn, "coletar_deputados", lambda s: deputados)
 
     def lista_reunioes(s):
@@ -622,6 +622,7 @@ def test_coletar_roda_etapas_em_ordem_e_falha_de_uma_nao_para_as_outras(monkeypa
 
     monkeypatch.setattr(rn, "sessoes_plenarias", lista_reunioes)
     monkeypatch.setattr(rn, "coletar_projetos", lambda s, d: chamadas.append(("projetos", s, d)))
+    monkeypatch.setattr(rn, "coletar_tramitacao", lambda s: chamadas.append(("tramitacao", s)))
 
     def presenca(s, d, sessoes):
         chamadas.append(("presenca", sessoes))
@@ -633,7 +634,7 @@ def test_coletar_roda_etapas_em_ordem_e_falha_de_uma_nao_para_as_outras(monkeypa
     monkeypatch.setattr(rn, "coletar_pautas_atas", lambda s, d, sessoes: chamadas.append(("pautas", sessoes)))
     monkeypatch.setattr(rn, "coletar_normas", lambda s, d: chamadas.append(("normas", d)))
     rn.coletar()
-    assert chamadas == [("projetos", "s", deputados), ("presenca", []), ("votacoes", []), ("orgao", "pncp", rn.PASTA),
+    assert chamadas == [("projetos", "s", deputados), ("tramitacao", "s"), ("presenca", []), ("votacoes", []), ("orgao", "pncp", rn.PASTA),
                         ("pautas", []), ("normas", deputados)]
     erro = capsys.readouterr().err
     assert "AVISO: RN: lista de reuniões: HTTP 500" in erro and "AVISO: RN: presença: quebrou" in erro

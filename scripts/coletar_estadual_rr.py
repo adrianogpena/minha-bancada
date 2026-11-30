@@ -8,7 +8,8 @@ Fontes abertas e lidas aqui:
   - diárias: planilha mensal (XLSX/ODS) a partir de outubro de 2025; só as linhas de cargo "DEPUTADO(A)".
   Os dois últimos ficam em listas de arquivos do plugin WP Display Files (admin-ajax `wpdf_load_folder_data`), como as três seguintes;
   - gabinete: "CONSULTA SERVIDORES.xlsx" mensal (gestão de pessoal), só o setor "GAB. DEP. <nome>"; sem remuneração;
-  - contratos do órgão: pastas por processo com os PDFs do contrato (só os links; fornecedor e valor estão só no PDF);
+  - contratos do órgão: pastas por processo com os PDFs do contrato (só os links; fornecedor e valor estão só no PDF); fornecedor,
+    CNPJ e valor vêm do PNCP (CNPJ 34.808.220/0001-68), em pncp_<ano>.json (pncp.py);
   - licitações e contratações diretas (dispensa, inexigibilidade): XLSX mensal, acumulado no ano.
 
 Os links de download dessas listas (`?wpdf_download=true&wpdf_id=<uuid>-<número>`) mudam a cada listagem e o antigo responde 500: servem
@@ -30,6 +31,7 @@ from defusedxml import ElementTree
 import estaduais_comum as comum
 import identidades
 import ids
+import pncp
 
 UF = "RR"
 SITE = "https://al.rr.leg.br"
@@ -42,6 +44,8 @@ CONTRATOS_PAGINA = f"{TRANSP}/execucao-orcamentaria-e-financeira/contratos-a-par
 LICITACOES_PAGINA = f"{TRANSP}/execucao-orcamentaria-e-financeira/licitacoes-a-partir-de-out25/"
 AJAX = f"{TRANSP}/wp-admin/admin-ajax.php"
 FONTE_ID = "alerr_rr"
+CNPJ_ORGAO = "34808220000168"
+FONTE_PNCP = "alrr_pncp"   # contratos no PNCP (pncp.py)
 PEQUENAS = {"de", "da", "do", "das", "dos", "e"}
 MESES_REVISTOS = 2
 NS_ODF = {"t": "urn:oasis:names:tc:opendocument:xmlns:table:1.0"}
@@ -620,6 +624,10 @@ def coletar_diarias(s, deputados: list[dict], pasta, hoje: date) -> None:
         print(f"RR: diárias {ano} {len(itens)} registros")
 
 
+def coletar_pncp(pasta, hoje: date) -> None:
+    pncp.coletar_contratos(UF, pncp.sessao(), pasta, CNPJ_ORGAO, FONTE_PNCP, hoje)
+
+
 def coletar() -> None:
     pasta = comum.DADOS / UF
     hoje = date.today()
@@ -634,7 +642,8 @@ def coletar() -> None:
                             ("diárias", lambda: coletar_diarias(s, deputados, pasta, hoje)),
                             ("gabinete", lambda: coletar_gabinete(s, deputados, pasta, hoje)),
                             ("contratos do órgão", lambda: coletar_contratos(s, pasta, hoje)),
-                            ("licitações e contratações diretas", lambda: coletar_licitacoes(s, pasta, hoje))])
+                            ("licitações e contratações diretas", lambda: coletar_licitacoes(s, pasta, hoje)),
+                            ("contratos no PNCP", lambda: coletar_pncp(pasta, hoje))])
 
 
 # ---------------------------------------------------------------- contratos (amostras reais das fontes)
@@ -826,6 +835,14 @@ def _conferir_licitacoes(registro):
     return falhas, []
 
 
+def _contrato_pncp(ctx):
+    return pncp.amostra(pncp.sessao(), CNPJ_ORGAO)
+
+
+def _conferir_pncp(registro):
+    return pncp.conferir_amostra(FONTE_PNCP, registro)
+
+
 CONTRATOS = [
     {"nome": "estadual_rr_deputados", "fonte": LISTA_DEPUTADOS, "buscar": _contrato_deputados, "html": _conferir_deputados},
     {"nome": "estadual_rr_listagem", "fonte": VERBAS_PAGINA, "buscar": _contrato_listagem, "html": _conferir_listagem},
@@ -834,6 +851,7 @@ CONTRATOS = [
     {"nome": "estadual_rr_gabinete", "fonte": GESTAO_PAGINA, "buscar": _contrato_gabinete, "html": _conferir_gabinete},
     {"nome": "estadual_rr_contratos", "fonte": CONTRATOS_PAGINA, "buscar": _contrato_contratos, "html": _conferir_contratos},
     {"nome": "estadual_rr_licitacoes", "fonte": LICITACOES_PAGINA, "buscar": _contrato_licitacoes, "html": _conferir_licitacoes},
+    {"nome": "estadual_rr_pncp", "fonte": f"{pncp.API}/contratos", "buscar": _contrato_pncp, "html": _conferir_pncp},
 ]
 
 

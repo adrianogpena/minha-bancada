@@ -793,7 +793,7 @@ def test_coletar_lista_de_deputados_vazia_avisa_e_nao_coleta_mais_nada(tmp_path,
     monkeypatch.setattr(comum, "DADOS", tmp_path)
     monkeypatch.setattr(comum, "sessao", lambda: object())
     monkeypatch.setattr(rr, "coletar_deputados", lambda s: [])
-    for nome in ("coletar_verbas", "coletar_diarias", "coletar_gabinete", "coletar_contratos", "coletar_licitacoes"):
+    for nome in ("coletar_verbas", "coletar_diarias", "coletar_gabinete", "coletar_contratos", "coletar_licitacoes", "coletar_pncp"):
         monkeypatch.setattr(rr, nome, lambda *a, nome=nome: chamadas.append(nome))
     rr.coletar()
     assert chamadas == [] and not (tmp_path / "RR").exists()
@@ -815,8 +815,9 @@ def test_coletar_falha_em_uma_etapa_nao_derruba_as_outras(tmp_path, monkeypatch,
     monkeypatch.setattr(rr, "coletar_gabinete", gabinete)
     monkeypatch.setattr(rr, "coletar_contratos", lambda s, pasta, hoje: chamadas.append(("contratos", pasta)))
     monkeypatch.setattr(rr, "coletar_licitacoes", lambda s, pasta, hoje: chamadas.append(("licitacoes", pasta)))
+    monkeypatch.setattr(rr, "coletar_pncp", lambda pasta, hoje: chamadas.append(("pncp", pasta)))
     rr.coletar()
-    assert [c[0] for c in chamadas] == ["verbas", "diarias", "contratos", "licitacoes"]
+    assert [c[0] for c in chamadas] == ["verbas", "diarias", "contratos", "licitacoes", "pncp"]
     assert chamadas[0][1:] == (sessao, DEPUTADOS, tmp_path / "RR")
     assert "RR: gabinete: pessoal fora do ar" in capsys.readouterr().err
     assert json.loads((tmp_path / "RR" / "deputados.json").read_text(encoding="utf-8"))["legislatura"] == "2023-2027"
@@ -887,3 +888,7 @@ def test_coletar_verbas_troca_link_de_download_de_mes_antigo_sem_baixar(tmp_path
     rr.coletar_verbas(SessaoArquivos(), DEPUTADOS, tmp_path, date(2026, 6, 15))
     (item,) = comum.ler(tmp_path / "verbas_2025.json")["itens"]
     assert item == antigo | {"fonte": rr.VERBAS_PAGINA, "arquivo": "P/Dep. Angela Aguida Portela Alves - Janeiro 2025.odt"}
+
+
+def test_amostra_pncp_rr():
+    assert rr._conferir_pncp(amostra("estadual_rr_pncp")) == ([], [])

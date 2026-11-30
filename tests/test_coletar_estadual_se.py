@@ -67,7 +67,7 @@ def test_coletar_grava_deputados(tmp_path, monkeypatch):
     monkeypatch.setattr(se, "TSE_ARQUIVO", tmp_path / "SE.json")
     monkeypatch.setattr(comum, "DADOS", tmp_path)
     monkeypatch.setattr(comum, "sessao", Sessao)
-    for etapa in ("coletar_ressarcimento", "coletar_folha", "coletar_contratos"):
+    for etapa in ("coletar_ressarcimento", "coletar_folha", "coletar_contratos", "coletar_pncp"):
         monkeypatch.setattr(se, etapa, lambda *a, **k: None)
     se.coletar()
     info = json.loads((tmp_path / "SE" / "deputados.json").read_text(encoding="utf-8"))
@@ -258,9 +258,9 @@ def test_contratos_por_ano_so_quando_a_pagina_mudou(tmp_path, monkeypatch):
 
 
 def test_contratos_do_modulo():
-    assert [c["nome"] for c in se.CONTRATOS] == [f"estadual_se_{x}" for x in ("deputados", "ressarcimento", "folha", "contratos")]
+    assert [c["nome"] for c in se.CONTRATOS] == [f"estadual_se_{x}" for x in ("deputados", "ressarcimento", "folha", "contratos", "pncp")]
     for c in se.CONTRATOS:
-        assert c["fonte"].startswith("https://al.se.leg.br") and callable(c["buscar"]) and callable(c["html"])
+        assert c["fonte"].startswith(("https://al.se.leg.br", se.pncp.API)) and callable(c["buscar"]) and callable(c["html"])
         assert (FIX / f"{c['nome']}.json").exists()
 
 
@@ -508,8 +508,9 @@ def test_coletar_avisa_etapa_que_falha_e_roda_as_outras(tmp_path, monkeypatch, c
     monkeypatch.setattr(se, "coletar_ressarcimento", ressarcimento)
     monkeypatch.setattr(se, "coletar_folha", lambda *a, **k: chamadas.append("folha"))
     monkeypatch.setattr(se, "coletar_contratos", lambda *a, **k: chamadas.append("contratos"))
+    monkeypatch.setattr(se, "coletar_pncp", lambda *a: chamadas.append("pncp"))
     se.coletar()
-    assert chamadas == ["folha", "contratos"] and (tmp_path / "SE" / "deputados.json").exists()
+    assert chamadas == ["folha", "contratos", "pncp"] and (tmp_path / "SE" / "deputados.json").exists()
     assert "SE: ressarcimento: fora do ar" in capsys.readouterr().err
 
 
@@ -522,3 +523,31 @@ def test_conferir_com_falhas():
     assert se._conferir_contratos({"html": ""}) == (["página de contratos sem item (título e link de download)"], [])
     sem_link = CABECALHO_PAGINA + '<h3 class="package-title"><a href=\'https://al.se.leg.br/download/c-1/\'>Contrato 1</a></h3>'
     assert se._conferir_contratos({"html": sem_link}) == (["item de contrato sem link wpdmdl"], [])
+
+
+def test_pncp_grava_por_ano_pula_encerrado_e_mantem_arquivo(tmp_path, monkeypatch, capsys):
+    registro = amostra("estadual_se_pncp")["contratos"][0]
+    mei = {**registro, "numeroControlePNCP": "13170840000144-2-999999/2026", "tipoPessoa": "PF", "niFornecedor": "11144477735",
+           "nomeRazaoSocialFornecedor": "FULANO DE TAL 11144477735", "objetoContrato": "[LICITANET] - [LICITANET] - Caixas"}
+    anos = []
+    assert se.pncp.numero_do_contrato({"numeroContratoEmpenho": "31/2023", "anoContrato": 2024}) == "31/2023"
+    assert se.pncp.numero_do_contrato({"numeroContratoEmpenho": "00013", "anoContrato": 2026}) == "00013/2026"
+
+    def registros(s, recurso, cnpj, ano):
+        anos.append((recurso, cnpj, ano))
+        return [registro, mei] if ano == 2026 else []
+
+    monkeypatch.setattr(se.pncp, "registros", registros)
+    monkeypatch.setattr(se.pncp.time, "sleep", lambda x: None)
+    monkeypatch.setattr(se.pncp, "sessao", lambda: "s")
+    (tmp_path / "pncp_2023.json").write_text('{"itens": {}}', encoding="utf-8")
+    (tmp_path / "pncp_2025.json").write_text('{"itens": {"ctr_x": {}}}', encoding="utf-8")
+    se.coletar_pncp(tmp_path, date(2026, 8, 1))
+    assert anos == [("contratos", se.CNPJ_ORGAO, a) for a in (2024, 2025, 2026)]
+    assert "ctr_x" in (tmp_path / "pncp_2025.json").read_text(encoding="utf-8")
+    assert "SE: contratos no PNCP 2025" in capsys.readouterr().err
+    itens = json.loads((tmp_path / "pncp_2026.json").read_text(encoding="utf-8"))["itens"].values()
+    fulano = next(i for i in itens if i["fornecedor"].startswith("FULANO"))
+    assert fulano["fornecedor"] == "FULANO DE TAL" and fulano["cnpj"] is None and fulano["objeto"] == "Caixas"
+    assert "11144477735" not in (tmp_path / "pncp_2026.json").read_text(encoding="utf-8")
+    assert se._conferir_pncp(amostra("estadual_se_pncp")) == ([], [])

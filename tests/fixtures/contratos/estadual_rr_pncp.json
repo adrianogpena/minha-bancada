@@ -1,0 +1,130 @@
+{
+ "fonte": "https://pncp.gov.br/api/consulta/v1/contratos",
+ "capturadoEm": "2026-11-30",
+ "amostra": {
+  "contratos": [
+   {
+    "anoContrato": 2025,
+    "categoriaProcesso": {
+     "id": 8,
+     "nome": "Serviços"
+    },
+    "codigoPaisFornecedor": "BRA",
+    "dataAssinatura": "2025-12-02",
+    "dataAtualizacao": "2026-01-22T16:21:45",
+    "dataAtualizacaoGlobal": "2026-01-22T16:21:45",
+    "dataPublicacaoPncp": "2026-01-22T16:18:53",
+    "dataVigenciaFim": "2026-12-02",
+    "dataVigenciaInicio": "2025-12-02",
+    "emendaParlamentar": null,
+    "frutoAdesao": null,
+    "identificadorCipi": null,
+    "informacaoComplementar": "",
+    "niFornecedor": "36731786000164",
+    "niFornecedorSubContratado": null,
+    "nomeFornecedorSubContratado": null,
+    "nomeRazaoSocialFornecedor": "MARCIO DA CONCEICAO SOUSA",
+    "numeroContratoEmpenho": "00034",
+    "numeroControlePNCP": "34808220000168-2-000056/2025",
+    "numeroControlePncpAta": null,
+    "numeroControlePncpCompra": "34808220000168-1-000033/2025",
+    "numeroParcelas": 12,
+    "numeroRetificacao": 0,
+    "objetoContrato": "CONTRATAÇÃO DE EMPRESA ESPECIALIZADA PARA PRESTAÇÃO DE SERVIÇO, SOB DEMANDA, DE CONFECÇÃO DE CHAVES, CARIMBOS E OUTROS SERVIÇOS CORRELATOS, VISANDO ATENDER ÀS NECESSIDADES DA ASSEMBLEIA LEGISLATIVA DO ESTADO DE RORAIMA – ALE/RR, NA CAPITAL E INTERIOR.",
+    "orgaoEntidade": {
+     "cnpj": "34808220000168",
+     "esferaId": "E",
+     "poderId": "L",
+     "razaoSocial": "ASSEMBLEIA LEGISLATIVA DO ESTADO DE RORAIMA"
+    },
+    "orgaoSubRogado": null,
+    "processo": "00043/2025",
+    "receita": false,
+    "sequencialContrato": 56,
+    "temRemanejamento": null,
+    "tipoContrato": {
+     "id": 1,
+     "nome": "Contrato (termo inicial)"
+    },
+    "tipoPessoa": "PJ",
+    "tipoPessoaSubContratada": null,
+    "unidadeOrgao": {
+     "codigoIbge": "1400100",
+     "codigoUnidade": "926910",
+     "municipioNome": "Boa Vista",
+     "nomeUnidade": "ASSEMBLEIA LEGISLATIVA DO ESTADO DE RORAIMA",
+     "ufNome": "Roraima",
+     "ufSigla": "RR"
+    },
+    "unidadeSubRogada": null,
+    "urlCipi": null,
+    "usuarioNome": "Contratos.gov.br",
+    "valorAcumulado": null,
+    "valorGlobal": 201232.5,
+    "valorInicial": 201232.5,
+    "valorParcela": 16769.375
+   },
+   {
+    "anoContrato": 2025,
+    "categoriaProcesso": {
+     "id": 8,
+     "nome": "Serviços"
+    },
+    "codigoPaisFornecedor": "BRA",
+    "dataAssinatura": "2025-12-02",
+    "dataAtualizacao": "2026-01-22T16:29:27",
+    "dataAtualizacaoGlobal": "2026-07-21T19:47:15",
+    "dataPublicacaoPncp": "2026-01-22T16:29:00",
+    "dataVigenciaFim": "2026-12-02",
+    "dataVigenciaInicio": "2025-12-02",
+    "emendaParlamentar": null,
+    "frutoAdesao": null,
+    "identificadorCipi": null,
+    "informacaoComplementar": "",
+    "niFornecedor": "84027176000127",
+    "niFornecedorSubContratado": null,
+    "nomeFornecedorSubContratado": null,
+    "nomeRazaoSocialFornecedor": "ABRAAO F DE SOUZA",
+    "numeroContratoEmpenho": "00035",
+    "numeroControlePNCP": "34808220000168-2-000057/2025",
+    "numeroControlePncpAta": null,
+    "numeroControlePncpCompra": "34808220000168-1-000033/2025",
+    "numeroParcelas": 12,
+    "numeroRetificacao": 0,
+    "objetoContrato": "CONTRATAÇÃO DE EMPRESA ESPECIALIZADA PARA PRESTAÇÃO DE SERVIÇO, SOB DEMANDA, DE CONFECÇÃO DE CHAVES, CARIMBOS E OUTROS SERVIÇOS CORRELATOS, VISANDO ATENDER ÀS NECESSIDADES DA ASSEMBLEIA LEGISLATIVA DO ESTADO DE RORAIMA – ALE/RR, NA CAPITAL E INTERIOR.",
+    "orgaoEntidade": {
+     "cnpj": "34808220000168",
+     "esferaId": "E",
+     "poderId": "L",
+     "razaoSocial": "ASSEMBLEIA LEGISLATIVA DO ESTADO DE RORAIMA"
+    },
+    "orgaoSubRogado": null,
+    "processo": "00043/2025",
+    "receita": false,
+    "sequencialContrato": 57,
+    "temRemanejamento": null,
+    "tipoContrato": {
+     "id": 1,
+     "nome": "Contrato (termo inicial)"
+    },
+    "tipoPessoa": "PJ",
+    "tipoPessoaSubContratada": null,
+    "unidadeOrgao": {
+     "codigoIbge": "1400100",
+     "codigoUnidade": "926910",
+     "municipioNome": "Boa Vista",
+     "nomeUnidade": "ASSEMBLEIA LEGISLATIVA DO ESTADO DE RORAIMA",
+     "ufNome": "Roraima",
+     "ufSigla": "RR"
+    },
+    "unidadeSubRogada": null,
+    "urlCipi": null,
+    "usuarioNome": "Contratos.gov.br",
+    "valorAcumulado": null,
+    "valorGlobal": 92801.0,
+    "valorInicial": 92801.0,
+    "valorParcela": 7733.4166
+   }
+  ]
+ }
+}

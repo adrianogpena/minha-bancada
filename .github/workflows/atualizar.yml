@@ -561,7 +561,9 @@ jobs:
 
       - name: Abrir o pacote do Senado
         run: |
-          [ -e "$RUNNER_TEMP/senado/senado.tgz" ] && tar xzf "$RUNNER_TEMP/senado/senado.tgz" dados/senado_autorias.json || true
+          if [ -e "$RUNNER_TEMP/senado/senado.tgz" ]; then
+            tar xzf "$RUNNER_TEMP/senado/senado.tgz" dados/senado_autorias.json || echo "Pacote do Senado sem senado_autorias.json."
+          fi
 
       - name: Marcar o início (só o que for gravado depois disso vai no pacote)
         run: touch "$RUNNER_TEMP/inicio"

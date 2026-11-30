@@ -1,5 +1,7 @@
 import json
 
+import pytest
+
 import identidades
 import mandatos as M
 
@@ -128,13 +130,14 @@ def sapl(idp, nome, urna, ingresso="2025-01-01", afastamento=None, titular=True)
             "municipio": "Abre Campo"}
 
 
-def montar_sapl(bruto, itens):
+def montar_sapl(bruto, itens, outros_eleitos=()):
     base = {"sequencial": "", "cargo": "VEREADOR", "uf": "MG", "partido": "PT", "genero": "MASCULINO", "federacao": None, "situacao": "eleito",
             "unidadeEleitoral": "30001", "municipio": "Abre Campo"}
     gravar(bruto / "tse" / "2024" / "MG.json", [
         {**base, "sequencial": "1", "nome": "Ana Lins", "urna": "Aninha", "nascimento": "1990-01-01"},
         {**base, "sequencial": "2", "nome": "Bruno Reis", "urna": "Bruno", "nascimento": "1980-01-01"},
         {**base, "sequencial": "3", "nome": "Caio Melo", "urna": "Caio", "nascimento": "1970-01-01"},
+        *({**base, **e} for e in outros_eleitos),
     ])
     gravar(bruto / "municipais" / "MG" / "vereadores_sapl.json", {"camaras": {"https://sapl.abrecampo.mg.leg.br": {"municipio": "Abre Campo", "itens": itens}}})
     nucleo = identidades.construir({}, bruto)
@@ -161,9 +164,24 @@ def test_sapl_instancia_parcial_nao_marca_ninguem_fora_de_exercicio(tmp_path):
     assert ("MG", "30001") not in {tuple(x) for x in n["vereadores"]["municipios"]}
 
 
-def test_sapl_homonimos_de_ids_diferentes_nao_ligam(tmp_path):
-    _, n = montar_sapl(tmp_path, [sapl(1, "Ana Lins", "A"), sapl(9, "Ana Lins", "B"), sapl(2, "Bruno Reis", "B"), sapl(3, "Caio Melo", "C")])
+def test_sapl_nome_de_dois_eleitos_nao_liga(tmp_path):
+    _, n = montar_sapl(tmp_path, [sapl(1, "Ana Lins", "A"), sapl(9, "Ana Lins", "B"), sapl(2, "Bruno Reis", "B"), sapl(3, "Caio Melo", "C")],
+                       outros_eleitos=[{"sequencial": "4", "nome": "Ana Lins", "urna": "Ana", "nascimento": "1991-01-01"}])
     assert n["ligacoes"]["ambiguos"] and n["ligacoes"]["ambiguos"][0]["fonte"] == "vereador_sapl"
+
+
+@pytest.mark.parametrize("saida_do_5, fonte", [(None, "|5|"), ("2025-06-30", "|13|")])
+def test_sapl_cadastro_repetido_de_um_unico_eleito_cita_o_menor_id_ativo(tmp_path, saida_do_5, fonte):
+    res, n = montar_sapl(tmp_path, [sapl(13, "Ana Lins", "A"), sapl(5, "Ana Lins", "B", afastamento=saida_do_5),
+                                    sapl(2, "Bruno Reis", "Bruno"), sapl(3, "Caio Melo", "Caio")])
+    m = mandato(res, n, "1")
+    assert m["status"] == "atual" and fonte in m["fontes"]["vereador_sapl"]
+    assert n["ligacoes"]["ambiguos"] == [] and not [x for x in res["mandatos"] if x.get("condicao") == "suplente"]
+
+
+def test_sapl_nome_repetido_sem_eleito_continua_em_pessoas_separadas(tmp_path):
+    _, n = montar_sapl(tmp_path, [sapl(7, "Duda Paz", "D"), sapl(8, "Duda Paz", "E")])
+    assert len({n["chaves"][("vereador_sapl", f"https://sapl.abrecampo.mg.leg.br|{i}|2025-01-01")] for i in (7, 8)}) == 2
 
 
 def test_sapl_grafia_parecida_liga_so_com_um_eleito_livre(tmp_path):

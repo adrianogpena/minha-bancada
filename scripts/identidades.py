@@ -954,7 +954,8 @@ def ligar_vereadores(bruto: Path, reg: "_Registro", eleitos: dict, codigos: dict
     `norm_municipio`) -> código TSE.
     O município da fonte vira código por `norm_municipio` e `GRAFIAS_MUNICIPIO`; o que não casa fica em `semCodigo` e não liga.
     Nome que casa com mais de um eleito, ou que a fonte traz com duas pessoas (dois CPFs mascarados no TCE, dois ids no SAPL: homônimos),
-    não liga e não gera mandato. O CPF (no SAPL, o id) só separa homônimos e une mandatos da mesma pessoa. Sem eleito de mesmo nome, é um
+    não liga e não gera mandato. Exceção no SAPL: ids diferentes da mesma Câmara com o nome de um único eleito são a mesma pessoa, e o
+    mandato cita o menor id entre os ativos. O CPF (no SAPL, o id) só separa homônimos e une mandatos da mesma pessoa. Sem eleito de mesmo nome, é um
     suplente que assumiu: ganha pessoa própria (`gerar_id("pes", "<fonte>", unidade|matrícula|ingresso)`). No SAPL o nome parlamentar
     também casa com o nome de urna do TSE (média). Sem par exato, liga por `similaridade` (baixa) só se um único eleito livre do município
     tem nome quase igual ou contido e nenhum outro nome do SAPL o reivindica (`_similares_vereadores`); na dúvida não liga. Devolve {itens, municipios, semCodigo}: `municipios` são os (UF, código) com lista
@@ -989,12 +990,16 @@ def ligar_vereadores(bruto: Path, reg: "_Registro", eleitos: dict, codigos: dict
                         break
                 if not cand and n in similares and len(pessoas) == 1:
                     cand, metodo, confianca = {similares[n]}, "similaridade", "baixa"
+                # No SAPL, ids diferentes da mesma Câmara com o nome de um único eleito são cadastro repetido da mesma pessoa
+                if fonte == FONTE_VEREADOR_SAPL and len(cand) == 1 and len({it["unidade"] for it in grupo}) == 1:
+                    pessoas = [grupo]
                 if cand and (len(cand) > 1 or len(pessoas) > 1):
                     ambiguos.append({"fonte": fonte, "id": f"{codigo}|{n}", "nome": grupo[0]["nome"], "uf": uf, "candidatos": sorted(cand)})
                     sem_ligacao[fonte] += 1
                     continue
                 for g in pessoas:
-                    g = sorted(g, key=chave_de)
+                    # mandatos.construir fica com o último ativo como fonte do mandato: no SAPL o menor id vai por último
+                    g = sorted(g, key=(lambda it: (-int(it["matricula"]), it["ingresso"] or "")) if fonte == FONTE_VEREADOR_SAPL else chave_de)
                     if cand:
                         p = reg.por_id[next(iter(cand))]
                         p["ligacao"][fonte] = [metodo, confianca]

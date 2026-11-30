@@ -419,3 +419,15 @@ def test_recursos_camara_real_le_beneficios_e_verba():
     assert r["beneficios"] and all(len(b) == 2 and b[1] for b in r["beneficios"])
     assert not any(b[0].lower().startswith("salário") for b in r["beneficios"])
     assert r["verba"]["gasto"] > 0 and r["verba"]["porMes"] and r["atualizadoEm"]
+
+
+def test_presenca_em_comissoes_real_soma_por_vinculo():
+    import coletar
+    pagina = fixture("camara_portal_comissoes")["amostra"]["html"]
+    r = coletar.ler_presenca_comissoes(pagina)
+    assert r["titular"] == r["presentes"] + r["justificadas"] + r["naoJustificadas"] + r["escusas"] > 0
+    assert r["titular"] + r["outras"] == pagina.count("evento-legislativo")
+    cabecalho = pagina[:pagina.index("</thead>") + 8]
+    assert coletar.ler_presenca_comissoes(cabecalho + "</table>") == {}
+    assert coletar.ler_presenca_comissoes(cabecalho + "<tr><td>01/01/2025</td></tr></table>") is None
+    assert coletar.ler_presenca_comissoes("<html></html>") is None

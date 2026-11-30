@@ -88,6 +88,31 @@ def requerimentos_do_senado(bruto: Path) -> list[dict]:
     return saida
 
 
+CAMPOS_VIAGEM = ("id", "ano", "inicio", "fim", "destinos", "motivo", "situacao", "urgente", "diarias", "passagens", "outros", "devolucao")
+VALORES_VIAGEM = ("diarias", "passagens", "outros", "devolucao")
+
+
+def viagens_coletadas(bruto: Path) -> dict[str, dict]:
+    """{id: viagem} de dados/viagens_ministros, cada uma com o `ano` do arquivo de onde saiu (é o link da fonte)."""
+    return {v["id"]: {**v, "ano": int(arq.stem)} for arq in sorted((bruto / "viagens_ministros").glob("[0-9]*.json"))
+            for v in (ler(arq, {}) or {}).get("itens", [])}
+
+
+def resumo_viagens(itens: list[dict]) -> dict:
+    """{anos: [{ano, n, diarias, passagens, outros, devolucao, total}], itens: [...]}, do mais recente para o mais antigo.
+    `total` é diárias + passagens + outros gastos - devolução."""
+    por_ano = defaultdict(list)
+    for v in itens:
+        por_ano[v["ano"]].append(v)
+    anos = []
+    for ano, lista in sorted(por_ano.items(), reverse=True):
+        somas = {k: round(sum(v.get(k) or 0 for v in lista), 2) for k in VALORES_VIAGEM}
+        anos.append({"ano": ano, "n": len(lista), **somas,
+                     "total": round(somas["diarias"] + somas["passagens"] + somas["outros"] - somas["devolucao"], 2)})
+    return {"anos": anos, "itens": [{k: v[k] for k in CAMPOS_VIAGEM if k in v}
+                                    for v in sorted(itens, key=lambda v: (v.get("inicio", ""), v["id"]), reverse=True)]}
+
+
 def construir(bruto: Path, nucleo: dict, senadores: list[dict], deputados: dict | None = None) -> dict:
     """Liga os requerimentos às pastas, aos ministros e aos senadores e grava a tabela em `nucleo["ligacoes"]["ministros"]`.
     Devolve {ministerios, ministerio: {pasta: {...}}, ministro: {pessoa: {...}}}."""
@@ -129,6 +154,14 @@ def construir(bruto: Path, nucleo: dict, senadores: list[dict], deputados: dict 
             **({"fim": m["fim"]} if m.get("fim") else {}), "atual": not m.get("fim"),
             "requerimentos": sorted(por_ministro.get((m["pessoa"], m["pasta"]), []))})
 
+    viagens = viagens_coletadas(bruto)
+    viagens_ligadas = identidades.ligar_viagens_ministros(list(viagens.values()), ministros)
+    viagens_de, nome_manual = defaultdict(list), {}
+    for vid, (pessoa, pasta, metodo, _) in viagens_ligadas.items():
+        viagens_de[(pessoa, pasta)].append(viagens[vid])
+        if metodo == "manual":
+            nome_manual[(pessoa, pasta)] = viagens[vid]["nome"]
+
     descricao = descricoes()
     orcamento = orcamento_por_pasta(bruto)
     pessoas = {p["id"]: p for p in nucleo["pessoas"]}
@@ -151,7 +184,10 @@ def construir(bruto: Path, nucleo: dict, senadores: list[dict], deputados: dict 
         for c in titulares:
             p = saida["ministro"].setdefault(c["pessoa"], {"pessoa": c["pessoa"], "nome": c["nome"], "cargos": [],
                                                            "parlamentar": None})
-            p["cargos"].append({**c, "pasta": pasta, "nomePasta": ministerios.PASTAS[pasta][0]})
+            lista = viagens_de.pop((c["pessoa"], pasta), None)   # pop: dois períodos na mesma pasta não repetem as viagens
+            p["cargos"].append({**c, "pasta": pasta, "nomePasta": ministerios.PASTAS[pasta][0],
+                                **({"viagens": {**resumo_viagens(lista), **({"nomeNaFonte": nome_manual[(c["pessoa"], pasta)]}
+                                    if (c["pessoa"], pasta) in nome_manual else {})}} if lista else {})})
     for pid, ficha in saida["ministro"].items():
         ficha["cargos"].sort(key=lambda c: c["inicio"], reverse=True)
         fontes = pessoas.get(pid, {}).get("fontes", {})
@@ -161,7 +197,12 @@ def construir(bruto: Path, nucleo: dict, senadores: list[dict], deputados: dict 
                 break
         ficha["ligacao"] = pessoas.get(pid, {}).get("ligacao", {}).get("planalto")
 
+    for pid, _, *como in viagens_ligadas.values():
+        if pid in pessoas:
+            pessoas[pid].setdefault("ligacao", {})["viagens"] = como
+
     nucleo["ligacoes"]["ministros"] = {
+        "viagens": dict(sorted(viagens_ligadas.items())),
         "requerimentos": dict(sorted(ligados.items())),
         "autoriaSenado": {t: a for t, a in autoria.items() if a},
         "resumo": {"requerimentos": len(pedidos), "comPasta": len(pedidos) - len(sem_pasta), "semPasta": len(sem_pasta),

@@ -244,7 +244,7 @@ class _IndiceTse:
 # ---------------------------------------------------------------- nome em registro -> deputado da Assembleia
 
 POSSES = {(x["pasta"], x["nome"]): x for x in ler(Path(__file__).with_name("ministros_posse.json"), []) or []}   # posse e quem nomeou (Wikipédia), por pasta e nome do Planalto
-MANUAIS = ler(Path(__file__).with_name("ligacoes_manuais.json"), {}) or {}   # {uf: {nome da fonte, como em `chave_manual`: nome do deputado}}
+MANUAIS = ler(Path(__file__).with_name("ligacoes_manuais.json"), {}) or {}   # {uf: {nome da fonte, como em `chave_manual`: nome do deputado}, "viagens": {"pasta|nome no Planalto": nome civil}}
 CAMPOS_NOME = ("nome", "nomeCivil")
 SEM_NOME = "sem-nome"   # id da pessoa "Sem Nome": quem uma fonte cita e não achamos (ou achamos ambíguo) no banco; página sem-nome.html
 SEM_NOME_PESSOA = "pes_sem_nome"
@@ -477,12 +477,14 @@ ESTRATEGIAS = {"CE": _estrategia_ce, "MS": _estrategia_ms, "MT": _estrategia_mt,
                "RJ": _estrategia_palavras, "RR": _estrategia_rr, "SC": _estrategia_sc, "SE": _estrategia_mt}
 
 
-def ligar_nomes(nomes, deputados: list[dict], uf: str | None = None, sem_nome: bool = False) -> dict:
+def ligar_nomes(nomes, deputados: list[dict], uf: str | None = None, sem_nome: bool = False, registrar: bool = True) -> dict:
     """{nome como veio da fonte: id do deputado}. Com `sem_nome=True`, nome ambíguo ou sem par vale `SEM_NOME`; sem ele fica de fora (e entra em `ambiguos` ou `semPar` do log); nome em branco fica de fora. `sem_nome=True` só onde o nome é o político da ação (autor, voto): em fonte que filtra (favorecido, servidor, diária) quem não liga não é político que faltou. Sem o parâmetro, devolve só o que ligou.
-    `uf` escolhe a regra em `ESTRATEGIAS` (padrão: nome ou nome civil igual, sem acento nem prefixo "DEP") e identifica o log."""
+    `uf` escolhe a regra em `ESTRATEGIAS` (padrão: nome ou nome civil igual, sem acento nem prefixo "DEP") e identifica o log.
+    `registrar=False`: comparação em que `deputados` não é a lista da Assembleia (ex.: eleitos do TSE, para montar essa lista); fica fora do log,
+    porque a tabela gravada só aponta para id de deputado."""
     nomes = [n for n in dict.fromkeys(nomes) if isinstance(n, str)]
     ligados, ambiguos = ESTRATEGIAS.get(uf, lambda n, d, u: _casar_exato(n, d))(nomes, deputados, uf)
-    if uf:
+    if uf and registrar:
         log = _LOG[uf]
         for n in nomes:
             if not n.strip():
@@ -657,6 +659,31 @@ def ligar_ministros(planalto: dict, reg: "_Registro", licenciados: dict, chaves:
     return saida
 
 
+ORGAO_PRESIDENCIA = "20000"   # órgão superior das pastas sem código próprio em ministerios.ORGAO_SUPERIOR
+
+
+def ligar_viagens_ministros(viagens: list[dict], ministros: list[dict]) -> dict:
+    """{id da viagem: [pessoa, pasta, método, confiança]}: "nome+cargo" (média) ou "manual" (alta). A viagem (dados/viagens_ministros, só cargo de natureza especial) é do
+    ministro com o mesmo nome completo quando o órgão superior é o da pasta (o da Presidência, nas pastas dela) e ela começa no período do
+    cargo: antes da posse a pessoa podia ser secretário-executivo, com a mesma função. Quando o início do cargo é só o dia em que a coleta
+    viu o nome, viagens anteriores ficam de fora. Mais de uma pessoa possível não liga. Quando o Planalto usa um nome diferente do nome
+    civil, o civil vem de `MANUAIS["viagens"]`, pela pasta e pelo nome do Planalto."""
+    manuais = MANUAIS.get("viagens", {})
+    por_nome = defaultdict(list)
+    for m in ministros:
+        civil = manuais.get(f"{m['pasta']}|{norm_nome(m['nome'])}")
+        m = {**m, "ligacao": ["manual", "alta"] if civil else ["nome+cargo", "média"]}
+        por_nome[(norm_nome(civil or m["nome"]), ministerios.ORGAO_SUPERIOR.get(m["pasta"], ORGAO_PRESIDENCIA))].append(m)
+    saida = {}
+    for v in viagens:
+        inicio = v.get("inicio") or ""
+        cargos = [m for m in por_nome.get((norm_nome(v["nome"]), v.get("orgao")), []) if m["inicio"] <= inicio <= (m.get("fim") or "9999")]
+        if len({m["pessoa"] for m in cargos}) == 1:
+            m = max(cargos, key=lambda m: m["inicio"])
+            saida[v["id"]] = [m["pessoa"], m["pasta"], *m["ligacao"]]
+    return saida
+
+
 def id_ministro_tribunal(sigla: str, m: dict) -> str:
     """Id do ministro de tribunal superior: página dele na Wikipédia ou, sem ela, tribunal|nome."""
     return gerar_id("mtr", "wikipedia", m.get("wiki") or f"{sigla}|{comum.sem_acento(m['nome']).lower()}")
@@ -710,11 +737,15 @@ def ligar_aposentados(aposentados: dict, reg: "_Registro", ambiguos: list, resum
     return saida
 
 
+EMENDAS_COLETIVAS = ("de bancada", "de comissao", "de relator")   # tipo da emenda no Portal da Transparência
+
+
 def ligar_emendas(emendas: list[dict], reg: "_Registro", ambiguos: list, resumo, sem_ligacao) -> list[dict]:
     """`emendas`: itens de dados/emendas/<ano>.json. O autor (nome parlamentar ou civil, como o Portal da Transparência publica) é ligado à
     pessoa do núcleo que já foi parlamentar federal (Câmara, Senado ou candidata a deputado federal ou senador) e tem esse nome; nome de mais de
-    uma pessoa não liga. Autor coletivo (bancada, comissão, relator-geral) não tem pessoa e fica de fora. Só `nome+cargo`, confiança média.
-    Devolve os itens ligados, com `pessoa`."""
+    uma pessoa não liga. Autor coletivo (emenda de bancada, de comissão ou de relator) não tem pessoa e conta à parte, em
+    `semLigacao["emendas_coletivas"]`; `semLigacao["emendas"]` fica com os autores individuais (os de nome repetido também vão para `ambiguos`).
+    Só `nome+cargo`, confiança média. Devolve os itens ligados, com `pessoa`."""
     por_nome = defaultdict(set)
     for pid, p in reg.por_id.items():
         if p["camara"] or p["senado"] or any(t[2] in FEDERAIS | SENADORES for t in p["tse"]):
@@ -722,9 +753,15 @@ def ligar_emendas(emendas: list[dict], reg: "_Registro", ambiguos: list, resumo,
                 if n:
                     por_nome[n].add(pid)
     resultado = {}   # nome do autor -> id ou None, para decidir uma vez por nome
+    coletivos = set()
     saida = []
     for x in emendas:
         chave = norm_nome(x["autor"])
+        if any(t in sem_acento(x.get("tipo")).lower() for t in EMENDAS_COLETIVAS):
+            if chave not in coletivos:
+                coletivos.add(chave)
+                sem_ligacao["emendas_coletivas"] += 1
+            continue
         if chave not in resultado:
             ids = por_nome.get(chave, set())
             resultado[chave] = next(iter(ids)) if len(ids) == 1 else None

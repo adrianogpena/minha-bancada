@@ -75,7 +75,7 @@ def deputados_do_tse() -> list[dict]:
 
 def montar_deputados(servidores: list[dict], eleitos: list[dict]) -> list[dict]:
     tse = [{"id": e["sequencial"], "nome": e.get("urna") or e["nome"], "nomeCivil": e["nome"], "e": e} for e in eleitos]
-    ligados = identidades.ligar_nomes([s["nome"] for s in servidores], tse, UF)
+    ligados = identidades.ligar_nomes([s["nome"] for s in servidores], tse, UF, registrar=False)
     por_id = {t["id"]: t["e"] for t in tse}
     lista = []
     for s in servidores:

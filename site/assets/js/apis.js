@@ -26,6 +26,12 @@ export const TIPOS_PROJETO = { PL: "Projeto de lei", PLP: "Projeto de lei comple
 /* Projeto com a situação atualizada no ano `ano`, qualquer que seja o desfecho (o que a página destaca no topo das propostas). */
 export const movimentadoNoAno = (p, ano) => String(p.dataSituacao || "").startsWith(String(ano));
 
+/* Pautas da proposição nos últimos 7 dias ou marcadas para depois (`hoje` em AAAA-MM-DD). O site é estático: o corte é feito na hora da leitura. */
+export function pautasDaSemana(p, hoje) {
+  const corte = new Date(Date.parse(`${hoje}T00:00:00Z`) - 7 * 864e5).toISOString().slice(0, 10);
+  return (p.pautas || []).filter((x) => x.data >= corte);
+}
+
 // resume a situação da Câmara em um destino compreensível
 export function desfecho(p) {
   const s = semAcento(p.situacao || "");

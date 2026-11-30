@@ -1,0 +1,130 @@
+{
+ "fonte": "https://pncp.gov.br/api/consulta/v1/contratos",
+ "capturadoEm": "2026-11-30",
+ "amostra": {
+  "contratos": [
+   {
+    "anoContrato": 2025,
+    "categoriaProcesso": {
+     "id": 2,
+     "nome": "Compras"
+    },
+    "codigoPaisFornecedor": null,
+    "dataAssinatura": "2026-02-13",
+    "dataAtualizacao": "2026-03-05T11:34:33",
+    "dataAtualizacaoGlobal": "2026-03-05T11:34:33",
+    "dataPublicacaoPncp": "2026-03-05T11:34:30",
+    "dataVigenciaFim": "2027-02-12",
+    "dataVigenciaInicio": "2026-02-13",
+    "emendaParlamentar": null,
+    "frutoAdesao": null,
+    "identificadorCipi": null,
+    "informacaoComplementar": "Segue em anexo contrato n°36/202025 e nota de empenho.",
+    "niFornecedor": "61198164000160",
+    "niFornecedorSubContratado": null,
+    "nomeFornecedorSubContratado": null,
+    "nomeRazaoSocialFornecedor": "PORTO SEGURO COMPANHIA DE SEGUROS GERAIS",
+    "numeroContratoEmpenho": "36",
+    "numeroControlePNCP": "13170840000144-2-000044/2025",
+    "numeroControlePncpAta": null,
+    "numeroControlePncpCompra": "13170840000144-1-000043/2025",
+    "numeroParcelas": 1,
+    "numeroRetificacao": 0,
+    "objetoContrato": "[LICITANET] - [LICITANET] - REPUBLICAÇÃO - Contratação de empresa especializada na prestação de serviços de seguro de frota veicular para a Assembleia Legislativa do Estado de Sergipe, conforme especificações e demais condições constantes do Termo de Referência, Anexo I deste Edital.",
+    "orgaoEntidade": {
+     "cnpj": "13170840000144",
+     "esferaId": "E",
+     "poderId": "L",
+     "razaoSocial": "SERGIPE ASSEMBLEIA LEGISLATIVA"
+    },
+    "orgaoSubRogado": null,
+    "processo": "2033-8/2025",
+    "receita": false,
+    "sequencialContrato": 44,
+    "temRemanejamento": null,
+    "tipoContrato": {
+     "id": 1,
+     "nome": "Contrato (termo inicial)"
+    },
+    "tipoPessoa": "PJ",
+    "tipoPessoaSubContratada": null,
+    "unidadeOrgao": {
+     "codigoIbge": "2800308",
+     "codigoUnidade": "2016",
+     "municipioNome": "Aracaju",
+     "nomeUnidade": "ASSEMBLEIA LEGISLATIVA DE SERGIPE/SE ",
+     "ufNome": "Sergipe",
+     "ufSigla": "SE"
+    },
+    "unidadeSubRogada": null,
+    "urlCipi": null,
+    "usuarioNome": "Licitanet Licitações Eletrônicas LTDA",
+    "valorAcumulado": 0.0,
+    "valorGlobal": 7192.0,
+    "valorInicial": 7192.0,
+    "valorParcela": 7192.0
+   },
+   {
+    "anoContrato": 2026,
+    "categoriaProcesso": {
+     "id": 2,
+     "nome": "Compras"
+    },
+    "codigoPaisFornecedor": null,
+    "dataAssinatura": "2026-03-03",
+    "dataAtualizacao": "2026-03-05T11:53:54",
+    "dataAtualizacaoGlobal": "2026-03-05T11:53:54",
+    "dataPublicacaoPncp": "2026-03-05T11:53:51",
+    "dataVigenciaFim": "2027-03-02",
+    "dataVigenciaInicio": "2026-03-03",
+    "emendaParlamentar": null,
+    "frutoAdesao": null,
+    "identificadorCipi": null,
+    "informacaoComplementar": "SEGUE EM NAEXO NOTA DE EMPENHO",
+    "niFornecedor": "10821336000179",
+    "niFornecedorSubContratado": null,
+    "nomeFornecedorSubContratado": null,
+    "nomeRazaoSocialFornecedor": "PONTO CERTO MATERIAIS ELETRICOS E HIDRAULICOS LTDA",
+    "numeroContratoEmpenho": "231",
+    "numeroControlePNCP": "13170840000144-2-000001/2026",
+    "numeroControlePncpAta": null,
+    "numeroControlePncpCompra": "13170840000144-1-000048/2025",
+    "numeroParcelas": 1,
+    "numeroRetificacao": 0,
+    "objetoContrato": "[LICITANET] - [LICITANET] - Contratação de empresa(s) especializada(s) no fornecimento integral de MATERIAL ELÉTRICO E HIDRÁULICO para atender às necessidades da Assembleia Legislativa do Estado de Sergipe, conforme as especificações, quantidades e condições estabelecidas neste Termo de Referência - Anexo I deste Edital.",
+    "orgaoEntidade": {
+     "cnpj": "13170840000144",
+     "esferaId": "E",
+     "poderId": "L",
+     "razaoSocial": "SERGIPE ASSEMBLEIA LEGISLATIVA"
+    },
+    "orgaoSubRogado": null,
+    "processo": "015574-8/2025",
+    "receita": false,
+    "sequencialContrato": 1,
+    "temRemanejamento": null,
+    "tipoContrato": {
+     "id": 1,
+     "nome": "Contrato (termo inicial)"
+    },
+    "tipoPessoa": "PJ",
+    "tipoPessoaSubContratada": null,
+    "unidadeOrgao": {
+     "codigoIbge": "2800308",
+     "codigoUnidade": "2016",
+     "municipioNome": "Aracaju",
+     "nomeUnidade": "ASSEMBLEIA LEGISLATIVA DE SERGIPE/SE ",
+     "ufNome": "Sergipe",
+     "ufSigla": "SE"
+    },
+    "unidadeSubRogada": null,
+    "urlCipi": null,
+    "usuarioNome": "Licitanet Licitações Eletrônicas LTDA",
+    "valorAcumulado": 0.0,
+    "valorGlobal": 17166.55,
+    "valorInicial": 17166.55,
+    "valorParcela": 17166.55
+   }
+  ]
+ }
+}

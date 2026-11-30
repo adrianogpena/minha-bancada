@@ -694,3 +694,32 @@ def test_coletar_sem_fotos_continua_e_etapa_com_erro_nao_para_a_presenca(tmp_pat
     assert etapas == ["normas", "contratos", "regras"]
     deputados = json.loads((tmp_path / "SP" / "deputados.json").read_text(encoding="utf-8"))["deputados"]
     assert all(d["foto"] is None for d in deputados) and not (tmp_path / "SP" / "presenca.json").exists()
+
+
+def test_projetos_do_documento_le_so_os_itens_da_pauta():
+    registro = json.loads((RAIZ / "tests" / "fixtures" / "contratos" / "estadual_sp_pauta_doc.json").read_text(encoding="utf-8"))["amostra"]
+    assert len(sp.projetos_do_documento(registro["html"])) == 3 and sp._conferir_pauta_doc(registro) == ([], [])
+    pagina = "<p>1 - Votação adiada - PLC 31/2017 <b>Autoria:</b> Governador Ementa: Altera o PL 5/2020. 2 - Moção 9/2026 Autoria: X</p>"
+    assert sp.projetos_do_documento(pagina) == [{"tipo": "PLC", "numero": 31, "ano": 2017}]
+
+
+def test_ler_processos_baixa_so_documento_novo_de_pauta_recente(monkeypatch):
+    baixados = []
+
+    def baixar(s, url, **kw):
+        baixados.append(url)
+        return "<p>1 - PL 5/2026 Autoria: X</p>".encode("utf-8")
+
+    monkeypatch.setattr(sp.comum, "baixar", baixar)
+    monkeypatch.setattr(sp, "PAUSA", 0)
+
+    def item(data, url, nome="Ordem do Dia", **extra):
+        return {"tipo": "ordem-do-dia", "data": data, "arquivos": [{"nome": nome, "url": url}], **extra}
+
+    itens = {"nova": item("2026-11-03", "https://x/n.html", "PAUTA PARA EMENDAS E RECURSOS"), "lida": item("2026-11-04", "https://x/l.html"),
+             "velha": item("2026-02-03", "https://x/v.html"), "cancelada": item("2026-11-04", "https://x/c.html", situacao="Cancelada")}
+    lido = {"tipo": "PL", "numero": 9, "ano": 2025, "url": "https://x/l.html"}
+    assert sp.ler_processos(None, itens, {"lida": {"lidos": ["https://x/l.html"], "processos": [lido]}}, date(2026, 11, 9)) == 0
+    assert baixados == ["https://x/n.html"]
+    assert itens["nova"]["processos"] == [{"tipo": "PL", "numero": 5, "ano": 2026, "fase": "pauta para emendas e recursos", "url": "https://x/n.html"}]
+    assert itens["lida"]["processos"] == [lido] and "lidos" not in itens["velha"] and "lidos" not in itens["cancelada"]

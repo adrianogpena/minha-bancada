@@ -1,41 +1,41 @@
 {
  "fonte": "https://alepa.pa.gov.br/Transparencia/Page/Contratos",
- "capturadoEm": "2026-11-01",
+ "capturadoEm": "2026-11-30",
  "amostra": {
   "contratos": {
    "EncodeMaps": {
     "DataItem1": [
+     "2026-10-27T00:00:00.0000000",
      "2026-07-30T00:00:00.0000000",
-     "2026-07-13T00:00:00.0000000",
-     "2026-06-30T00:00:00.0000000"
+     "2026-07-13T00:00:00.0000000"
     ],
     "DataItem2": [
      "Em andamento"
     ],
     "DataItem8": [
+     "012/2026",
      "011/2026",
-     "010/2026",
-     "009/2026"
+     "010/2026"
     ],
     "DataItem4": [
+     "J S SERVICO DE CONSTRUCAO LTDA",
      "QUARTER SERVICOS DE TECNOLOGIA S/S LTDA",
-     "TRANSCIDADE SERVIÇOS AMBIENTAIS EIRELI",
-     "FUNDACAO CETAP"
+     "TRANSCIDADE SERVIÇOS AMBIENTAIS EIRELI"
     ],
     "DataItem3": [
+     "004/2026 Dispensa",
      "008/2026 Pregão",
-     "001/2026 Dispensa",
-     "002/2026 Dispensa"
+     "001/2026 Dispensa"
     ],
     "DataItem7": [
+     "Diogo Henrique",
      "Alessandra Suellen Santos de Almeida",
-     "Ruth Leia da Silva Bezerra",
-     "Mauro Santos"
+     "Ruth Leia da Silva Bezerra"
     ],
     "DataItem0": [
+     "Anexo Presidência e restauração do Instituto Histórico e Geográfico do Estado do Pará",
      " FORNECIMENTO DE LICENÇA DE SOFTWARE NO FORMATO SaaS",
-     "Resíduos Patológicos - DBES",
-     "Concurso Alepa"
+     "Resíduos Patológicos - DBES"
     ]
    },
    "Slices": [
@@ -58,25 +58,25 @@
      },
      "Data": {
       "[0,0,0,0,0,0,0]": {
+       "0": 245,
+       "1": 245,
+       "2": 245,
+       "3": 245,
+       "4": "2026-10-27T00:00:00.0000000"
+      },
+      "[1,0,1,1,1,1,1]": {
        "0": 237,
        "1": 237,
        "2": 237,
        "3": 237,
        "4": "2026-07-30T00:00:00.0000000"
       },
-      "[1,0,1,1,1,1,1]": {
+      "[2,0,2,2,2,2,2]": {
        "0": 236,
        "1": 236,
        "2": 236,
        "3": 236,
        "4": "2026-07-13T00:00:00.0000000"
-      },
-      "[2,0,2,2,2,2,2]": {
-       "0": 240,
-       "1": 240,
-       "2": 240,
-       "3": 240,
-       "4": "2026-06-30T00:00:00.0000000"
       }
      }
     }
@@ -138,6 +138,75 @@
      "Data": {
       "[0,0,0,0,0,0,0,0,0,0]": {},
       "[0,0,1,0,0,1,1,1,1,0]": {}
+     }
+    }
+   ]
+  },
+  "outras": {
+   "EncodeMaps": {
+    "DataItem6": [
+     "2026"
+    ],
+    "DataItem13": [
+     2,
+     3
+    ],
+    "DataItem2": [
+     "002",
+     "001"
+    ],
+    "DataItem0": [
+     "Pregão",
+     "Permissão Onerosa",
+     "Inexigibilidade"
+    ],
+    "DataItem12": [
+     " "
+    ],
+    "DataItem1": [
+     "CONTRATAÇÃO DE EMPRESA PARA PRESTAÇÃO DE SERVIÇOS ESPECIALIZADOS DE CONSULTORIA EM MEIO AMBIENTE E DESENVOLVIMENTO SUSTENTÁVEL, ABRANGENDO O PLANEJAMENTO ESTRATÉGICO, IMPLEMENTAÇÃO PRÁTICA, ACOMPANHAMENTO SISTEMÁTICO E AVALIAÇÃO CONTÍNUA DE AÇÕES VOLTADAS À SUSTENTABILIDADE INSTITUCIONAL NA ASSEMBLEIA LEGISLATIVA DO ESTADO DO PARÁ",
+     "PERMISSÃO ONEROSA DE USO DE ESPAÇO PÚBLICO PARA EXPLORAÇÃO COMERCIAL, DESTINADO À INSTALAÇÃO DE RESTAURANTE, ABERTO AO PÚBLICO EM GERAL",
+     "Fornecimento de água tratada e/ou de coleta e tratamento de esgotamento sanitário, destinado a atender aos prédios da ALEPA, com observância das normas legais e regulamentares aplicáveis, em conformidade com as normas da Agência de Regulação e Controle de Serviços Públicos do Estado do Pará (“ARCON - PA”)."
+    ],
+    "DataItem9": [
+     "2026-02-20T00:00:00.0000000",
+     "2024-02-01T00:00:00.0000000",
+     "2026-03-11T00:00:00.0000000"
+    ],
+    "DataItem10": [
+     "Contrato Assinado",
+     "Homologado"
+    ],
+    "DataItem11": [
+     1305720.0,
+     0.0,
+     178292.93
+    ],
+    "DataItem7": [
+     "CAMILLE MACEDO PAIVA CONSULTORIA E CAPACITACAO LTDA",
+     "J M DE SOUZA LTDA",
+     "AGUAS DO PARA A SPE S.A."
+    ]
+   },
+   "Slices": [
+    {
+     "KeyIds": [
+      "DataItem6",
+      "DataItem13",
+      "DataItem2",
+      "DataItem0",
+      "DataItem12",
+      "DataItem1",
+      "DataItem9",
+      "DataItem10",
+      "DataItem11",
+      "DataItem7"
+     ],
+     "ValueIds": {},
+     "Data": {
+      "[0,0,0,0,0,0,0,0,0,0]": {},
+      "[0,0,1,1,0,1,1,1,1,1]": {},
+      "[0,1,1,2,0,2,2,0,2,2]": {}
      }
     }
    ]

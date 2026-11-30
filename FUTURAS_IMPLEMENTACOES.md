@@ -4,6 +4,7 @@ Ideias levantadas e ainda não feitas, em ordem de complexidade. O que já foi i
 
 Ao implementar um endpoint novo, registre-o no `ENDPOINTS.md` e o conjunto no `CHANGELOG.md`.
 Revisado em 2026-11-28 contra o `CHANGELOG.md`: o que já estava feito saiu e os números foram refeitos.
+Bloqueios reavaliados em 2026-11-30, com um teste de cada fonte, de uma só rede (não repetido no Actions).
 
 Fora do escopo por ser sensível: cruzar sócio de fornecedor com político ou parente.
 
@@ -14,32 +15,25 @@ Status de cada pacote (também repetido sob cada título; ao concluir um pacote,
 - **Parcial:** parte disponível e parte bloqueada ou dependente; a linha de status diz qual é qual.
 - **Bloqueado:** depende de acesso, fonte ou decisão que ainda não existe (WAF, rede, fonte não levantada).
 
+"Depende do usuário" (cadastro ou token) conta como bloqueado até o acesso existir; hoje: INLABS (DOU) e token do e-Agendas.
+
 | Nº | Pacote | Status |
 |---|---|---|
-| 1.1 | Restos de pacotes feitos | Disponível |
-| 1.2 | Glossário e "O que isso significou" nas demais páginas | Disponível |
-| 2.1 | Emendas e Portal da Transparência | Bloqueado |
+| 1.1 | Glossário e "O que isso significou" nas demais páginas | Parcial |
+| 2.1 | Emendas e Portal da Transparência | Disponível |
 | 2.2 | Ministros de Estado: o que fica para depois | Parcial |
 | 2.3 | Ministérios em números | Parcial |
 | 2.4 | Atuação de cada ministro | Parcial |
 | 3.1 | Assembleias e Câmaras Municipais | Parcial |
-| 3.2 | Ministros dos tribunais superiores | Bloqueado |
+| 3.2 | Ministros dos tribunais superiores | Parcial |
 | 3.3 | Assembleia do Paraná: o que falta | Parcial |
 | 3.4 | Levar às outras Assembleias o que o PR coleta | Parcial |
-| 3.5 | Dados coletados que o site ainda não mostra | Disponível |
 
 ## Nível 1: acabamentos
 
-### 1.1 Restos de pacotes feitos
+### 1.1 Glossário e "O que isso significou" nas demais páginas
 
-**Status: Disponível.**
-
-- **Presença em comissão:** continua sem total para comparar (a frequência de comissão só sai em PDF no portal da Câmara).
-- **Perfil dos eleitos:** feito em PE e PB (`perfil_casas`, `municipal`, parte dos mandatos em exercício; suplentes contam em `emExercicio` e ficam fora do perfil). As demais UFs seguem com os vereadores eleitos de 2024: não há lista de quem está em exercício fora do TCE-PE, TCE-PB e do SAPL (~1.145 Câmaras; levantamento em `docs/levantamento_vereadores_tce.md`). Estender ao SAPL é possível, mas o perfil perderia mais registros (sem partido, idade e instrução).
-
-### 1.2 Glossário e "O que isso significou" nas demais páginas
-
-**Status: Disponível** (o item da fonte do CEAPS espera uma página oficial; os termos novos precisam da aprovação do usuário).
+**Status: Parcial.** Disponível: termos novos do glossário, com a aprovação do usuário. Bloqueado: fonte do CEAPS (sem página oficial) e etapas de PR, RS e GO (sem dados). Os demais "?" ficaram de fora para não repetir o botão em listas.
 
 Falta:
 - Fonte do CEAPS: o link aponta a raiz do Portal da Transparência do Senado, sem página oficial que defina a cota; trocar quando achar.
@@ -52,33 +46,35 @@ Falta:
 
 ### 2.1 Emendas e Portal da Transparência
 
-**Status: Bloqueado** (os itens pedem o `dados/` completo do Actions, que não existe neste checkout, ou a chave `PORTAL_TRANSPARENCIA_CHAVE` localmente; a API do Transferegov não pede chave). Medido em 2026-11-28: dos autores sem ligação, 71 são coletivos e 7 ambíguos; a contagem dos demais só vale com os deputados federais coletados.
+**Status: Disponível.** A chave `PORTAL_TRANSPARENCIA_CHAVE` está no `.env` local e no Actions e respondeu em 2026-11-30; `dados/emendas/` e `dados/transferegov/` estão no checkout. A API do Transferegov não pede chave.
 
-Falta, com a chave `PORTAL_TRANSPARENCIA_CHAVE` já no Actions:
-- 747 autores de emenda ficaram sem ligação (`semLigacao.emendas`; vale ver quantos são bancada, comissão ou nome repetido).
-- Emendas Pix: o plano de ação (executor, objeto e situação) já aparece na ficha (ligação pelo código da emenda). Falta conferir, depois da
-  primeira coleta no Actions, quantos planos não casam com emenda do Portal, e pagamentos e favorecidos finais
+Falta:
+- Autores de emenda sem ligação: 702 em `semLigacao.emendas` no `nucleo/ligacoes.json` publicado (a geração local dá 766, provavelmente
+  porque `dados/deputados/`, fora do git, está incompleto aqui; usar o publicado ou coletar os deputados). Falta separar bancada,
+  comissão e nome repetido (em 2026-11-28 eram 71 coletivos e 7 ambíguos).
+- Emendas Pix: o plano de ação (executor, objeto e situação) já aparece na ficha. Conferido em 2026-11-30: 159 de 58.990 planos não casam
+  com emenda do Portal (57 códigos; 112 planos de 2026). Faltam pagamentos e favorecidos finais, com endpoints ainda não testados
   (`/gestao-financeira-subtransacoes-especiais`, `/relatorios-gestao-documento-liquidacao-especiais`,
   `/ordens-pagamentos-ordens-bancarias-especiais`, `/empenhos-especiais`).
 - Viagens a serviço e cargos do Executivo federal (ver 2.2).
 
 ### 2.2 Ministros de Estado: o que fica para depois
 
-**Status: Parcial.** Disponível: salário, viagens e cartão (API do Portal da Transparência), resposta a requerimento do Senado, posse do ministro do Empreendedorismo, exposições de motivos. Bloqueado: tudo que depende do DOU (nomeação, atos, decretos, ministros anteriores; busca com HTTP 502 e INLABS em manutenção).
+**Status: Parcial.** Disponível: viagens e cartão (a API do Portal respondeu por órgão em 2026-11-30; falta testar a ligação com cada ministro). A testar: salário, resposta a requerimento do Senado, posse do ministro do Empreendedorismo, exposições de motivos. Depende do usuário: tudo que vem do DOU (a busca e o `leiturajornal` recusam com WAF, "Request Rejected"; o INLABS voltou e pede cadastro) e a agenda (token do e-Agendas).
 
 Já existem o coletor da lista do Planalto, requerimentos de informação, convocações e licenças, a ligação às
 pessoas, as páginas `ministerios.html` e `ministro.html` e os eventos no histórico. Limites atuais: o Planalto não
 publica a data da posse (o início vem da Wikipédia, anotada à mão em `scripts/ministros_posse.json` com o presidente que nomeou; sem ela, da licença do parlamentar ou do dia em que a coleta viu o nome) e a
-resposta a requerimento do Senado não é coletada. Levantado em 2026-10-29 e ainda não refeito:
+resposta a requerimento do Senado não é coletada. Levantado em 2026-10-29; DOU, Portal e e-Agendas retestados em 2026-11-30:
 
-| Ideia | Fonte | Situação em 2026-10-29 | O que daria no site |
+| Ideia | Fonte | Situação | O que daria no site |
 |---|---|---|---|
-| Data de nomeação e exoneração, interinos | DOU: busca `www.in.gov.br/consulta/-/buscar/dou` (HTML com JSON embutido) ou INLABS (`inlabs.in.gov.br`, exige cadastro) | busca devolveu HTTP 502 duas vezes; INLABS em "Manutenção Programada" | "No cargo desde/até" exatos e link para o decreto |
+| Data de nomeação e exoneração, interinos | DOU: busca `www.in.gov.br/consulta/-/buscar/dou` (HTML com JSON embutido) ou INLABS (`inlabs.in.gov.br`, exige cadastro) | 2026-11-30: busca e `leiturajornal` com "Request Rejected" (WAF); INLABS no ar, com tela de cadastro (alcance do histórico não conferido) | "No cargo desde/até" exatos e link para o decreto |
 | Portarias, instruções normativas e resoluções assinadas | DOU (mesmas fontes) | não medido | aba "Atos" e eventos no histórico diário; filtrar só atos normativos, o volume é grande |
 | Exposições de motivos de MPs e PLs do Executivo | texto do documento (Câmara `inteiroTeor`, Planalto) | a assinatura não vem em campo da API, só no texto | ligar as propostas de `dados/executivo.json` ao ministro que assinou, não só à Presidência |
 | Decretos presidenciais referendados | DOU / Planalto (legislação) | não medido | lista de decretos com a assinatura do ministro |
-| Salário, viagens a serviço, cartão corporativo, jetons de conselhos de estatais | API do Portal da Transparência (chave do 2.1) | não medido | abas de gastos e histórico de viagens; os dados chegam com semanas de atraso |
-| Agenda de compromissos | e-Agendas (CGU) | não medido | só reuniões com empresas e entidades privadas; a agenda inteira vira ruído |
+| Salário, viagens a serviço, cartão corporativo, jetons de conselhos de estatais | API do Portal da Transparência (chave do 2.1) | 2026-11-30: `viagens` e `cartoes` por órgão respondem; salário e jetons não testados | abas de gastos e histórico de viagens; os dados chegam com semanas de atraso |
+| Agenda de compromissos | e-Agendas (CGU), API `https://eagendas.cgu.gov.br/api/v2` (README em `github.com/cgugovbr/eagendas-publico`, pasta `api-consulta`) | 2026-11-30: API pública, exige token gerado no perfil após login; não testada | só reuniões com empresas e entidades privadas; a agenda inteira vira ruído |
 | Votos em conselhos (CMN, CNPE, Conama) | atas de cada conselho | não medido | costuma sair só a decisão, sem o voto de cada membro |
 | Posse do ministro do Empreendedorismo (Paulo Henrique Rodrigues Pereira) | a definir (Wikipédia desatualizada: ainda mostra Tadeu Alencar) | sem data de posse; hoje vale o dia em que o Planalto passou a listá-lo | completar `scripts/ministros_posse.json` com data e `fonte` |
 | Ministros anteriores (antes da primeira coleta) | DOU | depende da busca do DOU | histórico de cada pasta em `ministerios.html` |
@@ -88,7 +84,7 @@ Descartado: Wikidata (consulta SPARQL de 2026-10-29 trouxe 6 ministros sem data 
 
 ### 2.3 Ministérios em números
 
-**Status: Parcial.** Feitos em 2026-11-28: pedidos por assunto (só RIC da Câmara) e orçamento (empenhado, liquidado e pago por órgão, sem a dotação autorizada; 33 pastas, sem as 5 da Presidência). Disponível: contratos e convênios (Portal, com chave) e servidores (Painel Estatístico de Pessoal, fonte não medida). Os `vinculados` das 28 pastas ficam bloqueados: o Planalto bloqueia a coleta do decreto de estrutura.
+**Status: Parcial.** Feitos em 2026-11-28: pedidos por assunto (só RIC da Câmara) e orçamento (empenhado, liquidado e pago por órgão, sem a dotação autorizada; 33 pastas, sem as 5 da Presidência). Disponível: contratos (Portal, com chave; respondeu em 2026-11-30). A testar: convênios, servidores e dotação autorizada. Bloqueado: os `vinculados` das 28 pastas (o Planalto derruba a conexão, retestado em 2026-11-30; a API de legislação do Senado acha o decreto pelo número, mas o texto não foi conferido).
 
 **Restos da descrição de cada pasta:**
 - `vinculados` só existe em 10 pastas, copiados da página de vinculadas do ministério em gov.br. As outras 28 não têm página
@@ -99,18 +95,18 @@ Descartado: Wikidata (consulta SPARQL de 2026-10-29 trouxe 6 ministros sem data 
 
 Números de cada ministério em `ministerios.html?pasta=...`:
 
-| Ideia | Fonte | Situação em 2026-10-30 | O que daria no site |
+| Ideia | Fonte | Situação | O que daria no site |
 |---|---|---|---|
-| Dotação autorizada por ministério (falta; o Portal só traz empenhado, liquidado e pago) | SIOP ou Portal (`/despesas/por-funcional-programatica`, não testado) | não medido | "A pasta tinha R$ X bi autorizados e pagou Y%" |
-| Servidores da pasta | Painel Estatístico de Pessoal | não medido | quantos servidores e quanto custam |
-| Contratos e convênios | Portal da Transparência | não medido | maiores fornecedores da pasta, ligados a `nucleo/fornecedores` |
+| Dotação autorizada por ministério (falta; o Portal só traz empenhado, liquidado e pago) | SIOP ou Portal (`/despesas/por-funcional-programatica`) | 2026-11-30: a rota pede ao menos um filtro além de ano e página; não conferido se traz a dotação | "A pasta tinha R$ X bi autorizados e pagou Y%" |
+| Servidores da pasta | Painel Estatístico de Pessoal; Portal (`/servidores` ou download de dados) | 2026-11-30: `/servidores?orgaoServidorExercicio=36000` veio vazio (filtro a conferir); página de download responde, arquivo não baixado; Painel não medido | quantos servidores e quanto custam |
+| Contratos e convênios | Portal da Transparência | 2026-11-30: `/contratos?codigoOrgao=36000` traz dados; `/convenios` (out/2026) veio vazio (filtro a conferir) | maiores fornecedores da pasta, ligados a `nucleo/fornecedores` |
 
 O código de órgão do orçamento já está ligado à chave de `PASTAS` (`ministerios.ORGAO_SUPERIOR`, não por nome); novos números seguem as
 regras do projeto (`valor_br`, ids por `ids.gerar_id`).
 
 ### 2.4 Atuação de cada ministro
 
-**Status: Parcial.** Disponível: resumo do mandato de quem veio do Legislativo (dados já coletados). Dependem do 2.2 (DOU bloqueado): atos assinados; agenda e votos em conselhos têm fonte não medida.
+**Status: Parcial.** Disponível: resumo do mandato de quem veio do Legislativo (dados já coletados). Dependem do usuário (ver 2.2): atos assinados (cadastro no INLABS) e agenda (token do e-Agendas). Votos em conselhos têm fonte não medida.
 
 O que o cargo comporta vem da descrição da pasta. A atuação da pessoa, além do que já existe (pedidos durante o mandato, tempo no
 cargo, licença do parlamentar):
@@ -144,7 +140,7 @@ Sem padrão nacional; cada Casa publica do seu jeito.
 
 ### 3.2 Ministros dos tribunais superiores
 
-**Status: Bloqueado** (sites oficiais com WAF; fontes de votos e decisões ainda não levantadas).
+**Status: Parcial.** A levantar: dados abertos do STJ, acessíveis em 2026-11-30 (`https://dadosabertos.web.stj.jus.br/api/3/action/package_list`: `atas-de-distribuicao` e `pautas-futuras` atualizados em 2026-11-29, `espelhos-de-acordaos-*` em 2026-11-13; não conferido se trazem o voto de cada ministro). Bloqueado: lista oficial de ministros (TSE e `transparencia.stf.jus.br` 403, STM "Request Rejected", TST resposta vazia, `portal.tcu.gov.br` falha de TLS, `portal.stf.jus.br` responde sem os nomes no HTML). Votos dos outros tribunais: fontes não levantadas.
 
 A composição atual dos seis tribunais vem da Wikipédia, porque os sites oficiais bloqueiam coleta automática. Falta:
 - Fonte oficial da lista, se algum tribunal liberar: o bloqueio é por WAF e pode passar de outra rede ou do Actions.
@@ -153,7 +149,7 @@ A composição atual dos seis tribunais vem da Wikipédia, porque os sites ofici
 
 ### 3.3 Assembleia do Paraná: o que falta
 
-**Status: Parcial.** Disponível: leitura incremental das proposições, ligar pauta à proposição, valores do gabinete, contrato ao fornecedor, ato de ressarcimento. Bloqueado: monitor de ressarcimento, passagens, cartões e estoque (a Assembleia não publica por deputado), dispensas (403), RREO e gestão fiscal (reCAPTCHA).
+**Status: Parcial.** Disponível: leitura incremental das proposições, valores do gabinete, contrato ao fornecedor, ato de ressarcimento. Bloqueado: monitor de ressarcimento, passagens, cartões e estoque (a Assembleia não publica por deputado), dispensas (403), RREO e gestão fiscal (reCAPTCHA).
 
 Os coletores do PR cobrem só 2026 (o `PRIMEIRO_ANO` de 2023 do coletor continua para o que já existe); 2023 a 2025 ficam como carga futura,
 com a cobertura dos ZIPs de voto nominal medida em 2026-10-31 (2023: 90% das sessões, 2024: 86%, 2025: 89%, 2026: 83%).
@@ -164,7 +160,7 @@ Restos dos pacotes já feitos:
 - **Proposições pelo webservice:** só a proteção contra lista vazia; sem leitura incremental (`POST /proposicao/filtrar` com `dataInicial`).
   `GET /proposicao/{código}` está quebrado no servidor (erro Oracle `ORA-00942`, com HTTP 200 e `sucesso:false`), então os trâmites não vêm;
   o testador acusa "OK" por isso. Revisar a cada trimestre.
-- **Pautas e atas:** só links na votação; falta ligar o item da pauta à proposição pelo número e ano ("na pauta desta semana"). Arquivos em PDF, sem partes estruturadas.
+- **Pautas:** a proposição mostra "na pauta desta semana"; projeto citado só como "PL" (apensado) e arquivos DOCX das comissões ficam de fora. Em 2026-11-30 o portal respondia 403 à listagem, também no Actions: dados parados em 2026-11-09.
 - **Gabinete:** servidores por símbolo e nome, sem valores (o salário vem de `/api/remuneracao/{matrícula}`). Decisão: mostrar o nome só se
   a lotação ligar ao deputado de forma única por `ligar_nomes`; o "Mapa dos dados" segue sem nomes de pessoas.
 - **Monitorar o que vem vazio:** `/api/ressarcimento`, `/api/passagens`, `/api/cartoes`, `/api/estoque` seguem sem dados por deputado
@@ -181,7 +177,7 @@ anotar no `CHANGELOG.md`; o job do PR já tem prazo próprio.
 
 ### 3.4 Levar às outras Assembleias o que o coletor do PR coleta
 
-**Status: Parcial.** Disponível: as pendências dos estados já feitos (PA, RN, SP, RJ, SE, MS, BA); MT só de uma rede que responda. Bloqueado: ES, MG e RS (sem acesso); MG, MT e RJ respondem do Actions e podem ser testados por lá.
+**Status: Parcial.** Disponível: as pendências dos estados já feitos (PA, RN, SP, RJ, SE, MS, BA); MG (API de dados abertos e site responderam desta rede em 2026-11-30; rotas de pautas, contratos e normas não testadas); MT em parte (a API `almt.eloweb.net` respondeu com os cabeçalhos `entidade` e `exercicio`; `www.al.mt.gov.br` segue em timeout aqui, mas responde do Actions). Bloqueado: ES e RS (timeout).
 
 Objetivo: deixar os coletores próprios parecidos com o do PR (proposições, normas com autoria, voto nominal, presença, diárias,
 remuneração, gabinete, pautas e atas, contratos e atas de registro de preço do órgão, regras da verba). **Fora do escopo: os 7 estados
@@ -196,16 +192,16 @@ esforço, risco) em `docs/levantamento_estaduais/<UF>.md`. BA CE GO MS MT PA PE 
 
 **Pendências dos estados já feitos:**
 - PA: **proposições** (paginação do pager DevExpress não resolvida; usar janela de datas ou inspecionar no DevTools); remuneração 2026 só de janeiro a maio
-  (conferir se o Actions completou) e tempo do zero não medido; anexos de contratos (URL não achada). `dados/estaduais/PA/` não tem `materias_<ano>.json`.
+  (conferir se o Actions completou) e tempo do zero não medido; anexos de contratos (URL não achada). `dados/estaduais/PA/` não tem `materias_<ano>.json`; sem isso, o PA também não tem "na pauta desta semana".
 - RN: coleta do zero 18 min; gabinete, remuneração, verba e regras exigem token do site (não usado).
 - SP: coleta do zero ~30 min, acima dos 25 min do job `sp` (a primeira no Actions fecha na segunda execução); gabinete parado em 2023.
 - RJ: só as normas de 2023 e 2024 foram coletadas ao vivo (parciais); proposições, pautas, atas e órgão só testados em amostra; resoluções de 2025 e 2026 batem o teto de 1000 linhas (divisão por deputado não exercitada ao vivo).
 - SE: diárias e folha de 2023-2024 fora; Alese Legis segue recusando conexão.
-- MS: hosts em `ENDPOINTS.md` como "não testado" (rodar `scripts/testar_endpoints.py`).
+- MS: hosts em `ENDPOINTS.md` como "não testado" (rodar `scripts/testar_endpoints.py`). Fornecedor e valor dos contratos: fica só o link (PNCP sem contratos nem atas do CNPJ 03.979.390/0001-81; os PDFs são escaneados, com OCR com erros e vários CNPJs e valores por arquivo).
 - BA: atas de registro de preço fora.
-- MT: coletor escrito sem teste ao vivo (HTTP 451 na rede de desenvolvimento); regravar as amostras com `python scripts/contrato_apis.py --gravar estadual_mt_gabinete` (e os outros) de uma rede que responda.
+- MT: coletor escrito sem teste ao vivo (HTTP 451 na rede de desenvolvimento em testes anteriores); a API eloweb respondeu em 2026-11-30, então dá para tentar regravar as amostras com `python scripts/contrato_apis.py --gravar estadual_mt_gabinete` (e os outros).
 
-**Estados sem acesso** (testar do Actions ou de outra rede; `coletar_estadual_es.py`, `_mg.py` e `_rs.py` não têm nada de órgão, pautas, gabinete ou normas):
+**ES, MG e RS** (`coletar_estadual_es.py`, `_mg.py` e `_rs.py` não têm nada de órgão, pautas, gabinete ou normas; MG responde, ES e RS não):
 
 | UF | O que já coleta | Encontrado (esforço) | Bloqueado, parcial ou não publica |
 |---|---|---|---|
@@ -217,30 +213,19 @@ esforço, risco) em `docs/levantamento_estaduais/<UF>.md`. BA CE GO MS MT PA PE 
 - Contratos e atas do órgão (quando existem) não trazem CNPJ na maioria (BA, PE, GO, RR, SE, MS): só em SP, e via PNCP em RN. O vínculo a `nucleo/fornecedores` fica para depois, como no PR.
 - O job manual `.github/workflows/testar-hosts.yml` testa do Actions os hosts das Assembleias sem coletor. **Resultado de 2026-11-13** (run 43412347819): respondem do Actions **MG** (página da verba indenizatória 200; `dadosabertos.almg.gov.br/api/v2` 404 na raiz, testar uma rota), **MT** (`www.al.mt.gov.br` 200; `almt.eloweb.net/servidores` 404, a rota mudou ou exige parâmetro) e **RJ** (`alerjln1` 200). **RR** segue 403 no SAPL. Sem resposta (timeout) também do Actions: AP, DF, MA, ES, RS e SE (Alese Legis); GO alegodigital falha no TLS (curl 35); `sapl.al.ap.leg.br` e `sapl.cl.df.gov.br` não resolvem no DNS. Próximos possíveis: MG, MT e RJ pelo Actions; os outros dependem de outra rede ou de pedido à Casa.
 
-### 3.5 Dados coletados que o site ainda não mostra
-
-**Status: Disponível** (pautas e atas, licitações de RR e PA, PDFs de SE, MS, RR e RJ); só os contratos de MT estão bloqueados (HTTP 451).
-
-A página `assembleia.html?uf=XX` já mostra contratos, atas, maiores fornecedores, regras da verba e as leis do PA. Falta:
-
-| Dado | Onde está | UFs | O que daria no site |
-|---|---|---|---|
-| Pautas e atas de sessão e de comissão | `dados/estaduais/<UF>/pautas_<ano>.json` | PR, PA, RN, SP, RJ, MS, MT | na página da Assembleia, "na pauta desta semana" na proposição e link da ata na sessão |
-| Licitações e contratações diretas | `dados/estaduais/RR/licitacoes_<ano>.json`, licitações do PA | RR, PA | lista junto dos contratos do órgão |
-| Contratos só com título e link de PDF | `orgao/<UF>.json` (`fornecedores` vazio) | SE (367 itens), MS (87), RR, RJ | ler fornecedor e valor dos PDFs (hoje ficam como link) |
-| Contratos de MT | sem `site/dados/orgao/MT.json` (coleta falhou com HTTP 451; ver 3.4) | MT | os contratos na página da Assembleia |
-
 ## Pendências de cobertura do que já existe
 
 - A primeira coleta de autores é limitada a 6.000 projetos por execução (`AUTORES_POR_EXECUCAO`),
   então proposições antigas ficam sem `principal` por alguns dias.
-- Assembleias de AP, DF e MA ainda sem coletor (README e `LEVANTAMENTO_DADOS.md`, § AP, DF, MA). Em 2026-10-22 os
-  sites não responderam desta rede (timeout/DNS), provável bloqueio da rede local. Tentar de outra rede ou do
-  Actions e, se responderem, criar `scripts/coletar_estadual_<uf>.py` (ou, se usar SAPL, só o host em `ASSEMBLEIAS`):
-  - AP: `http://www.al.ap.leg.br`, `https://sapl.al.ap.leg.br/` (cópia no Wayback de 06/12/2024).
-  - DF: `https://www.cl.df.gov.br/web/portal-transparencia`; testar também
-    `https://sapl.cl.df.gov.br/api/parlamentares/legislatura/?page_size=1`.
-  - MA: `https://sistemas.al.ma.leg.br/transparencia/index.html`, `https://www.al.ma.leg.br/sitealema/`.
+- Assembleias de AP, DF e MA ainda sem coletor (README e `LEVANTAMENTO_DADOS.md`, § AP, DF, MA). Se responderem, criar
+  `scripts/coletar_estadual_<uf>.py` (ou, se usar SAPL, só o host em `ASSEMBLEIAS`).
+  - **DF: disponível** (2026-11-30). CKAN aberto em `https://dados.cl.df.gov.br/api/3/action/package_list`: `verbas-indenizatorias`
+    (CSV de out/2026 baixado, com CPF do parlamentar e CNPJ do prestador), `relacao-nominal-de-deputados-e-servidores` (CSV mensal até
+    2026-10), `tabelas-de-remuneracao` (2026-04); também lista contratos, licitações e emendas, não conferidos. `proposicoes` no CKAN
+    para em 2020; o sistema atual `https://ple.cl.df.gov.br` responde, API não levantada. `sapl.cl.df.gov.br` não responde.
+    No Actions, testar o host novo (o resultado de 2026-11-13 foi com `www.cl.df.gov.br`, que daqui também respondeu em 2026-11-30).
+  - AP (bloqueado, timeout em 2026-11-30): `http://www.al.ap.leg.br`, `https://sapl.al.ap.leg.br/` (cópia no Wayback de 06/12/2024).
+  - MA (bloqueado, timeout em 2026-11-30): `https://sistemas.al.ma.leg.br/transparencia/index.html`, `https://www.al.ma.leg.br/sitealema/`.
 - ES tem coletor só de cota e diárias (portal do Estado); faltam proposições, salário e presença
   (`https://www.al.es.gov.br/Transparencia`, `/DadosAbertos/Remuneracao`; sem votações nominais).
 - Cada novo coletor estadual segue a seção "Coletores de Assembleias estaduais" do `CLAUDE.md` (incremental, prazo,

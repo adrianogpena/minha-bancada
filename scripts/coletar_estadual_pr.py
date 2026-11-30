@@ -665,6 +665,53 @@ def pautas_do_ano(sessao, ano: int, hoje: date, anterior: dict, completa: bool) 
     return achados
 
 
+# ---------------------------------------------------------------- projetos citados nos PDFs das pautas
+
+# sobre o texto sem acento e em minúsculas ("nº" pode virar "no"). Só o nome por extenso: "PL" aparece em nome de arquivo e em apensado
+PROJETO_NA_PAUTA = re.compile(r"\b(projeto de lei complementar|projeto de lei|proposta de emenda a constituicao|projeto de resolucao|projeto de decreto legislativo)"
+                              r"\s+(?:sob o\s+)?(?:n\s*\.?\s*[o°º]?\s*\.?\s*)?(\d{1,3}(?:\.\d{3})+|\d+)\s*/\s*(20\d\d)")
+SIGLA_NA_PAUTA = {"projeto de lei complementar": "PLC", "projeto de lei": "PRO", "proposta de emenda a constituicao": "PEC",
+                  "projeto de resolucao": "RES", "projeto de decreto legislativo": "PDL"}
+TIPOS_COM_PROJETOS = ("ordem-do-dia", "ccj", "comissoes")
+NAO_E_PAUTA = re.compile(r"^rf\b|(?<![a-z])ata(?![a-z])")   # redação final anexa e atas publicadas junto da pauta da comissão
+ABERTURA_DE_ATA = re.compile(r"\baos\b.{0,120}\bdias? do mes\b")
+
+
+def simplificar(texto) -> str:
+    return " ".join(comum.sem_acento(texto or "").lower().split())
+
+
+def projetos_do_texto(texto: str) -> list[dict]:
+    """[{tipo (sigla das matérias), numero, ano}] dos projetos citados no texto de uma pauta, sem repetir; ata não é pauta."""
+    corrido = simplificar(texto)
+    if ABERTURA_DE_ATA.search(corrido[:600]):
+        return []
+    achados = dict.fromkeys((SIGLA_NA_PAUTA[m[1]], int(m[2].replace(".", "")), int(m[3])) for m in PROJETO_NA_PAUTA.finditer(corrido))
+    return [{"tipo": t, "numero": n, "ano": a} for t, n, a in achados]
+
+
+def texto_do_pdf(conteudo: bytes) -> str:
+    from pypdf import PdfReader
+    return "\n".join(p.extract_text() or "" for p in PdfReader(io.BytesIO(conteudo)).pages)
+
+
+def pdfs_da_pauta(item: dict) -> list[dict]:
+    return [a for a in item["arquivos"] if a["url"].lower().endswith(".pdf") and not NAO_E_PAUTA.search(simplificar(a["nome"]))]
+
+
+def ler_processos(sessao, itens: dict, anterior: dict, hoje: date) -> int:
+    """`comum.ler_processos` sobre os PDFs de pauta do plenário, da CCJ e das comissões."""
+    def ler_arquivo(a):
+        try:
+            r = sessao.get(a["url"], timeout=60)
+            r.raise_for_status()
+            return projetos_do_texto(texto_do_pdf(r.content))
+        finally:
+            time.sleep(PAUSA)
+
+    return comum.ler_processos(itens, anterior, hoje, lambda i: pdfs_da_pauta(i) if i["tipo"] in TIPOS_COM_PROJETOS else [], ler_arquivo)
+
+
 # ---------------------------------------------------------------- coleta
 
 def coletar() -> None:
@@ -777,6 +824,9 @@ def coletar() -> None:
         anterior = comum.ler(arq, {})
         completa = not anterior.get("itens") or not anterior.get("completaEm") or (hoje - date.fromisoformat(anterior["completaEm"])).days >= RENOVAR_COMPLETA_DIAS
         itens = pautas_do_ano(s, ano, hoje, anterior.get("itens") or {}, completa)
+        falhas = ler_processos(s, itens, anterior.get("itens") or {}, hoje)
+        if falhas:
+            comum.avisar(f"PR: {falhas} PDFs de pauta de {ano} não puderam ser lidos")
         comum.salvar(arq, {"coletadoEm": agora, "completaEm": agora if completa else anterior["completaEm"], "fonte": f"{PORTAL}/plenario/pautas/ordem-do-dia", "itens": itens})
         print(f"PR: {ano} pautas e atas {len(itens)}")
 

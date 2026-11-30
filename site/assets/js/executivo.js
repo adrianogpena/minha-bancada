@@ -94,7 +94,7 @@ export const itemGoverno = (prefeito) => (x) => {
   return `<li><span class="quando">${esc(x.tipoDescricao)} ${esc(x.numero)}/${esc(x.ano)}</span>
   <span class="voto ${d.classe}">${esc(d.rotulo)}</span>
   <span class="texto">${esc(x.ementa)}</span>
-  <div class="texto"><ul class="etapas">${d.etapas.map((t) => `<li>${t}</li>`).join("")}</ul>
+  <div class="texto"><ul class="etapas-texto">${d.etapas.map((t) => `<li>${t}</li>`).join("")}</ul>
     ${urlSegura(x.linkTexto) ? `<a href="${esc(x.linkTexto)}" rel="noopener">${/\.pdf$/i.test(x.linkTexto) ? "Texto" : "Tramitação"}</a>` : ""}</div></li>`;
 };
 
@@ -138,6 +138,6 @@ export const itemExecutivo = (x) => {
   return `<li><span class="quando">${esc(TIPOS_EXECUTIVO[x.tipo] || x.tipo)} ${esc(x.numero)}/${esc(x.ano)}</span>
     <span class="voto ${d.classe}">${esc(d.rotulo)}</span>
     <span class="texto">${esc(x.ementa)}</span>
-    <div class="texto"><ul class="etapas">${etapasExecutivo(x).map((t) => `<li>${t}</li>`).join("")}</ul>
-      <a href="${esc(linkTramitacao(x.id))}" rel="noopener">Tramitação</a>${urlSegura(x.inteiroTeor) ? ` · <a href="${esc(x.inteiroTeor)}" rel="noopener">Texto original</a>` : ""}</div></li>`;
+    <div class="texto"><ul class="etapas-texto">${etapasExecutivo(x).map((t) => `<li>${t}</li>`).join("")}</ul>
+      <a href="proposicao.html?k=c-${encodeURIComponent(x.id)}">Página no Minha Bancada</a> · <a href="${esc(linkTramitacao(x.id))}" rel="noopener">Tramitação</a>${urlSegura(x.inteiroTeor) ? ` · <a href="${esc(x.inteiroTeor)}" rel="noopener">Texto original</a>` : ""}</div></li>`;
 };

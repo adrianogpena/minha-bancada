@@ -555,7 +555,7 @@ def _portal_camara_pessoal_conferir(registro):
     return ([], []) if r and r["total"] else (["página de pessoal de gabinete sem a seção 'Em exercício' ou sem secretários"], [])
 
 
-def _portal_camara_pagina_anual(caminho, inicio):
+def _portal_camara_pagina_anual(caminho, inicio, tamanho=6000):
     def buscar(ctx):
         import coletar
         did = http_json(f"{CAMARA}/deputados", itens=1, ordem="ASC", ordenarPor="nome")["dados"][0]["id"]
@@ -563,7 +563,7 @@ def _portal_camara_pagina_anual(caminho, inicio):
         ini = html.find(inicio)
         if ini >= 0 and not inicio.startswith("<"):
             ini = html.rfind("<tr>", 0, ini)
-        return {"html": html[ini:ini + 6000] if ini >= 0 else html[:0]}
+        return {"html": html[ini:][:tamanho] if ini >= 0 else html[:0]}
     return buscar
 
 
@@ -577,6 +577,21 @@ def _portal_camara_presenca_conferir(registro):
     return ([], []) if coletar.ler_presenca_plenario(registro["html"]) else (["página de presença em plenário sem os totais"], [])
 
 
+def _portal_camara_comissoes(ctx):
+    """Cabeçalho e os 8 primeiros dias da tabela de frequência do ano anterior."""
+    registro = _portal_camara_pagina_anual("presenca-comissoes/{ano}", "<table", tamanho=None)(ctx)
+    tabela = registro["html"].split("</table>")[0]
+    linhas = tabela.split("</tr>")
+    return {"html": "</tr>".join(linhas[:9]) + "</tr></table>"}
+
+
+def _portal_camara_comissoes_conferir(registro):
+    import coletar
+    r = coletar.ler_presenca_comissoes(registro["html"])
+    return ([], []) if r and r["titular"] else (["página de presença em comissões sem a tabela de frequência"], [])
+
+
+ENDPOINTS.append(Endpoint("camara_portal_comissoes", "https://www.camara.leg.br/deputados/{id}/presenca-comissoes/{ano}", _portal_camara_comissoes, html=_portal_camara_comissoes_conferir))
 ENDPOINTS.append(Endpoint("camara_portal_verba_ano", "https://www.camara.leg.br/deputados/{id}/verba-gabinete?ano={ano}", _portal_camara_pagina_anual("verba-gabinete?ano={ano}", "<table"), html=_portal_camara_verba_conferir))
 ENDPOINTS.append(Endpoint("camara_portal_presenca", "https://www.camara.leg.br/deputados/{id}/presenca-plenario/{ano}", _portal_camara_pagina_anual("presenca-plenario/{ano}", "Total de sessões deliberativas com Ordem"), html=_portal_camara_presenca_conferir))
 ENDPOINTS.append(Endpoint("camara_portal_pessoal", "https://www.camara.leg.br/deputados/{id}/pessoal-gabinete", _portal_camara_pessoal, html=_portal_camara_pessoal_conferir))

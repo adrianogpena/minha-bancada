@@ -483,6 +483,61 @@ class SessaoHtml(SessaoRoteada):
         return r
 
 
+def linha_contrato(numero, valor, cnpj="10479861000158", objeto="LOCAÇÃO DE VEÍCULOS"):
+    return (f"{numero} Despesa {objeto} ASSEMBLEIA LEGISLATIVA 00 - Pregão Presencial {cnpj} - SERV-RIO SERVICOS \n"
+            f"LTDA Em Vigor R$ {valor}\n")
+
+
+def test_parse_relatorio_contratos_do_contrato():
+    linhas, ilegiveis = rj.parse_relatorio_contratos(amostra("estadual_rj_orgao")["relatorio"])
+    assert linhas and not ilegiveis
+    itens = rj.contratos_do_relatorio(linhas, "https://x/pdf", 2026)
+    assert all(len(i["cnpj"]) == 14 and i["valor"] > 0 and i["fornecedor"] and i["arquivos"][0]["url"] == "https://x/pdf" for i in itens.values())
+
+
+def test_parse_relatorio_contratos_linha_ambigua_e_documento_invalido(capsys):
+    texto = linha_contrato("01/2026", "1.000,50") + "02/2026 Despesa OBJETO SEM COLUNAS R$ 10,00 " + linha_contrato("03/2026", "2,00", cnpj="403200")
+    linhas, ilegiveis = rj.parse_relatorio_contratos(texto)
+    assert ilegiveis == ["02/2026"] and [l["numero"] for l in linhas] == ["01/2026", "03/2026"]
+    itens = list(rj.contratos_do_relatorio(linhas, "https://x/pdf", 2026).values())
+    assert [(i["numero"], i["valor"], i["modalidade"], i["fornecedor"]) for i in itens] == [("01/2026", 1000.5, "Pregão Presencial", "SERV-RIO SERVICOS LTDA")]
+    assert "sem CNPJ válido" in avisos(capsys)
+
+
+def pagina_relatorio(*anos):
+    return "".join(f'<div id="collapse-{a}"><div class="row linha-mes"><div class="mes-label">Contratos</div>'
+                   f'<a href="/download-spic?file={a}">PDF</a></div></div>' for a in anos)
+
+
+def test_coletar_orgao_vale_o_relatorio_mais_novo_e_pula_o_encerrado(tmp_path, monkeypatch):
+    monkeypatch.setattr(rj, "texto_pdf", lambda conteudo: conteudo.decode("utf-8"))
+    pasta = tmp_path / "RJ"
+    pasta.mkdir()
+    link = comum.item_orgao(rj.FONTE_ID, "contrato", "relatorio-2024", fornecedor_nome=None)
+    comum.salvar(pasta / "orgao_2024.json", {"coletadoEm": "2026-10-01", "itens": dict([link])})
+    rotas = [("report/118", pagina_relatorio(2024, 2026)), ("report/51", ""),
+             ("file=2024", linha_contrato("01/2024", "10,00") + linha_contrato("02/20024", "7,00", objeto="GRÁFICA")
+              + linha_contrato("03/2024", "5,00", objeto="ÁGUA")),
+             ("file=2026", linha_contrato("01/2024", "20,00") + linha_contrato("02/2024", "7,00", objeto="GRÁFICA"))]
+    ler = lambda ano: json.loads((pasta / f"orgao_{ano}.json").read_text(encoding="utf-8"))
+    for dia, pedidos_2024 in ((1, 1), (2, 0)):
+        sessao = SessaoHtml(rotas)
+        rj.coletar_orgao(sessao, pasta, date(2026, 11, dia))
+        assert sum("file=2024" in u for u in sessao.pedidos) == pedidos_2024
+        assert [i["numero"] for i in ler(2024)["itens"].values()] == ["03/2024"]
+        assert sorted((i["numero"], i["valor"]) for i in ler(2026)["itens"].values()) == [("01/2024", 20.0), ("02/2024", 7.0)]
+
+
+def test_coletar_orgao_relatorio_ilegivel_continua_como_link(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(rj, "texto_pdf", lambda conteudo: conteudo.decode("utf-8"))
+    pasta = tmp_path / "RJ"
+    pasta.mkdir()
+    rj.coletar_orgao(SessaoHtml([("report/118", pagina_relatorio(2026)), ("report/51", ""), ("file=2026", "outro formato")]), pasta, date(2026, 11, 2))
+    env = json.loads((pasta / "orgao_2026.json").read_text(encoding="utf-8"))
+    assert [i["idFonte"] for i in env["itens"].values()] == ["relatorio-2026"] and "relatorioLido" not in env
+    assert "linhas ilegíveis" in avisos(capsys)
+
+
 def test_coletar_orgao_junta_com_o_arquivo_anterior(tmp_path):
     a = amostra("estadual_rj_orgao")
     pasta = tmp_path / "RJ"
@@ -616,3 +671,26 @@ def test_coletar_roda_etapas_na_ordem_e_isola_erro(tmp_path, monkeypatch, capsys
     assert gravado["legislatura"] == "2023-2027" and gravado["host"] is None and gravado["deputados"] == DEPUTADOS
     saida = capsys.readouterr()
     assert "RJ: emendas: planilha fora" in saida.err and "RJ: 4 deputados" in saida.out
+
+
+def test_projetos_da_ordem_do_dia_le_so_os_itens_numerados():
+    registro = amostra("estadual_rj_ordem_do_dia")
+    assert len(rj.projetos_da_ordem_do_dia(registro["html"])) == 11 and rj._conferir_ordem_do_dia(registro) == ([], [])
+    pagina = "1º) PROJETO DE LEI Nº 3122-A/2020 , que altera o PROJETO DE LEI Nº 1/2019. 2º) PROJETO DE RESOLU&Ccedil;&Atilde;O Nº 2.645/2026"
+    assert rj.projetos_da_ordem_do_dia(pagina) == [{"tipo": "PL", "numero": 3122, "ano": 2020}, {"tipo": "PR", "numero": 2645, "ano": 2026}]
+
+
+def test_ler_processos_rele_so_a_ordem_do_dia_que_ainda_vai_acontecer(monkeypatch):
+    pedidos = []
+
+    def pegar(s, url):
+        pedidos.append(url)
+        return "1º) PROJETO DE LEI Nº 5/2026"
+
+    monkeypatch.setattr(rj, "pegar", pegar)
+    itens = {k: {"tipo": "ordem-do-dia", "data": d, "arquivos": [{"nome": "Pauta da sessão", "url": k}]}
+             for k, d in (("passada", "2026-11-04"), ("futura", "2026-11-10"), ("velha", "2026-02-03"))}
+    anterior = {k: {**v, "lidos": [k], "processos": [{"tipo": "PL", "numero": 9, "ano": 2025, "url": k}]} for k, v in itens.items()}
+    assert rj.ler_processos(None, itens, anterior, date(2026, 11, 9)) == 0
+    assert pedidos == ["futura"]
+    assert itens["passada"]["processos"][0]["numero"] == 9 and itens["futura"]["processos"][0]["numero"] == 5

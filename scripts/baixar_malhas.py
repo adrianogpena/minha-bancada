@@ -18,8 +18,8 @@ RAIZ = Path(__file__).resolve().parent.parent
 DESTINO = RAIZ / "site" / "geo"
 BASE = "https://servicodados.ibge.gov.br/api/v3/malhas"
 PARAMS = {"formato": "application/vnd.geo+json", "qualidade": "minima"}
-# DF fica de fora: o site usa geo/df_ras.json (não tem municípios).
-CODIGOS_UF = [11, 12, 13, 14, 15, 16, 17, 21, 22, 23, 24, 25, 26, 27, 28, 29, 31, 32, 33, 35, 41, 42, 43, 50, 51, 52]
+# uf_53 (DF, um município só) é do mapa de votos; a navegação do DF usa geo/df_ras.json.
+CODIGOS_UF = [11, 12, 13, 14, 15, 16, 17, 21, 22, 23, 24, 25, 26, 27, 28, 29, 31, 32, 33, 35, 41, 42, 43, 50, 51, 52, 53]
 
 
 def baixar(url, intrarregiao, arquivo):

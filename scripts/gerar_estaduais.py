@@ -7,7 +7,8 @@ que o site lê para deputados estaduais:
   site/dados/votacoes_estadual_<UF>.json lista das votações nominais da Assembleia
   site/dados/orgao/<UF>.json             contratos, atas e maiores fornecedores da Assembleia (despesa do órgão)
   site/dados/leis/<UF>.json              normas legais que a Assembleia publica sem autoria
-  site/dados/assembleias.json            índice das Assembleias com dados de órgão ou normas (página assembleia.html)
+  site/dados/pautas/<UF>.json            pautas e atas de sessões plenárias e de comissões
+  site/dados/assembleias.json            índice das Assembleias com dados de órgão, normas ou pautas (página assembleia.html)
 
 Devolve o mapa nome -> (UF, id), que o gerar_politicos usa para ligar a ficha
 do TSE à página com votos e projetos. Não acessa a internet.
@@ -16,11 +17,13 @@ do TSE à página com votos e projetos. Não acessa a internet.
 import json
 import re
 from collections import defaultdict
+from datetime import date, timedelta
 from functools import partial
 from pathlib import Path
 
 import categorias
-from estaduais_comum import sem_acento
+import fornecedores
+from estaduais_comum import data_plausivel, sem_acento
 
 RAIZ = Path(__file__).resolve().parent.parent
 BRUTO = RAIZ / "dados" / "estaduais"
@@ -82,6 +85,12 @@ def itens_por_deputado(pasta: Path, padrao: str) -> tuple:
     return saida, fonte
 
 
+def arquivos_na_fonte(itens: list) -> dict:
+    """{"arquivos": [caminho]} quando a fonte é uma página com lista de arquivos (RR): onde achar o documento dentro dela."""
+    caminhos = sorted({it["arquivo"] for _, it in itens if it.get("arquivo")})
+    return {"arquivos": caminhos} if caminhos else {}
+
+
 def lancamentos_verba(itens: list) -> list:
     meus = [{k: it[k] for k in CAMPOS_LANCAMENTO if it.get(k) not in (None, "")} for _, it in itens]
     return sorted(meus, key=lambda x: (x.get("emissao") or "", numero(x.get("mes")), x.get("documento") or x.get("empenho") or ""), reverse=True)
@@ -106,7 +115,7 @@ def resumo_verba(itens: list, fonte, lancamentos: bool = False) -> dict:
                     "meses": [{"mes": m, "total": round(t, 2)} for m, t in sorted(a["meses"].items(), key=lambda kv: str(kv[0]))],
                     "categorias": categorias.agrupar(a["categorias"]),
                     "fornecedores": [{"fornecedor": f, "cnpj": c, "total": round(t, 2)} for (f, c), t in forn]})
-    return {"fonte": fonte, "anos": out}
+    return {"fonte": fonte, "anos": out, **arquivos_na_fonte(itens)}
 
 
 def resumo_remuneracao(itens: list, fonte) -> dict:
@@ -128,7 +137,8 @@ def resumo_diarias(itens: list, fonte) -> dict:
         a = anos[ano or int(str(it.get("data") or 0)[:4] or 0)]
         a[0] += numero(it.get("valor"))
         a[1] += 1
-    return {"fonte": fonte, "anos": [{"ano": a, "total": round(t, 2), "quantidade": q} for a, (t, q) in sorted(anos.items())]}
+    return {"fonte": fonte, "anos": [{"ano": a, "total": round(t, 2), "quantidade": q} for a, (t, q) in sorted(anos.items())],
+            **arquivos_na_fonte(itens)}
 
 
 def resumo_emendas(itens: list, fonte) -> dict:
@@ -216,6 +226,76 @@ def regras_em_documentos(regras: dict | None) -> dict | None:
     return {"ano": regras.get("ano"), "fonte": regras.get("fonte"), "documentos": [doc] if doc["url"] else []}
 
 
+def ler_licitacoes(pasta: Path) -> tuple[list, str | None]:
+    """(licitações e contratações diretas da mais nova à mais antiga, página da fonte) de `licitacoes_<ano>.json`; o processo
+    repetido entre anos vale o do arquivo mais novo. Não são contratos: ficam fora da lista de contratos e do ranking."""
+    itens, fonte = {}, None
+    for arq in sorted(pasta.glob("licitacoes_[0-9]*.json")):
+        env = ler(arq, {})
+        fonte = env.get("fonte") or fonte
+        ano = int(arq.stem.rsplit("_", 1)[1])
+        itens |= {iid: {"id": iid, "ano": ano, **i, "data": data_plausivel(i.get("data"))} for iid, i in env.get("itens", {}).items()}
+    for i in itens.values():   # RR: o link de download gravado expira (500); vale a página da lista
+        if "wpdf_download" in i["fonte"]:
+            i["fonte"] = fonte
+    return sorted(itens.values(), key=lambda i: (i["data"] or "", i["ano"], i["id"]), reverse=True), fonte
+
+
+def numero_ano(texto) -> tuple[int, int] | None:
+    """"00013/2026" -> (13, 2026)."""
+    m = re.fullmatch(r"\s*(\d+)\s*/\s*(\d{4})\s*", texto or "")
+    return (int(m[1]), int(m[2])) if m else None
+
+
+NAO_E_CONTRATO = re.compile(r"aditivo|apostil|rescis|distrato|ajuste")
+NUMERO_NO_TITULO = re.compile(r"cont(?:ratos?)?(?![a-z])[\s_]*(?:n[^a-z0-9\s]?o?\.?[\s_]*)?0*(\d{1,3})[\s\-/._]*(20\d\d)")
+PALAVRAS_COMUNS = {"ltda", "eireli", "comercio", "servicos", "industria", "empresa"}
+
+
+def palavras_do_nome(texto) -> set:
+    return {p for p in fornecedores.nome_chave(texto or "").lower().split() if len(p) > 2 and p not in PALAVRAS_COMUNS}
+
+
+def mesmo_contrato(uf: str, portal: dict, registro: dict) -> bool:
+    """O registro do PNCP é o item do portal? SE: número e ano do título do PDF e uma palavra do fornecedor no título. RR: número e
+    ano, e o mesmo processo (ou o PNCP repete o número do contrato no campo do processo). Na dúvida, não junta."""
+    numero_pncp = numero_ano(registro.get("numero"))
+    if not numero_pncp or portal["tipo"] != "contrato" or registro.get("tipoContrato") == "Empenho":
+        return False
+    if uf == "SE":
+        titulo = portal.get("titulo") or ""
+        simples = sem_acento(titulo).lower()
+        m = None if NAO_E_CONTRATO.search(simples) else NUMERO_NO_TITULO.search(simples)
+        return bool(m) and (int(m[1]), int(m[2])) == numero_pncp and bool(palavras_do_nome(registro.get("fornecedor")) & palavras_do_nome(titulo))
+    return numero_ano(portal.get("numero")) == numero_pncp and numero_ano(registro.get("processo")) in (numero_pncp, numero_ano(portal.get("processo")))
+
+
+CAMPOS_DO_PNCP = ("fornecedor", "nomeChave", "cnpj", "valor", "inicio", "fim", "objeto", "assinatura", "categoria", "tipoContrato")
+
+
+def juntar_pncp(uf: str, itens: dict, registros: dict) -> None:
+    """Junta em `itens` (do portal, sem fornecedor) os contratos do PNCP: o que é o mesmo contrato completa o item do portal (que
+    guarda o id do PNCP em `pncp`); o resto entra como item próprio. Publicação repetida no PNCP (mesmo número, fornecedor, valor
+    e assinatura) conta uma vez, a de menor número de controle."""
+    unicos = {}
+    for rid, r in sorted(registros.items(), key=lambda x: x[1]["idFonte"]):
+        chave = (numero_ano(r.get("numero")) or r["idFonte"], r.get("cnpj") or r.get("nomeChave"), r.get("valor"), r.get("assinatura"))
+        if chave in unicos:
+            unicos[chave][1]["arquivos"] += r["arquivos"]
+        else:
+            unicos[chave] = (rid, {**r, "arquivos": list(r["arquivos"])})
+    livres = sorted(itens, key=lambda i: (str(itens[i].get("idFonte")), i))
+    for rid, r in unicos.values():
+        par = next((i for i in livres if mesmo_contrato(uf, itens[i], r)), None)
+        if par is None:
+            itens[rid] = r
+            continue
+        livres.remove(par)
+        portal = itens[par]
+        itens[par] = {**portal, **{c: r.get(c) for c in CAMPOS_DO_PNCP}, "numero": portal.get("numero") or r.get("numero"), "pncp": rid,
+                      "arquivos": r["arquivos"] + portal["arquivos"]}
+
+
 def gerar_orgao(uf: str, pasta: Path) -> dict | None:
     """site/dados/orgao/<UF>.json: contratos e atas da Assembleia (despesa do órgão, não de deputado) e maiores fornecedores.
 
@@ -226,9 +306,19 @@ def gerar_orgao(uf: str, pasta: Path) -> dict | None:
         env = ler(arq, {})
         itens |= env.get("itens", {})
         fonte = env.get("fonte") or fonte
+    complemento = {}
+    for arq in sorted(pasta.glob("pncp_[0-9]*.json")):
+        complemento |= ler(arq, {}).get("itens", {})
+    juntar_pncp(uf, itens, complemento)
     regras = regras_em_documentos(ler(pasta / "regras_ressarcimento.json"))
-    if not itens and not regras:
+    licitacoes, fonte_licitacoes = ler_licitacoes(pasta)
+    if not itens and not regras and not licitacoes:
         return None
+    for i in itens.values():   # arquivo de ano encerrado não é recoletado: o dado guardado também passa pelo filtro
+        i.update({c: data_plausivel(i[c]) for c in ("inicio", "fim") if c in i})
+        for a in i.get("arquivos") or []:   # RR: link de download gravado expira (500); até a coleta trocar, vale a página do item
+            if "wpdf_download" in a["url"]:
+                a["url"] = i["fonte"]
     nucleo = {f["id"] for f in ler(SAIDA / "nucleo" / "fornecedores.json", [])}
     grupos = {}
     for iid, i in itens.items():
@@ -247,10 +337,12 @@ def gerar_orgao(uf: str, pasta: Path) -> dict | None:
     ranking = sorted(({**g, "valorContratado": round(g["valorContratado"], 2), "valorRegistrado": round(g["valorRegistrado"], 2)} for g in grupos.values()),
                      key=lambda g: (-g["valorContratado"], -g["valorRegistrado"], g["nome"]))
     lista = sorted(({"id": iid, **i} for iid, i in itens.items()), key=lambda i: (i["inicio"] or "", i["id"]), reverse=True)
-    salvar(SAIDA / "orgao" / f"{uf}.json", {"fonte": fonte, "regrasRessarcimento": regras,
-                                              "fornecedores": ranking, "itens": lista})
+    salvar(SAIDA / "orgao" / f"{uf}.json", {"fonte": fonte, "regrasRessarcimento": regras, "fornecedores": ranking, "itens": lista,
+                                              **({"complementoPncp": True} if complemento else {}),
+                                              **({"fonteLicitacoes": fonte_licitacoes, "licitacoes": licitacoes} if licitacoes else {})})
     return {"contratos": sum(i["tipo"] == "contrato" for i in lista), "atas": sum(i["tipo"] != "contrato" for i in lista),
-            "fornecedores": len(ranking), "regras": len((regras or {}).get("documentos") or [])}
+            "fornecedores": len(ranking), "regras": len((regras or {}).get("documentos") or []),
+            **({"licitacoes": len(licitacoes)} if licitacoes else {})}
 
 
 def gerar_leis(uf: str, pasta: Path) -> int:
@@ -265,6 +357,69 @@ def gerar_leis(uf: str, pasta: Path) -> int:
     normas.sort(key=lambda n: (n["ano"] or 0, int(n["numero"]) if n["numero"].isdigit() else 0, n["id"]), reverse=True)
     salvar(SAIDA / "leis" / f"{uf}.json", {"fonte": fonte, "normas": normas})
     return len(normas)
+
+
+# tipo gravado pelo coletor -> (espécie, âmbito); em SP o âmbito vem do campo `origem`
+TIPOS_PAUTA = {"ordem-do-dia": ("pauta", "plenario"), "pauta": ("pauta", "plenario"), "atas": ("ata", "plenario"),
+               "comissoes": ("pauta", "comissao"), "ccj": ("pauta", "comissao"),
+               "ata-comissao": ("ata", "comissao"), "ata-comissao-temporaria": ("ata", "comissao")}
+COMISSAO_DO_TIPO = {"ccj": "Comissão de Constituição e Justiça"}
+CAMPOS_PROJETO_PAUTA = ("tipo", "numero", "ano", "autor", "ementa", "fonte")
+
+
+def item_pauta(i: dict) -> dict:
+    especie, ambito = TIPOS_PAUTA[i["tipo"]]
+    arquivos = i.get("arquivos") or []
+    saida = {"especie": especie, "ambito": i.get("origem") or ambito, "data": i.get("data"), "titulo": i.get("titulo"),
+             "comissao": i.get("comissao") or COMISSAO_DO_TIPO.get(i["tipo"]), "hora": i.get("hora"), "situacao": i.get("situacao"),
+             "prazoEmendas": i.get("prazoEmendas"), "fonte": i.get("fonte"), "arquivos": arquivos}
+    if not arquivos:   # MS: a página da fonte só mostra o período atual, então os projetos listados são o conteúdo do item
+        saida["projetos"] = [{k: p[k] for k in CAMPOS_PROJETO_PAUTA if p.get(k)} for p in i.get("processos") or []]
+    return {k: v for k, v in saida.items() if v}
+
+
+def gerar_pautas(uf: str, pasta: Path) -> int:
+    """site/dados/pautas/<UF>.json: pautas e atas (plenário e comissões) dos `pautas_<ano>.json`, da mais nova à mais antiga."""
+    itens, fonte = {}, None
+    for arq in sorted(pasta.glob("pautas_[0-9]*.json")):
+        env = ler(arq, {})
+        fonte = env.get("fonte") or fonte
+        itens |= env.get("itens", {})
+    lista = [item_pauta(i) for _, i in sorted(itens.items()) if i["tipo"] in TIPOS_PAUTA]
+    if not lista:
+        return 0
+    lista.sort(key=lambda i: i.get("data") or i.get("prazoEmendas") or "", reverse=True)
+    salvar(SAIDA / "pautas" / f"{uf}.json", {"fonte": fonte, "itens": lista})
+    return len(lista)
+
+
+DIAS_NA_PAUTA = 7   # pauta até esta idade (contada da coleta) ou futura vai para a proposição; a tela filtra de novo pela data de quem lê
+FASES_PAUTA = {1: "ordem do dia", 2: "expediente"}
+
+
+def projetos_na_pauta(pasta: Path) -> dict:
+    """{(tipo, número, ano): [{data, sessao, [fase], fonte}]} das pautas recentes com `processos` (RN: da API; PR: lidos dos PDFs; SP e RJ: dos documentos HTML),
+    da mais nova à mais antiga. A ligação com a proposição é só por tipo, número e ano."""
+    achados = defaultdict(dict)
+    for arq in sorted(pasta.glob("pautas_[0-9]*.json")):
+        env = ler(arq, {})
+        if not env.get("coletadoEm"):
+            continue
+        corte = (date.fromisoformat(env["coletadoEm"][:10]) - timedelta(days=DIAS_NA_PAUTA)).isoformat()
+        for _, i in sorted(env.get("itens", {}).items()):
+            if not i.get("data") or i["data"] < corte:
+                continue
+            comissao = i.get("comissao") or COMISSAO_DO_TIPO.get(i["tipo"])
+            sessao = " · ".join(x for x in (comissao, i.get("titulo")) if x)
+            for p in i.get("processos") or []:
+                if not (p.get("tipo") and p.get("numero") and p.get("ano")):
+                    continue
+                fase = p.get("fase") if isinstance(p.get("fase"), str) else FASES_PAUTA.get(p.get("fase"))
+                if not fase and i["tipo"] == "ordem-do-dia" and i.get("origem") != "comissao":
+                    fase = "ordem do dia"
+                entrada = {"data": i["data"], "sessao": sessao, **({"fase": fase} if fase else {}), "fonte": p.get("url") or i.get("fonte")}
+                achados[(p["tipo"], str(p["numero"]), str(p["ano"]))].setdefault((i["data"], sessao, fase or ""), entrada)
+    return {k: sorted(v.values(), key=lambda e: e["data"], reverse=True) for k, v in achados.items()}
 
 
 def gerar_assembleia(uf: str, pasta: Path, indice: dict | None = None) -> list[dict]:
@@ -308,7 +463,7 @@ def gerar_assembleia(uf: str, pasta: Path, indice: dict | None = None) -> list[d
     resumo = [{k: x for k, x in v.items() if k != "_votos"} for v in lista]
     salvar(SAIDA / f"votacoes_estadual_{uf}.json", resumo)
 
-    projetos = defaultdict(list)
+    projetos, na_pauta = defaultdict(list), projetos_na_pauta(pasta)
     for arq in sorted(pasta.glob("materias_[0-9]*.json")):
         for mid, m in ler(arq, {}).get("materias", {}).items():
             for pid in m["idsDeputados"]:
@@ -319,6 +474,7 @@ def gerar_assembleia(uf: str, pasta: Path, indice: dict | None = None) -> list[d
                                       **({"etapa": etapa} if (etapa := etapa_estadual(uf, m["situacao"])) else {}),
                                       **({"movimentos": m["movimentos"]} if m.get("movimentos") else {}),
                                       **({"coautores": coautores, "totalAutores": max(len(m.get("idsAutores") or []), len(m["idsDeputados"]))} if coautores else {}),
+                                      **({"pautas": dela} if (dela := na_pauta.get((m["tipo"], str(m["numero"]), str(m["ano"])))) else {}),
                                       **({"fonte": m["fonte"]} if m.get("fonte") else {})})
 
     normas_dep = defaultdict(list)
@@ -341,9 +497,9 @@ def gerar_assembleia(uf: str, pasta: Path, indice: dict | None = None) -> list[d
             **novos.get(str(pid), {}),
         })
     gerar_governo(uf, pasta, host)
-    orgao, normas = gerar_orgao(uf, pasta), gerar_leis(uf, pasta)
-    if indice is not None and (orgao or normas):
-        indice[uf] = {"uf": uf, **(orgao or {}), **({"normas": normas} if normas else {})}
+    orgao, normas, pautas = gerar_orgao(uf, pasta), gerar_leis(uf, pasta), gerar_pautas(uf, pasta)
+    if indice is not None and (orgao or normas or pautas):
+        indice[uf] = {"uf": uf, **(orgao or {}), **({"normas": normas} if normas else {}), **({"pautas": pautas} if pautas else {})}
     print(f"Gerado: {uf}, {len(deputados)} deputados, {len(resumo)} votações nominais, "
           f"{sum(len(v) for v in projetos.values())} autorias de projetos")
     return list(deputados.values())

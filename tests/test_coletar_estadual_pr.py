@@ -727,7 +727,7 @@ def test_coletar_monta_arquivos_pula_ano_encerrado_e_isola_etapas_com_erro(monke
 
     def pautas(s, ano, hoje_, anterior, completa):
         chamadas["pautas"].append((ano, completa))
-        return {"ordem-do-dia|1": {"id": "1", "tipo": "ordem-do-dia"}}
+        return {"ordem-do-dia|1": {"id": "1", "tipo": "ordem-do-dia", "data": None, "arquivos": []}}
 
     def votacoes(s, ano, deputados, arquivo, hoje_):
         chamadas["votacoes"].append(ano)
@@ -810,3 +810,51 @@ def test_coletar_etapas_sem_resultado_viram_aviso_e_nao_gravam(monkeypatch, tmp_
     assert "AVISO: PR: fontes vazias: fora do ar" in erro
     assert not (pasta / "gabinete.json").exists() and not (pasta / "regras_ressarcimento.json").exists()
     assert json.loads((pasta / f"orgao_{ano}.json").read_text(encoding="utf-8"))["itens"] == {"ctr_x": {}}
+
+
+def test_projetos_do_texto_le_os_formatos_das_pautas():
+    texto = ("PAUTA DA COMISSÃO\n01 – PROJETO DE LEI 782/2026\n02 – EMENDA DE PLENARIO AO PROJETO DE \nLEI 1016/2025\n"
+             "Item 1 – 2º Turno do Projeto de Lei nº 1.016/2025.\nItem 2 – Projeto de Lei Complementar n.º 14/2026\n"
+             "Altera a Lei nº 19.701/2018.\n**Em Anexo:\nPL Nº 347/2025")
+    assert pr.projetos_do_texto(texto) == [{"tipo": "PRO", "numero": 782, "ano": 2026}, {"tipo": "PRO", "numero": 1016, "ano": 2025},
+                                           {"tipo": "PLC", "numero": 14, "ano": 2026}]
+    ata = "COMISSÃO X\nAos três dias do mês de novembro reuniram-se para deliberar o Projeto de Lei nº 119/2023."
+    assert pr.projetos_do_texto(ata) == []
+
+
+def test_ler_processos_baixa_so_pdf_novo_de_pauta_recente(monkeypatch):
+    hoje = pr.date(2026, 11, 9)
+    baixados = []
+
+    class Resp:
+        def __init__(self, url):
+            self.content = url
+
+        def raise_for_status(self):
+            if "erro" in self.content:
+                raise RuntimeError("HTTP 500")
+
+    class Sessao:
+        def get(self, url, **kw):
+            baixados.append(url)
+            return Resp(url)
+
+    monkeypatch.setattr(pr.time, "sleep", lambda s: None)
+    monkeypatch.setattr(pr, "texto_do_pdf", lambda conteudo: "Projeto de Lei nº 5/2026")
+
+    def item(tipo, data, *arquivos):
+        return {"tipo": tipo, "data": data, "arquivos": [{"nome": n, "url": u} for n, u in arquivos]}
+
+    itens = {"nova": item("ccj", "2026-11-03", ("Pauta", "https://x/novo.pdf"), ("RF PL 1-2025", "https://x/rf.pdf"),
+                          ("SEI_1_Ata_de_Comissao", "https://x/ata.pdf"), ("DOC", "https://x/a.docx"), ("Anexo", "https://x/erro.pdf")),
+             "lida": item("ordem-do-dia", "2026-11-04", ("PDF", "https://x/lido.pdf")),
+             "velha": item("ccj", "2026-02-03", ("Pauta", "https://x/velho.pdf")),
+             "atas": item("atas", "2026-11-04", ("Ata 1", "https://x/1.pdf"))}
+    lido = {"tipo": "PRO", "numero": 9, "ano": 2025, "url": "https://x/lido.pdf"}
+    anterior = {"lida": {"lidos": ["https://x/lido.pdf"], "processos": [lido]}}
+    assert pr.ler_processos(Sessao(), itens, anterior, hoje) == 1
+    assert baixados == ["https://x/novo.pdf", "https://x/erro.pdf"]
+    assert itens["nova"]["lidos"] == ["https://x/novo.pdf"]
+    assert itens["nova"]["processos"] == [{"tipo": "PRO", "numero": 5, "ano": 2026, "url": "https://x/novo.pdf"}]
+    assert itens["lida"]["processos"] == [lido]
+    assert "lidos" not in itens["velha"] and "lidos" not in itens["atas"]

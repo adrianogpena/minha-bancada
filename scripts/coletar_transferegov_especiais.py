@@ -18,9 +18,17 @@ Grava em dados/transferegov/:
   atualizacao.json      {atualizadoEm, coletadoEm}; gravado por último. Se a data da API não mudou desde a última coleta, nada é baixado.
 Valores em reais (float), datas em ISO, CNPJ só dígitos e válido (fornecedores.documento).
 
+Pagamentos e favorecidos finais vêm dos relatórios de gestão que o executor envia: `relatorios-gestao-novos-especiais` (um por plano e
+executor) e `relatorios-gestao-documento-liquidacao-especiais` (cada documento pago, com quem recebeu). Rascunho ("Em elaboração") fica de
+fora. Gravados somados por plano e favorecido em pagamentos.json:
+  {coletadoEm, fonte, planos:{<id_plano_acao>: {relatorios:[id], total, n, ultimo, favorecidos:[{nome, cnpj, valor, n}],
+                                                 pessoasFisicas?:{n, valor}}}}
+Pessoa física não tem nome nem documento gravados, só a soma. As duas tabelas são lidas inteiras (~700 páginas, ~10 min), por isso só a
+cada RENOVAR_DIAS dias.
+
 Uso:
     python scripts/coletar_transferegov_especiais.py            # coleta (pula se a API não foi renovada)
-    python scripts/coletar_transferegov_especiais.py --forcar   # coleta mesmo sem renovação
+    python scripts/coletar_transferegov_especiais.py --forcar   # coleta mesmo sem renovação (planos e pagamentos)
     python scripts/coletar_transferegov_especiais.py --amostra  # regrava tests/fixtures/contratos/transferegov_especiais.json
 """
 
@@ -40,6 +48,9 @@ AMOSTRA = comum.RAIZ / "tests" / "fixtures" / "contratos" / "transferegov_especi
 TAMANHO = 200
 PAUSA = 0.3   # s entre páginas; a API não publica limite, ~300 páginas por tabela
 LIMITE_PAGINAS = 2000   # ~59 mil planos / 200 = 295; mais que isso é laço na paginação
+RENOVAR_DIAS = 14   # intervalo entre leituras dos pagamentos
+RASCUNHO = "Em elaboração"
+PAGAMENTOS = {"relatorios": "relatorios-gestao-novos-especiais", "documentos": "relatorios-gestao-documento-liquidacao-especiais"}
 RECURSOS = {"planos": "planos-acao-especiais", "beneficiarios": "beneficiarios-especiais", "executores": "executores-especiais"}
 
 
@@ -82,6 +93,50 @@ def compactar_beneficiario(b: dict) -> dict | None:
     if b.get("id_beneficiario") is None:
         return None
     return limpar({"nome": texto(b.get("nome_beneficiario")), "uf": texto(b.get("uf_beneficiario")), "cnpj": cnpj(b.get("cnpj_beneficiario"))})
+
+
+def compactar_relatorio(r: dict) -> dict | None:
+    if r.get("id_relatorio_gestao_novo") is None or r.get("id_plano_acao") is None or texto(r.get("situacao_relatorio_gestao_novo")) == RASCUNHO:
+        return None
+    return {"id": r["id_relatorio_gestao_novo"], "plano": r["id_plano_acao"]}
+
+
+def compactar_documento(d: dict) -> dict | None:
+    """Um documento pago. De pessoa física só saem o valor e a data: nome e documento não são lidos."""
+    valor = comum.valor_br(d.get("vl_pagamento_relatorio_gestao_dl"))
+    if d.get("id_relatorio_gestao_novo") is None or valor is None:
+        return None
+    item = {"relatorio": d["id_relatorio_gestao_novo"], "valor": valor, "data": d.get("dt_pagamento_relatorio_gestao_dl")}
+    if texto(d.get("tp_doc_recebedor_relatorio_gestao_dl")).upper() == "CPF":
+        return limpar({**item, "pessoaFisica": True})
+    return limpar({**item, "cnpj": cnpj(d.get("tx_identificacao_recebedor_mascarado_relatorio_gestao_dl")),
+                   "nome": texto(d.get("tx_nome_recebedor_relatorio_gestao_dl"))})
+
+
+def somar_pagamentos(relatorios: list[dict], documentos: list[dict]) -> dict[int, dict]:
+    """{id do plano: resumo}. O favorecido é o CNPJ (sem ele, o nome padronizado); o nome é o do documento mais recente. Documento de
+    relatório que ficou de fora é descartado."""
+    plano_de = {r["id"]: r["plano"] for r in relatorios}
+    por_plano = defaultdict(list)
+    for d in documentos:
+        if d["relatorio"] in plano_de:
+            por_plano[plano_de[d["relatorio"]]].append(d)
+    saida = {}
+    for plano, docs in sorted(por_plano.items()):
+        favorecidos: dict[str, dict] = {}
+        for d in sorted((d for d in docs if not d.get("pessoaFisica")), key=lambda d: (d.get("data", ""), d.get("nome", ""))):
+            f = favorecidos.setdefault(d.get("cnpj") or fornecedores.nome_chave(d.get("nome", "")), {"valor": 0.0, "n": 0})
+            f.update({k: d[k] for k in ("nome", "cnpj") if d.get(k)})
+            f["valor"] = round(f["valor"] + d["valor"], 2)
+            f["n"] += 1
+        fisicas = [d["valor"] for d in docs if d.get("pessoaFisica")]
+        saida[plano] = limpar({
+            "relatorios": sorted({d["relatorio"] for d in docs}), "total": round(sum(d["valor"] for d in docs), 2), "n": len(docs),
+            "ultimo": max(d.get("data", "") for d in docs),
+            "favorecidos": sorted(favorecidos.values(), key=lambda f: (-f["valor"], f.get("nome", ""))),
+            "pessoasFisicas": {"n": len(fisicas), "valor": round(sum(fisicas), 2)} if fisicas else None,
+        })
+    return saida
 
 
 def paginas(s, recurso: str, pausa: float = PAUSA):
@@ -144,6 +199,30 @@ def coletar(forcar: bool = False, hoje: dt.date | None = None, s=None, pausa: fl
     return True
 
 
+def coletar_pagamentos(forcar: bool = False, hoje: dt.date | None = None, s=None, pausa: float = PAUSA) -> bool:
+    hoje = hoje or dt.date.today()
+    arquivo = DADOS / "pagamentos.json"
+    antes = (comum.ler(arquivo, {}) or {}).get("coletadoEm")
+    if antes and not forcar and (hoje - dt.date.fromisoformat(antes)).days < RENOVAR_DIAS:
+        print(f"Transferegov pagamentos: lidos em {antes}; próxima leitura {RENOVAR_DIAS} dias depois")
+        return False
+    s = s or comum.sessao(1)
+    try:
+        relatorios = [c for c in map(compactar_relatorio, paginas(s, PAGAMENTOS["relatorios"], pausa)) if c]
+        documentos = [c for c in map(compactar_documento, paginas(s, PAGAMENTOS["documentos"], pausa)) if c]
+    except Exception as e:  # noqa: BLE001
+        comum.avisar(f"transferegov pagamentos: {e}; arquivo anterior mantido")
+        return False
+    planos = somar_pagamentos(relatorios, documentos)
+    if not planos:
+        comum.avisar("transferegov pagamentos: a API não devolveu documentos; arquivo anterior mantido")
+        return False
+    comum.salvar(arquivo, {"coletadoEm": hoje.isoformat(), "fonte": f"{URL}/{PAGAMENTOS['documentos']}",
+                           "planos": {str(k): v for k, v in planos.items()}})
+    print(f"Transferegov pagamentos: {len(documentos)} documentos em {len(planos)} planos")
+    return True
+
+
 def gravar_amostra(hoje: dt.date | None = None, s=None, itens: int = 3) -> None:
     """Grava a resposta crua da API (primeiros itens de cada recurso, sem compactar) como amostra de contrato dos testes."""
     hoje = hoje or dt.date.today()
@@ -154,6 +233,18 @@ def gravar_amostra(hoje: dt.date | None = None, s=None, itens: int = 3) -> None:
         if not r.get("data"):
             raise RuntimeError(f"a API não devolveu {recurso} para a amostra")
         amostra[nome] = r["data"][:itens]
+    for nome, recurso in PAGAMENTOS.items():
+        filtros = [{}] if nome == "relatorios" else [{}, {"tp_doc_recebedor_relatorio_gestao_dl": "CPF"}]
+        amostra[nome] = []
+        for filtro in filtros:
+            r = comum.get(s, f"{URL}/{recurso}", params={"pagina": 1, "tamanho_da_pagina": itens, **filtro}, timeout=60).json()
+            if not r.get("data"):
+                raise RuntimeError(f"a API não devolveu {recurso} para a amostra")
+            amostra[nome] += r["data"][:itens]
+    for d in amostra["documentos"]:   # a amostra vai para o git: sem dados de pessoa física
+        if d.get("tp_doc_recebedor_relatorio_gestao_dl") == "CPF":
+            d.update(tx_nome_recebedor_relatorio_gestao_dl="PESSOA FÍSICA", tx_identificacao_recebedor_mascarado_relatorio_gestao_dl="***000000**",
+                     tx_descricao_relatorio_gestao_dl="Pagamento")
     comum.salvar(AMOSTRA, {"fonte": f"{URL}/<recurso>?pagina=1&tamanho_da_pagina={itens}", "capturadoEm": hoje.isoformat(), "amostra": amostra})
     print(f"Amostra gravada em {AMOSTRA}")
 
@@ -164,6 +255,7 @@ def main() -> None:
         gravar_amostra()
     else:
         coletar(forcar="--forcar" in args)
+        coletar_pagamentos(forcar="--forcar" in args)
 
 
 if __name__ == "__main__":

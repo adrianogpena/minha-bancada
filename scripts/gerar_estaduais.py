@@ -7,7 +7,8 @@ que o site lê para deputados estaduais:
   site/dados/votacoes_estadual_<UF>.json lista das votações nominais da Assembleia
   site/dados/orgao/<UF>.json             contratos, atas e maiores fornecedores da Assembleia (despesa do órgão)
   site/dados/leis/<UF>.json              normas legais que a Assembleia publica sem autoria
-  site/dados/assembleias.json            índice das Assembleias com dados de órgão ou normas (página assembleia.html)
+  site/dados/pautas/<UF>.json            pautas e atas de sessões plenárias e de comissões
+  site/dados/assembleias.json            índice das Assembleias com dados de órgão, normas ou pautas (página assembleia.html)
 
 Devolve o mapa nome -> (UF, id), que o gerar_politicos usa para ligar a ficha
 do TSE à página com votos e projetos. Não acessa a internet.
@@ -279,6 +280,40 @@ def gerar_leis(uf: str, pasta: Path) -> int:
     return len(normas)
 
 
+# tipo gravado pelo coletor -> (espécie, âmbito); em SP o âmbito vem do campo `origem`
+TIPOS_PAUTA = {"ordem-do-dia": ("pauta", "plenario"), "pauta": ("pauta", "plenario"), "atas": ("ata", "plenario"),
+               "comissoes": ("pauta", "comissao"), "ccj": ("pauta", "comissao"),
+               "ata-comissao": ("ata", "comissao"), "ata-comissao-temporaria": ("ata", "comissao")}
+COMISSAO_DO_TIPO = {"ccj": "Comissão de Constituição e Justiça"}
+CAMPOS_PROJETO_PAUTA = ("tipo", "numero", "ano", "autor", "ementa", "fonte")
+
+
+def item_pauta(i: dict) -> dict:
+    especie, ambito = TIPOS_PAUTA[i["tipo"]]
+    arquivos = i.get("arquivos") or []
+    saida = {"especie": especie, "ambito": i.get("origem") or ambito, "data": i.get("data"), "titulo": i.get("titulo"),
+             "comissao": i.get("comissao") or COMISSAO_DO_TIPO.get(i["tipo"]), "hora": i.get("hora"), "situacao": i.get("situacao"),
+             "prazoEmendas": i.get("prazoEmendas"), "fonte": i.get("fonte"), "arquivos": arquivos}
+    if not arquivos:   # MS: a página da fonte só mostra o período atual, então os projetos listados são o conteúdo do item
+        saida["projetos"] = [{k: p[k] for k in CAMPOS_PROJETO_PAUTA if p.get(k)} for p in i.get("processos") or []]
+    return {k: v for k, v in saida.items() if v}
+
+
+def gerar_pautas(uf: str, pasta: Path) -> int:
+    """site/dados/pautas/<UF>.json: pautas e atas (plenário e comissões) dos `pautas_<ano>.json`, da mais nova à mais antiga."""
+    itens, fonte = {}, None
+    for arq in sorted(pasta.glob("pautas_[0-9]*.json")):
+        env = ler(arq, {})
+        fonte = env.get("fonte") or fonte
+        itens |= env.get("itens", {})
+    lista = [item_pauta(i) for _, i in sorted(itens.items()) if i["tipo"] in TIPOS_PAUTA]
+    if not lista:
+        return 0
+    lista.sort(key=lambda i: i.get("data") or i.get("prazoEmendas") or "", reverse=True)
+    salvar(SAIDA / "pautas" / f"{uf}.json", {"fonte": fonte, "itens": lista})
+    return len(lista)
+
+
 def gerar_assembleia(uf: str, pasta: Path, indice: dict | None = None) -> list[dict]:
     info = ler(pasta / "deputados.json")
     if not info:
@@ -353,9 +388,9 @@ def gerar_assembleia(uf: str, pasta: Path, indice: dict | None = None) -> list[d
             **novos.get(str(pid), {}),
         })
     gerar_governo(uf, pasta, host)
-    orgao, normas = gerar_orgao(uf, pasta), gerar_leis(uf, pasta)
-    if indice is not None and (orgao or normas):
-        indice[uf] = {"uf": uf, **(orgao or {}), **({"normas": normas} if normas else {})}
+    orgao, normas, pautas = gerar_orgao(uf, pasta), gerar_leis(uf, pasta), gerar_pautas(uf, pasta)
+    if indice is not None and (orgao or normas or pautas):
+        indice[uf] = {"uf": uf, **(orgao or {}), **({"normas": normas} if normas else {}), **({"pautas": pautas} if pautas else {})}
     print(f"Gerado: {uf}, {len(deputados)} deputados, {len(resumo)} votações nominais, "
           f"{sum(len(v) for v in projetos.values())} autorias de projetos")
     return list(deputados.values())

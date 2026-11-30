@@ -1,5 +1,5 @@
-/* Assembleia de cada UF como órgão: contratos, atas de registro de preço, maiores fornecedores, regras da verba e normas
-   (dados/assembleias.json, dados/orgao/<UF>.json e dados/leis/<UF>.json; scripts/gerar_estaduais.py). Despesa do órgão, não de deputado. */
+/* Assembleia de cada UF como órgão: contratos, atas de registro de preço, maiores fornecedores, regras da verba, pautas, atas e normas
+   (dados/assembleias.json e dados/{orgao,pautas,leis}/<UF>.json; scripts/gerar_estaduais.py). Despesa do órgão, não de deputado. */
 import { $, esc, data, carregar, reaisCentavos, numeroBr, semAcento, param, urlSegura } from "./util.js";
 import { erro, listaPaginada } from "./comum.js";
 import { fontes, UFS } from "./apis.js";
@@ -106,6 +106,69 @@ function montarContratos(alvo, o) {
   desenhar();
 }
 
+const AMBITOS = { plenario: "Plenário", comissao: "Comissão" };
+
+function quandoPauta(i) {
+  if (i.data) return `${data(i.data)}${i.hora ? ` ${i.hora}` : ""}`;
+  return i.prazoEmendas ? `emendas até ${data(i.prazoEmendas)}` : "sem data na fonte";
+}
+
+/* Nome repetido no mesmo item (PR: o mesmo documento em PDF e DOC) ganha a extensão. */
+function linksPauta(i) {
+  const arquivos = (i.arquivos || []).filter((a) => a.url !== i.fonte).slice(0, 4);
+  return arquivos.map((a) => {
+    const repetido = arquivos.filter((b) => b.nome === a.nome).length > 1;
+    const extensao = /\.(\w{3,4})$/.exec(a.url);
+    return [`${a.nome || "Documento"}${repetido && extensao ? ` (${extensao[1].toUpperCase()})` : ""}`, a.url];
+  });
+}
+
+function projetoPauta(p) {
+  const nome = [p.tipo, p.numero ? `${p.numero}${p.ano ? `/${p.ano}` : ""}` : ""].filter(Boolean).join(" ");
+  return `<li>${link(nome || "Projeto", p.fonte)}${p.autor ? ` (${esc(p.autor)})` : ""}${p.ementa ? `: ${esc(p.ementa)}` : ""}</li>`;
+}
+
+function itemPauta(i) {
+  const especie = i.especie === "ata" ? "Ata" : "Pauta";
+  const detalhe = [`${especie} · ${AMBITOS[i.ambito] || i.ambito}`, i.comissao, i.situacao].filter(Boolean).map(esc).join(" · ");
+  const projetos = i.projetos || [];
+  return `<li>
+    <span class="quando">${esc(quandoPauta(i))}</span>
+    <span class="texto"><b>${esc(i.titulo || especie)}</b><br><span class="quando">${detalhe}</span>
+      ${projetos.length ? `<details class="detalhes"><summary>${plural(projetos.length, "projeto", "projetos")}</summary><ul>${projetos.map(projetoPauta).join("")}</ul></details>` : ""}</span>
+    ${fontes([["Página na fonte", i.fonte], ...linksPauta(i)])}</li>`;
+}
+
+function filtrarPautas(itens, busca, especie, ambito) {
+  const b = semAcento(busca.trim());
+  return itens.filter((i) => (!especie || i.especie === especie) && (!ambito || i.ambito === ambito) &&
+    (!b || semAcento([i.titulo, i.comissao, ...(i.arquivos || []).map((a) => a.nome),
+      ...(i.projetos || []).map((p) => `${p.tipo || ""} ${p.numero || ""}/${p.ano || ""} ${p.autor || ""} ${p.ementa || ""}`)].filter(Boolean).join(" ")).includes(b)));
+}
+
+function montarPautas(alvo, p) {
+  if (!p || !p.itens || !p.itens.length) return;
+  const sec = document.createElement("section");
+  const varios = (campo) => new Set(p.itens.map((i) => i[campo])).size > 1;
+  sec.innerHTML = `<h2>Pautas e atas</h2>
+    <p class="nota-lista">A pauta é o que estava previsto para a reunião e a ata, o registro do que aconteceu. O conteúdo fica na fonte e cada Assembleia publica uma parte diferente.</p>
+    ${fontes([["Pautas e atas no portal da Assembleia", p.fonte]])}
+    <div class="filtros"><label class="campo">Título, comissão ou assunto<input id="busca-pautas" type="search" autocomplete="off"></label>
+      ${varios("especie") ? `<label class="campo">Documento<select id="especie-pautas"><option value="">Todos</option><option value="pauta">Pautas</option><option value="ata">Atas</option></select></label>` : ""}
+      ${varios("ambito") ? `<label class="campo">Reunião<select id="ambito-pautas"><option value="">Todas</option><option value="plenario">Plenário</option><option value="comissao">Comissões</option></select></label>` : ""}</div>
+    <p class="contagem" id="contagem-pautas" aria-live="polite"></p><div id="lista-pautas"></div>`;
+  alvo.append(sec);
+  const busca = $("#busca-pautas", sec), especie = $("#especie-pautas", sec), ambito = $("#ambito-pautas", sec);
+  const desenhar = () => {
+    const f = filtrarPautas(p.itens, busca.value, especie ? especie.value : "", ambito ? ambito.value : "");
+    $("#contagem-pautas", sec).textContent = `${numeroBr(f.length)} de ${plural(p.itens.length, "pauta ou ata", "pautas e atas")}, da mais nova à mais antiga`;
+    listaPaginada($("#lista-pautas", sec), f, itemPauta, 20, "Nenhuma pauta ou ata com essa busca.");
+  };
+  busca.addEventListener("input", desenhar);
+  for (const s of [especie, ambito]) if (s) s.addEventListener("change", desenhar);
+  desenhar();
+}
+
 function itemNorma(n) {
   return `<li><span class="quando">${esc(n.ano || "")}</span>
     <span class="texto"><b>${esc(n.tipo || "Norma")} ${esc(n.numero || "")}${n.ano ? `/${esc(n.ano)}` : ""}</b>${n.ementa ? `: ${esc(n.ementa)}` : ""}</span>
@@ -136,6 +199,7 @@ function resumoUf(a) {
   if (a.contratos) partes.push(plural(a.contratos, "contrato", "contratos"));
   if (a.atas) partes.push(plural(a.atas, "ata", "atas"));
   if (a.regras) partes.push(plural(a.regras, "regra da verba", "regras da verba"));
+  if (a.pautas) partes.push(plural(a.pautas, "pauta ou ata", "pautas e atas"));
   if (a.normas) partes.push(plural(a.normas, "norma", "normas"));
   return partes.join(" · ");
 }
@@ -146,7 +210,7 @@ function paginaIndice(alvo, indice) {
   alvo.innerHTML = `
     <section class="abertura"><h1>Assembleias Legislativas</h1>
       <p>O que cada Assembleia gasta como órgão: contratos, atas de registro de preços e os maiores fornecedores, com as regras da verba dos deputados e,
-        quando a Assembleia publica, o catálogo de leis. Os gastos de cada deputado estadual ficam na ficha dele.</p></section>
+        quando a Assembleia publica, as pautas e atas de sessões e comissões e o catálogo de leis. Os gastos de cada deputado estadual ficam na ficha dele.</p></section>
     ${indice.length ? `<ul class="itens">${itens}</ul>` : `<p class="vazio">Nenhuma Assembleia com esses dados ainda.</p>`}
     <p class="nota-lista">Só aparecem as Assembleias que publicam esses dados num formato que a coleta lê.</p>`;
 }
@@ -159,20 +223,22 @@ export async function paginaAssembleia() {
   const resumo = indice.find((a) => a.uf === uf);
   if (!resumo) return paginaIndice(alvo, indice);
   document.title = `Assembleia ${deUf(uf)} | Minha Bancada`;
-  let o = { itens: [], fornecedores: [] }, leis = null;
+  let o = { itens: [], fornecedores: [] }, pautas = null, leis = null;
   try {
     if (resumo.contratos || resumo.atas || resumo.regras) o = await carregar(`dados/orgao/${uf}.json`);
+    if (resumo.pautas) pautas = await carregar(`dados/pautas/${uf}.json`);
     if (resumo.normas) leis = await carregar(`dados/leis/${uf}.json`);
   } catch (e) { return erro(alvo, e); }
   const contagem = [o.itens.length ? plural(o.itens.length, "contrato ou ata", "contratos e atas") : "",
     o.fornecedores.length ? plural(o.fornecedores.length, "fornecedor", "fornecedores") : ""].filter(Boolean).join(" · ");
   alvo.innerHTML = `
     <section class="abertura"><h1>Assembleia Legislativa ${esc(deUf(uf))}</h1>
-      <p>Despesas da Assembleia como órgão (não de um deputado): contratos, atas de registro de preços e quem mais vende a ela.
+      <p>A Assembleia como órgão (não um deputado): contratos, atas de registro de preços e quem mais vende a ela, além de pautas, atas e normas quando publicadas.
         <a href="assembleia.html">Outras Assembleias</a></p></section>
     ${contagem ? `<p class="contagem">${contagem}</p>` : ""}
     ${o.itens.length ? `<p class="nota-lista">Cada linha tem o link da página ou do PDF na fonte. Quando a Assembleia publica só o PDF, o fornecedor e o valor ficam dentro dele e não são lidos.</p>${fontes([["Contratos no portal da Assembleia", o.fonte]])}` : ""}
     ${blocoFornecedores(o.fornecedores)}${blocoRegras(o.regrasRessarcimento)}`;
   montarContratos(alvo, o);
+  montarPautas(alvo, pautas);
   montarNormas(alvo, leis);
 }

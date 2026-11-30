@@ -29,6 +29,7 @@ DADOS = Path(__file__).resolve().parent.parent / "dados"
 ORCAMENTO_LEIS = 400
 RENOVAR_VAZIAS_DIAS = 14
 PAUSA = 0.5
+FALHAS_SEGUIDAS = 3   # falhas seguidas que encerram a coleta do dia: o LexML fora do ar gasta cerca de 2 min por lei; o resto fica para amanhã
 
 
 def textos_citantes(dados: Path = DADOS) -> list[str]:
@@ -72,7 +73,7 @@ def coletar(dados: Path = DADOS, sessao=None, hoje: dt.date | None = None) -> di
             or (not cache[i].get("ementa") and cache[i].get("consultadoEm", "") < limite)][:ORCAMENTO_LEIS]
     print(f"Leis citadas: {len(achadas)}, no cache: {len(achadas.keys() & cache.keys())}; consultando {len(fila)}")
     s = sessao or comum.sessao(1)
-    feitas = 0
+    feitas = seguidas = 0
     for i in fila:
         lei = achadas[i]
         try:
@@ -80,8 +81,13 @@ def coletar(dados: Path = DADOS, sessao=None, hoje: dt.date | None = None) -> di
             cache[i] = {"rotulo": lei["rotulo"], "urn": lei["urn"], **{k: v for k, v in ler_pagina(pagina).items() if v},
                         "links": True, "consultadoEm": hoje.isoformat()}
             feitas += 1
+            seguidas = 0
         except Exception as e:
             comum.avisar(f"lei {lei['rotulo']}: {e}")
+            seguidas += 1
+            if seguidas >= FALHAS_SEGUIDAS:
+                comum.avisar(f"LexML: {seguidas} falhas seguidas; o resto das leis fica para a próxima coleta")
+                break
         if feitas % 50 == 0:
             comum.salvar(arquivo, cache)
         time.sleep(PAUSA)

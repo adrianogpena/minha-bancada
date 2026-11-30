@@ -5,6 +5,11 @@ Regra: toda fonte nova ou mudança de coleta ganha uma entrada aqui, no mesmo co
 Datas dos conjuntos que já existiam vêm do primeiro commit que os trouxe (`git log --diff-filter=A`).
 Todas as coletas rodam sozinhas no GitHub Actions (`.github/workflows/atualizar.yml`, todo dia às 05:00 de Brasília), salvo onde indicado.
 
+
+## Leis do LexML param após falhas seguidas e sondas de endpoint sem texto extra (2026-11-30)
+
+Sem fonte nova. `coletar_leis.py` encerra o dia após 3 falhas seguidas do LexML (cada lei gastava cerca de 2 min nas tentativas; o resto fica para a coleta seguinte). `testar_endpoints.py` usa só a primeira palavra da célula de URL: o texto depois dela (ex.: `(ZIP anual)`) ia na requisição e dava HTTP 400/404/422 em `portal_transparencia_viagens` e `transferegov_pagamentos`; o ERRO agora imprime a URL testada.
+
 ## Coleta diária mais curta: tramitações e leis guardadas, host fora do ar e jobs em paralelo (2026-11-30)
 
 Sem fonte nova. Na execução de 2026-11-30 (run 46438556685, 56 min) a Câmara levou 48 min e segurou todo o resto. Mudanças:

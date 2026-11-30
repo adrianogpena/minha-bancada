@@ -470,6 +470,7 @@ select:disabled { opacity: .55; }
 details.detalhes { margin-top: 6px; }
 details.detalhes summary { cursor: pointer; color: var(--marca); font-weight: 700; font-size: 15px; min-height: var(--alvo); display: flex; align-items: center; }
 details.detalhes ul { margin: 4px 0 0; padding-left: 18px; font-size: 15px; }
+details.detalhes li { display: list-item; padding: 4px 0; border: 0; }
 .recolhidos { font-size: 14px; color: var(--tinta-suave); margin: 6px 0 0; }
 .linha-tempo:not(.so-marcos) .recolhidos { display: none; }
 

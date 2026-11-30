@@ -221,13 +221,12 @@ esforço, risco) em `docs/levantamento_estaduais/<UF>.md`. BA CE GO MS MT PA PE 
 
 **Status: Disponível.** Levantado em 2026-11-29 sobre os dados do checkout, com testes por amostra nas fontes.
 
-**Já no site:** `assembleia.html?uf=XX` mostra contratos, atas, maiores fornecedores, regras da verba e normas (14 UFs com
+**Já no site:** `assembleia.html?uf=XX` mostra contratos, atas, maiores fornecedores, regras da verba, normas, pautas e atas (14 UFs com
 `orgao/<UF>.json`, inclusive MT, com 427 itens e 257 fornecedores). O link da pauta e da ata da sessão já aparece nas votações
 nominais do PR (687 de 687), RN (86 de 86) e PA (81 de 157).
 
 | Falta | Temos | Como conseguir |
 |---|---|---|
-| Pautas na página da Assembleia | PR 339, PA 165, RN 840, SP 3.112, RJ 1.105, MS 463 itens; MT sem arquivo de pautas. SP, RJ e MS não têm votações nominais, então nada deles aparece; reuniões de comissão não aparecem em nenhuma UF | Só `gerar_estaduais.py` e `assembleia.js`, sem coleta nova |
 | "Na pauta desta semana" na proposição | RN: `processos` estruturados (5.310 de 21.282 casam com `materias` por tipo, número e ano). MS: 198 processos, mas sem `materias` | RN já dá. PR: o PDF tem texto e número (ordem do dia: 5 a 9 projetos nas 3 amostras; CCJ: 0 com a regex testada; comissões: 9 e 0 em 2). SP, RJ e PA: itens da pauta não coletados, formato a levantar |
 | Licitações de RR | 69 (2025-2026); vencedor em 71%, CNPJ em 44%, valor homologado em 66% | Só gerar e mostrar (a fonte é a página da lista, com pasta e nome em `arquivo` após a próxima coleta) |
 | Licitações do PA | só as atas de registro de preços (o coletor filtra o `dashboard59` por "registro de preço") | Gravar também as demais linhas da mesma consulta |
@@ -237,7 +236,7 @@ nominais do PR (687 de 687), RN (86 de 86) e PA (81 de 157).
 
 - PNCP: a busca derrubou a conexão com um User-Agent próprio e respondeu com `estaduais_comum.sessao()`. O RN já usa o PNCP.
 - PDFs de SE (amostra de 8): 3 com texto, de OCR ruim. Com o PNCP não precisam ser lidos.
-- Ordem sugerida: pautas na página da Assembleia; licitações RR e PA; SE e RR pelo PNCP; "na pauta" (RN, depois PR).
+- Ordem sugerida: licitações RR e PA; SE e RR pelo PNCP; "na pauta" (RN, depois PR).
 
 ## Pendências de cobertura do que já existe
 

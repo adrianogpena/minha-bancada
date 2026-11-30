@@ -239,3 +239,22 @@ def test_proposicao_recebe_etapa_so_quando_a_tabela_conhece(tmp_path, monkeypatc
     ge.gerar_assembleia("MG", pasta)
     ps = {p["id"]: p for p in json.loads((tmp_path / "saida" / "estadual" / "MG" / "1.json").read_text(encoding="utf-8"))["proposicoes"]}
     assert ps["9"]["etapa"] == "aprovada" and "etapa" not in ps["8"]
+
+
+def test_pautas_ganham_especie_e_ambito_e_entram_no_indice(tmp_path, monkeypatch):
+    bruto = preparar(tmp_path, monkeypatch)
+    pasta = bruto / "SP"
+    base(pasta)
+    comum = {"titulo": "t", "arquivos": [{"nome": "a", "url": "https://x/a.pdf"}]}
+    escrever(pasta, "pautas_2026.json", {"fonte": "https://x", "itens": {
+        "a": {**comum, "tipo": "atas", "origem": "comissao", "data": "2026-02-01"},
+        "b": {**comum, "tipo": "ccj", "data": "2026-03-01", "id": None},
+        "c": {"tipo": "pauta", "titulo": "p", "data": None, "prazoEmendas": "2026-12-01", "arquivos": [], "fonte": "https://x/p",
+              "idsDeputados": ["1"], "processos": [{"tipo": "PL", "numero": "2", "ano": 2026, "ementa": "e", "idsDeputados": []}]}}})
+    indice = {}
+    ge.gerar_assembleia("SP", pasta, indice)
+    assert indice["SP"] == {"uf": "SP", "pautas": 3}
+    itens = json.loads((tmp_path / "saida" / "pautas" / "SP.json").read_text(encoding="utf-8"))["itens"]
+    assert [(i["especie"], i["ambito"]) for i in itens] == [("pauta", "plenario"), ("pauta", "comissao"), ("ata", "comissao")]
+    assert itens[0]["projetos"] == [{"tipo": "PL", "numero": "2", "ano": 2026, "ementa": "e"}]
+    assert itens[1]["comissao"] == "Comissão de Constituição e Justiça" and "projetos" not in itens[1]

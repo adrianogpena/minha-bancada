@@ -816,6 +816,29 @@ test("paginaAssembleia monta fornecedores, regras, contratos com filtro e normas
   });
 });
 
+test("paginaAssembleia lista pautas e atas com filtro por documento e projetos do item", async () => {
+  const pautas = { fonte: "https://al.exemplo/pautas", itens: [
+    { especie: "pauta", ambito: "plenario", titulo: "Em <discussão>", prazoEmendas: "2026-12-01", fonte: "https://al.exemplo/p",
+      projetos: [{ tipo: "PL", numero: "2", ano: 2026, autor: "Dep. <X>", ementa: "Utilidade" }] },
+    { especie: "ata", ambito: "comissao", data: "2026-02-01", titulo: "Reunião 1", comissao: "Transportes",
+      arquivos: [{ nome: "Ata", url: "https://al.exemplo/a.pdf" }, { nome: "Ata", url: "https://al.exemplo/a.docx" }] },
+  ] };
+  const respostas = { "dados/assembleias.json": [{ uf: "MS", pautas: 2 }], "dados/pautas/MS.json": pautas };
+  await comPagina({ search: "?uf=MS" }, respostas, async (dom) => {
+    await paginaAssembleia();
+    const [secao] = dom.el("#conteudo").children;
+    const lista = () => secao.querySelector("#lista-pautas").querySelector("ul").innerHTML;
+    assert.equal(secao.querySelector("#contagem-pautas").textContent, "2 de 2 pautas e atas, da mais nova à mais antiga");
+    assert.match(lista(), /<b>Em &lt;discussão&gt;<\/b>/);
+    assert.match(lista(), /PL 2\/2026 \(Dep\. &lt;X&gt;\): Utilidade/);
+    assert.match(lista(), /Ata \(PDF\)[\s\S]*Ata \(DOCX\)/);
+    secao.querySelector("#especie-pautas").value = "ata";
+    await secao.querySelector("#especie-pautas").disparar("change");
+    assert.equal(secao.querySelector("#contagem-pautas").textContent, "1 de 2 pautas e atas, da mais nova à mais antiga");
+    assert.doesNotMatch(lista(), /Utilidade/);
+  });
+});
+
 test("textoValor e vigencia não inventam valor nem data", () => {
   assert.equal(textoValor({ fornecedor: "X", valor: null }), "valor não publicado");
   assert.equal(vigencia({ ano: 2023 }), "ano 2023");

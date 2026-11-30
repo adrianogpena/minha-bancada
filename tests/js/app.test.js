@@ -6,7 +6,7 @@ const path = require("node:path");
 globalThis.window = {};
 const js = (nome) => require(path.join(__dirname, "../../site/assets/js", nome));
 const { esc, reais, reaisCentavos, pct, data, semAcento, urlSegura } = js("util.js");
-const { urlLegivel, fontes, temResultado, quorumCamara, movimentadoNoAno, desfecho } = js("apis.js");
+const { urlLegivel, fontes, temResultado, quorumCamara, movimentadoNoAno, desfecho, pautasDaSemana } = js("apis.js");
 const { resumosEstadual } = js("estadual.js");
 const { linksRedes } = js("ficha.js");
 const { foto } = js("comum.js");
@@ -40,6 +40,12 @@ test("desfecho trata situação vazia com tramitação lida como projeto em tram
   assert.deepEqual(desfecho({ situacao: null, dataSituacao: "2026-08-25" }).slice(0, 2), ["Em tramitação", "tramitando"]);
   assert.deepEqual(desfecho({ situacao: null }).slice(0, 2), ["Situação ainda não consultada", "sem"]);
   assert.deepEqual(desfecho({ situacao: "Arquivada" }).slice(0, 2), ["Arquivada", "rejeitada"]);
+});
+
+test("pautasDaSemana vale para os últimos 7 dias e para as datas futuras", () => {
+  const p = { pautas: [{ data: "2026-12-02" }, { data: "2026-11-23" }, { data: "2026-11-22" }] };
+  assert.deepEqual(pautasDaSemana(p, "2026-11-30").map((x) => x.data), ["2026-12-02", "2026-11-23"]);
+  assert.deepEqual(pautasDaSemana({}, "2026-11-30"), []);
 });
 
 test("esc escapa HTML e trata nulos", () => {

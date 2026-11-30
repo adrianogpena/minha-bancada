@@ -67,6 +67,7 @@ ORGAO_APIS = {"ata_registro": f"{PORTAL}/api/atas-registro-preco", "ata_adesao":
 RELER_SEM_ZIP_DIAS = 45   # sessão sem ZIP é conferida de novo até esta idade (o ZIP sai com atraso)
 RENOVAR_COMPLETA_DIAS = 14   # de tempos em tempos lista o ano todo, por segurança contra o que a leitura incremental não enxergue
 RELER_PAUTAS_DIAS = 60   # pautas e atas: leitura diária só até esta idade; o resto vem do arquivo anterior
+LER_PROCESSOS_DIAS = 30   # só as pautas desta idade (e as futuras) têm o PDF lido: o site mostra a pauta da semana
 MESES_RECENTES = 2   # meses de diárias relidos todo dia; os anteriores vêm do arquivo
 RELER_ULTIMO_MES_DIAS = 7   # o último mês da remuneração (um POST por deputado) é relido uma vez por semana, para pegar correções
 GABINETE_API = f"{PORTAL}/api/remuneracao/recente"
@@ -665,6 +666,75 @@ def pautas_do_ano(sessao, ano: int, hoje: date, anterior: dict, completa: bool) 
     return achados
 
 
+# ---------------------------------------------------------------- projetos citados nos PDFs das pautas
+
+# sobre o texto sem acento e em minúsculas ("nº" pode virar "no"). Só o nome por extenso: "PL" aparece em nome de arquivo e em apensado
+PROJETO_NA_PAUTA = re.compile(r"\b(projeto de lei complementar|projeto de lei|proposta de emenda a constituicao|projeto de resolucao|projeto de decreto legislativo)"
+                              r"\s+(?:sob o\s+)?(?:n\s*\.?\s*[o°º]?\s*\.?\s*)?(\d{1,3}(?:\.\d{3})+|\d+)\s*/\s*(20\d\d)")
+SIGLA_NA_PAUTA = {"projeto de lei complementar": "PLC", "projeto de lei": "PRO", "proposta de emenda a constituicao": "PEC",
+                  "projeto de resolucao": "RES", "projeto de decreto legislativo": "PDL"}
+TIPOS_COM_PROJETOS = ("ordem-do-dia", "ccj", "comissoes")
+NAO_E_PAUTA = re.compile(r"^rf\b|(?<![a-z])ata(?![a-z])")   # redação final anexa e atas publicadas junto da pauta da comissão
+ABERTURA_DE_ATA = re.compile(r"\baos\b.{0,120}\bdias? do mes\b")
+
+
+def simplificar(texto) -> str:
+    return " ".join(comum.sem_acento(texto or "").lower().split())
+
+
+def projetos_do_texto(texto: str) -> list[dict]:
+    """[{tipo (sigla das matérias), numero, ano}] dos projetos citados no texto de uma pauta, sem repetir; ata não é pauta."""
+    corrido = simplificar(texto)
+    if ABERTURA_DE_ATA.search(corrido[:600]):
+        return []
+    achados = dict.fromkeys((SIGLA_NA_PAUTA[m[1]], int(m[2].replace(".", "")), int(m[3])) for m in PROJETO_NA_PAUTA.finditer(corrido))
+    return [{"tipo": t, "numero": n, "ano": a} for t, n, a in achados]
+
+
+def texto_do_pdf(conteudo: bytes) -> str:
+    from pypdf import PdfReader
+    return "\n".join(p.extract_text() or "" for p in PdfReader(io.BytesIO(conteudo)).pages)
+
+
+def pdfs_da_pauta(item: dict) -> list[dict]:
+    return [a for a in item["arquivos"] if a["url"].lower().endswith(".pdf") and not NAO_E_PAUTA.search(simplificar(a["nome"]))]
+
+
+def ler_processos(sessao, itens: dict, anterior: dict, hoje: date) -> int:
+    """Preenche `processos` (com a `url` do PDF) e `lidos` (PDFs já lidos) dos itens. O que o arquivo anterior já leu não é baixado de novo;
+    PDF com erro fica fora de `lidos` e é tentado na próxima coleta. Devolve quantos PDFs falharam."""
+    corte, falhas = (hoje - timedelta(days=LER_PROCESSOS_DIAS)).isoformat(), 0
+    for chave, item in itens.items():
+        if item["tipo"] not in TIPOS_COM_PROJETOS:
+            continue
+        velho = anterior.get(chave) or {}
+        urls = {a["url"] for a in item["arquivos"]}
+        lidos = [u for u in velho.get("lidos") or [] if u in urls]
+        processos = [p for p in velho.get("processos") or [] if p["url"] in urls]
+        if (item["data"] or "") >= corte:
+            for a in pdfs_da_pauta(item):
+                if a["url"] in lidos:
+                    continue
+                try:
+                    r = sessao.get(a["url"], timeout=60)
+                    r.raise_for_status()
+                    achados = projetos_do_texto(texto_do_pdf(r.content))
+                except comum.PrazoEsgotado:
+                    raise
+                except Exception:
+                    falhas += 1
+                    continue
+                finally:
+                    time.sleep(PAUSA)
+                lidos.append(a["url"])
+                processos += [{**p, "url": a["url"]} for p in achados]
+        item.pop("lidos", None)
+        item.pop("processos", None)
+        if lidos:
+            item["lidos"], item["processos"] = lidos, processos
+    return falhas
+
+
 # ---------------------------------------------------------------- coleta
 
 def coletar() -> None:
@@ -777,6 +847,9 @@ def coletar() -> None:
         anterior = comum.ler(arq, {})
         completa = not anterior.get("itens") or not anterior.get("completaEm") or (hoje - date.fromisoformat(anterior["completaEm"])).days >= RENOVAR_COMPLETA_DIAS
         itens = pautas_do_ano(s, ano, hoje, anterior.get("itens") or {}, completa)
+        falhas = ler_processos(s, itens, anterior.get("itens") or {}, hoje)
+        if falhas:
+            comum.avisar(f"PR: {falhas} PDFs de pauta de {ano} não puderam ser lidos")
         comum.salvar(arq, {"coletadoEm": agora, "completaEm": agora if completa else anterior["completaEm"], "fonte": f"{PORTAL}/plenario/pautas/ordem-do-dia", "itens": itens})
         print(f"PR: {ano} pautas e atas {len(itens)}")
 

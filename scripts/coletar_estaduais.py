@@ -22,8 +22,6 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 import requests
-from requests.adapters import HTTPAdapter
-from urllib3.util.retry import Retry
 
 import estaduais_comum as comum
 
@@ -49,11 +47,10 @@ TIPO_PROJETO = re.compile(r"^(projeto|proposta de emenda|medida provis)", re.I)
 
 
 def sessao() -> requests.Session:
-    s = requests.Session()
+    # sessão de estaduais_comum: host que para de aceitar conexão sai da coleta em vez de gastar o prazo do job em tentativas
+    s = comum.sessao(TRABALHADORES * 2, tentativas=5, bloquear=False)
     s.headers.update({"Accept": "application/json",
                       "User-Agent": "Mozilla/5.0 (compatible; minha-bancada; projeto de transparencia)"})
-    retry = Retry(total=5, backoff_factor=2, status_forcelist=(429, 500, 502, 503, 504), allowed_methods=("GET",))
-    s.mount("https://", HTTPAdapter(max_retries=retry, pool_maxsize=TRABALHADORES * 2))
     return s
 
 

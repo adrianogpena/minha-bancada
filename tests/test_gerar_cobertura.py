@@ -351,3 +351,22 @@ def test_perfil_municipal_de_pe_parte_dos_mandatos_em_exercicio(tse):
     municipal = ler(g.SAIDA / "perfil_casas" / "PE.json")["municipal"]["26310"]
     assert municipal["total"] == 1 and municipal["genero"] == [1, 0]
     assert municipal["composicao"] == "atual" and municipal["emExercicio"] == 2
+    assert municipal["lista"] == g.FOLHAS_TCE["PE"] and municipal["cadeiras"] == 2
+
+
+@pytest.mark.parametrize("nomes, composicao", [(["a", "x"], "atual"), (["a"], None)])
+def test_perfil_municipal_pelo_sapl_so_com_lista_completa(tse, nomes, composicao):
+    for ano in (2022, 2024):
+        (g.BRUTO / "tse" / str(ano)).mkdir(parents=True, exist_ok=True)
+    g.salvar(g.BRUTO / "tse" / "2022" / "MG.json", [])
+    base = {"cargo": "VEREADOR", "uf": "MG", "unidadeEleitoral": "40010", "situacao": "eleito", "partido": "PT", "nascimento": "1980-01-01"}
+    g.salvar(g.BRUTO / "tse" / "2024" / "MG.json", [
+        {**base, "sequencial": "a", "genero": "MASCULINO"}, {**base, "sequencial": "b", "genero": "FEMININO"}])
+    g.salvar(g.SAIDA / "nucleo" / "mandatos.json", [
+        {"cargo": "VEREADOR", "uf": "MG", "municipio": "40010", "status": "atual",
+         "fontes": {"vereador_sapl": f"https://sapl.x.mg.leg.br|{n}|2025-01-01", **({"tse": n} if n == "a" else {})}} for n in nomes])
+    g.gerar_perfil_casas()
+    municipal = ler(g.SAIDA / "perfil_casas" / "MG.json")["municipal"]["40010"]
+    assert municipal.get("composicao") == composicao
+    assert municipal.get("lista") == ("https://sapl.x.mg.leg.br" if composicao else None)
+    assert municipal["total"] == (1 if composicao else 2)

@@ -12,7 +12,10 @@ Fontes abertas e lidas aqui:
   - proposições (PEC, PLC, PL, PDL, PR e indicação legislativa): http://alerjln1.alerj.rj.gov.br/scpro2327.nsf, pela busca de texto
     por deputado na visão "Cadastro de Proposições" (uma linha por autor);
   - pautas das sessões plenárias (ordemdia.nsf) e atas das comissões permanentes e temporárias (compcom.nsf, comtemp.nsf): só links;
-  - contratos (relatório anual em PDF) e atas de registro de preços: relatórios /118 e /51 da transparência, só links.
+  - contratos: relatório anual "Contratos de <ano>" (/118 da transparência), PDF com texto em tabela, lido com `pypdf` (número, objeto,
+    modalidade, CNPJ e nome do contratado, situação e valor). O mesmo contrato volta nos relatórios seguintes com o valor atualizado:
+    vale o do relatório mais novo, identificado pelo número original e pelo CNPJ;
+  - atas de registro de preços: relatório /51, só links (boa parte escaneada).
 
 Particularidades do servidor (testadas em 2026-11-02): ele derruba a conexão dos parâmetros `Start`, `Count`, `ResortAscending`,
 `CollapseView` e `RestrictToCategory` (a paginação das listas não funciona: só os 15 mais novos) e de requisições em sequência
@@ -21,7 +24,7 @@ que devolve até 1000 linhas (o servidor corta aí, por relevância, e não pela
 repete depois de uma queda e divide a busca (por deputado) quando ela chega ao teto de 1000. Datas vêm como MM/DD/AAAA.
 O texto vem ora em UTF-8, ora em cp1252, ora em UTF-8 codificado duas vezes (`decodificar` desfaz).
 
-Só PDF (não coletado): diárias /119, viagens /66, benefícios /33, folha /73, contratos /118 e atas /51 (só o link). Sem arquivo: subsídio /62.
+Só PDF (não coletado): diárias /119, viagens /66, benefícios /33, folha /73 e atas /51 (só o link). Sem arquivo: subsídio /62.
 Fora (não publicado): voto nominal (a Ordem do Dia traz só a pauta), servidores por deputado (a folha diz só "DEPUTADO ESTADUAL"),
 regras do ressarcimento.
 """
@@ -32,11 +35,13 @@ import unicodedata
 from datetime import date
 from html import unescape
 from functools import partial
+from io import BytesIO
 from urllib.parse import quote_plus
 
 import requests
 
 import estaduais_comum as comum
+import fornecedores
 import identidades
 import ids
 
@@ -500,12 +505,33 @@ def parse_pautas(html: str, tipo: str) -> list[dict]:
     return itens
 
 
+# item numerado da Ordem do Dia: "1º) PROJETO DE LEI Nº 3122-A/2020". O número no começo do item deixa de fora o projeto só citado no texto
+ITEM_DA_PAUTA = re.compile(r"\d\s*[ºª°]\s*\)\s*(PROPOSTA DE EMENDA CONSTITUCIONAL|PROJETO DE LEI COMPLEMENTAR|PROJETO DE LEI|PROJETO DE DECRETO LEGISLATIVO"
+                           r"|PROJETO DE RESOLUÇÃO|INDICAÇÃO LEGISLATIVA)\s*N\s*[º°o.]*\s*(\d+(?:\.\d{3})*)(?:\s*-\s*[A-Z])?\s*/\s*(20\d\d)", re.I)
+SIGLA_NA_PAUTA = {descricao.upper(): sigla for sigla, descricao in TIPOS_PROPOSICAO.values()}
+
+
+def projetos_da_ordem_do_dia(pagina: str) -> list[dict]:
+    """[{tipo, numero, ano}] dos itens de um documento da Ordem do Dia, sem repetir."""
+    texto = comum.compactar(unescape(re.sub(r"<[^>]+>", " ", pagina)))
+    achados = dict.fromkeys((SIGLA_NA_PAUTA[t.upper()], int(n.replace(".", "")), int(a)) for t, n, a in ITEM_DA_PAUTA.findall(texto))
+    return [{"tipo": t, "numero": n, "ano": a} for t, n, a in achados]
+
+
+def ler_processos(s, itens: dict, anterior: dict, hoje: date) -> int:
+    """O documento de sessão de hoje em diante é relido toda coleta: a Casa pode alterar a Ordem do Dia no mesmo endereço."""
+    passadas = {k: v for k, v in anterior.items() if (v.get("data") or "") < hoje.isoformat()}
+    return comum.ler_processos(itens, passadas, hoje, lambda i: i["arquivos"] if i["tipo"] == "ordem-do-dia" else [],
+                               lambda a: projetos_da_ordem_do_dia(pegar(s, a["url"])))
+
+
 def coletar_pautas(s, pasta, hoje: date) -> None:
     for ano in range(ANO_INICIAL, hoje.year + 1):
         arq = pasta / f"pautas_{ano}.json"
         if comum.ano_encerrado(ano, hoje, arq):
             continue
         itens = (comum.ler(arq, {}) or {}).get("itens", {})
+        anterior = dict(itens)
         try:
             for tipo, cfg in PAUTAS.items():
                 linhas = parse_pautas(pegar(s, url_busca(cfg["visao"], str(ano))), tipo)
@@ -514,12 +540,15 @@ def coletar_pautas(s, pasta, hoje: date) -> None:
                 for it in linhas:
                     if it["data"][:4] == str(ano):
                         itens[f"{tipo}|{it['id']}"] = it
+            falhas = ler_processos(s, itens, anterior, hoje)
+            if falhas:
+                comum.avisar(f"RJ: {falhas} documentos da Ordem do Dia de {ano} não puderam ser lidos")
         finally:
             comum.salvar(arq, {"coletadoEm": hoje.isoformat(), "fonte": BASE + PAUTAS["ordem-do-dia"]["lista"], "itens": itens})
         print(f"RJ: pautas e atas {ano} {len(itens)}")
 
 
-# ---------------------------------------------------------------- contratos e atas de registro de preços (só links)
+# ---------------------------------------------------------------- contratos (relatório anual em PDF) e atas de registro de preços (só links)
 
 def links_relatorio(html: str) -> list[dict]:
     """[{ano, rotulo, url}] de um relatório da transparência: um bloco `collapse-<ano>` com linhas de rótulo e link de download."""
@@ -531,6 +560,53 @@ def links_relatorio(html: str) -> list[dict]:
             if rotulo and href:
                 achados.append({"ano": int(ano), "rotulo": comum.limpar(rotulo.group(1)), "url": TRANSPARENCIA + unescape(href.group(1))})
     return achados
+
+
+def texto_pdf(conteudo: bytes) -> str:
+    """Texto de todas as páginas, na ordem em que o PDF o desenha: coluna a coluna dentro de cada linha da tabela."""
+    from pypdf import PdfReader
+    return "\n".join(p.extract_text() for p in PdfReader(BytesIO(conteudo)).pages)
+
+
+# depois de "<número> Despesa": objeto, contratante, "NN - modalidade", "documento - contratado", situação e valor
+LINHA_CONTRATO = re.compile(r"(.*?) ?ASSEMBLEIA LEGISLATIVA \d\d - (.*?) (\d+) - (.*?) "
+                            r"(Em Vigor|Encerrado|Rescindido|Suspenso|Concluído) R\$ ([\d.]+,\d\d)")
+
+
+def parse_relatorio_contratos(texto_relatorio: str) -> tuple[list[dict], list[str]]:
+    """(linhas, números das linhas ilegíveis). Linha fora do formato (coluna ambígua) não é lida; o documento vem como a fonte escreveu."""
+    plano = " ".join(re.sub(r"(?<=\S)-[ \t]*\n\s*", "-", texto_relatorio).split())
+    inicios = list(re.finditer(r"(\S*\d\S*) (?:Despesa|Receita) ", plano))
+    linhas, ilegiveis = [], []
+    for i, m in enumerate(inicios):
+        trecho = plano[m.end(): inicios[i + 1].start() if i + 1 < len(inicios) else len(plano)]
+        r = LINHA_CONTRATO.match(trecho)   # o que sobra depois do valor é o cabeçalho da página seguinte
+        if not r or "R$" in trecho[r.end():]:
+            ilegiveis.append(m.group(1))
+            continue
+        objeto, modalidade, documento, nome, situacao, valor = r.groups()
+        linhas.append({"numero": m.group(1), "objeto": objeto, "modalidade": modalidade, "documento": documento, "fornecedor": nome,
+                       "situacao": situacao, "valor": comum.valor_br(valor)})
+    if len(linhas) + len(ilegiveis) < plano.count("R$"):   # valor sem linha reconhecida (ex.: natureza nova)
+        ilegiveis.append("sem número")
+    return linhas, ilegiveis
+
+
+def contratos_do_relatorio(linhas: list[dict], url: str, ano: int) -> dict:
+    """{id: item} das linhas com CNPJ válido (as outras ficam só no PDF). Id original: número do contrato e CNPJ."""
+    itens = {}
+    for l in linhas:
+        doc = fornecedores.documento(l["documento"])
+        if len(l["documento"]) != 14 or not doc or doc[0] != "cnpj":
+            comum.avisar(f"RJ: contrato {l['numero']} do relatório de {ano} sem CNPJ válido, fica só no PDF")
+            continue
+        iid, item = comum.item_orgao(FONTE_ID, "contrato", f"{l['numero']}|{doc[1]}", fornecedor_nome=l["fornecedor"], documento=doc[1],
+                                     valor=l["valor"], objeto=l["objeto"], numero=l["numero"], modalidade=l["modalidade"], situacao=l["situacao"],
+                                     arquivos=[{"url": url, "nome": f"Contratos de {ano} (PDF)", "data": None}], fonte=CONTRATOS_URL)
+        if iid in itens:
+            comum.avisar(f"RJ: contrato {l['numero']} repetido no relatório de {ano}")
+        itens[iid] = item
+    return itens
 
 
 def itens_orgao(contratos: list[dict], atas: list[dict]) -> dict:
@@ -552,13 +628,66 @@ def itens_orgao(contratos: list[dict], atas: list[dict]) -> dict:
     return por_ano
 
 
+def _chave_renumerado(item: dict) -> tuple | None:
+    """Mesmo contrato com o número corrigido pela fonte (02/20024 -> 02/2024): CNPJ, valor, objeto, sequência e fim do ano iguais."""
+    if item.get("tipo") != "contrato" or not item.get("cnpj"):
+        return None
+    numero = item.get("numero") or ""
+    return item["cnpj"], item["valor"], comum.sem_acento(item["objeto"] or "").lower(), numero.split("/")[0], numero[-2:]
+
+
+def tirar_repetidos(anuais: dict) -> set[int]:
+    """Cada contrato fica só no arquivo do relatório mais novo que o lista (mesmo id, ou número corrigido). Devolve os anos mexidos."""
+    ids_novos, chaves_novas, mudados = set(), set(), set()
+    for ano in sorted(anuais, reverse=True):
+        itens = anuais[ano]
+        for iid in [i for i, item in itens.items() if i in ids_novos or _chave_renumerado(item) in chaves_novas]:
+            del itens[iid]
+            mudados.add(ano)
+        ids_novos |= set(itens)
+        chaves_novas |= {c for c in map(_chave_renumerado, itens.values()) if c}
+    return mudados
+
+
 def coletar_orgao(s, pasta, hoje: date) -> None:
+    """Lê os relatórios de contratos (o de ano encerrado, uma vez só). Cada contrato fica num arquivo: o do relatório mais novo que
+    o lista. Relatório que não foi lido por inteiro continua também como link."""
     contratos = links_relatorio(comum.get(s, CONTRATOS_URL, 30).text)
     atas = links_relatorio(comum.get(s, ATAS_REGISTRO_URL, 30).text)
-    for ano, itens in itens_orgao(contratos, atas).items():
-        antes = (comum.ler(pasta / f"orgao_{ano}.json", {}) or {}).get("itens", {})
-        comum.salvar(pasta / f"orgao_{ano}.json", {"coletadoEm": hoje.isoformat(), "fonte": CONTRATOS_URL, "itens": {**antes, **itens}})
-        print(f"RJ: órgão {ano} {len(itens)} (links de PDF)")
+    por_ano = itens_orgao(contratos, atas)
+    envs = {int(a.stem.split("_")[1]): comum.ler(a, {}) or {} for a in pasta.glob("orgao_[0-9]*.json")}
+    lidos, novos = {a for a, env in envs.items() if env.get("relatorioLido")}, {}
+    relatorios = [l for l in contratos if comum.sem_acento(l["rotulo"]).lower() == "contratos"]
+    for l in sorted(relatorios, key=lambda l: l["ano"]):
+        ano = l["ano"]
+        if ano in lidos and comum.ano_encerrado(ano, hoje, pasta / f"orgao_{ano}.json"):
+            continue
+        try:
+            resposta = s.get(l["url"], timeout=60)
+            resposta.raise_for_status()
+            linhas, ilegiveis = parse_relatorio_contratos(texto_pdf(resposta.content))
+        except Exception as erro:
+            comum.avisar(f"RJ: relatório de contratos de {ano} não lido: {erro}")
+            continue
+        if ilegiveis or not linhas:
+            comum.avisar(f"RJ: relatório de contratos de {ano} com linhas ilegíveis ({', '.join(ilegiveis) or 'nenhuma lida'})")
+        else:
+            lidos.add(ano)
+        novos |= {iid: (ano, item) for iid, item in contratos_do_relatorio(linhas, l["url"], ano).items()}
+    for ano in lidos:   # lido por inteiro: sai o item que era só o link do relatório
+        link = ids.gerar_id("ctr", f"{FONTE_ID}_contrato", f"relatorio-{ano}")
+        por_ano.get(ano, {}).pop(link, None)
+        envs.get(ano, {}).get("itens", {}).pop(link, None)
+    anuais = {ano: {**envs.get(ano, {}).get("itens", {}), **por_ano.get(ano, {})} for ano in set(envs) | set(por_ano) | {a for a, _ in novos.values()}}
+    for iid, (ano, item) in novos.items():
+        anuais[ano][iid] = item
+    mudados = set(por_ano) | {a for a, _ in novos.values()} | tirar_repetidos(anuais)
+    for ano in sorted(mudados):
+        env = {"coletadoEm": hoje.isoformat(), "fonte": CONTRATOS_URL, "itens": anuais[ano]}
+        if ano in lidos:
+            env["relatorioLido"] = True
+        comum.salvar(pasta / f"orgao_{ano}.json", env)
+        print(f"RJ: órgão {ano} {len(anuais[ano])}")
 
 
 # ---------------------------------------------------------------- coleta
@@ -754,9 +883,29 @@ def _conferir_pautas(registro):
     return falhas, []
 
 
+def _contrato_ordem_do_dia(ctx):
+    """Documento da Ordem do Dia mais recente de 2026 que tem projeto."""
+    s = comum.sessao()
+    linhas = parse_pautas(pegar(s, url_busca(PAUTAS["ordem-do-dia"]["visao"], "2026")), "ordem-do-dia")
+    for item in sorted(linhas, key=lambda i: i["data"], reverse=True):
+        pagina = pegar(s, item["fonte"])
+        if projetos_da_ordem_do_dia(pagina):
+            return {"url": item["fonte"], "html": pagina}
+    return {"url": None, "html": ""}
+
+
+def _conferir_ordem_do_dia(registro):
+    return ([] if projetos_da_ordem_do_dia(registro["html"]) else ["nenhum item de projeto reconhecido na Ordem do Dia"]), []
+
+
 def _contrato_orgao(ctx):
     s = comum.sessao()
-    return {"contratos": _trecho_relatorio(comum.get(s, CONTRATOS_URL, 30).text), "atas": _trecho_relatorio(comum.get(s, ATAS_REGISTRO_URL, 30).text)}
+    registro = {"contratos": _trecho_relatorio(comum.get(s, CONTRATOS_URL, 30).text), "atas": _trecho_relatorio(comum.get(s, ATAS_REGISTRO_URL, 30).text)}
+    relatorio = max((l for l in links_relatorio(registro["contratos"]) if comum.sem_acento(l["rotulo"]).lower() == "contratos"), key=lambda l: l["ano"])
+    resposta = s.get(relatorio["url"], timeout=60)
+    resposta.raise_for_status()
+    registro["relatorio"] = texto_pdf(resposta.content)
+    return registro
 
 
 def _conferir_orgao(registro):
@@ -768,6 +917,9 @@ def _conferir_orgao(registro):
         falhas.append("nenhum contrato nem ata reconhecidos nos relatórios /118 e /51")
     if not any(re.match(r"Ata\s+\d+/\d{4}\s*-", l["rotulo"]) for l in atas):
         falhas.append("relatório /51 sem linha 'Ata NN/AAAA - objeto'")
+    linhas, ilegiveis = parse_relatorio_contratos(registro["relatorio"])
+    if not linhas or ilegiveis:
+        falhas.append(f"PDF de contratos com {len(linhas)} linhas lidas e {len(ilegiveis)} ilegíveis")
     return falhas, []
 
 
@@ -778,6 +930,7 @@ CONTRATOS = [
     {"nome": "estadual_rj_proposicoes", "fonte": BASE + "/scpro2327.nsf/Internet/PropInt?OpenForm", "buscar": _contrato_proposicoes,
      "html": _conferir_proposicoes},
     {"nome": "estadual_rj_pautas", "fonte": BASE + PAUTAS["ordem-do-dia"]["lista"], "buscar": _contrato_pautas, "html": _conferir_pautas},
+    {"nome": "estadual_rj_ordem_do_dia", "fonte": BASE + PAUTAS["ordem-do-dia"]["lista"], "buscar": _contrato_ordem_do_dia, "html": _conferir_ordem_do_dia},
     {"nome": "estadual_rj_orgao", "fonte": CONTRATOS_URL, "buscar": _contrato_orgao, "html": _conferir_orgao},
 ]
 

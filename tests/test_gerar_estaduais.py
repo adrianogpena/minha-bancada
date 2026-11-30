@@ -239,3 +239,74 @@ def test_proposicao_recebe_etapa_so_quando_a_tabela_conhece(tmp_path, monkeypatc
     ge.gerar_assembleia("MG", pasta)
     ps = {p["id"]: p for p in json.loads((tmp_path / "saida" / "estadual" / "MG" / "1.json").read_text(encoding="utf-8"))["proposicoes"]}
     assert ps["9"]["etapa"] == "aprovada" and "etapa" not in ps["8"]
+
+
+def test_pautas_ganham_especie_e_ambito_e_entram_no_indice(tmp_path, monkeypatch):
+    bruto = preparar(tmp_path, monkeypatch)
+    pasta = bruto / "SP"
+    base(pasta)
+    comum = {"titulo": "t", "arquivos": [{"nome": "a", "url": "https://x/a.pdf"}]}
+    escrever(pasta, "pautas_2026.json", {"fonte": "https://x", "itens": {
+        "a": {**comum, "tipo": "atas", "origem": "comissao", "data": "2026-02-01"},
+        "b": {**comum, "tipo": "ccj", "data": "2026-03-01", "id": None},
+        "c": {"tipo": "pauta", "titulo": "p", "data": None, "prazoEmendas": "2026-12-01", "arquivos": [], "fonte": "https://x/p",
+              "idsDeputados": ["1"], "processos": [{"tipo": "PL", "numero": "2", "ano": 2026, "ementa": "e", "idsDeputados": []}]}}})
+    indice = {}
+    ge.gerar_assembleia("SP", pasta, indice)
+    assert indice["SP"] == {"uf": "SP", "pautas": 3}
+    itens = json.loads((tmp_path / "saida" / "pautas" / "SP.json").read_text(encoding="utf-8"))["itens"]
+    assert [(i["especie"], i["ambito"]) for i in itens] == [("pauta", "plenario"), ("pauta", "comissao"), ("ata", "comissao")]
+    assert itens[0]["projetos"] == [{"tipo": "PL", "numero": "2", "ano": 2026, "ementa": "e"}]
+    assert itens[1]["comissao"] == "Comissão de Constituição e Justiça" and "projetos" not in itens[1]
+
+
+def test_pncp_completa_item_do_portal_sem_duplicar():
+    def portal(titulo=None, numero=None, processo=None, id_fonte="a"):
+        return {"tipo": "contrato", "idFonte": id_fonte, "numero": numero, "titulo": titulo, "processo": processo, "fornecedor": None,
+                "nomeChave": None, "cnpj": None, "valor": None, "arquivos": [{"url": f"https://al.exemplo/{id_fonte}", "nome": "PDF"}]}
+
+    def pncp(numero, fornecedor, controle, processo=None, tipo="Contrato (termo inicial)"):
+        return {"tipo": "contrato", "idFonte": controle, "numero": numero, "fornecedor": fornecedor, "nomeChave": fornecedor.lower(),
+                "cnpj": None, "valor": 10.0, "assinatura": "2025-01-02", "processo": processo, "tipoContrato": tipo,
+                "arquivos": [{"url": f"https://pncp.exemplo/{controle}", "nome": "Contrato no PNCP"}]}
+
+    itens = {"p1": portal("Contrato nº 028 2024 ALFA COMERCIO E SERVICOS LTDA"),
+             "p2": portal("1 Aditivo ao Contrato n 029 2024 BETA", id_fonte="b"),
+             "p3": portal("Contrato n 025 2024 JOSE ANTONIO", id_fonte="c"),
+             "p4": portal("Cont029 2025 Jose Carlos Santos Curso ALESE", id_fonte="d")}
+    ge.juntar_pncp("SE", itens, {"n1": pncp("28/2024", "ALFA LTDA", "1"), "n2": pncp("29/2024", "BETA LTDA", "2"),
+                                 "n3": pncp("25/2024", "INSTITUTO DE PREVIDENCIA", "3"),
+                                 "n4": pncp("29/2025", "JOSE CARLOS SANTOS", "4")})
+    assert set(itens) == {"p1", "p2", "p3", "p4", "n2", "n3"} and itens["p4"]["pncp"] == "n4"
+    assert itens["p1"]["valor"] == 10.0 and itens["p1"]["pncp"] == "n1" and len(itens["p1"]["arquivos"]) == 2
+    assert itens["p2"]["valor"] is None and itens["p3"]["valor"] is None
+
+    itens = {"p1": portal(numero="19/2024", processo="1/2024"), "p2": portal(numero="06/2025", processo="30/2024", id_fonte="b")}
+    ge.juntar_pncp("RR", itens, {"n1": pncp("00019/2024", "POLIS", "1", processo="19/2024"),
+                                 "n2": pncp("6/2025", "DINAMICA", "2", processo="99/2025"),
+                                 "n3": pncp("00006/2025", "OUTRA", "3", processo="00030/2024"),
+                                 "n4": pncp("6/2025", "OUTRA", "4", processo="6/2025"),
+                                 "n5": pncp("19/2024", "UNALE", "5", processo="19/2024", tipo="Empenho")})
+    assert set(itens) == {"p1", "p2", "n2", "n5"}
+    assert itens["p1"]["pncp"] == "n1" and itens["p2"]["pncp"] == "n3"
+    assert [a["url"][-1] for a in itens["p2"]["arquivos"]] == ["3", "4", "b"]
+
+
+def test_proposicao_recebe_pauta_recente_por_tipo_numero_e_ano(tmp_path, monkeypatch):
+    bruto = preparar(tmp_path, monkeypatch)
+    pasta = bruto / "AC"
+    base(pasta)
+    materia = {"tipo": "PL", "numero": 5, "ano": 2026, "ementa": "e", "situacao": None, "idsDeputados": [1], "dataApresentacao": "2026-02-01"}
+    escrever(pasta, "materias_2026.json", {"materias": {"a": materia, "b": {**materia, "numero": 6}}})
+    pl = {"tipo": "PL", "numero": 5, "ano": 2026}
+    escrever(pasta, "pautas_2026.json", {"coletadoEm": "2026-11-09", "itens": {
+        "ordem-do-dia|1": {"tipo": "ordem-do-dia", "titulo": "Sessão 1", "arquivos": [], "data": "2026-11-04", "fonte": "https://x/1",
+                           "processos": [{**pl, "fase": 2}, {**pl, "numero": 99, "fase": 1}]},
+        "ccj|2": {"tipo": "ccj", "titulo": "Reunião 2", "arquivos": [], "data": "2026-11-08", "processos": [{**pl, "url": "https://x/2.pdf"}, {**pl, "url": "https://x/3.pdf"}]},
+        "ordem-do-dia|0": {"tipo": "ordem-do-dia", "titulo": "Velha", "arquivos": [], "data": "2026-10-01", "fonte": "https://x/0", "processos": [{**pl, "numero": 6}]}}})
+    ge.gerar_assembleia("AC", pasta)
+    ps = {p["id"]: p for p in json.loads((tmp_path / "saida" / "estadual" / "AC" / "1.json").read_text(encoding="utf-8"))["proposicoes"]}
+    assert ps["a"]["pautas"] == [
+        {"data": "2026-11-08", "sessao": "Comissão de Constituição e Justiça · Reunião 2", "fonte": "https://x/2.pdf"},
+        {"data": "2026-11-04", "sessao": "Sessão 1", "fase": "expediente", "fonte": "https://x/1"}]
+    assert "pautas" not in ps["b"]

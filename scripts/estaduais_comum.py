@@ -47,7 +47,7 @@ import sys
 import time
 import unicodedata
 import zipfile
-from datetime import date
+from datetime import date, timedelta
 from html import unescape
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -128,6 +128,40 @@ def baixar(s, url: str, params: dict | None = None, timeout: int = TIMEOUT_PADRA
 def contrato_json(url: str, timeout: int = 30):
     """`buscar` de contrato para uma API JSON simples."""
     return sessao().get(url, timeout=timeout).json()
+
+
+LER_PROCESSOS_DIAS = 30   # só as pautas desta idade (e as futuras) têm o documento lido: o site mostra a pauta da semana
+
+
+def ler_processos(itens: dict, anterior: dict, hoje: date, arquivos_de, ler_arquivo) -> int:
+    """Preenche `processos` (com a `url` do documento) e `lidos` (documentos já lidos) dos itens de pauta. `arquivos_de(item)` diz quais
+    arquivos têm projetos e `ler_arquivo(arquivo)` devolve [{tipo, numero, ano, ...}] (a pausa entre requisições fica nele). O que o arquivo
+    anterior já leu não é baixado de novo; documento com erro fica fora de `lidos` e é tentado na próxima coleta. Devolve quantos falharam."""
+    corte, falhas = (hoje - timedelta(days=LER_PROCESSOS_DIAS)).isoformat(), 0
+    for chave, item in itens.items():
+        arquivos = arquivos_de(item)
+        velho = anterior.get(chave) or {}
+        urls = {a["url"] for a in arquivos}
+        lidos = [u for u in velho.get("lidos") or [] if u in urls]
+        processos = [p for p in velho.get("processos") or [] if p["url"] in urls]
+        if (item.get("data") or "") >= corte:
+            for a in arquivos:
+                if a["url"] in lidos:
+                    continue
+                try:
+                    achados = ler_arquivo(a)
+                except PrazoEsgotado:
+                    raise
+                except Exception:
+                    falhas += 1
+                    continue
+                lidos.append(a["url"])
+                processos += [{**p, "url": a["url"]} for p in achados]
+        item.pop("lidos", None)
+        item.pop("processos", None)
+        if lidos:
+            item["lidos"], item["processos"] = lidos, processos
+    return falhas
 
 
 def tentar(uf: str, rotulo: str, fn) -> None:
@@ -230,6 +264,11 @@ def data_iso(valor) -> str | None:
         valor = valor.get("$")
     m = re.match(r"\s*(\d{4})-(\d{2})-(\d{2})", valor if isinstance(valor, str) else "")
     return _iso_valida(*m.groups()) if m else None
+
+
+def data_plausivel(iso: str | None) -> str | None:
+    """Data ISO com ano absurdo (digitação na fonte, como 0202) vale como ausente: não se adivinha o ano certo."""
+    return iso if iso and "1900" <= iso[:4] <= "2100" else None
 
 
 def _iso_valida(ano: str, mes: str, dia: str) -> str | None:

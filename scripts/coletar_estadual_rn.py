@@ -39,6 +39,7 @@ from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
 import estaduais_comum as comum
+import pncp
 
 UF = "RN"
 PASTA = comum.DADOS / UF
@@ -55,14 +56,9 @@ MINUSCULAS = {"de", "da", "do", "dos", "das", "e"}
 VOTOS = {1: "Sim", 0: "Não", 2: "Abstenção"}
 TIPO_PLENARIO = {1, 2, 12}
 FUSO = ZoneInfo("America/Fortaleza")
-PNCP = "https://pncp.gov.br/api/consulta/v1"
-PNCP_SITE = "https://pncp.gov.br/app"
 CNPJ_ORGAO = "08493371000164"
 FONTE_ID = "alrn_pncp"
-PNCP_TAMANHO = 500
-PAUSA_PNCP = 2   # segundos entre requisições: o PNCP responde 429 depois de poucas seguidas
-ESPERA_429 = 20
-TENTATIVAS_PNCP = 4
+itens_do_orgao = partial(pncp.itens_do_orgao, FONTE_ID)
 ATAS_SITE = "https://api-legisvideos.al.rn.leg.br"
 RELER_PAUTAS_DIAS = 7   # pauta e ata de sessão mais nova que isso é lida de novo todo dia (a Mesa publica depois)
 TIPOS_NORMA = (1, 2, 6, 8, 22)
@@ -357,94 +353,17 @@ def coletar_votacoes(s, deputados: list[dict], sessoes: list[dict]) -> None:
 
 # ---------------------------------------------------------------- contratos e atas de registro de preços do órgão (PNCP)
 
-def sessao_pncp() -> requests.Session:
-    """Sessão que não repete 429 por conta própria: `pncp_pagina` espera mais tempo entre as tentativas."""
-    s = comum.sessao()
-    retry = Retry(total=2, backoff_factor=1, status_forcelist=(502, 503, 504), allowed_methods=("GET",))
-    s.mount("https://", HTTPAdapter(max_retries=retry, pool_connections=comum.CONEXOES_POR_HOST, pool_maxsize=comum.CONEXOES_POR_HOST, pool_block=True))
-    return s
-
-
-def pncp_pagina(s, recurso: str, **params) -> dict:
-    """Uma página de /contratos ou /atas. 204 (sem registro na janela) vale como lista vazia; 429 espera e tenta de novo."""
-    for tentativa in range(TENTATIVAS_PNCP):
-        r = s.get(f"{PNCP}/{recurso}", params=params, timeout=TIMEOUT)
-        if r.status_code == 204:
-            return {"data": [], "totalPaginas": 0}
-        if r.status_code == 429:
-            time.sleep(ESPERA_429 * (tentativa + 1))
-            continue
-        r.raise_for_status()
-        return r.json()
-    raise RuntimeError(f"PNCP {recurso}: limite de requisições excedido (HTTP 429)")
-
-
-def registros_pncp(s, recurso: str, ano: int) -> list[dict]:
-    """Registros publicados no PNCP na janela do ano (máximo de 365 dias por consulta)."""
-    filtro = {"cnpjOrgao": CNPJ_ORGAO} if recurso == "contratos" else {"cnpj": CNPJ_ORGAO}
-    pagina, tudo = 1, []
-    while True:
-        d = pncp_pagina(s, recurso, dataInicial=f"{ano}0101", dataFinal=f"{ano}1231", pagina=pagina, tamanhoPagina=PNCP_TAMANHO, **filtro)
-        tudo += d.get("data") or []
-        if pagina >= (d.get("totalPaginas") or 0):
-            return tudo
-        pagina += 1
-        time.sleep(PAUSA_PNCP)
-
-
-def link_contrato(r: dict) -> str | None:
-    """Página do contrato no PNCP, a partir do número de controle "<cnpj>-2-<sequencial>/<ano>"."""
-    m = re.fullmatch(r"(\d{14})-\d-(\d+)/(\d{4})", r.get("numeroControlePNCP") or "")
-    return f"{PNCP_SITE}/contratos/{m[1]}/{m[3]}/{int(m[2])}" if m else None
-
-
-def link_ata(r: dict) -> str | None:
-    """Página da ata no PNCP, a partir do número de controle "<cnpj>-1-<sequencial da compra>/<ano>-<sequencial da ata>"."""
-    m = re.fullmatch(r"(\d{14})-\d-(\d+)/(\d{4})-(\d+)", r.get("numeroControlePNCPAta") or "")
-    return f"{PNCP_SITE}/atas/{m[1]}/{m[3]}/{int(m[2])}/{int(m[4])}" if m else None
-
-
-def itens_do_orgao(contratos: list[dict], atas: list[dict]) -> dict:
-    """{id: item} no formato de `comum.item_orgao`. Id de (fonte, tipo, número de controle do PNCP). A ata do PNCP não traz fornecedor
-    nem valor; o CPF de contratado pessoa física não é gravado (só o nome que o PNCP publica)."""
-    itens = {}
-    for r in sorted(contratos, key=lambda x: x.get("numeroControlePNCP") or ""):
-        if not r.get("numeroControlePNCP"):
-            continue
-        link = link_contrato(r)
-        numero = f"{r['numeroContratoEmpenho']}/{r['anoContrato']}" if r.get("numeroContratoEmpenho") and r.get("anoContrato") else None
-        arquivos = [{"url": link, "nome": "Contrato no PNCP", "data": comum.data_iso(r.get("dataPublicacaoPncp"))}] if link else ()
-        iid, item = comum.item_orgao(FONTE_ID, "contrato", r["numeroControlePNCP"], fornecedor_nome=r.get("nomeRazaoSocialFornecedor"),
-                                     documento=r.get("niFornecedor"), valor=r.get("valorGlobal"), inicio=comum.data_iso(r.get("dataVigenciaInicio")),
-                                     fim=comum.data_iso(r.get("dataVigenciaFim")), objeto=r.get("objetoContrato"), numero=numero, arquivos=arquivos,
-                                     fonte=link or PNCP_SITE, tipoContrato=comum.compactar((r.get("tipoContrato") or {}).get("nome")),
-                                     categoria=comum.compactar((r.get("categoriaProcesso") or {}).get("nome")), processo=comum.compactar(r.get("processo")),
-                                     assinatura=comum.data_iso(r.get("dataAssinatura")))
-        itens[iid] = item
-    for r in sorted(atas, key=lambda x: x.get("numeroControlePNCPAta") or ""):
-        if not r.get("numeroControlePNCPAta"):
-            continue
-        link = link_ata(r)
-        arquivos = [{"url": link, "nome": "Ata de registro de preços no PNCP", "data": comum.data_iso(r.get("dataPublicacaoPncp"))}] if link else ()
-        iid, item = comum.item_orgao(FONTE_ID, "ata_registro", r["numeroControlePNCPAta"], fornecedor_nome=None, valor=None,
-                                     inicio=comum.data_iso(r.get("vigenciaInicio")), fim=comum.data_iso(r.get("vigenciaFim")), objeto=r.get("objetoContratacao"),
-                                     numero=comum.compactar(r.get("numeroAtaRegistroPreco")), arquivos=arquivos, fonte=link or PNCP_SITE,
-                                     situacao="Cancelada" if r.get("cancelado") else None, assinatura=comum.data_iso(r.get("dataAssinatura")))
-        itens[iid] = item
-    return itens
-
-
 def orgao_do_ano(s, pasta, ano: int, hoje: date) -> None:
     arq = pasta / f"orgao_{ano}.json"
     if comum.ano_encerrado(ano, hoje, arq):
         return
-    contratos = registros_pncp(s, "contratos", ano)
-    time.sleep(PAUSA_PNCP)
-    atas = registros_pncp(s, "atas", ano)
+    contratos = pncp.registros(s, "contratos", CNPJ_ORGAO, ano)
+    time.sleep(pncp.PAUSA)
+    atas = pncp.registros(s, "atas", CNPJ_ORGAO, ano)
     itens = itens_do_orgao(contratos, atas)
     if not itens and comum.ler(arq, {}).get("itens"):
         raise RuntimeError(f"PNCP devolveu lista vazia para {ano}; mantém o arquivo anterior")
-    comum.salvar(arq, {"coletadoEm": hoje.isoformat(), "fonte": f"{PNCP_SITE}/contratos", "itens": itens})
+    comum.salvar(arq, {"coletadoEm": hoje.isoformat(), "fonte": f"{pncp.SITE}/contratos", "itens": itens})
     n_atas = sum(i["tipo"] == "ata_registro" for i in itens.values())
     print(f"RN: {ano} contratos {len(itens) - n_atas} e atas de registro {n_atas} do órgão (PNCP)")
 
@@ -452,7 +371,7 @@ def orgao_do_ano(s, pasta, ano: int, hoje: date) -> None:
 def coletar_orgao(s, pasta, hoje: date) -> None:
     for ano in range(ANO_INICIAL, hoje.year + 1):
         comum.tentar(UF, f"contratos e atas de registro {ano}", partial(orgao_do_ano, s, pasta, ano, hoje))
-        time.sleep(PAUSA_PNCP)
+        time.sleep(pncp.PAUSA)
 
 
 # ---------------------------------------------------------------- pautas e atas das sessões plenárias
@@ -737,7 +656,7 @@ def coletar() -> None:
     hoje = date.today()
     etapas = [("projetos", lambda: coletar_projetos(s, deputados)), ("tramitação", lambda: coletar_tramitacao(s)), ("presença", lambda: coletar_presenca(s, deputados, sessoes)),
               ("votações", lambda: coletar_votacoes(s, deputados, sessoes)),
-              ("contratos e atas de registro do órgão", lambda: coletar_orgao(sessao_pncp(), PASTA, hoje)),
+              ("contratos e atas de registro do órgão", lambda: coletar_orgao(pncp.sessao(), PASTA, hoje)),
               ("pautas e atas", lambda: coletar_pautas_atas(s, deputados, sessoes)), ("normas", lambda: coletar_normas(s, deputados))]
     comum.rodar_etapas(UF, etapas)
 
@@ -833,12 +752,12 @@ def _conferir_votacao(registro):
 
 
 def _contrato_orgao(ctx):
-    s = sessao_pncp()
+    s = pncp.sessao()
     ano = date.today().year
     janela = dict(dataInicial=f"{ano}0101", dataFinal=f"{ano}1231", pagina=1, tamanhoPagina=50)
-    contratos = pncp_pagina(s, "contratos", cnpjOrgao=CNPJ_ORGAO, **janela)["data"]
-    time.sleep(PAUSA_PNCP)
-    atas = pncp_pagina(s, "atas", cnpj=CNPJ_ORGAO, **janela)["data"]
+    contratos = pncp.pagina(s, "contratos", cnpjOrgao=CNPJ_ORGAO, **janela)["data"]
+    time.sleep(pncp.PAUSA)
+    atas = pncp.pagina(s, "atas", cnpj=CNPJ_ORGAO, **janela)["data"]
     return {"contratos": [c for c in contratos if c.get("tipoPessoa") == "PJ"][:2], "atas": atas[:2]}
 
 
@@ -939,7 +858,7 @@ CONTRATOS = [
     {"nome": "estadual_rn_projetos", "fonte": f"{API}/processo", "buscar": _contrato_projetos, "html": _conferir_projetos},
     {"nome": "estadual_rn_presenca", "fonte": f"{API}/reuniao", "buscar": _contrato_presenca, "html": _conferir_presenca},
     {"nome": "estadual_rn_votacao", "fonte": f"{API}/processo/ultimas-votacoes", "buscar": _contrato_votacao, "html": _conferir_votacao},
-    {"nome": "estadual_rn_orgao", "fonte": f"{PNCP}/contratos", "buscar": _contrato_orgao, "html": _conferir_orgao},
+    {"nome": "estadual_rn_orgao", "fonte": f"{pncp.API}/contratos", "buscar": _contrato_orgao, "html": _conferir_orgao},
     {"nome": "estadual_rn_pauta", "fonte": f"{API}/processo?reuniao=", "buscar": _contrato_pauta, "html": _conferir_pauta},
     {"nome": "estadual_rn_atas", "fonte": f"{API}/legis-videos/reuniao", "buscar": _contrato_atas, "html": _conferir_atas},
     {"nome": "estadual_rn_normas", "fonte": f"{API}/processo/{PROCESSO_NORMA}/tramitacao", "buscar": _contrato_normas, "html": _conferir_normas},

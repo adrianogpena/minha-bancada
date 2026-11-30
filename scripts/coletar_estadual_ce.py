@@ -487,10 +487,11 @@ def itens_do_orgao(linhas: list[dict]) -> dict:
         if not lin.get("id_contrato"):
             continue
         especie = comum.compactar(lin.get("especie_contrato"))
+        inicio, fim = (comum.data_plausivel(comum.data_br_iso(lin.get(f"{c}vigencia_contrato"))) for c in ("inicio", "fim"))
         iid, item = comum.item_orgao(
             FONTE_ID, tipo_orgao(especie), str(lin["id_contrato"]), fornecedor_nome=lin.get("contratado_contrato"),
             documento=lin.get("cpfcnpj_contrato"), valor=lin.get("valorvencedor_contrato"), objeto=lin.get("objeto_contrato"),
-            inicio=comum.data_br_iso(lin.get("iniciovigencia_contrato")), fim=comum.data_br_iso(lin.get("fimvigencia_contrato")),
+            inicio=inicio, fim=fim,
             numero=f"{lin.get('numero_contrato')}/{lin.get('ano_contrato')}", fonte=CONTRATOS_PAGINA, especie=especie,
             aditivos=len(lin.get("aditivos") or []))
         itens[iid] = item

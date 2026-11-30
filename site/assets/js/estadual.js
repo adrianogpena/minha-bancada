@@ -15,8 +15,13 @@ function rotuloMes(m) {
 }
 const dataBr = (iso) => (/^\d{4}-\d\d-\d\d$/.test(iso || "") ? iso.split("-").reverse().join("/") : "");
 const linkFonte = (url, texto) => (urlSegura(url) ? `<a href="${esc(url)}" rel="noopener">${esc(texto)}</a>` : "");
-function secaoEstadual(titulo, texto, corpo, fonte, nomeFonte) {
-  return `<h2>${esc(titulo)}</h2><p>${texto}</p>${corpo}${fonte ? fontes([[nomeFonte, fonte]]) : semFonte()}`;
+/* Fonte que é uma lista de arquivos (RR): diz em que pasta e com que nome está cada documento. */
+function ondeAchar(arquivos) {
+  if (!arquivos?.length) return "";
+  return `<details><summary>Onde achar os arquivos na página da fonte (pasta › nome)</summary><ul>${arquivos.map((a) => `<li>${esc(a.split("/").join(" › "))}</li>`).join("")}</ul></details>`;
+}
+function secaoEstadual(titulo, texto, corpo, fonte, nomeFonte, arquivos) {
+  return `<h2>${esc(titulo)}</h2><p>${texto}</p>${corpo}${fonte ? fontes([[nomeFonte, fonte]]) : semFonte()}${ondeAchar(arquivos)}`;
 }
 export function resumosEstadual(dep) {
   const tabela = (cab, linhas) => `<div class="rolagem"><table class="tabela"><thead><tr>${cab.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${linhas.map((l) => `<tr>${l.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
@@ -28,7 +33,7 @@ export function resumosEstadual(dep) {
       ${tabela(["Categoria", "Total"], a.categorias.map((c) => [`<span title="${esc(c.originais.map(([r, v]) => `${r}: ${reais(v)}`).join("\n"))}">${marcarTermos(esc(c.categoria))}</span>`, reais(c.total)]))}
       ${a.fornecedores.length ? tabela(["Maiores fornecedores", "CNPJ", "Total"], a.fornecedores.map((f) => [esc(f.fornecedor), esc(f.cnpj || ""), reais(f.total)])) : ""}
       ${a.lancamentos?.length ? `<h3>Lançamentos de ${esc(a.ano)}</h3>${tabela(["Emissão ou mês", "Fornecedor", "Documento", "Empenho", "Descrição", "Valor", "Fonte"],
-        a.lancamentos.map((l) => [esc(dataBr(l.emissao) || rotuloMes(l.mes)), esc(l.fornecedor || ""), esc(l.documento || ""), marcarTermos(esc(l.empenho || "")), esc(l.descricao || l.categoria || ""), reaisCentavos(l.valor), linkFonte(l.fonte, "fonte") || semFonte()]))}` : ""}`).join(""), dep.verba.fonte, "Verba/cota (Assembleia)");
+        a.lancamentos.map((l) => [esc(dataBr(l.emissao) || rotuloMes(l.mes)), esc(l.fornecedor || ""), esc(l.documento || ""), marcarTermos(esc(l.empenho || "")), esc(l.descricao || l.categoria || ""), reaisCentavos(l.valor), linkFonte(l.fonte, "fonte") || semFonte()]))}` : ""}`).join(""), dep.verba.fonte, "Verba/cota (Assembleia)", dep.verba.arquivos);
   }
   if (dep.remuneracao) {
     const r = dep.remuneracao;
@@ -46,7 +51,7 @@ export function resumosEstadual(dep) {
   }
   if (dep.diarias?.anos?.length) {
     html += secaoEstadual("Diárias", "Diárias pagas ao deputado, por ano.", tabela(["Ano", "Quantidade", "Total"],
-      dep.diarias.anos.map((a) => [esc(a.ano), a.quantidade, reais(a.total)])), dep.diarias.fonte, "Diárias (Assembleia)");
+      dep.diarias.anos.map((a) => [esc(a.ano), a.quantidade, reais(a.total)])), dep.diarias.fonte, "Diárias (Assembleia)", dep.diarias.arquivos);
   }
   if (dep.emendas?.anos?.length) {
     html += secaoEstadual("Emendas", "Emendas ao orçamento indicadas pelo deputado, por ano.", tabela(["Ano", "Empenhado", "Pago"],

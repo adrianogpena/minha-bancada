@@ -20,7 +20,7 @@ from functools import partial
 from pathlib import Path
 
 import categorias
-from estaduais_comum import sem_acento
+from estaduais_comum import data_plausivel, sem_acento
 
 RAIZ = Path(__file__).resolve().parent.parent
 BRUTO = RAIZ / "dados" / "estaduais"
@@ -82,6 +82,12 @@ def itens_por_deputado(pasta: Path, padrao: str) -> tuple:
     return saida, fonte
 
 
+def arquivos_na_fonte(itens: list) -> dict:
+    """{"arquivos": [caminho]} quando a fonte é uma página com lista de arquivos (RR): onde achar o documento dentro dela."""
+    caminhos = sorted({it["arquivo"] for _, it in itens if it.get("arquivo")})
+    return {"arquivos": caminhos} if caminhos else {}
+
+
 def lancamentos_verba(itens: list) -> list:
     meus = [{k: it[k] for k in CAMPOS_LANCAMENTO if it.get(k) not in (None, "")} for _, it in itens]
     return sorted(meus, key=lambda x: (x.get("emissao") or "", numero(x.get("mes")), x.get("documento") or x.get("empenho") or ""), reverse=True)
@@ -106,7 +112,7 @@ def resumo_verba(itens: list, fonte, lancamentos: bool = False) -> dict:
                     "meses": [{"mes": m, "total": round(t, 2)} for m, t in sorted(a["meses"].items(), key=lambda kv: str(kv[0]))],
                     "categorias": categorias.agrupar(a["categorias"]),
                     "fornecedores": [{"fornecedor": f, "cnpj": c, "total": round(t, 2)} for (f, c), t in forn]})
-    return {"fonte": fonte, "anos": out}
+    return {"fonte": fonte, "anos": out, **arquivos_na_fonte(itens)}
 
 
 def resumo_remuneracao(itens: list, fonte) -> dict:
@@ -128,7 +134,8 @@ def resumo_diarias(itens: list, fonte) -> dict:
         a = anos[ano or int(str(it.get("data") or 0)[:4] or 0)]
         a[0] += numero(it.get("valor"))
         a[1] += 1
-    return {"fonte": fonte, "anos": [{"ano": a, "total": round(t, 2), "quantidade": q} for a, (t, q) in sorted(anos.items())]}
+    return {"fonte": fonte, "anos": [{"ano": a, "total": round(t, 2), "quantidade": q} for a, (t, q) in sorted(anos.items())],
+            **arquivos_na_fonte(itens)}
 
 
 def resumo_emendas(itens: list, fonte) -> dict:
@@ -229,6 +236,11 @@ def gerar_orgao(uf: str, pasta: Path) -> dict | None:
     regras = regras_em_documentos(ler(pasta / "regras_ressarcimento.json"))
     if not itens and not regras:
         return None
+    for i in itens.values():   # arquivo de ano encerrado não é recoletado: o dado guardado também passa pelo filtro
+        i.update({c: data_plausivel(i[c]) for c in ("inicio", "fim") if c in i})
+        for a in i.get("arquivos") or []:   # RR: link de download gravado expira (500); até a coleta trocar, vale a página do item
+            if "wpdf_download" in a["url"]:
+                a["url"] = i["fonte"]
     nucleo = {f["id"] for f in ler(SAIDA / "nucleo" / "fornecedores.json", [])}
     grupos = {}
     for iid, i in itens.items():

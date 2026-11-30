@@ -11,6 +11,9 @@ Fontes abertas e lidas aqui:
   - contratos do órgão: pastas por processo com os PDFs do contrato (só os links; fornecedor e valor estão só no PDF);
   - licitações e contratações diretas (dispensa, inexigibilidade): XLSX mensal, acumulado no ano.
 
+Os links de download dessas listas (`?wpdf_download=true&wpdf_id=<uuid>-<número>`) mudam a cada listagem e o antigo responde 500: servem
+só para baixar na hora. A fonte guardada é a página da lista (estável) e `arquivo` guarda o caminho "pasta/.../nome do arquivo" dentro dela.
+
 Bloqueado: `https://sapl.al.rr.leg.br` (projetos, votações, presença) responde 403 Forbidden.
 Só PDF (não coletado): verbas até agosto/2025, diárias até setembro/2025 (página própria), resumos da folha.
 Sem dado: remuneração (a planilha de pessoal não traz valores). Emendas parlamentares: link vazio no portal.
@@ -137,7 +140,19 @@ class Lista:
         r = self.s.post(AJAX, data={"action": "wpdf_load_folder_data", "folder_name": caminho.rstrip("/").split("/")[-1], "folder_path": caminho,
                                     "sid": self.sid, "wpdf_nonce": self.nonce}, timeout=20)
         r.raise_for_status()
-        return entradas(r.json().get("inner_content", ""))
+        pastas, arquivos = entradas(r.json().get("inner_content", ""))
+        return pastas, [{**a, "caminho": f"{caminho.rstrip('/')}/{a['nome']}"} for a in arquivos]
+
+
+# ---------------------------------------------------------------- links antigos guardados
+
+def link_temporario(url) -> bool:
+    return "wpdf_download" in str(url or "")
+
+
+def encerrado(ano: int, hoje: date, arq) -> bool:
+    """`comum.ano_encerrado`, menos para o arquivo que ainda guarda link de download (expirado): esse é relido para ser regravado."""
+    return comum.ano_encerrado(ano, hoje, arq) and not link_temporario(arq.read_text(encoding="utf-8"))
 
 
 def numero_do_mes(nome_pasta: str) -> int | None:
@@ -212,24 +227,34 @@ def nome_do_arquivo(nome: str) -> str | None:
     return m.group(1).strip() if m else None
 
 
-def itens_verba(arquivos: list[dict], baixar, deputados: list[dict], ano: int, mes: int) -> list[dict]:
-    """Verbas de um mês: `baixar(url)` devolve os bytes do ODT; a fonte de cada item é o PDF do mesmo deputado e mês (ou o próprio ODT)."""
+def verbas_por_deputado(arquivos: list[dict], deputados: list[dict]) -> list[tuple[str, dict]]:
+    """[(idDeputado, {"odt": arquivo, "pdf": arquivo})] dos demonstrativos de uma pasta mensal, ligados pelo nome no arquivo."""
     por_nome: dict[str, dict] = {}
     for a in arquivos:
         nome = nome_do_arquivo(a["nome"])
         if nome and a["tipo"] in ("odt", "pdf"):
-            por_nome.setdefault(nome, {})[a["tipo"]] = a["url"]
+            por_nome.setdefault(nome, {})[a["tipo"]] = a
     ligados = ligar(list(por_nome), deputados)
-    itens = []
-    for nome, urls in por_nome.items():
+    for nome in por_nome:
         if nome not in ligados:
             comum.avisar(f"RR: verba de {nome!r} não casou com nenhum deputado")
+    return [(ligados[nome], por_tipo) for nome, por_tipo in por_nome.items() if nome in ligados]
+
+
+def caminho_do_demonstrativo(por_tipo: dict) -> str:
+    return (por_tipo.get("pdf") or por_tipo["odt"])["caminho"]
+
+
+def itens_verba(arquivos: list[dict], baixar, deputados: list[dict], ano: int, mes: int) -> list[dict]:
+    """Verbas de um mês: `baixar(url)` devolve os bytes do ODT; a fonte é a página da lista e `arquivo` aponta o PDF do mesmo deputado e
+    mês (ou o próprio ODT)."""
+    itens = []
+    for id_dep, por_tipo in verbas_por_deputado(arquivos, deputados):
+        if "odt" not in por_tipo:
             continue
-        if "odt" not in urls:
-            continue
-        itens.extend({"idDeputado": ligados[nome], "mes": mes, "categoria": i["categoria"], "fornecedor": None, "cnpj": None, "valor": i["valor"],
-                      "item": i["item"], "grupo": i["grupo"], "fonte": urls.get("pdf") or urls["odt"]}
-                     for i in parse_verba(linhas_odf(baixar(urls["odt"]))))
+        itens.extend({"idDeputado": id_dep, "mes": mes, "categoria": i["categoria"], "fornecedor": None, "cnpj": None, "valor": i["valor"],
+                      "item": i["item"], "grupo": i["grupo"], "fonte": VERBAS_PAGINA, "arquivo": caminho_do_demonstrativo(por_tipo)}
+                     for i in parse_verba(linhas_odf(baixar(por_tipo["odt"]["url"]))))
     return itens
 
 
@@ -282,7 +307,7 @@ def registros_diarias(linhas: list[list[str]]) -> list[dict]:
     return registros
 
 
-def itens_diarias(registros: list[dict], deputados: list[dict], fonte: str) -> list[dict]:
+def itens_diarias(registros: list[dict], deputados: list[dict], arquivo: str) -> list[dict]:
     ligados = ligar({r["nome"] for r in registros}, deputados)
     itens = []
     for r in registros:
@@ -291,7 +316,7 @@ def itens_diarias(registros: list[dict], deputados: list[dict], fonte: str) -> l
             continue
         ini, fim = periodo_para_datas(r["periodo"])
         itens.append({"idDeputado": ligados[r["nome"]], "data": ini or fim, "dataFim": fim, "destino": r["destino"] or None, "motivo": r["motivo"] or None,
-                      "valor": r["valor"], "fonte": fonte})
+                      "valor": r["valor"], "fonte": DIARIAS_PAGINA, "arquivo": arquivo})
     return itens
 
 
@@ -386,7 +411,7 @@ def contratos_da_pasta(nome_pasta: str, arquivos: list[dict], fonte: str) -> dic
             if len(contratos) != 1:
                 continue
             chave = next(iter(contratos))
-        contratos[chave].append({"url": a["url"], "nome": rotulo_do_arquivo(a["nome"]), "data": None})
+        contratos[chave].append({"url": fonte, "arquivo": a.get("caminho") or a["nome"], "nome": rotulo_do_arquivo(a["nome"]), "data": None})
     processo = re.search(r"(\d+)-(\d{4})\s*$", nome_pasta.strip())
     itens = {}
     for (ano, n), arquivos_c in sorted(contratos.items()):
@@ -401,7 +426,7 @@ def coletar_contratos(s, pasta, hoje: date) -> None:
     lista = Lista(s, CONTRATOS_PAGINA)
     for nome_ano, caminho_ano in lista.raiz[0]:
         ano = ano_da_pasta(nome_ano)
-        if not ano or comum.ano_encerrado(ano, hoje, pasta / f"orgao_{ano}.json"):
+        if not ano or encerrado(ano, hoje, pasta / f"orgao_{ano}.json"):
             continue
         comum.tentar(UF, f"contratos {ano}", partial(contratos_do_ano, lista, caminho_ano, ano, pasta / f"orgao_{ano}.json", hoje))
 
@@ -437,7 +462,7 @@ def cnpj_do_texto(texto: str | None) -> str | None:
     return doc[1] if doc and doc[0] == "cnpj" else None
 
 
-def itens_licitacoes(linhas: list[list[str]], tipo: str, fonte: str, mes: int) -> dict:
+def itens_licitacoes(linhas: list[list[str]], tipo: str, fonte: str, mes: int, arquivo: str | None = None) -> dict:
     """{id: item} de uma planilha de licitações ou de contratações diretas (dispensa e inexigibilidade). As colunas vêm do cabeçalho
     (mudam de ordem entre meses); a planilha de cada mês traz o ano inteiro, então a mais nova vale. Id do processo (e do número do
     procedimento nas diretas, em que um processo tem várias dispensas); se ainda repetir, acrescenta o edital."""
@@ -475,7 +500,7 @@ def itens_licitacoes(linhas: list[list[str]], tipo: str, fonte: str, mes: int) -
                       "valorEstimado": valor("estimado"), "vencedor": None if diario or vencedor in (None, "-") else vencedor,
                       "cnpj": cnpj_do_texto(vencedor), "referenciaDiario": vencedor if diario else None,
                       "data": periodo_para_datas(campo("data"))[1], "valorHomologado": valor("valor"),
-                      "situacao": comum.compactar(campo("situacao")), "mes": mes, "fonte": fonte}
+                      "situacao": comum.compactar(campo("situacao")), "mes": mes, "fonte": fonte, "arquivo": arquivo}
     return itens
 
 
@@ -487,13 +512,13 @@ def coletar_licitacoes(s, pasta, hoje: date) -> None:
         meses_por_ano.setdefault(ano, []).append((mes, caminho))
     for ano, meses in sorted(meses_por_ano.items()):
         arq = pasta / f"licitacoes_{ano}.json"
-        if comum.ano_encerrado(ano, hoje, arq):
+        if encerrado(ano, hoje, arq):
             continue
         comum.tentar(UF, f"licitações {ano}", partial(licitacoes_do_ano, lista, baixar, ano, sorted(meses, reverse=True), arq, hoje))
 
 
 def licitacoes_do_ano(lista: Lista, baixar, ano: int, meses: list, arq, hoje: date) -> None:
-    """Lê o mês mais novo que tem planilha de cada tipo: a planilha traz o ano acumulado. A fonte de cada item é o PDF do mesmo mês."""
+    """Lê o mês mais novo que tem planilha de cada tipo: a planilha traz o ano acumulado. `arquivo` de cada item é o PDF do mesmo mês (ou a planilha)."""
     itens, referencia = {}, {}
     for mes, caminho in meses:
         arquivos = lista.pasta(caminho)[1]
@@ -502,7 +527,7 @@ def licitacoes_do_ano(lista: Lista, baixar, ano: int, meses: list, arq, hoje: da
             if not tipo or tipo in referencia:
                 continue
             pdf = next((p for p in arquivos if p["tipo"] == "pdf" and tipo_da_planilha(re.sub(r"\.pdf$", ".xlsx", p["nome"], flags=re.I)) == tipo), None)
-            itens |= itens_licitacoes(linhas_xlsx(baixar(a["url"])), tipo, (pdf or a)["url"], mes)
+            itens |= itens_licitacoes(linhas_xlsx(baixar(a["url"])), tipo, LICITACOES_PAGINA, mes, (pdf or a)["caminho"])
             referencia[tipo] = f"{ano}-{mes:02d}"
         if len(referencia) == len(TIPOS_LICITACAO):
             break
@@ -537,6 +562,14 @@ def _meses(lista: Lista):
     return sorted(achados)
 
 
+def trocar_links_do_mes(itens: list[dict], arquivos: list[dict], deputados: list[dict]) -> None:
+    caminhos = {i: caminho_do_demonstrativo(por_tipo) for i, por_tipo in verbas_por_deputado(arquivos, deputados)}
+    for item in itens:
+        item["fonte"] = VERBAS_PAGINA
+        if item["idDeputado"] in caminhos:
+            item["arquivo"] = caminhos[item["idDeputado"]]
+
+
 def coletar_verbas(s, deputados: list[dict], pasta, hoje: date) -> None:
     lista = Lista(s, VERBAS_PAGINA)
     baixar = _baixar(s)
@@ -545,6 +578,9 @@ def coletar_verbas(s, deputados: list[dict], pasta, hoje: date) -> None:
     for ano, mes, caminho in _meses(lista):
         envelope = por_ano.setdefault(ano, comum.ler(pasta / f"verbas_{ano}.json", {"itens": [], "mesesColetados": []}))
         if mes in envelope.get("mesesColetados", []) and atual - (ano * 12 + mes) > MESES_REVISTOS:
+            antigos = [i for i in envelope["itens"] if i["mes"] == mes and link_temporario(i.get("fonte"))]
+            if antigos:   # só lista a pasta, sem baixar nada, para trocar o link guardado
+                trocar_links_do_mes(antigos, lista.pasta(caminho)[1], deputados)
             continue
         arquivos = lista.pasta(caminho)[1]
         novos = itens_verba(arquivos, baixar, deputados, ano, mes)
@@ -563,21 +599,21 @@ def coletar_diarias(s, deputados: list[dict], pasta, hoje: date) -> None:
     baixar = _baixar(s)
     por_ano: dict[int, list] = {}
 
-    def encerrado(ano):  # o arquivo gravado fica como está
-        return comum.ano_encerrado(ano, hoje, pasta / f"diarias_{ano}.json")
+    def fechado(ano):  # o arquivo gravado fica como está
+        return encerrado(ano, hoje, pasta / f"diarias_{ano}.json")
 
     for ano, _mes, caminho in _meses(lista):
-        if encerrado(ano):
+        if fechado(ano):
             continue
         arquivos = lista.pasta(caminho)[1]
         pdfs = [a for a in arquivos if a["tipo"] == "pdf" and not re.search(r"sem efeito", a["nome"], re.I)]
         planilhas = [a for a in arquivos if a["tipo"] in ("xlsx", "ods") and not re.search(r"sem efeito", a["nome"], re.I)]
         for p in planilhas:
             registros = registros_diarias(linhas_planilha(baixar(p["url"]), p["tipo"]))
-            for i in itens_diarias(registros, deputados, (pdfs[0] if pdfs else p)["url"]):
+            for i in itens_diarias(registros, deputados, (pdfs[0] if pdfs else p)["caminho"]):
                 por_ano.setdefault(int((i["data"] or f"{ano}")[:4]), []).append(i)
     for ano, itens in sorted(por_ano.items()):
-        if encerrado(ano):
+        if fechado(ano):
             continue
         itens.sort(key=lambda i: (i["data"] or "", str(i["idDeputado"])))
         comum.salvar(pasta / f"diarias_{ano}.json", {"coletadoEm": hoje.isoformat(), "fonte": DIARIAS_PAGINA, "itens": itens})
@@ -594,9 +630,9 @@ def coletar() -> None:
         return
     comum.salvar(pasta / "deputados.json", {"fonte": LISTA_DEPUTADOS, "host": None, "legislatura": "2023-2027", "deputados": deputados})
     print(f"RR: {len(deputados)} deputados")
-    coletar_verbas(s, deputados, pasta, hoje)
-    coletar_diarias(s, deputados, pasta, hoje)
-    comum.rodar_etapas(UF, [("gabinete", lambda: coletar_gabinete(s, deputados, pasta, hoje)),
+    comum.rodar_etapas(UF, [("verbas", lambda: coletar_verbas(s, deputados, pasta, hoje)),
+                            ("diárias", lambda: coletar_diarias(s, deputados, pasta, hoje)),
+                            ("gabinete", lambda: coletar_gabinete(s, deputados, pasta, hoje)),
                             ("contratos do órgão", lambda: coletar_contratos(s, pasta, hoje)),
                             ("licitações e contratações diretas", lambda: coletar_licitacoes(s, pasta, hoje))])
 

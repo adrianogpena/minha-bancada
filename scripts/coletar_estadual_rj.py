@@ -505,12 +505,33 @@ def parse_pautas(html: str, tipo: str) -> list[dict]:
     return itens
 
 
+# item numerado da Ordem do Dia: "1º) PROJETO DE LEI Nº 3122-A/2020". O número no começo do item deixa de fora o projeto só citado no texto
+ITEM_DA_PAUTA = re.compile(r"\d\s*[ºª°]\s*\)\s*(PROPOSTA DE EMENDA CONSTITUCIONAL|PROJETO DE LEI COMPLEMENTAR|PROJETO DE LEI|PROJETO DE DECRETO LEGISLATIVO"
+                           r"|PROJETO DE RESOLUÇÃO|INDICAÇÃO LEGISLATIVA)\s*N\s*[º°o.]*\s*(\d+(?:\.\d{3})*)(?:\s*-\s*[A-Z])?\s*/\s*(20\d\d)", re.I)
+SIGLA_NA_PAUTA = {descricao.upper(): sigla for sigla, descricao in TIPOS_PROPOSICAO.values()}
+
+
+def projetos_da_ordem_do_dia(pagina: str) -> list[dict]:
+    """[{tipo, numero, ano}] dos itens de um documento da Ordem do Dia, sem repetir."""
+    texto = comum.compactar(unescape(re.sub(r"<[^>]+>", " ", pagina)))
+    achados = dict.fromkeys((SIGLA_NA_PAUTA[t.upper()], int(n.replace(".", "")), int(a)) for t, n, a in ITEM_DA_PAUTA.findall(texto))
+    return [{"tipo": t, "numero": n, "ano": a} for t, n, a in achados]
+
+
+def ler_processos(s, itens: dict, anterior: dict, hoje: date) -> int:
+    """O documento de sessão de hoje em diante é relido toda coleta: a Casa pode alterar a Ordem do Dia no mesmo endereço."""
+    passadas = {k: v for k, v in anterior.items() if (v.get("data") or "") < hoje.isoformat()}
+    return comum.ler_processos(itens, passadas, hoje, lambda i: i["arquivos"] if i["tipo"] == "ordem-do-dia" else [],
+                               lambda a: projetos_da_ordem_do_dia(pegar(s, a["url"])))
+
+
 def coletar_pautas(s, pasta, hoje: date) -> None:
     for ano in range(ANO_INICIAL, hoje.year + 1):
         arq = pasta / f"pautas_{ano}.json"
         if comum.ano_encerrado(ano, hoje, arq):
             continue
         itens = (comum.ler(arq, {}) or {}).get("itens", {})
+        anterior = dict(itens)
         try:
             for tipo, cfg in PAUTAS.items():
                 linhas = parse_pautas(pegar(s, url_busca(cfg["visao"], str(ano))), tipo)
@@ -519,6 +540,9 @@ def coletar_pautas(s, pasta, hoje: date) -> None:
                 for it in linhas:
                     if it["data"][:4] == str(ano):
                         itens[f"{tipo}|{it['id']}"] = it
+            falhas = ler_processos(s, itens, anterior, hoje)
+            if falhas:
+                comum.avisar(f"RJ: {falhas} documentos da Ordem do Dia de {ano} não puderam ser lidos")
         finally:
             comum.salvar(arq, {"coletadoEm": hoje.isoformat(), "fonte": BASE + PAUTAS["ordem-do-dia"]["lista"], "itens": itens})
         print(f"RJ: pautas e atas {ano} {len(itens)}")
@@ -859,6 +883,21 @@ def _conferir_pautas(registro):
     return falhas, []
 
 
+def _contrato_ordem_do_dia(ctx):
+    """Documento da Ordem do Dia mais recente de 2026 que tem projeto."""
+    s = comum.sessao()
+    linhas = parse_pautas(pegar(s, url_busca(PAUTAS["ordem-do-dia"]["visao"], "2026")), "ordem-do-dia")
+    for item in sorted(linhas, key=lambda i: i["data"], reverse=True):
+        pagina = pegar(s, item["fonte"])
+        if projetos_da_ordem_do_dia(pagina):
+            return {"url": item["fonte"], "html": pagina}
+    return {"url": None, "html": ""}
+
+
+def _conferir_ordem_do_dia(registro):
+    return ([] if projetos_da_ordem_do_dia(registro["html"]) else ["nenhum item de projeto reconhecido na Ordem do Dia"]), []
+
+
 def _contrato_orgao(ctx):
     s = comum.sessao()
     registro = {"contratos": _trecho_relatorio(comum.get(s, CONTRATOS_URL, 30).text), "atas": _trecho_relatorio(comum.get(s, ATAS_REGISTRO_URL, 30).text)}
@@ -891,6 +930,7 @@ CONTRATOS = [
     {"nome": "estadual_rj_proposicoes", "fonte": BASE + "/scpro2327.nsf/Internet/PropInt?OpenForm", "buscar": _contrato_proposicoes,
      "html": _conferir_proposicoes},
     {"nome": "estadual_rj_pautas", "fonte": BASE + PAUTAS["ordem-do-dia"]["lista"], "buscar": _contrato_pautas, "html": _conferir_pautas},
+    {"nome": "estadual_rj_ordem_do_dia", "fonte": BASE + PAUTAS["ordem-do-dia"]["lista"], "buscar": _contrato_ordem_do_dia, "html": _conferir_ordem_do_dia},
     {"nome": "estadual_rj_orgao", "fonte": CONTRATOS_URL, "buscar": _contrato_orgao, "html": _conferir_orgao},
 ]
 

@@ -398,7 +398,7 @@ FASES_PAUTA = {1: "ordem do dia", 2: "expediente"}
 
 
 def projetos_na_pauta(pasta: Path) -> dict:
-    """{(tipo, número, ano): [{data, sessao, [fase], fonte}]} das pautas recentes com `processos` (RN: da API; PR: lidos dos PDFs),
+    """{(tipo, número, ano): [{data, sessao, [fase], fonte}]} das pautas recentes com `processos` (RN: da API; PR: lidos dos PDFs; SP e RJ: dos documentos HTML),
     da mais nova à mais antiga. A ligação com a proposição é só por tipo, número e ano."""
     achados = defaultdict(dict)
     for arq in sorted(pasta.glob("pautas_[0-9]*.json")):
@@ -414,7 +414,9 @@ def projetos_na_pauta(pasta: Path) -> dict:
             for p in i.get("processos") or []:
                 if not (p.get("tipo") and p.get("numero") and p.get("ano")):
                     continue
-                fase = FASES_PAUTA.get(p.get("fase")) or ("ordem do dia" if i["tipo"] == "ordem-do-dia" else None)
+                fase = p.get("fase") if isinstance(p.get("fase"), str) else FASES_PAUTA.get(p.get("fase"))
+                if not fase and i["tipo"] == "ordem-do-dia" and i.get("origem") != "comissao":
+                    fase = "ordem do dia"
                 entrada = {"data": i["data"], "sessao": sessao, **({"fase": fase} if fase else {}), "fonte": p.get("url") or i.get("fonte")}
                 achados[(p["tipo"], str(p["numero"]), str(p["ano"]))].setdefault((i["data"], sessao, fase or ""), entrada)
     return {k: sorted(v.values(), key=lambda e: e["data"], reverse=True) for k, v in achados.items()}

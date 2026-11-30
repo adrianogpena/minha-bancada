@@ -671,3 +671,26 @@ def test_coletar_roda_etapas_na_ordem_e_isola_erro(tmp_path, monkeypatch, capsys
     assert gravado["legislatura"] == "2023-2027" and gravado["host"] is None and gravado["deputados"] == DEPUTADOS
     saida = capsys.readouterr()
     assert "RJ: emendas: planilha fora" in saida.err and "RJ: 4 deputados" in saida.out
+
+
+def test_projetos_da_ordem_do_dia_le_so_os_itens_numerados():
+    registro = amostra("estadual_rj_ordem_do_dia")
+    assert len(rj.projetos_da_ordem_do_dia(registro["html"])) == 11 and rj._conferir_ordem_do_dia(registro) == ([], [])
+    pagina = "1º) PROJETO DE LEI Nº 3122-A/2020 , que altera o PROJETO DE LEI Nº 1/2019. 2º) PROJETO DE RESOLU&Ccedil;&Atilde;O Nº 2.645/2026"
+    assert rj.projetos_da_ordem_do_dia(pagina) == [{"tipo": "PL", "numero": 3122, "ano": 2020}, {"tipo": "PR", "numero": 2645, "ano": 2026}]
+
+
+def test_ler_processos_rele_so_a_ordem_do_dia_que_ainda_vai_acontecer(monkeypatch):
+    pedidos = []
+
+    def pegar(s, url):
+        pedidos.append(url)
+        return "1º) PROJETO DE LEI Nº 5/2026"
+
+    monkeypatch.setattr(rj, "pegar", pegar)
+    itens = {k: {"tipo": "ordem-do-dia", "data": d, "arquivos": [{"nome": "Pauta da sessão", "url": k}]}
+             for k, d in (("passada", "2026-11-04"), ("futura", "2026-11-10"), ("velha", "2026-02-03"))}
+    anterior = {k: {**v, "lidos": [k], "processos": [{"tipo": "PL", "numero": 9, "ano": 2025, "url": k}]} for k, v in itens.items()}
+    assert rj.ler_processos(None, itens, anterior, date(2026, 11, 9)) == 0
+    assert pedidos == ["futura"]
+    assert itens["passada"]["processos"][0]["numero"] == 9 and itens["futura"]["processos"][0]["numero"] == 5

@@ -17,6 +17,7 @@ do TSE à página com votos e projetos. Não acessa a internet.
 import json
 import re
 from collections import defaultdict
+from datetime import date, timedelta
 from functools import partial
 from pathlib import Path
 
@@ -392,6 +393,33 @@ def gerar_pautas(uf: str, pasta: Path) -> int:
     return len(lista)
 
 
+DIAS_NA_PAUTA = 7   # pauta até esta idade (contada da coleta) ou futura vai para a proposição; a tela filtra de novo pela data de quem lê
+FASES_PAUTA = {1: "ordem do dia", 2: "expediente"}
+
+
+def projetos_na_pauta(pasta: Path) -> dict:
+    """{(tipo, número, ano): [{data, sessao, [fase], fonte}]} das pautas recentes com `processos` (RN: da API; PR: lidos dos PDFs),
+    da mais nova à mais antiga. A ligação com a proposição é só por tipo, número e ano."""
+    achados = defaultdict(dict)
+    for arq in sorted(pasta.glob("pautas_[0-9]*.json")):
+        env = ler(arq, {})
+        if not env.get("coletadoEm"):
+            continue
+        corte = (date.fromisoformat(env["coletadoEm"][:10]) - timedelta(days=DIAS_NA_PAUTA)).isoformat()
+        for _, i in sorted(env.get("itens", {}).items()):
+            if not i.get("data") or i["data"] < corte:
+                continue
+            comissao = i.get("comissao") or COMISSAO_DO_TIPO.get(i["tipo"])
+            sessao = " · ".join(x for x in (comissao, i.get("titulo")) if x)
+            for p in i.get("processos") or []:
+                if not (p.get("tipo") and p.get("numero") and p.get("ano")):
+                    continue
+                fase = FASES_PAUTA.get(p.get("fase")) or ("ordem do dia" if i["tipo"] == "ordem-do-dia" else None)
+                entrada = {"data": i["data"], "sessao": sessao, **({"fase": fase} if fase else {}), "fonte": p.get("url") or i.get("fonte")}
+                achados[(p["tipo"], str(p["numero"]), str(p["ano"]))].setdefault((i["data"], sessao, fase or ""), entrada)
+    return {k: sorted(v.values(), key=lambda e: e["data"], reverse=True) for k, v in achados.items()}
+
+
 def gerar_assembleia(uf: str, pasta: Path, indice: dict | None = None) -> list[dict]:
     info = ler(pasta / "deputados.json")
     if not info:
@@ -433,7 +461,7 @@ def gerar_assembleia(uf: str, pasta: Path, indice: dict | None = None) -> list[d
     resumo = [{k: x for k, x in v.items() if k != "_votos"} for v in lista]
     salvar(SAIDA / f"votacoes_estadual_{uf}.json", resumo)
 
-    projetos = defaultdict(list)
+    projetos, na_pauta = defaultdict(list), projetos_na_pauta(pasta)
     for arq in sorted(pasta.glob("materias_[0-9]*.json")):
         for mid, m in ler(arq, {}).get("materias", {}).items():
             for pid in m["idsDeputados"]:
@@ -444,6 +472,7 @@ def gerar_assembleia(uf: str, pasta: Path, indice: dict | None = None) -> list[d
                                       **({"etapa": etapa} if (etapa := etapa_estadual(uf, m["situacao"])) else {}),
                                       **({"movimentos": m["movimentos"]} if m.get("movimentos") else {}),
                                       **({"coautores": coautores, "totalAutores": max(len(m.get("idsAutores") or []), len(m["idsDeputados"]))} if coautores else {}),
+                                      **({"pautas": dela} if (dela := na_pauta.get((m["tipo"], str(m["numero"]), str(m["ano"])))) else {}),
                                       **({"fonte": m["fonte"]} if m.get("fonte") else {})})
 
     normas_dep = defaultdict(list)

@@ -153,7 +153,7 @@ A composição atual dos seis tribunais vem da Wikipédia, porque os sites ofici
 
 ### 3.3 Assembleia do Paraná: o que falta
 
-**Status: Parcial.** Disponível: leitura incremental das proposições, ligar pauta à proposição, valores do gabinete, contrato ao fornecedor, ato de ressarcimento. Bloqueado: monitor de ressarcimento, passagens, cartões e estoque (a Assembleia não publica por deputado), dispensas (403), RREO e gestão fiscal (reCAPTCHA).
+**Status: Parcial.** Disponível: leitura incremental das proposições, valores do gabinete, contrato ao fornecedor, ato de ressarcimento. Bloqueado: monitor de ressarcimento, passagens, cartões e estoque (a Assembleia não publica por deputado), dispensas (403), RREO e gestão fiscal (reCAPTCHA).
 
 Os coletores do PR cobrem só 2026 (o `PRIMEIRO_ANO` de 2023 do coletor continua para o que já existe); 2023 a 2025 ficam como carga futura,
 com a cobertura dos ZIPs de voto nominal medida em 2026-10-31 (2023: 90% das sessões, 2024: 86%, 2025: 89%, 2026: 83%).
@@ -164,7 +164,7 @@ Restos dos pacotes já feitos:
 - **Proposições pelo webservice:** só a proteção contra lista vazia; sem leitura incremental (`POST /proposicao/filtrar` com `dataInicial`).
   `GET /proposicao/{código}` está quebrado no servidor (erro Oracle `ORA-00942`, com HTTP 200 e `sucesso:false`), então os trâmites não vêm;
   o testador acusa "OK" por isso. Revisar a cada trimestre.
-- **Pautas e atas:** só links na votação; falta ligar o item da pauta à proposição pelo número e ano ("na pauta desta semana"). Arquivos em PDF, sem partes estruturadas.
+- **Pautas:** a proposição mostra "na pauta desta semana"; projeto citado só como "PL" (apensado) e arquivos DOCX das comissões ficam de fora. Em 2026-11-30 o portal respondia 403 à listagem, também no Actions: dados parados em 2026-11-09.
 - **Gabinete:** servidores por símbolo e nome, sem valores (o salário vem de `/api/remuneracao/{matrícula}`). Decisão: mostrar o nome só se
   a lotação ligar ao deputado de forma única por `ligar_nomes`; o "Mapa dos dados" segue sem nomes de pessoas.
 - **Monitorar o que vem vazio:** `/api/ressarcimento`, `/api/passagens`, `/api/cartoes`, `/api/estoque` seguem sem dados por deputado
@@ -227,11 +227,10 @@ nominais do PR (687 de 687), RN (86 de 86) e PA (81 de 157).
 
 | Falta | Temos | Como conseguir |
 |---|---|---|
-| "Na pauta desta semana" na proposição | RN: `processos` estruturados (5.310 de 21.282 casam com `materias` por tipo, número e ano). MS: 198 processos, mas sem `materias` | RN já dá. PR: o PDF tem texto e número (ordem do dia: 5 a 9 projetos nas 3 amostras; CCJ: 0 com a regex testada; comissões: 9 e 0 em 2). SP, RJ e PA: itens da pauta não coletados, formato a levantar |
+| "Na pauta desta semana" em SP, RJ e PA | RN e PR já mostram | Itens da pauta não coletados, formato a levantar |
 | Fornecedor e valor em MS | 100 processos com vários PDFs | PNCP sem contratos nem atas (CNPJ 03.979.390/0001-81). Resta ler PDFs escaneados: 3 de 4 contratos da amostra têm camada de OCR, com erros e vários CNPJs e valores por arquivo. Risco alto; manter só o link |
 
 - PNCP: a busca derrubou a conexão com um User-Agent próprio e respondeu com `estaduais_comum.sessao()`. RN, SE e RR usam `scripts/pncp.py`.
-- Ordem sugerida: "na pauta" (RN, depois PR).
 
 ## Pendências de cobertura do que já existe
 

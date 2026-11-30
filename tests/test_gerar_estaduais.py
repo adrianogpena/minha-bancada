@@ -290,3 +290,23 @@ def test_pncp_completa_item_do_portal_sem_duplicar():
     assert set(itens) == {"p1", "p2", "n2", "n5"}
     assert itens["p1"]["pncp"] == "n1" and itens["p2"]["pncp"] == "n3"
     assert [a["url"][-1] for a in itens["p2"]["arquivos"]] == ["3", "4", "b"]
+
+
+def test_proposicao_recebe_pauta_recente_por_tipo_numero_e_ano(tmp_path, monkeypatch):
+    bruto = preparar(tmp_path, monkeypatch)
+    pasta = bruto / "AC"
+    base(pasta)
+    materia = {"tipo": "PL", "numero": 5, "ano": 2026, "ementa": "e", "situacao": None, "idsDeputados": [1], "dataApresentacao": "2026-02-01"}
+    escrever(pasta, "materias_2026.json", {"materias": {"a": materia, "b": {**materia, "numero": 6}}})
+    pl = {"tipo": "PL", "numero": 5, "ano": 2026}
+    escrever(pasta, "pautas_2026.json", {"coletadoEm": "2026-11-09", "itens": {
+        "ordem-do-dia|1": {"tipo": "ordem-do-dia", "titulo": "Sessão 1", "arquivos": [], "data": "2026-11-04", "fonte": "https://x/1",
+                           "processos": [{**pl, "fase": 2}, {**pl, "numero": 99, "fase": 1}]},
+        "ccj|2": {"tipo": "ccj", "titulo": "Reunião 2", "arquivos": [], "data": "2026-11-08", "processos": [{**pl, "url": "https://x/2.pdf"}, {**pl, "url": "https://x/3.pdf"}]},
+        "ordem-do-dia|0": {"tipo": "ordem-do-dia", "titulo": "Velha", "arquivos": [], "data": "2026-10-01", "fonte": "https://x/0", "processos": [{**pl, "numero": 6}]}}})
+    ge.gerar_assembleia("AC", pasta)
+    ps = {p["id"]: p for p in json.loads((tmp_path / "saida" / "estadual" / "AC" / "1.json").read_text(encoding="utf-8"))["proposicoes"]}
+    assert ps["a"]["pautas"] == [
+        {"data": "2026-11-08", "sessao": "Comissão de Constituição e Justiça · Reunião 2", "fonte": "https://x/2.pdf"},
+        {"data": "2026-11-04", "sessao": "Sessão 1", "fase": "expediente", "fonte": "https://x/1"}]
+    assert "pautas" not in ps["b"]

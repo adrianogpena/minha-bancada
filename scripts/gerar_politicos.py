@@ -210,7 +210,7 @@ def eleitos_por_nome(cargo_tse: str) -> dict:
     for ano in (2018, 2022):
         for arq in sorted((BRUTO / "tse" / str(ano)).glob("[A-Z][A-Z].json")):
             for e in ler(arq, []):
-                if e["cargo"] != cargo_tse:
+                if e["cargo"] != cargo_tse or not periodo(ano, cargo_tse)[0]:
                     continue
                 bloco = {**{k: e.get(k) for k in CAMPOS_ELEICAO if k != "ano"}, "ano": ano, "cargoTse": cargo_tse}
                 bloco["inicioMandato"], bloco["fimMandato"] = periodo(ano, cargo_tse)

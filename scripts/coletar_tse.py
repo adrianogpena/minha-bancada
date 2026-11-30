@@ -34,9 +34,10 @@ RAIZ = Path(__file__).resolve().parent.parent
 DADOS = RAIZ / "dados" / "tse"
 CDN = os.environ.get("TSE_CDN", "https://cdn.tse.jus.br/estatistica/sead/odsele")
 
-ANOS = [2018, 2022, 2024, 2026]
-# 2018 entra só para dizer quem elegeu os senadores que ainda estão no mandato
-SO_CARGOS = {2018: {"SENADOR"}}
+ANOS = [2014, 2018, 2022, 2024, 2026]
+# 2014 e 2018 entram só para os cargos federais: quem elegeu os senadores ainda no mandato e quem é o autor das emendas antigas
+# (sem bens, redes nem fotos)
+SO_CARGOS = {2014: {"DEPUTADO FEDERAL", "SENADOR"}, 2018: {"DEPUTADO FEDERAL", "SENADOR"}}
 MAJORITARIOS = {"PRESIDENTE", "GOVERNADOR", "PREFEITO"}
 ANO_EM_ANDAMENTO = 2026
 DIAS_ENTRE_ATUALIZACOES = 7   # reserva: refaz o ano em andamento mesmo sem mudança de Last-Modified
@@ -377,6 +378,8 @@ def coletar_ano(ano: int) -> None:
     except Exception as e:
         avisar(f"votos de {ano}: {e}")
     if ano in SO_CARGOS:
+        for e in eleitos.values():
+            e["totalBens"] = None    # não coletado: zero seria lido como "sem bens"
         salvar_ano(ano, pasta, eleitos)
         return
 

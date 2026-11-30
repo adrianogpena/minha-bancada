@@ -1,5 +1,16 @@
 [
 {
+"id": 2660568,
+"tipo": "PL",
+"numero": 6017,
+"ano": 2026,
+"ementa": "Reestrutura a Carreira de Finanças e Controle e dá outras providências.",
+"dataApresentacao": "2026-11-27",
+"situacao": null,
+"dataSituacao": "2026-11-30",
+"inteiroTeor": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3206951"
+},
+{
 "id": 2651386,
 "tipo": "MPV",
 "numero": 1400,
@@ -106,7 +117,7 @@
 "ementa": "Abre crédito extraordinário, em favor do Ministério de Minas e Energia, no valor de R$ 7.520.000.000,00, para o fim que especifica.",
 "dataApresentacao": "2026-10-09",
 "situacao": null,
-"dataSituacao": "2026-10-13",
+"dataSituacao": "2026-11-30",
 "inteiroTeor": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3183319"
 },
 {

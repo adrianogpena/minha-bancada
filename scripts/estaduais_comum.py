@@ -83,12 +83,17 @@ def checar_prazo() -> None:
         raise PrazoEsgotado("prazo de coleta esgotado")
 
 
+FALHAS_DE_CONEXAO_SEGUIDAS = 6   # erros de conexão seguidos (já depois das tentativas) que tiram o host da coleta
+
+
 class _Sessao(requests.Session):
-    # Host que não aceitou conexão (ConnectTimeout depois das tentativas) fica fora do ar até o fim da coleta: as
-    # requisições seguintes a ele falham na hora, em vez de esperar timeout e tentativas de novo (PE: 21 min perdidos).
+    # Host que não aceitou conexão (ConnectTimeout depois das tentativas, ou FALHAS_DE_CONEXAO_SEGUIDAS erros de conexão
+    # seguidos, como conexão recusada) fica fora do ar até o fim da coleta: as requisições seguintes a ele falham na hora,
+    # em vez de esperar timeout e tentativas de novo (PE: 21 min perdidos; PB no SAPL: 20 min).
     def __init__(self):
         super().__init__()
         self.fora_do_ar = set()
+        self.falhas_seguidas = {}
 
     def request(self, method, url, *args, **kwargs):
         checar_prazo()
@@ -98,17 +103,24 @@ class _Sessao(requests.Session):
         t = kwargs.get("timeout", TIMEOUT_PADRAO)
         kwargs["timeout"] = (min(TIMEOUT_CONEXAO, t), t) if isinstance(t, (int, float)) else t
         try:
-            return super().request(method, url, *args, **kwargs)
+            r = super().request(method, url, *args, **kwargs)
         except requests.ConnectTimeout:
             self.fora_do_ar.add(host)
             raise
+        except requests.ConnectionError:
+            self.falhas_seguidas[host] = self.falhas_seguidas.get(host, 0) + 1
+            if self.falhas_seguidas[host] >= FALHAS_DE_CONEXAO_SEGUIDAS:
+                self.fora_do_ar.add(host)
+            raise
+        self.falhas_seguidas.pop(host, None)
+        return r
 
 
-def sessao(conexoes: int = CONEXOES_POR_HOST) -> requests.Session:
+def sessao(conexoes: int = CONEXOES_POR_HOST, tentativas: int = 3, bloquear: bool = True) -> requests.Session:
     s = _Sessao()
     s.headers.update({"User-Agent": USER_AGENT, "Accept": "*/*"})
-    retry = Retry(total=3, backoff_factor=2, status_forcelist=(429, 500, 502, 503, 504), allowed_methods=("GET",))
-    adaptador = HTTPAdapter(max_retries=retry, pool_connections=conexoes, pool_maxsize=conexoes, pool_block=True)
+    retry = Retry(total=tentativas, backoff_factor=2, status_forcelist=(429, 500, 502, 503, 504), allowed_methods=("GET",))
+    adaptador = HTTPAdapter(max_retries=retry, pool_connections=conexoes, pool_maxsize=conexoes, pool_block=bloquear)
     s.mount("https://", adaptador)
     s.mount("http://", adaptador)
     return s

@@ -580,13 +580,26 @@ jobs:
       - name: Gerar arquivos do site
         run: python scripts/gerar.py
 
+      - name: Conferir se a geração perdeu, alterou ou inventou dados (só avisa)
+        # sem --estrito: os achados vão para o resumo da execução; o retrato das ligações é commitado no passo seguinte
+        continue-on-error: true   # falha na conferência não impede a publicação
+        run: python scripts/conferir_dados.py --retrato dados/conferencia/ligacoes.json --saida "$RUNNER_TEMP/conferencia.json"
+
+      - name: Guardar o relatório completo da conferência
+        uses: actions/upload-artifact@v7
+        continue-on-error: true
+        with:
+          name: conferencia
+          path: ${{ runner.temp }}/conferencia.json
+          if-no-files-found: ignore
+
       - name: Salvar histórico no repositório
         # votações, proposições e eleitos do TSE ficam no git (crescem aos poucos); o resto é baixado de novo a cada execução
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           # só adiciona o que existe; um caminho ausente (coleta que falhou) derrubaria o passo
-          for f in dados/votacoes dados/proposicoes dados/proposicoes_cadastro dados/proposicoes_detalhe.json dados/proposicoes_autores.json dados/proposicoes_temas.json dados/orgaos_deputados.json dados/orientacoes.json dados/blocos.json dados/blocos_historico.json dados/proposicoes_votacoes.json dados/presenca_eventos.json dados/senado_votacoes dados/senado_materias.json dados/senado_processos dados/executivo.json dados/ministros dados/tribunais dados/estaduais dados/emendas dados/transferegov dados/orcamento_ministerios dados/viagens_ministros dados/siconfi dados/siconfi_municipios dados/municipais dados/tse dados/status_apis.json; do
+          for f in dados/votacoes dados/proposicoes dados/proposicoes_cadastro dados/proposicoes_detalhe.json dados/proposicoes_autores.json dados/proposicoes_temas.json dados/orgaos_deputados.json dados/orientacoes.json dados/blocos.json dados/blocos_historico.json dados/proposicoes_votacoes.json dados/presenca_eventos.json dados/senado_votacoes dados/senado_materias.json dados/senado_processos dados/executivo.json dados/ministros dados/tribunais dados/estaduais dados/emendas dados/transferegov dados/orcamento_ministerios dados/viagens_ministros dados/siconfi dados/siconfi_municipios dados/municipais dados/tse dados/status_apis.json dados/conferencia; do
             if [ -e "$f" ]; then git add "$f"; fi
           done
           git diff --cached --quiet || git commit -m "Dados atualizados em $(TZ=America/Sao_Paulo date +%Y-%m-%d)"

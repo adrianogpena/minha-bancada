@@ -477,12 +477,14 @@ ESTRATEGIAS = {"CE": _estrategia_ce, "MS": _estrategia_ms, "MT": _estrategia_mt,
                "RJ": _estrategia_palavras, "RR": _estrategia_rr, "SC": _estrategia_sc, "SE": _estrategia_mt}
 
 
-def ligar_nomes(nomes, deputados: list[dict], uf: str | None = None, sem_nome: bool = False) -> dict:
+def ligar_nomes(nomes, deputados: list[dict], uf: str | None = None, sem_nome: bool = False, registrar: bool = True) -> dict:
     """{nome como veio da fonte: id do deputado}. Com `sem_nome=True`, nome ambíguo ou sem par vale `SEM_NOME`; sem ele fica de fora (e entra em `ambiguos` ou `semPar` do log); nome em branco fica de fora. `sem_nome=True` só onde o nome é o político da ação (autor, voto): em fonte que filtra (favorecido, servidor, diária) quem não liga não é político que faltou. Sem o parâmetro, devolve só o que ligou.
-    `uf` escolhe a regra em `ESTRATEGIAS` (padrão: nome ou nome civil igual, sem acento nem prefixo "DEP") e identifica o log."""
+    `uf` escolhe a regra em `ESTRATEGIAS` (padrão: nome ou nome civil igual, sem acento nem prefixo "DEP") e identifica o log.
+    `registrar=False`: comparação em que `deputados` não é a lista da Assembleia (ex.: eleitos do TSE, para montar essa lista); fica fora do log,
+    porque a tabela gravada só aponta para id de deputado."""
     nomes = [n for n in dict.fromkeys(nomes) if isinstance(n, str)]
     ligados, ambiguos = ESTRATEGIAS.get(uf, lambda n, d, u: _casar_exato(n, d))(nomes, deputados, uf)
-    if uf:
+    if uf and registrar:
         log = _LOG[uf]
         for n in nomes:
             if not n.strip():

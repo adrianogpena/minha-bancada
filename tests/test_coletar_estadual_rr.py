@@ -100,9 +100,9 @@ def test_linhas_odf_le_tabela_e_ignora_linhas_vazias():
 
 def test_itens_verba_liga_por_nome_e_usa_pdf_como_fonte():
     modelo = [["ITEM", "DESCRICAO", "VALOR"], ["4.1", "x", "5.000,00"], ["4.2", "y", ""], ["6.1", "z", "7.500,00"]]
-    arquivos = [{"nome": "Dep. Angela Aguida Portela Alves -Janeiro 2026.odt", "tipo": "odt", "url": "http://x/a.odt"},
-                {"nome": "Dep. Angela Aguida Portela Alves -Janeiro 2026.pdf", "tipo": "pdf", "url": "http://x/a.pdf"},
-                {"nome": "Dep. Desconhecido Fulano - Janeiro 2026.odt", "tipo": "odt", "url": "http://x/d.odt"}]
+    arquivos = [arquivo("Dep. Angela Aguida Portela Alves -Janeiro 2026.odt", "odt", "http://x/a.odt"),
+                arquivo("Dep. Angela Aguida Portela Alves -Janeiro 2026.pdf", "pdf", "http://x/a.pdf"),
+                arquivo("Dep. Desconhecido Fulano - Janeiro 2026.odt", "odt", "http://x/d.odt")]
     baixados = []
 
     def baixar(url):
@@ -111,8 +111,10 @@ def test_itens_verba_liga_por_nome_e_usa_pdf_como_fonte():
 
     itens = rr.itens_verba(arquivos, baixar, DEPUTADOS, 2026, 1)
     assert baixados == ["http://x/a.odt"]
-    assert [(i["idDeputado"], i["mes"], i["item"], i["valor"], i["fonte"]) for i in itens] == [
-        ("angela", 1, "4.1", 5000.0, "http://x/a.pdf"), ("angela", 1, "6.1", 7500.0, "http://x/a.pdf")]
+    pdf = "P/Dep. Angela Aguida Portela Alves -Janeiro 2026.pdf"
+    assert [(i["idDeputado"], i["mes"], i["item"], i["valor"], i["arquivo"]) for i in itens] == [
+        ("angela", 1, "4.1", 5000.0, pdf), ("angela", 1, "6.1", 7500.0, pdf)]
+    assert {i["fonte"] for i in itens} == {rr.VERBAS_PAGINA}
     assert itens[0]["categoria"] == "Consultoria e assessoria de imprensa" and itens[0]["fornecedor"] is None
 
 
@@ -129,9 +131,9 @@ def test_registros_e_itens_de_diarias_do_contrato():
     a = amostra("estadual_rr_diarias")
     registros = rr.registros_diarias(a["linhas"])
     assert registros and all(r["valor"] for r in registros)
-    itens = rr.itens_diarias(registros, DEPUTADOS, "http://fonte")
+    itens = rr.itens_diarias(registros, DEPUTADOS, "P/d.pdf")
     assert {i["idDeputado"] for i in itens} <= {"joilma", "marcos"} and itens
-    assert all(i["data"] and i["fonte"] == "http://fonte" for i in itens)
+    assert all(i["data"] and i["fonte"] == rr.DIARIAS_PAGINA and i["arquivo"] == "P/d.pdf" for i in itens)
     assert rr._conferir_diarias(a) == ([], [])
 
 
@@ -213,7 +215,8 @@ def test_coletar_grava_deputados_verbas_e_diarias(tmp_path, monkeypatch):
     assert deps["host"] is None and deps["deputados"][0]["nome"] == "Joilma Teodora" and deps["deputados"][0]["partido"] == "PP"
     verbas = json.loads((pasta / f"verbas_{ano}.json").read_text(encoding="utf-8"))
     assert verbas["mesesColetados"] == [2] and verbas["itens"][0]["idDeputado"] == "joilma" and verbas["itens"][0]["valor"] == 5000.0
-    assert verbas["itens"][0]["fonte"] == "http://x/v.pdf?wpdf_download=true&i=2"
+    assert verbas["itens"][0]["fonte"] == rr.VERBAS_PAGINA
+    assert verbas["itens"][0]["arquivo"] == f"Ano {ano}/02-Fevereiro/Dep. Joilma Teodora de Araujo Silva - Fevereiro {ano}.pdf"
     diarias = json.loads((pasta / f"diarias_{ano}.json").read_text(encoding="utf-8"))
     assert diarias["itens"][0]["data"] == f"{ano}-02-05" and diarias["itens"][0]["valor"] == 1250.0
 
@@ -242,7 +245,7 @@ def test_servidores_do_gabinete_liga_ao_deputado_e_ignora_outros_setores():
 
 
 def arq(nome):
-    return {"nome": nome, "tipo": "pdf", "url": f"http://x/{nome}"}
+    return {"nome": nome, "tipo": "pdf", "url": f"http://x/{nome}", "caminho": f"P/{nome}"}
 
 
 def test_contratos_do_contrato():
@@ -368,9 +371,11 @@ def test_coletar_grava_gabinete_contratos_e_licitacoes(tmp_path, monkeypatch):
     (contrato,) = orgao["itens"].values()
     assert contrato["numero"] == "02/2026" and contrato["fonte"] == rr.CONTRATOS_PAGINA
     assert [a["nome"] for a in contrato["arquivos"]] == ["Contrato", "Publicação: contrato"]
+    assert [(a["url"], a["arquivo"]) for a in contrato["arquivos"]][0] == (rr.CONTRATOS_PAGINA, f"Ano {ano}/P5/CONTRATO 02-2026.pdf")
     licitacoes = json.loads((pasta / f"licitacoes_{ano}.json").read_text(encoding="utf-8"))
     (direta_item,) = licitacoes["itens"].values()
-    assert licitacoes["referencia"] == {"contratacao_direta": f"{ano}-03"} and direta_item["fonte"] == "http://x/d.pdf?wpdf_download=true"
+    assert licitacoes["referencia"] == {"contratacao_direta": f"{ano}-03"} and direta_item["fonte"] == rr.LICITACOES_PAGINA
+    assert direta_item["arquivo"] == f"Ano {ano}/3-Março/CONTRATACOES DIRETAS MARCO.pdf"
     assert direta_item["vencedor"] == "NEW SERVICE LTDA" and direta_item["data"] == "2026-01-14"
 
 
@@ -415,7 +420,7 @@ def instalar_listas(monkeypatch, raizes, pastas):
 
 
 def arquivo(nome, tipo, url=None):
-    return {"nome": nome, "tipo": tipo, "url": url or f"http://x/{nome}"}
+    return {"nome": nome, "tipo": tipo, "url": url or f"http://x/{nome}", "caminho": f"P/{nome}"}
 
 
 def test_cartoes_remove_duplicados_e_decodifica_foto():
@@ -521,7 +526,7 @@ def test_itens_verba_avisa_nome_sem_deputado_e_ignora_nome_so_com_pdf(capsys):
                 arquivo("Dep. Angela Aguida Portela Alves - Janeiro 2026.odt", "odt", "http://x/a.odt"), arquivo("RESUMO.pdf", "pdf"),
                 arquivo("Dep. Joilma Teodora - Janeiro 2026.xlsx", "xlsx")]
     itens = rr.itens_verba(arquivos, lambda url: odt([["4.1", "x", "100,00"]]), DEPUTADOS, 2026, 1)
-    assert [(i["idDeputado"], i["fonte"]) for i in itens] == [("angela", "http://x/a.odt")]
+    assert [(i["idDeputado"], i["arquivo"]) for i in itens] == [("angela", "P/Dep. Angela Aguida Portela Alves - Janeiro 2026.odt")]
     assert "verba de 'Desconhecido Fulano' não casou" in capsys.readouterr().err
 
 
@@ -545,8 +550,9 @@ def test_registros_diarias_cabecalho_deslocado_e_colunas_faltando():
 def test_itens_diarias_avisa_sem_deputado_e_usa_fim_quando_sem_inicio(capsys):
     registros = [{"nome": "JOILMA TEODORA DE ARAUJO SILVA", "destino": "", "motivo": "", "periodo": "31 A 02/03/2026", "valor": 100.0},
                  {"nome": "FULANO DESCONHECIDO", "destino": "X", "motivo": "Y", "periodo": "05/02/2026", "valor": 1.0}]
-    itens = rr.itens_diarias(registros, DEPUTADOS, "http://f")
-    assert itens == [{"idDeputado": "joilma", "data": "2026-03-02", "dataFim": "2026-03-02", "destino": None, "motivo": None, "valor": 100.0, "fonte": "http://f"}]
+    itens = rr.itens_diarias(registros, DEPUTADOS, "P/d.pdf")
+    assert itens == [{"idDeputado": "joilma", "data": "2026-03-02", "dataFim": "2026-03-02", "destino": None, "motivo": None, "valor": 100.0,
+                      "fonte": rr.DIARIAS_PAGINA, "arquivo": "P/d.pdf"}]
     assert "diária de 'FULANO DESCONHECIDO' não casou" in capsys.readouterr().err
 
 
@@ -696,7 +702,8 @@ def test_coletar_licitacoes_le_mes_mais_novo_de_cada_tipo_e_usa_pdf_como_fonte(t
     grav = json.loads((tmp_path / "licitacoes_2026.json").read_text(encoding="utf-8"))
     assert grav["referencia"] == {"contratacao_direta": "2026-02", "licitacao": "2026-01"} and grav["fonte"] == rr.LICITACOES_PAGINA
     por_tipo = {i["tipo"]: i for i in grav["itens"].values()}
-    assert por_tipo["licitacao"]["fonte"] == "http://x/l.xlsx" and por_tipo["contratacao_direta"]["fonte"] == "http://x/d.pdf"
+    assert {i["fonte"] for i in por_tipo.values()} == {rr.LICITACOES_PAGINA}
+    assert por_tipo["licitacao"]["arquivo"] == "P/LICITACOES JAN.xlsx" and por_tipo["contratacao_direta"]["arquivo"] == "P/CONTRATACOES DIRETAS FEV.pdf"
     assert por_tipo["contratacao_direta"]["referenciaDiario"] == "DOALE ED 1" and por_tipo["licitacao"]["mes"] == 1
     assert not (tmp_path / "licitacoes_2024.json").exists()
     assert json.loads((tmp_path / "licitacoes_2025.json").read_text(encoding="utf-8")) == anterior
@@ -757,8 +764,8 @@ def test_coletar_diarias_divide_por_ano_da_data_pula_encerrado_e_sem_efeito(tmp_
     rr.coletar_diarias(SessaoArquivos({"http://x/j.xlsx": jan, "http://x/f.ods": fev}), DEPUTADOS, tmp_path, hoje)
     assert "D23/10" not in chamadas
     d26 = json.loads((tmp_path / "diarias_2026.json").read_text(encoding="utf-8"))
-    assert [(i["data"], i["idDeputado"], i["fonte"]) for i in d26["itens"]] == [
-        ("2026-02-05", "joilma", "http://x/j.pdf"), ("2026-03-19", "marcos", "http://x/f.ods")]
+    assert [(i["data"], i["idDeputado"], i["arquivo"]) for i in d26["itens"]] == [
+        ("2026-02-05", "joilma", "P/DIARIAS JAN.pdf"), ("2026-03-19", "marcos", "P/DIARIAS FEV.ods")]
     d25 = json.loads((tmp_path / "diarias_2025.json").read_text(encoding="utf-8"))
     assert [(i["data"], i["valor"]) for i in d25["itens"]] == [("2025-12-28", 300.0)]
     assert (tmp_path / "diarias_2023.json").read_text(encoding="utf-8") == '{"itens":[]}'
@@ -847,3 +854,22 @@ def test_conferir_licitacoes_sinaliza_planilha_sem_linhas_procedimento_e_data():
     direta = {"linhas": [["PROCESSO", "OBJETO", "MODALIDADE", "SITUAÇÃO"], ["2/2026", "Obj", "DISPENSA", "ABERTA"]]}
     falhas, _ = rr._conferir_licitacoes({"licitacao": lic, "contratacao_direta": direta})
     assert falhas == ["contratação direta sem número do procedimento", "contratacao_direta: nenhuma data legível"]
+
+
+def test_ano_encerrado_com_link_de_download_guardado_e_relido(tmp_path):
+    arq_ano = tmp_path / "orgao_2024.json"
+    comum.salvar(arq_ano, {"itens": {"ctr_x": {"arquivos": [{"url": f"{rr.TRANSP}/?wpdf_download=true&wpdf_id=a-1"}]}}})
+    assert not rr.encerrado(2024, date(2026, 6, 1), arq_ano)
+    comum.salvar(arq_ano, {"itens": {"ctr_x": {"arquivos": [{"url": rr.CONTRATOS_PAGINA}]}}})
+    assert rr.encerrado(2024, date(2026, 6, 1), arq_ano)
+
+
+def test_coletar_verbas_troca_link_de_download_de_mes_antigo_sem_baixar(tmp_path, monkeypatch):
+    antigo = {"mes": 1, "idDeputado": "angela", "item": "4.1", "valor": 1.0, "fonte": f"{rr.TRANSP}/?wpdf_download=true&wpdf_id=a-1"}
+    comum.salvar(tmp_path / "verbas_2025.json", {"itens": [antigo], "mesesColetados": [1]})
+    instalar_listas(monkeypatch, {rr.VERBAS_PAGINA: ([("Ano 2025", "V25/")], [])},
+                    {"V25/": ([("01 - Janeiro", "V1")], []),
+                     "V1": ([], [arquivo("Dep. Angela Aguida Portela Alves - Janeiro 2025.odt", "odt", "http://x/a.odt")])})
+    rr.coletar_verbas(SessaoArquivos(), DEPUTADOS, tmp_path, date(2026, 6, 15))
+    (item,) = comum.ler(tmp_path / "verbas_2025.json")["itens"]
+    assert item == antigo | {"fonte": rr.VERBAS_PAGINA, "arquivo": "P/Dep. Angela Aguida Portela Alves - Janeiro 2025.odt"}

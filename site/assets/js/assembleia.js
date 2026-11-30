@@ -34,14 +34,25 @@ export function textoValor(i) {
   return i.tipo === "ata_registro" ? `até ${reaisCentavos(i.valor)} (teto registrado)` : reaisCentavos(i.valor);
 }
 
+/* Documento sem link próprio (RR: a fonte é a página com a lista de arquivos): diz onde achá-lo dentro dela. */
+function textoOndeAchar(i) {
+  const docs = (i.arquivos || []).filter((a) => a.url === i.fonte);
+  if (!docs.length) return "";
+  const nome = (a) => esc(a.nome || "Documento");
+  const onde = docs.every((a) => a.arquivo)
+    ? docs.map((a) => `${nome(a)}: ${esc(a.arquivo.split("/").join(" › "))}`).join("<br>")
+    : `na pasta do processo${i.processo ? ` ${esc(i.processo)}` : ""}: ${docs.map(nome).join(", ")}`;
+  return `<br><span class="quando">Onde achar na página da fonte: ${onde}</span>`;
+}
+
 function itemOrgao(i) {
-  const arquivos = (i.arquivos || []).filter((a) => urlSegura(a.url)).slice(0, 4).map((a) => [a.nome || "Documento", a.url]);
+  const arquivos = (i.arquivos || []).filter((a) => a.url !== i.fonte && urlSegura(a.url)).slice(0, 4).map((a) => [a.nome || "Documento", a.url]);
   const quem = i.fornecedor ? `${esc(i.fornecedor)}${i.cnpj ? ` <span class="quando">CNPJ ${esc(i.cnpj)}</span>` : ""}` : "";
   const extra = [i.modalidade || i.especie || i.licitacao, i.situacao].filter(Boolean).map(esc).join(" · ");
   return `<li>
     <span class="quando">${esc(vigencia(i))}</span>
     <span class="texto"><b>${esc(tituloItem(i))}</b>${i.objeto ? `: ${esc(i.objeto)}` : ""}
-      ${quem ? `<br>${quem}` : ""}<br><span class="quando">${esc(textoValor(i))}${extra ? ` · ${extra}` : ""}</span></span>
+      ${quem ? `<br>${quem}` : ""}<br><span class="quando">${esc(textoValor(i))}${extra ? ` · ${extra}` : ""}</span>${textoOndeAchar(i)}</span>
     ${fontes([["Página na fonte", i.fonte], ...arquivos])}</li>`;
 }
 

@@ -8,6 +8,7 @@ import pytest
 
 import coletar_estadual_ce as ce
 import estaduais_comum as comum
+import gerar_estaduais
 import identidades
 from conftest import RAIZ
 
@@ -494,6 +495,21 @@ def test_itens_do_orgao_contrato_ata_e_repeticao_por_lote():
     assert contrato["aditivos"] == 2 and contrato["objeto"] == "Servico de teste" and contrato["fonte"] == ce.CONTRATOS_PAGINA
     assert ata["tipo"] == "ata_registro" and ata["cnpj"] is None
     assert all(k.startswith("ctr_") for k in itens)
+
+
+def test_itens_do_orgao_ano_absurdo_vale_como_ausente_sem_mudar_o_id():
+    [(iid, item)] = ce.itens_do_orgao([linha_contrato(iniciovigencia_contrato="26/06/0202")]).items()
+    assert item["inicio"] is None and item["fim"] == "2026-01-31"
+    assert list(ce.itens_do_orgao([linha_contrato()])) == [iid]
+
+
+def test_gerar_orgao_filtra_ano_absurdo_do_dado_guardado(tmp_path, monkeypatch):
+    [(iid, item)] = ce.itens_do_orgao([linha_contrato()]).items()
+    comum.salvar(tmp_path / "orgao_2025.json", {"fonte": ce.CONTRATOS_PAGINA, "itens": {iid: {**item, "inicio": "0202-06-26"}}})
+    monkeypatch.setattr(gerar_estaduais, "SAIDA", tmp_path / "saida")
+    gerar_estaduais.gerar_orgao("CE", tmp_path)
+    [gerado] = json.loads((tmp_path / "saida" / "orgao" / "CE.json").read_text(encoding="utf-8"))["itens"]
+    assert gerado["id"] == iid and gerado["inicio"] is None and gerado["fim"] == "2026-01-31"
 
 
 def test_contratos_do_ano_pagina_ate_a_ultima():

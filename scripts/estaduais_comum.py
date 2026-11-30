@@ -232,6 +232,11 @@ def data_iso(valor) -> str | None:
     return _iso_valida(*m.groups()) if m else None
 
 
+def data_plausivel(iso: str | None) -> str | None:
+    """Data ISO com ano absurdo (digitação na fonte, como 0202) vale como ausente: não se adivinha o ano certo."""
+    return iso if iso and "1900" <= iso[:4] <= "2100" else None
+
+
 def _iso_valida(ano: str, mes: str, dia: str) -> str | None:
     try:
         return date(int(ano), int(mes), int(dia)).isoformat()

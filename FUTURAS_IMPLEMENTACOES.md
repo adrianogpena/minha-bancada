@@ -16,8 +16,8 @@ Status de cada pacote (também repetido sob cada título; ao concluir um pacote,
 
 | Nº | Pacote | Status |
 |---|---|---|
-| 1.1 | Restos de pacotes feitos | Disponível |
-| 1.2 | Glossário e "O que isso significou" nas demais páginas | Disponível |
+| 1.1 | Restos de pacotes feitos | Parcial |
+| 1.2 | Glossário e "O que isso significou" nas demais páginas | Parcial |
 | 2.1 | Emendas e Portal da Transparência | Bloqueado |
 | 2.2 | Ministros de Estado: o que fica para depois | Parcial |
 | 2.3 | Ministérios em números | Parcial |
@@ -32,14 +32,14 @@ Status de cada pacote (também repetido sob cada título; ao concluir um pacote,
 
 ### 1.1 Restos de pacotes feitos
 
-**Status: Disponível.**
+**Status: Parcial.** Disponível: estender o perfil dos eleitos ao SAPL (com menos campos). Bloqueado: total da presença em comissão (só em PDF).
 
 - **Presença em comissão:** continua sem total para comparar (a frequência de comissão só sai em PDF no portal da Câmara).
 - **Perfil dos eleitos:** feito em PE e PB (`perfil_casas`, `municipal`, parte dos mandatos em exercício; suplentes contam em `emExercicio` e ficam fora do perfil). As demais UFs seguem com os vereadores eleitos de 2024: não há lista de quem está em exercício fora do TCE-PE, TCE-PB e do SAPL (~1.145 Câmaras; levantamento em `docs/levantamento_vereadores_tce.md`). Estender ao SAPL é possível, mas o perfil perderia mais registros (sem partido, idade e instrução).
 
 ### 1.2 Glossário e "O que isso significou" nas demais páginas
 
-**Status: Disponível** (o item da fonte do CEAPS espera uma página oficial; os termos novos precisam da aprovação do usuário).
+**Status: Parcial.** Disponível: termos novos do glossário, com a aprovação do usuário. Bloqueado: fonte do CEAPS (sem página oficial) e etapas de PR, RS e GO (sem dados). Os demais "?" ficaram de fora para não repetir o botão em listas.
 
 Falta:
 - Fonte do CEAPS: o link aponta a raiz do Portal da Transparência do Senado, sem página oficial que defina a cota; trocar quando achar.
@@ -219,16 +219,25 @@ esforço, risco) em `docs/levantamento_estaduais/<UF>.md`. BA CE GO MS MT PA PE 
 
 ### 3.5 Dados coletados que o site ainda não mostra
 
-**Status: Disponível** (pautas e atas, licitações de RR e PA, PDFs de SE, MS, RR e RJ); só os contratos de MT estão bloqueados (HTTP 451).
+**Status: Disponível.** Levantado em 2026-11-29 sobre os dados do checkout, com testes por amostra nas fontes.
 
-A página `assembleia.html?uf=XX` já mostra contratos, atas, maiores fornecedores, regras da verba e as leis do PA. Falta:
+**Já no site:** `assembleia.html?uf=XX` mostra contratos, atas, maiores fornecedores, regras da verba e normas (14 UFs com
+`orgao/<UF>.json`, inclusive MT, com 427 itens e 257 fornecedores). O link da pauta e da ata da sessão já aparece nas votações
+nominais do PR (687 de 687), RN (86 de 86) e PA (81 de 157).
 
-| Dado | Onde está | UFs | O que daria no site |
-|---|---|---|---|
-| Pautas e atas de sessão e de comissão | `dados/estaduais/<UF>/pautas_<ano>.json` | PR, PA, RN, SP, RJ, MS, MT | na página da Assembleia, "na pauta desta semana" na proposição e link da ata na sessão |
-| Licitações e contratações diretas | `dados/estaduais/RR/licitacoes_<ano>.json`, licitações do PA | RR, PA | lista junto dos contratos do órgão |
-| Contratos só com título e link de PDF | `orgao/<UF>.json` (`fornecedores` vazio) | SE (367 itens), MS (87), RR, RJ | ler fornecedor e valor dos PDFs (hoje ficam como link) |
-| Contratos de MT | sem `site/dados/orgao/MT.json` (coleta falhou com HTTP 451; ver 3.4) | MT | os contratos na página da Assembleia |
+| Falta | Temos | Como conseguir |
+|---|---|---|
+| Pautas na página da Assembleia | PR 339, PA 165, RN 840, SP 3.112, RJ 1.105, MS 463 itens; MT sem arquivo de pautas. SP, RJ e MS não têm votações nominais, então nada deles aparece; reuniões de comissão não aparecem em nenhuma UF | Só `gerar_estaduais.py` e `assembleia.js`, sem coleta nova |
+| "Na pauta desta semana" na proposição | RN: `processos` estruturados (5.310 de 21.282 casam com `materias` por tipo, número e ano). MS: 198 processos, mas sem `materias` | RN já dá. PR: o PDF tem texto e número (ordem do dia: 5 a 9 projetos nas 3 amostras; CCJ: 0 com a regex testada; comissões: 9 e 0 em 2). SP, RJ e PA: itens da pauta não coletados, formato a levantar |
+| Licitações de RR | 69 (2025-2026); vencedor em 71%, CNPJ em 44%, valor homologado em 66% | Só gerar e mostrar (a fonte é a página da lista, com pasta e nome em `arquivo` após a próxima coleta) |
+| Licitações do PA | só as atas de registro de preços (o coletor filtra o `dashboard59` por "registro de preço") | Gravar também as demais linhas da mesma consulta |
+| Fornecedor e valor em SE | 367 itens só com título (366 contratos, com aditivos no título) | **PNCP** (`/api/consulta/v1`, CNPJ 13.170.840/0001-44): contratos 2024: 30, 2025: 73, 2026: 57; fornecedor e valor nos 130 conferidos; 10 atas sem fornecedor. 2023: 0 |
+| Fornecedor e valor em RR | 62 processos só com PDF | **PNCP** (CNPJ 34.808.220/0001-68): contratos 2024: 3, 2025: 47, 2026: 33; fornecedor e valor nos 83; 51 atas sem fornecedor. Conferir se há empenhos entre eles e se casam com os processos do portal |
+| Fornecedor e valor em MS | 100 processos com vários PDFs | PNCP sem contratos nem atas (CNPJ 03.979.390/0001-81). Resta ler PDFs escaneados: 3 de 4 contratos da amostra têm camada de OCR, com erros e vários CNPJs e valores por arquivo. Risco alto; manter só o link |
+
+- PNCP: a busca derrubou a conexão com um User-Agent próprio e respondeu com `estaduais_comum.sessao()`. O RN já usa o PNCP.
+- PDFs de SE (amostra de 8): 3 com texto, de OCR ruim. Com o PNCP não precisam ser lidos.
+- Ordem sugerida: pautas na página da Assembleia; licitações RR e PA; SE e RR pelo PNCP; "na pauta" (RN, depois PR).
 
 ## Pendências de cobertura do que já existe
 

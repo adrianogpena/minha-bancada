@@ -278,14 +278,14 @@ def conferir_emendas(r: Relatorio, bruto: Path, site: Path) -> dict:
             r.excluir("emendas: autor coletivo (bancada, comissão, relator)", numero(i.get("empenhado")))
             continue
         individuais[assinatura(i)] += 1
-        por_autor[identidades.norm_nome(i["autor"])].append(assinatura(i))
+        por_autor[(identidades.norm_nome(i["autor"]), str(i.get("codigo") or "")[4:8])].append(assinatura(i))
     r.contar("emendas: itens do site vindos da fonte", sum(no_site.values()))
     for item, n in (no_site - individuais).items():
         r.problema("emendas: itens do site vindos da fonte", "inventado", f"{sorted(donos[item])}: {item} (x{n})")
 
     ligados = {}
     r.contar("emendas: autor inteiro em uma pessoa só", len(por_autor))
-    for autor, dele in por_autor.items():
+    for (autor, _), dele in por_autor.items():
         achados = [a for a in dele if a in no_site]
         if not achados:
             for a in dele:
@@ -297,7 +297,7 @@ def conferir_emendas(r: Relatorio, bruto: Path, site: Path) -> dict:
         if len(pessoas) > 1:
             r.problema("emendas: autor inteiro em uma pessoa só", "ligacao", f"{autor}: dividido entre {sorted(pessoas)}")
         else:
-            ligados[autor] = next(iter(pessoas))
+            ligados[autor] = next(iter(pessoas))   # com dois códigos de autor, vale o último ligado
 
     for nome in ("deputados.json", "senado.json"):
         for p in ler(site / nome, []) or []:

@@ -238,6 +238,27 @@ def test_emendas_ligam_so_por_nome_unico_de_parlamentar_federal(tmp_path):
     assert n["ligacoes"]["semLigacao"]["emendas_coletivas"] == 2
 
 
+def test_emendas_nao_ligam_homonimo_sem_mandato_com_destino_em_outra_uf(tmp_path):
+    bruto = tmp_path / "dados"
+    def candidato(seq, nome, uf, situacao="eleito"):
+        return {"sequencial": seq, "nome": nome, "urna": nome, "cargo": "DEPUTADO FEDERAL", "uf": uf, "situacao": situacao,
+                "partido": "PT", "nascimento": "1990-01-01"}
+    gravar(bruto / "tse" / "2022" / "RJ.json", [candidato("1", "Rui Eleito", "RJ")])
+    gravar(bruto / "tse" / "2026" / "MA.json", [candidato(str(i), n, "MA") for i, n in enumerate(["Lia Outra", "Davi Local", "Nara Geral"], 2)])
+    def emenda(codigo, ano, autor, local):
+        return {"codigo": f"{ano}{codigo}0001", "ano": ano, "autor": autor, "local": local}
+    gravar(bruto / "emendas" / "2019.json", {"itens": [
+        emenda("1111", 2019, "LIA OUTRA", "PORTO VELHO - RO"),
+        emenda("2222", 2019, "DAVI LOCAL", "PORTO VELHO - RO"), emenda("2222", 2019, "DAVI LOCAL", "CAXIAS - MA"),
+        emenda("3333", 2019, "NARA GERAL", "Nacional"),
+        emenda("4444", 2019, "RUI ELEITO", "SALVADOR - BA"),
+        emenda("5555", 2024, "RUI ELEITO", "SALVADOR - BA")]})
+    n = ident.construir({}, bruto)
+    assert [(e["autor"], e["codigo"][4:8]) for e in n["emendas"]] == [
+        ("DAVI LOCAL", "2222"), ("DAVI LOCAL", "2222"), ("NARA GERAL", "3333"), ("RUI ELEITO", "5555")]
+    assert n["ligacoes"]["semLigacao"]["emendas"] == 1
+
+
 def test_estrategia_ms_liga_por_nome_e_nao_liga_ambiguo():
     deps = [{"id": "1", "nome": "Ana Souza", "nomeCivil": None}, {"id": "2", "nome": "Beto Lima", "nomeCivil": None},
             {"id": "3", "nome": "Beto Lima", "nomeCivil": None}]

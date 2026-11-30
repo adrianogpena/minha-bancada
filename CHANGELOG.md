@@ -6,6 +6,11 @@ Datas dos conjuntos que já existiam vêm do primeiro commit que os trouxe (`git
 Todas as coletas rodam sozinhas no GitHub Actions (`.github/workflows/atualizar.yml`, todo dia às 05:00 de Brasília), salvo onde indicado.
 
 
+## TSE: deputados federais eleitos em 2014 e 2018 (2026-11-30)
+
+Mesma fonte, mais dados: `https://cdn.tse.jus.br/estatistica/sead/odsele` (`consulta_cand` e `votacao_candidato_munzona` de 2014 e 2018), baixados por `python scripts/coletar_tse.py --anos 2014 2018 --forcar`. Os dois anos trazem só deputados federais e senadores eleitos (540 e 567), com votos, sem bens (`totalBens` vazio), redes nem fotos; servem para dar autor às emendas antigas. Nome de emenda com mais de uma pessoa liga quando uma única tem mandato e UF compatíveis. Medição de 2026-11-30 (deputados publicados no site, demais dados locais): autores de emenda ligados de 633 para 1.003 (R$ 103,31 bi para R$ 120,92 bi). Pendência conhecida: a mesma pessoa com nome civil ou nascimento diferente entre eleições vira duas, e 12 autores que ligavam ficam ambíguos (além de Wellington Fagundes perder a ligação do Senado com o TSE e José Guimarães a do Planalto); a união pelo título de eleitor vem em seguida.
+
+
 ## Assembleia do PR: linha de totais da presença contada como nome (2026-11-30)
 
 Sem fonte nova. Cada sessão de `https://transparencia.assembleia.pr.leg.br/api/presenca/ano` termina com uma linha de totais (`['', '5', '1', '48']`). Os números eram contados como nomes, e o "2" era ligado a Marcelo Rangel (`marcelo-rangel-2`) pelo número do id. Célula sem letra agora é ignorada, número do id não vale como apelido e `gravar_ligacoes` descarta nomes sem letra já gravados. `presenca.json` sem a marca `semTotais` é relido desde 2023 uma vez, e a releitura só vale se nenhum deputado sumir de nenhum ano. Comparação de 2026-11-30: em 2023 a 2025 só Marcelo Rangel muda (27 para 7, 63 para 46 e 99 para 90 sessões); a leitura dos quatro anos leva cerca de 7 s.

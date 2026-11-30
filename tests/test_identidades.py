@@ -259,6 +259,23 @@ def test_emendas_nao_ligam_homonimo_sem_mandato_com_destino_em_outra_uf(tmp_path
     assert n["ligacoes"]["semLigacao"]["emendas"] == 1
 
 
+def test_emendas_desempatam_nome_repetido_pelo_mandato_e_pela_uf(tmp_path):
+    bruto = tmp_path / "dados"
+    def candidato(seq, nome, uf, nascimento, situacao="eleito"):
+        return {"sequencial": seq, "nome": nome, "urna": nome, "cargo": "DEPUTADO FEDERAL", "uf": uf, "situacao": situacao,
+                "partido": "PT", "nascimento": nascimento}
+    gravar(bruto / "tse" / "2022" / "PI.json", [candidato("1", "Rui Eleito", "PI", "1990-01-01"), candidato("2", "Lia Dupla", "PI", "1990-01-01")])
+    gravar(bruto / "tse" / "2026" / "DF.json", [candidato("3", "Rui Eleito", "DF", "1970-01-01", "2turno"),
+                                                candidato("4", "Lia Dupla", "PI", "1970-01-01")])
+    gravar(bruto / "tse" / "2022" / "DF.json", [candidato("5", "Lia Dupla", "PI", "1960-01-01")])
+    gravar(bruto / "emendas" / "2024.json", {"itens": [
+        {"codigo": "202411110001", "ano": 2024, "autor": "RUI ELEITO", "local": "TERESINA - PI"},
+        {"codigo": "202422220001", "ano": 2024, "autor": "LIA DUPLA", "local": "TERESINA - PI"}]})
+    n = ident.construir({}, bruto)
+    assert [e["autor"] for e in n["emendas"]] == ["RUI ELEITO"]
+    assert [a["id"] for a in n["ligacoes"]["ambiguos"] if a["fonte"] == "emendas"] == ["lia dupla"]
+
+
 def test_estrategia_ms_liga_por_nome_e_nao_liga_ambiguo():
     deps = [{"id": "1", "nome": "Ana Souza", "nomeCivil": None}, {"id": "2", "nome": "Beto Lima", "nomeCivil": None},
             {"id": "3", "nome": "Beto Lima", "nomeCivil": None}]

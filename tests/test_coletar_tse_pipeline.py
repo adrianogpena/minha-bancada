@@ -119,15 +119,16 @@ def test_coletar_ano_sem_eleitos_levanta(tse):
     assert not (t.DADOS / "2024").exists()
 
 
-def test_coletar_ano_so_cargos_2018_somente_senador(tse):
+def test_coletar_ano_so_cargos_2018_somente_federais(tse):
     tse["consulta_cand_2018"] = csv(CAND, [cand("1", "SENADOR", "ELEITO", "123", "SENA DOR", uf="PE", ue="PE"),
-                                           cand("2", "DEPUTADO FEDERAL", "ELEITO", "1234", "DEP FED", uf="PE", ue="PE")])
+                                           cand("2", "DEPUTADO FEDERAL", "ELEITO", "1234", "DEP FED", uf="PE", ue="PE"),
+                                           cand("3", "DEPUTADO ESTADUAL", "ELEITO", "12345", "DEP EST", uf="PE", ue="PE")])
     tse["votacao_candidato_munzona_2018"] = csv(["DS_CARGO", "NR_TURNO", "SG_UE", "SQ_CANDIDATO", "QT_VOTOS_NOMINAIS_VALIDOS", "DT_ELEICAO"],
                                                 [["Senador", 1, "PE", "1", "5000", "07/10/2018"]])
     t.coletar_ano(2018)
     pe = json.loads((t.DADOS / "2018" / "PE.json").read_text(encoding="utf-8"))
-    assert [e["cargo"] for e in pe] == ["SENADOR"] and pe[0]["votos"][0]["votos"] == 5000
-    assert pe[0]["bens"] == []   # 2018 não coleta bens
+    assert [e["cargo"] for e in pe] == ["DEPUTADO FEDERAL", "SENADOR"] and pe[1]["votos"][0]["votos"] == 5000
+    assert pe[1]["bens"] == [] and pe[1]["totalBens"] is None
 
 
 def test_vice_substituido_fica_com_o_registro_mais_recente(tse):

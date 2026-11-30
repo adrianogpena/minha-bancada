@@ -752,19 +752,34 @@ def _federal(p: dict, uf: str | None, eleicao: int, cargo_eleito: str | None = "
         p["anosEmenda"].append((eleicao + 2, eleicao + (9 if cargo_eleito in SENADORES else 5)))
 
 
+def _mandato_cobre(p: dict, itens: list[dict]) -> bool:
+    return any(ini <= (x.get("ano") or 0) <= fim for x in itens for ini, fim in p["anosEmenda"])
+
+
+def _destinos(itens: list[dict]) -> set:
+    """UFs de destino das emendas; "Nacional" e "MÚLTIPLO" não têm."""
+    return {coletar_emendas.destino(x.get("local"))[1] for x in itens} - {None}
+
+
+def _autor_provado(p: dict, itens: list[dict]) -> bool:
+    """Desempate de nome repetido: mandato federal em algum ano das emendas e, havendo destino com UF, algum numa UF da pessoa."""
+    destinos = _destinos(itens)
+    return _mandato_cobre(p, itens) and (not destinos or bool(destinos & p["ufsFederais"]))
+
+
 def _pode_ser_autor(p: dict, itens: list[dict]) -> bool:
     """Falso só quando nada prova mandato em ano algum das emendas, elas têm destino em município ou estado e nenhum é de UF da pessoa:
     é um homônimo de quem fez a emenda e não está nos dados coletados."""
-    if any(ini <= (x.get("ano") or 0) <= fim for x in itens for ini, fim in p["anosEmenda"]):
+    if _mandato_cobre(p, itens):
         return True
-    destinos = {coletar_emendas.destino(x.get("local"))[1] for x in itens} - {None}
+    destinos = _destinos(itens)
     return not destinos or bool(destinos & p["ufsFederais"])
 
 
 def ligar_emendas(emendas: list[dict], reg: "_Registro", ambiguos: list, resumo, sem_ligacao) -> list[dict]:
     """`emendas`: itens de dados/emendas/<ano>.json. O autor (nome parlamentar ou civil, como o Portal da Transparência publica) é ligado à
     pessoa do núcleo que já foi parlamentar federal (Câmara, Senado ou candidata a deputado federal ou senador) e tem esse nome; nome de mais de
-    uma pessoa não liga. A decisão é por nome e código do autor, e `_pode_ser_autor` recusa o homônimo. Autor coletivo (emenda de bancada, de comissão ou de relator) não tem pessoa e conta à parte, em
+    uma pessoa só liga quando `_autor_provado` vale para uma só delas. A decisão é por nome e código do autor, e `_pode_ser_autor` recusa o homônimo. Autor coletivo (emenda de bancada, de comissão ou de relator) não tem pessoa e conta à parte, em
     `semLigacao["emendas_coletivas"]`; `semLigacao["emendas"]` fica com os autores individuais (os de nome repetido também vão para `ambiguos`).
     Só `nome+cargo`, confiança média. Devolve os itens ligados, com `pessoa`."""
     por_nome = defaultdict(set)
@@ -788,12 +803,17 @@ def ligar_emendas(emendas: list[dict], reg: "_Registro", ambiguos: list, resumo,
         individuais.append((chave, x))
     resultado = {}   # grupo -> id da pessoa
     vistos = {}      # nome -> algum grupo dele ligou, para contar cada autor uma vez
+    repetidos = set()
     for chave, itens in grupos.items():
         nome = chave[0]
         ids = por_nome.get(nome, set())
-        if nome not in vistos:
-            vistos[nome] = False
-            if len(ids) > 1:
+        vistos.setdefault(nome, False)
+        if len(ids) > 1:
+            provados = {i for i in ids if _autor_provado(reg.por_id[i], itens)}
+            if len(provados) == 1:
+                ids = provados
+            elif nome not in repetidos:
+                repetidos.add(nome)
                 ambiguos.append({"fonte": "emendas", "id": nome, "nome": itens[0]["autor"], "uf": None, "candidatos": sorted(ids)})
         if len(ids) == 1 and _pode_ser_autor(reg.por_id[next(iter(ids))], itens):
             resultado[chave] = next(iter(ids))

@@ -89,11 +89,11 @@ def test_coletar_deputado_despesas_falham_sem_derrubar(dados, monkeypatch):
     assert any("despesas de F" in a for a in coletar.AVISOS)
 
 
-CSV_COTA = '''﻿"txtFornecedor";"txtCNPJCPF";"txtDescricao";"datEmissao";"vlrLiquido";"numMes";"numAno";"nuDeputadoId";"urlDocumento"
-"Cia A";"02.964.380/0001-00";"Passagens";"2026-01-05T00:00:00";"100.5";"1";"2026";"7";"http://nf1"
-"Cia B";"";"Combustíveis";"2026-02-05T00:00:00";"20";"2";"2026";"7";""
-"Cia C";"1";"Outros";"2025-12-05T00:00:00";"5";"12";"2025";"7";""
-"Cia D";"1";"Outros";"2026-01-05T00:00:00";"5";"1";"2026";"";""
+CSV_COTA = '''﻿"txtFornecedor";"txtCNPJCPF";"txtDescricao";"datEmissao";"vlrLiquido";"numMes";"numAno";"ideCadastro";"nuDeputadoId";"urlDocumento"
+"Cia A";"02.964.380/0001-00";"Passagens";"2026-01-05T00:00:00";"100.5";"1";"2026";"7";"2227";"http://nf1"
+"Cia B";"";"Combustíveis";"2026-02-05T00:00:00";"20";"2";"2026";"7";"2227";""
+"Cia C";"1";"Outros";"2025-12-05T00:00:00";"5";"12";"2025";"7";"2227";""
+"Cia D";"1";"Outros";"2026-01-05T00:00:00";"5";"1";"2026";"";"2227";""
 '''
 
 
@@ -130,6 +130,17 @@ def test_coletar_deputados_salva_arquivos_e_resume(dados, monkeypatch):
     assert sorted(coletar.coletar_deputados(2)) == [1, 2]
     assert json.loads((dados / "deputados.json").read_text()) == [1, 2]
     assert json.loads((dados / "deputados" / "1.json").read_text())["nome"] == "A"
+
+
+@pytest.mark.parametrize("cota,esperada", [({2227: []}, None), ({1: [], 2227: []}, {1: [], 2227: []})])
+def test_coletar_deputados_cota_sem_nenhum_deputado_cai_na_api(dados, monkeypatch, cota, esperada):
+    monkeypatch.setattr(coletar, "get_todos", lambda c, **p: [{"id": 1, "nome": "A"}])
+    monkeypatch.setattr(coletar, "coletar_cota_csv", lambda ano: cota)
+    usadas = []
+    monkeypatch.setattr(coletar, "coletar_deputado", lambda dep, ano, cota=None, limite_em=None: usadas.append(cota) or {"id": dep["id"]})
+    coletar.coletar_deputados(None)
+    assert usadas == [esperada]
+    assert any("usando a API" in a for a in coletar.AVISOS) == (esperada is None)
 
 
 def test_coletar_deputados_prazo_esgotado_mantem_ficha_anterior(dados, monkeypatch):

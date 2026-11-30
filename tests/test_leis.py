@@ -62,6 +62,21 @@ def test_coletar_so_consulta_lei_nova(tmp_path, monkeypatch):
     assert coletar_leis.coletar(tmp_path, s)[i]["senado"] == "https://legis.senado.leg.br/norma/551126" and len(s.urls) == 2
 
 
+def test_coletar_para_depois_de_falhas_seguidas(tmp_path, monkeypatch):
+    monkeypatch.setattr(coletar_leis, "PAUSA", 0)
+    chamadas = []
+
+    def get(s, url, timeout=0):
+        chamadas.append(url)
+        raise RuntimeError("503")
+
+    monkeypatch.setattr(coletar_leis.comum, "get", get)
+    monkeypatch.setattr(coletar_leis, "citadas", lambda textos: {str(n): {"rotulo": f"Lei {n}", "urn": f"urn:{n}"} for n in range(10)})
+    monkeypatch.setattr(coletar_leis, "textos_citantes", lambda dados: [])
+    coletar_leis.coletar(tmp_path, object())
+    assert len(chamadas) == coletar_leis.FALHAS_SEGUIDAS
+
+
 def test_ficha_traz_ementa_inteira_e_leis(tmp_path):
     longa = "Altera a Lei nº 9.250, de 26 de dezembro de 1995, " + "para algo muito longo " * 12
     deps = {1: {"nome": "Ana", "partido": "PT", "uf": "SP", "proposicoes": [{"id": 5, "tipo": "PL", "numero": 9, "ano": 2026, "ementa": longa}]}}

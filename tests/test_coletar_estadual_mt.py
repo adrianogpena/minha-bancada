@@ -37,7 +37,9 @@ def test_nome_do_gabinete():
 
 def test_montar_deputados_usa_tse_quando_o_nome_civil_casa():
     servidores = [servidor(100176, "ALBERTO MACHADO", "GAB DEP BETO DOIS A UM"), servidor(100213, "FRANCISCO GUARNIERI DE LIMA", "GAB DEP CHICO GUARNIERI")]
+    mt.identidades._LOG.clear()
     a, b = mt.montar_deputados(servidores, ELEITOS)
+    assert "MT" not in mt.identidades._LOG
     assert a["nome"] == "Beto Dois A Um" and a["partido"] == "PL" and a["email"] == "beto@x.com" and a["id"] == "100176"
     assert a["nomeCivil"] == "Alberto Machado" and a["fonte"].endswith("/MT/1")
     assert b["nome"] == "Chico Guarnieri" and b["nomeCivil"] == "Francisco Guarnieri de Lima" and b["partido"] is None and b["fonte"].endswith("/servidores")

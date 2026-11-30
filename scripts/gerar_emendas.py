@@ -12,7 +12,9 @@ Emenda Pix é a emenda individual de "Transferências Especiais" (a verba vai di
 O código IBGE vem de dados/municipios_nomes.json (gerar_municipios_ibge.py --nomes).
 
 Cada emenda Pix ganha `planos` quando o Transferegov tem plano de ação com o código dela (dados/transferegov/, coletar_transferegov_especiais.py):
-[{situacao, objeto, beneficiario, executores:[{nome, cnpj}]}]. A ligação é pelo código de 12 dígitos (`emenda` do plano = `codigo` da emenda), sem nome.
+[{situacao, objeto, beneficiario, executores:[{nome, cnpj}], pagamentos?}]. A ligação é pelo código de 12 dígitos (`emenda` do plano = `codigo` da emenda), sem nome.
+`pagamentos` (do relatório de gestão, ligado pelo id do plano): {relatorios, total, n, ultimo, nFavorecidos, favorecidos (os
+FAVORECIDOS_EXIBIDOS maiores), pessoasFisicas?}.
 """
 
 from collections import defaultdict
@@ -24,6 +26,7 @@ import gerar_municipios_ibge as ibge_nomes
 
 NOMES = comum.RAIZ / "dados" / "municipios_nomes.json"
 TRANSFEREGOV = comum.RAIZ / "dados" / "transferegov"
+FAVORECIDOS_EXIBIDOS = 5
 CAMPOS_ITEM = ("codigo", "ano", "tipo", "numero", "local", "funcao", "subfuncao", "empenhado", "liquidado", "pago", "planos")
 
 
@@ -69,6 +72,7 @@ def soma(itens: list[dict], campo: str) -> float:
 def planos_por_emenda(pasta: Path = TRANSFEREGOV) -> dict[str, list[dict]]:
     """{código da emenda: [plano resumido]} dos planos de ação das transferências especiais; vazio sem a coleta."""
     benef = (comum.ler(pasta / "beneficiarios.json", {}) or {}).get("itens", {})
+    pagos = (comum.ler(pasta / "pagamentos.json", {}) or {}).get("planos", {})
     saida = defaultdict(list)
     for arq in sorted((pasta / "especiais").glob("[0-9]*.json")):
         for p in (comum.ler(arq, {}) or {}).get("planos", []):
@@ -76,6 +80,10 @@ def planos_por_emenda(pasta: Path = TRANSFEREGOV) -> dict[str, list[dict]]:
                 continue
             plano = {"situacao": p.get("situacao"), "objeto": p.get("objeto"), "beneficiario": (benef.get(str(p.get("beneficiario"))) or {}).get("nome"),
                      "executores": [{k: e[k] for k in ("nome", "cnpj") if e.get(k)} for e in p.get("executores", [])]}
+            pg = pagos.get(str(p.get("id")))
+            if pg:
+                plano["pagamentos"] = {**pg, "nFavorecidos": len(pg.get("favorecidos", [])),
+                                       "favorecidos": pg.get("favorecidos", [])[:FAVORECIDOS_EXIBIDOS]}
             saida[p["emenda"]].append({k: v for k, v in plano.items() if v})
     return dict(saida)
 

@@ -1,5 +1,5 @@
 /* Emendas parlamentares federais de um político (coletar_emendas.py; ligadas à pessoa em identidades.py: ligar_emendas; gerar_emendas.py). */
-import { esc, reaisCentavos, carregar, carregarMalha, semAcento } from "./util.js";
+import { esc, data, reaisCentavos, carregar, carregarMalha, semAcento } from "./util.js";
 import { fontes, UFS, COD_UF, MALHAS } from "./apis.js";
 import { svgMapa } from "./mapa.js";
 import { termo } from "./glossario.js";
@@ -11,8 +11,20 @@ const MUNICIPIOS_EXIBIDOS = 15;
 /* Emenda Pix: emenda individual de "Transferências Especiais" (a verba vai direto ao caixa do município). */
 export const ehPix = (tipo) => semAcento(tipo || "").toLowerCase().includes("transferencias especiais");
 
+const API_PIX = "https://api-publica.transferegov.gestao.gov.br/especiais";
+
+/* O que o executor declarou ter pago (relatório de gestão do Transferegov) e quem recebeu mais; pessoa física sai sem nome. */
+export function pagamentosPix(g) {
+  if (!g) return "";
+  const maiores = (g.favorecidos || []).map((f) => `${esc(f.nome || "Sem nome")}: ${reaisCentavos(f.valor)}`).join("; ");
+  const resto = g.nFavorecidos - (g.favorecidos || []).length;
+  const fisicas = g.pessoasFisicas ? ` Pessoas físicas (sem nome aqui): ${reaisCentavos(g.pessoasFisicas.valor)} em ${g.pessoasFisicas.n} ${g.pessoasFisicas.n === 1 ? "pagamento" : "pagamentos"}.` : "";
+  return `<br><small>Pago segundo o relatório de gestão: <b>${reaisCentavos(g.total)}</b>${g.ultimo ? ` (último pagamento em ${esc(data(g.ultimo))})` : ""}.${maiores ? ` Quem mais recebeu: ${maiores}${resto > 0 ? ` e mais ${resto}` : ""}.` : ""}${fisicas}
+    ${(g.relatorios || []).map((r, n) => `<a href="${API_PIX}/relatorios-gestao-documento-liquidacao-especiais?id_relatorio_gestao_novo=${encodeURIComponent(r)}&amp;tamanho_da_pagina=200" rel="noopener">Fonte${g.relatorios.length > 1 ? ` ${n + 1}` : ""}: documentos pagos (Transferegov)</a>`).join(" · ")}</small>`;
+}
+
 /* Plano de ação do Transferegov da emenda Pix: quem executa a verba, o objeto e a situação (ligação pelo código da emenda). */
-const planoPix = (i) => (i.planos || []).map((p) => `<br><small>Plano: ${esc(p.situacao || "")}${p.objeto ? ` · ${esc(p.objeto)}` : ""}${p.executores?.length ? ` · Executor: ${esc(p.executores.map((e) => e.nome).filter(Boolean).join(", "))}` : ""}</small>`).join("");
+const planoPix = (i) => (i.planos || []).map((p) => `<br><small>Plano: ${esc(p.situacao || "")}${p.objeto ? ` · ${esc(p.objeto)}` : ""}${p.executores?.length ? ` · Executor: ${esc(p.executores.map((e) => e.nome).filter(Boolean).join(", "))}` : ""}</small>${pagamentosPix(p.pagamentos)}`).join("");
 
 export async function carregarEmendas(pessoa) {
   if (!pessoa || !/^[\w-]+$/.test(pessoa)) return null;

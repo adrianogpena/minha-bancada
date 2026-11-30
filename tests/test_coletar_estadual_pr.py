@@ -1,4 +1,5 @@
 import json
+from datetime import date
 
 import pytest
 import requests
@@ -80,10 +81,11 @@ def test_diarias_do_contrato():
 def test_presenca_conta_por_ano_e_mes():
     sessoes = [
         {"data": "20/10/2026", "linhas": [["PRESENTES", "JUSTIFICADOS", "AUSENTES", "TOTAL"], ["ADEMAR TRAIANO", "ANA JÚLIA DO PT ", "BAZANA", ""],
-                                          ["ALEXANDRE CURI", "", "", ""]]},
+                                          ["ALEXANDRE CURI", "", "", ""], ["", "5", "1", "48"]]},
         {"data": "05/11/2026", "linhas": [["PRESENTES", "JUSTIFICADOS", "AUSENTES", "TOTAL"], ["ANA JÚLIA DO PT", "", "BAZANA", ""]]},
     ]
     contagem = pr.contar_presenca(sessoes)
+    assert not {"1", "5", "48"} & set(contagem)
     assert contagem["ANA JÚLIA DO PT"] == {"2026": [1, 1, 0], "2026-10": [0, 1, 0], "2026-11": [1, 0, 0]}
     deputados = [{"id": "ana-julia", "nome": "ANA JÚLIA", "nomeCivil": None, "partido": "PT"},
                  {"id": "pedro-paulo-bazana", "nome": "PEDRO PAULO BAZANA", "nomeCivil": None, "partido": "PSD"}]
@@ -93,6 +95,22 @@ def test_presenca_conta_por_ano_e_mes():
     bazana = itens[("pedro-paulo-bazana", "2026-10")]
     assert (bazana["presente"], bazana["ausente"], bazana["totalSessoes"]) == (0, 1, 1)
     assert bazana["fonte"] == pr.PRESENCA_PAGINA
+
+
+@pytest.mark.parametrize("resposta, esperado, corrigido", [(["ALEXANDRE CURI", "", ""], 1, True), (["", "5", "1"], 99, False)])
+def test_presenca_sem_marca_rele_desde_o_primeiro_ano(monkeypatch, resposta, esperado, corrigido):
+    anos = []
+
+    def get_json(s, url, **params):
+        anos.append(params["ano"])
+        return {"sessoes": [{"data": f"05/02/{params['ano']}", "linhas": [[], resposta]}]}
+
+    monkeypatch.setattr(pr, "get_json", get_json)
+    antigos = [{"idDeputado": "alexandre-curi", "periodo": "2023", "presente": 99}]
+    deputados = [{"id": "alexandre-curi", "nome": "ALEXANDRE CURI", "nomeCivil": None, "partido": "PSD"}]
+    itens, marca = pr.presenca_atualizada(None, deputados, {"itens": antigos}, date(2026, 11, 30))
+    assert anos == [2023, 2024, 2025, 2026] and marca is corrigido
+    assert next(i["presente"] for i in itens if i["periodo"] == "2023") == esperado
 
 
 def test_presenca_do_contrato():
@@ -693,7 +711,7 @@ def test_coletar_monta_arquivos_pula_ano_encerrado_e_isola_etapas_com_erro(monke
     pr.comum.salvar(pasta / f"diarias_{antigo}.json", {"itens": [{"marca": "antiga"}]})
     pr.comum.salvar(pasta / f"orgao_{antigo}.json", {"itens": {"ctr_x": {}}})
     pr.comum.salvar(pasta / f"normas_{hoje.year}.json", {"normas": {"1": {"ano": 2026}}})
-    pr.comum.salvar(pasta / "presenca.json", {"itens": [{"idDeputado": "x", "periodo": "2020", "presente": 1, "ausente": 0, "licenca": 0, "totalSessoes": 1}]})
+    pr.comum.salvar(pasta / "presenca.json", {"semTotais": True, "itens": [{"idDeputado": "x", "periodo": "2020", "presente": 1, "ausente": 0, "licenca": 0, "totalSessoes": 1}]})
     chamadas = {"proposicoes": [], "normas": [], "diarias": [], "contratos": [], "pautas": [], "votacoes": [], "remuneracao": [], "presenca": []}
 
     def get_json(s, url, **params):

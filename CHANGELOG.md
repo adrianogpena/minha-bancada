@@ -6,6 +6,11 @@ Datas dos conjuntos que já existiam vêm do primeiro commit que os trouxe (`git
 Todas as coletas rodam sozinhas no GitHub Actions (`.github/workflows/atualizar.yml`, todo dia às 05:00 de Brasília), salvo onde indicado.
 
 
+## Assembleia do PR: linha de totais da presença contada como nome (2026-11-30)
+
+Sem fonte nova. Cada sessão de `https://transparencia.assembleia.pr.leg.br/api/presenca/ano` termina com uma linha de totais (`['', '5', '1', '48']`). Os números eram contados como nomes, e o "2" era ligado a Marcelo Rangel (`marcelo-rangel-2`) pelo número do id. Célula sem letra agora é ignorada, número do id não vale como apelido e `gravar_ligacoes` descarta nomes sem letra já gravados. `presenca.json` sem a marca `semTotais` é relido desde 2023 uma vez, e a releitura só vale se nenhum deputado sumir de nenhum ano. Comparação de 2026-11-30: em 2023 a 2025 só Marcelo Rangel muda (27 para 7, 63 para 46 e 99 para 90 sessões); a leitura dos quatro anos leva cerca de 7 s.
+
+
 ## Emendas deixam de ligar homônimos de outro estado (2026-11-30)
 
 Sem fonte nova. O autor era ligado ao único parlamentar federal de mesmo nome nos dados coletados, mesmo que fosse outra pessoa (Mariana Carvalho, Jair Bolsonaro e Bebeto de 2019: 96 itens, cerca de R$ 126 mi). A ligação passa a ser decidida por nome e código do autor (4 dígitos do código da emenda) e é recusada quando não há prova de mandato em nenhum dos anos, há destino em município ou estado e nenhum é de UF da pessoa.

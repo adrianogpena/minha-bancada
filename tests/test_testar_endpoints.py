@@ -56,6 +56,12 @@ def test_testar_sucesso_com_tipo_e_tamanho_em_kb(monkeypatch):
     assert te.testar("https://a.example/x") == (True, "HTTP 200, application/json, 3 KB")
 
 
+def test_testar_ignora_o_texto_depois_da_url(monkeypatch):
+    chamadas = falsa_get(monkeypatch, Resposta())
+    te.testar("https://a.example/x?p=1 (e /outro; mais texto)")
+    assert chamadas[0][0] == "https://a.example/x?p=1"
+
+
 def test_testar_tamanho_em_mb_e_sem_content_length(monkeypatch):
     falsa_get(monkeypatch, Resposta(tipo="application/zip", tamanho=5_000_000), Resposta(tipo="text/html"))
     assert te.testar("https://a.example/x") == (True, "HTTP 200, application/zip, 5.0 MB")

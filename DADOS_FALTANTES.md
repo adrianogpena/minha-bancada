@@ -13,6 +13,8 @@ Roteiro do que procurar: fontes que não conseguimos acessar e dados que temos e
 
 ### 1.1 Sem resposta (timeout, recusa ou DNS)
 
+Host sem resposta conta como bloqueado (✖ na matriz do `DADOS_POR_ESTADO.md`); quem responde só do Actions (MT) fica como disponível, não coletado.
+
 | Host | Área | O que teria | Situação | Próximo passo |
 |---|---|---|---|---|
 | `www.al.ap.leg.br`, `sapl.al.ap.leg.br` | Assembleia AP | tudo (sem coletor) | timeout em 2026-11-30, também do Actions; SAPL não resolve; Wayback (2024-12-06) 403 | abrir a cópia do Wayback no Firefox; testar de outra rede |
@@ -99,16 +101,16 @@ Base: arquivos presentes em `dados/estaduais/<UF>/` em 2026-11-30. SAPL = AC, AL
 | Dado (arquivo) | UFs que têm | UFs onde falta | Motivo conhecido onde falta |
 |---|---|---|---|
 | Deputados da Casa (`deputados`) | 24 UFs com coletor | AP, DF, MA | sem coletor; deputados só pelo TSE |
-| Proposições (`materias_<ano>`) | SAPL, BA, CE, GO, MG, PE, PR, RJ, RN, SC, SP | AP, DF, ES, MA, MS, MT, PA, RR, RS, SE | DF: `ple.cl.df.gov.br` não levantado (CKAN para em 2020); ES, RS, SE, MT: site sem resposta; MS: captcha; PA: pager DevExpress não resolvido; RR: SAPL 403; GO só requerimentos com etapa |
-| Votações nominais (`votacoes`) | AC, AM, PB, PI, RO, CE, GO, PA, PR (só 2026), RN | AL, AP, BA, DF, ES, MA, MG, MS, MT, PE, RJ, RR, RS, SC, SE, SP, TO | AL, TO: o SAPL não registra votos; BA: NoPaper 403; MG: não está na API (testar `plenario/reunioes/detalhes`); PE: só com login; SC: só votação simbólica nas sessões amostradas; SP: só PDF por sessão; RJ: não achada em fonte aberta; MS: captcha; MT, ES, RS, SE: sem resposta; RR: SAPL 403; PR 2023-2025: ZIPs disponíveis, não coletados |
+| Proposições (`materias_<ano>`) | SAPL, BA, CE, GO, MG, PE, PR, RJ, RN, SC, SP | AP, DF, ES, MA, MS, MT, PA, RR, RS, SE | DF: `ple.cl.df.gov.br` não levantado (CKAN para em 2020); ES, RS, SE: site sem resposta (bloqueado); MT: só responde do Actions; MS: captcha; PA: pager DevExpress não resolvido; RR: SAPL 403; GO só requerimentos com etapa |
+| Votações nominais (`votacoes`) | AC, AM, PB, PI, RO, CE, GO, PA, PR (só 2026), RN | AL, AP, BA, DF, ES, MA, MG, MS, MT, PE, RJ, RR, RS, SC, SE, SP, TO | AL, TO: o SAPL não registra votos; BA: NoPaper 403; MG: não está na API (testar `plenario/reunioes/detalhes`); PE: só com login; SC: só votação simbólica nas sessões amostradas; SP: só PDF por sessão; RJ: não achada em fonte aberta; MS: captcha; ES, RS, SE: sem resposta (bloqueado); MT: só responde do Actions; RR: SAPL 403; PR 2023-2025: ZIPs disponíveis, não coletados |
 | Presença (`presenca`) | BA (até 18/06/2025), PA, PR, RJ, RN, SC, SP | SAPL, AP, CE, DF, ES, GO, MA, MG, MS, MT, PE, RR, RS, SE | CE: não existe no portal; PE: só com login; MG: não está na API; BA depois de jun/2025: NoPaper 403; SAPL: não levantado |
 | Verba indenizatória / cota (`verbas`) | BA, CE, ES (sem fornecedor), GO, MG, MS, PA, PE, RR (de set/2025), SC, SE, SP | SAPL, AP, DF, MA, MT, PR, RJ, RN, RS | PR: reCAPTCHA; RN: token; MT: API vazia; RJ: DOCIGP sem fonte aberta; RS: sem resposta; DF: CKAN `verbas-indenizatorias` disponível; SAPL: não levantado |
 | Fornecedor com CNPJ na verba | CE, MG, MS, PE, SP | BA, ES, GO, PA, RR, SC, SE e as UFs sem verba | BA: CNPJ só na página de cada lançamento (~14 mil requisições); SC: favorecido sem CNPJ; ES, GO, PA, RR, SE: a fonte não traz fornecedor |
-| Remuneração (`remuneracao`) | CE, GO, MS, MT, PA, PR, SC, SE, SP | SAPL, AP, BA, DF, ES, MA, MG, PE, RJ, RN, RR, RS | BA, MS: só PDF; MG: só subsídio fixo e PDFs agregados; PE: só por cargo; RJ: só PDF; RN: token; RR: sem planilha por deputado; DF: CKAN `tabelas-de-remuneracao` disponível |
+| Remuneração (`remuneracao`) | CE, GO, MS, MT, PA, PR, SC, SE, SP | SAPL, AP, BA, DF, ES, MA, MG, PE, RJ, RN, RR, RS | BA: só PDF; MG: só subsídio fixo e PDFs agregados; PE: só por cargo; RJ: só PDF; RN: token; RR: sem planilha por deputado; DF: CKAN `tabelas-de-remuneracao` disponível |
 | Diárias (`diarias`) | CE, ES, GO, MT, PA, PR, RR, RS, SC | SAPL, AP, BA, DF, MA, MG, MS, PE, RJ, RN, SE, SP | BA: diárias não listam deputado; MS: 2021-2026 sem despesa; RJ: só PDF; SE: 2023-2024 fora, resto em PDF; MG: não aparece na transparência; SP: sem fonte |
 | Gabinete / servidores (`gabinete`) | CE, MT, PA, PE, PR, RR, SC, SE | SAPL, AP, BA, DF, ES, GO, MA, MG, MS, RJ, RN, RS, SP | RN: token; SP: parado em 2023; MG: não aparece; RJ: folha só em PDF; DF: CKAN `relacao-nominal-de-deputados-e-servidores` disponível |
 | Emendas ao orçamento (`emendas`) | BA, RJ | todas as outras | CE: só quadro consolidado da LOA; PA: portal do Estado, não coletado; RR: link vazio; SE: Power BI; MT: API vazia; GO: não existe; SP: sem fonte; DF: CKAN lista emendas, não conferido |
-| Normas e leis com autoria (`normas`, `leis`) | PA (leis), PR, RJ (2023-2024 parcial), RN, SP | demais | MG: pesquisa de legislação sem autoria; resto não levantado |
+| Normas e leis com autoria (`normas`, `leis`) | PR, RJ (2023-2024 parcial), RN, SP | demais | PA: só o catálogo de leis 2025-2026, sem autoria; MG: pesquisa de legislação sem autoria; resto não levantado |
 | Pautas e atas (`pautas`) | MS, PA, PR (parado em 2026-11-09), RJ, RN, SP | demais | MG: API de plenário traz `uriPauta`/`uriResultado`, não lido |
 | Contratos do órgão (`orgao`) | BA, CE, GO, MS, MT, PA, PE, PR, RJ, RN, RR, SC, SE, SP | SAPL, AP, DF, ES, MA, MG, RS | MG: `prestacao_contas/contratos/indexados` (só vigentes) não coletado; ES: só pagamentos no CKAN do Estado; DF: CKAN lista contratos, não conferido. Com CNPJ: CE, GO, MT, PE, RJ, RN, SC, SP e, pelo PNCP, SE e RR; sem CNPJ: BA, PA e PR (fornecedor só pelo nome), MS (só título e link); PA sem valor |
 | Licitações (`licitacoes`) | PA, RR | demais | PR: `/api/licitacoes` exige `tipo`; DF: CKAN lista licitações |
@@ -127,15 +129,15 @@ Ligação com o TSE incompleta (nome sem par): ES 26 de 30 favorecidos da cota (
 
 Coletado em parte do período: PR relê só 2026 (2023-2025 ficam como estão; votações e normas só de 2026); ES só 2026 (cada CSV anual leva ~23 min); RR verba de set/2025 e diárias de out/2025 em diante; SE remuneração de 2025 em diante; GO remuneração de 2026 e requerimentos até 2023; BA proposições até 2025 (a fonte não tem 2026); RJ presença só 2026; PA leis e pautas de 2025 em diante.
 
+Base mínima (deputados com partido e foto, projetos com autoria, votações nominais, presença, verba ou cota e remuneração): nenhuma UF atinge; falta 1 item a CE e GO (presença), PA (projetos), PR (verba) e SP (votações nominais). Itens que faltam por UF: `DADOS_POR_ESTADO.md`, "Base mínima".
+
 ## 3. Assembleias: o que falta por UF
 
-| UF | Coletor | Falta | Onde procurar / observação |
-|---|---|---|---|
 "Bloqueado ou inexistente" é o que a fonte não deixa coletar; "Disponível, não coletado" é o que só falta escrever no coletor (do `DADOS_POR_ESTADO.md`).
 
 | UF | Coletor | Bloqueado ou inexistente | Disponível, não coletado | Onde procurar / observação |
 |---|---|---|---|---|
-| AC, AM, PB, PI, RO | SAPL comum | — | partido (ficha do SAPL), presença, verba, remuneração, diárias, gabinete, contratos, emendas | portal de transparência de cada Casa (não investigado); fora do escopo do pacote 3.4 (pedido do usuário). PB: `sapl.al.pb.leg.br` recusa conexão com frequência |
+| AC, AM, PB, PI, RO | SAPL comum | — | partido (ficha do SAPL), presença, verba, remuneração, diárias, gabinete, contratos, emendas, pautas e atas, normas com autoria | portal de transparência de cada Casa (não investigado); fora do escopo do pacote 3.4 (pedido do usuário). PB: `sapl.al.pb.leg.br` recusa conexão com frequência |
 | AL, TO | SAPL comum | votações nominais (SAPL sem votos); projetos do governador (vazio) | os mesmos de AC | — |
 | AP | não | tudo | — | ver 1.1; só TSE e SICONFI |
 | BA | sim | votações e presença depois de jun/2025 (NoPaper), diárias, gabinete, normas com autoria | remuneração (PDF), fornecedor e CNPJ da verba por lançamento, ficha do deputado, requerimentos e indicações, liquidações das emendas, detalhe dos contratos, pautas até 06/2025 (PDF) | ver 1.2 e 1.4 |
@@ -144,7 +146,7 @@ Coletado em parte do período: PR relê só 2026 (2023-2025 ficam como estão; v
 | ES | parcial (cota e diárias do Estado) | site da Assembleia (proposições, votações, presença, folha, gabinete, contratos, foto, e-mail) | cota e diárias de 2023-2025 no CKAN do Estado (~23 min por ano) | ver 1.1; Observatório da ALES |
 | GO | sim | emendas; projetos de lei pela busca (vazia ou 500) | presença (só datas e pauta), gabinete, histórico de trâmites | ver 1.1 (alegodigital) |
 | MA | não | tudo | — | ver 1.1; só TSE e SICONFI |
-| MG | sim | votações, presença, remuneração, diárias, gabinete, emendas (não estão na API) | foto, ficha (naturalidade, profissão, redes), comissões, pronunciamentos, pautas e resultados de plenário, contratos vigentes, atas de registro, normas, regras da verba | API e site responderam em 2026-11-30; rotas em `docs/levantamento_estaduais/MG.md` |
+| MG | sim | votações, presença, remuneração, diárias, gabinete, emendas (não estão na API) | foto, ficha (naturalidade, profissão, redes), CSV aberto `verbas-indenizatorias` 2019-2026 (sem valor, emitente nem CNPJ; a verba por nota já vem da API), comissões, pronunciamentos, pautas e resultados de plenário, contratos vigentes, atas de registro, normas, regras da verba | API e site responderam em 2026-11-30; rotas em `docs/levantamento_estaduais/MG.md` |
 | MS | sim | proposições e votações (SGPL), presença, diárias, gabinete, normas, emendas, foto, fornecedor dos contratos | CEAP e remuneração dos substitutos sem ficha no TSE | ver 1.3 e 1.4 |
 | MT | sim | verba, cota, emendas (API vazia) | foto, proposições, votações, presença (`www.al.mt.gov.br`, só do Actions) | coletor de gabinete e contratos sem teste ao vivo: regravar amostras |
 | PA | sim | regras da verba | proposições (pager DevExpress), emendas (portal do Estado), anexos de contratos, votos dos 4 nomes sem ligação | sem proposições também não há "na pauta desta semana" |
@@ -201,3 +203,23 @@ Coletado em parte do período: PR relê só 2026 (2023-2025 ficam como estão; v
 
 - Emendas de bancada, de comissão e de relator: coletadas, sem pessoa (122 autores em `semLigacao.emendas_coletivas`).
 - Emendas Pix: movimento bancário, ordens bancárias e empenhos do Transferegov não coletados (ligados à conta ou ao repasse, não ao favorecido); pessoa física favorecida sem nome nem documento, por decisão.
+
+## 5. Coletado e não mostrado no site
+
+Já está em `dados/`, falta a tela. Lista completa, com arquivo e campo: `DADOS_POR_ESTADO.md`, "Coletado e não usado no site". Campos só de controle de cache (`coletadoEm`, `consultadoEm`, `finalizada`, `vistos`, `sessoes`) ficam de fora daqui.
+
+| Origem | O que falta mostrar | Observação |
+|---|---|---|
+| SICONFI | despesa com pessoal e limites da LRF (RGF) do Legislativo e do Executivo, 27 estados | do site só sai o custo da Casa (DCA) |
+| TSE | eleitorado e disputa do exterior (`ZZ`, 2022) | nenhuma página de estado usa a chave ZZ |
+| TSE | motivo de cassação (indeferimento) 2022 e 2024 | ZIPs em `dados/tse_bruto/`, sem coletor |
+| Senado | `senado_materias.json` (situação dos projetos) e `processo` das votações | só alimenta o resumo diário da página Histórico |
+| Câmara | `despesas.porMes` da cota | gerado e não lido |
+| Emendas federais | emendas de bancada, de comissão e de relator | sem pessoa (ver 4) |
+| Assembleias | `legislatura` dos deputados; `idsAutores` (autores que não são deputados) em matérias, governo e prefeitura; `emTramitacao` do governo e da prefeitura | — |
+| Assembleias | anos anteriores a 2023: CE `verbas_2022`, BA `emendas_2017..2022` | `gerar_estaduais.py` só lê de 2023 em diante |
+| Assembleia PA | verba: `data`, `descricao`, `assessores`; diárias: `categoria`, destino e motivo | o resumo de diárias só traz total e quantidade por ano |
+| Assembleia SC | verba e diárias: `data`, `trecho`, `quantidade`; `nomeFonte` dos deputados | — |
+| Assembleia RJ | emendas: `numero`, `beneficiario`, `municipio`, `valor` | o resumo só traz empenhado, pago e quantidade por ano |
+| Assembleia MT | remuneração: `folha` (13º); diárias: `dataFim`, `passagem`, `quantidade`, `anulado`, `situacao`, `empenho` | o resumo de remuneração usa só o último mês |
+| Assembleias RR, RS e ES | campos extras da verba e das diárias (`item`, `grupo`, `dataFim`, `tipo`, `origem`, `empenho`, `referencia`, `pagoEm`, `motivo`, `destino`) | extras além do contrato |

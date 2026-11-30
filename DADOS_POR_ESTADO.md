@@ -121,7 +121,7 @@ As Assembleias com SAPL (AC, AL, AM, PB, PI, RO, TO) usam o coletor comum (`cole
 | Etapa padrão da proposição (apresentada, comissão, plenário, aprovada, virou norma, arquivada) | `scripts/situacoes_estaduais.json` sobre a situação da fonte: MG, GO, SC, BA e CE | mostrado no site |
 | Custo da Casa (Ação Legislativa liquidada dividida pelas cadeiras) | SICONFI, DCA (ver "Finanças do estado") | mostrado no site (mapa) |
 | Perfil da bancada com quem está no cargo (`composicao: "atual"`) | `deputados.json` ligado às candidaturas de 2022 do TSE | mostrado no site (mapa) |
-| Presença, cota/verba, remuneração, diárias, gabinete e contratos: pendentes nas 7 UFs do SAPL (ver `DADOS_FALTANTES.md`); nas outras UFs, tópico de cada estado | portais de transparência | disponível na fonte, não coletado |
+| Presença, cota/verba, remuneração, diárias, gabinete, contratos, emendas, pautas e atas e normas com autoria: pendentes nas 7 UFs do SAPL (ver `DADOS_FALTANTES.md`); nas outras UFs, tópico de cada estado | portais de transparência | disponível na fonte, não coletado |
 
 ### Governo do estado
 
@@ -216,7 +216,7 @@ Módulo: `scripts/coletar_estaduais.py` (SAPL), dados em `dados/estaduais/AC/`. 
 | Projetos (autoria) | igual ao comum; matérias por ano: 2023: 214, 2024: 227, 2025: 327, 2026: 180 | mostrado no site |
 | Tramitação (`movimentos`) | igual ao comum | mostrado no site |
 | Votações nominais | igual ao comum; 42 votações com votos nominais | mostrado no site |
-| Presença, cota/verba, remuneração, diárias, gabinete, contratos | portal de transparência da Assembleia (não investigado; ver `DADOS_FALTANTES.md`) | disponível na fonte, não coletado |
+| Presença, cota/verba, remuneração, diárias, gabinete, contratos, emendas, pautas e atas, normas com autoria | portal de transparência da Assembleia (não investigado; ver `DADOS_FALTANTES.md`) | disponível na fonte, não coletado |
 
 ### Governo do estado
 
@@ -266,7 +266,7 @@ Módulo: `scripts/coletar_estaduais.py` (SAPL), dados em `dados/estaduais/AL/`. 
 | Projetos (autoria) | igual ao comum; matérias por ano: 2023: 675, 2024: 593, 2025: 637, 2026: 348 | mostrado no site |
 | Tramitação (`movimentos`) | igual ao comum | mostrado no site |
 | Votações nominais | o SAPL não registra votos nominais (`votacoes.json` vazio) | não existe |
-| Presença, cota/verba, remuneração, diárias, gabinete, contratos | portal de transparência da Assembleia (não investigado; ver `DADOS_FALTANTES.md`) | disponível na fonte, não coletado |
+| Presença, cota/verba, remuneração, diárias, gabinete, contratos, emendas, pautas e atas, normas com autoria | portal de transparência da Assembleia (não investigado; ver `DADOS_FALTANTES.md`) | disponível na fonte, não coletado |
 
 ### Governo do estado
 
@@ -314,7 +314,7 @@ Módulo: `scripts/coletar_estaduais.py` (SAPL), dados em `dados/estaduais/AM/`. 
 | Projetos (autoria) | igual ao comum; matérias por ano: 2023: 1370, 2024: 1007, 2025: 1101, 2026: 659 | mostrado no site |
 | Tramitação (`movimentos`) | igual ao comum | mostrado no site |
 | Votações nominais | igual ao comum; 3237 votações com votos nominais | mostrado no site |
-| Presença, cota/verba, remuneração, diárias, gabinete, contratos | portal de transparência da Assembleia (não investigado; ver `DADOS_FALTANTES.md`) | disponível na fonte, não coletado |
+| Presença, cota/verba, remuneração, diárias, gabinete, contratos, emendas, pautas e atas, normas com autoria | portal de transparência da Assembleia (não investigado; ver `DADOS_FALTANTES.md`) | disponível na fonte, não coletado |
 
 ### Governo do estado
 
@@ -554,12 +554,12 @@ Módulo: `scripts/coletar_estadual_es.py`; dados em `dados/estaduais/ES/`. 30 de
 | Dado | Fonte | Status |
 |---|---|---|
 | Deputados: nome, partido, nome civil | TSE 2022 (suplentes em exercício ficam de fora: 26 de 30 favorecidos da cota de 2026 ligam ao TSE) | mostrado no site |
-| Foto e e-mail da Assembleia | `www.al.es.gov.br` | disponível na fonte, não coletado (sem resposta) |
+| Foto e e-mail da Assembleia | `www.al.es.gov.br` | bloqueado (sem resposta) |
 | Cota parlamentar (reembolso) 2026: mês, valor pago, documento, mês de referência; sem categoria nem fornecedor | CKAN `dados.es.gov.br`, CSV `Despesas-<ano>.csv` (1,2 a 1,5 GB, lido em streaming e retomável por `parcial_<ano>.json`) | mostrado no site |
 | Diárias 2026: data, valor pago, documento; destino e motivo só em texto livre | mesmo CSV | mostrado no site |
 | Verba: `referencia`; diárias: `dataFim`, `pagoEm`, `motivo`, `destino` | mesmo CSV | coletado, não usado no site |
 | Cota e diárias de 2023-2025 | mesmo CSV | disponível na fonte, não coletado (cada CSV anual leva cerca de 23 min; só 2026 entra) |
-| Remuneração, presença, proposições, gabinete, contratos | `www.al.es.gov.br`; Observatório `www3.al.es.gov.br/observatorio/` (painéis, sem API confirmada) | disponível na fonte, não coletado (sem resposta; não estão no portal do Estado) |
+| Remuneração, presença, proposições, votações nominais, gabinete, contratos | `www.al.es.gov.br`; Observatório `www3.al.es.gov.br/observatorio/` (painéis, sem API confirmada) | bloqueado (sem resposta; não estão no portal do Estado) |
 
 ### Governo do estado
 
@@ -911,7 +911,7 @@ Módulo: `scripts/coletar_estaduais.py` (SAPL), dados em `dados/estaduais/PB/`. 
 | Projetos (autoria) | igual ao comum; matérias por ano: 2023: 1660, 2024: 2008, 2025: 2978, 2026: 1887 | mostrado no site |
 | Tramitação (`movimentos`) | igual ao comum | mostrado no site |
 | Votações nominais | igual ao comum; 232 votações com votos nominais | mostrado no site |
-| Presença, cota/verba, remuneração, diárias, gabinete, contratos | portal de transparência da Assembleia (não investigado; ver `DADOS_FALTANTES.md`) | disponível na fonte, não coletado |
+| Presença, cota/verba, remuneração, diárias, gabinete, contratos, emendas, pautas e atas, normas com autoria | portal de transparência da Assembleia (não investigado; ver `DADOS_FALTANTES.md`) | disponível na fonte, não coletado |
 
 ### Governo do estado
 
@@ -1013,7 +1013,7 @@ Módulo: `scripts/coletar_estaduais.py` (SAPL), dados em `dados/estaduais/PI/`. 
 | Projetos (autoria) | igual ao comum; matérias por ano: 2023: 532, 2024: 356, 2025: 480, 2026: 281 | mostrado no site |
 | Tramitação (`movimentos`) | igual ao comum | mostrado no site |
 | Votações nominais | igual ao comum; 150 votações com votos nominais | mostrado no site |
-| Presença, cota/verba, remuneração, diárias, gabinete, contratos | portal de transparência da Assembleia (não investigado; ver `DADOS_FALTANTES.md`) | disponível na fonte, não coletado |
+| Presença, cota/verba, remuneração, diárias, gabinete, contratos, emendas, pautas e atas, normas com autoria | portal de transparência da Assembleia (não investigado; ver `DADOS_FALTANTES.md`) | disponível na fonte, não coletado |
 
 ### Governo do estado
 
@@ -1232,7 +1232,7 @@ Módulo: `scripts/coletar_estaduais.py` (SAPL), dados em `dados/estaduais/RO/`. 
 | Projetos (autoria) | igual ao comum; matérias por ano: 2023: 601, 2024: 432, 2025: 756, 2026: 785 | mostrado no site |
 | Tramitação (`movimentos`) | igual ao comum | mostrado no site |
 | Votações nominais | igual ao comum; 367 votações com votos nominais | mostrado no site |
-| Presença, cota/verba, remuneração, diárias, gabinete, contratos | portal de transparência da Assembleia (não investigado; ver `DADOS_FALTANTES.md`) | disponível na fonte, não coletado |
+| Presença, cota/verba, remuneração, diárias, gabinete, contratos, emendas, pautas e atas, normas com autoria | portal de transparência da Assembleia (não investigado; ver `DADOS_FALTANTES.md`) | disponível na fonte, não coletado |
 
 ### Governo do estado
 
@@ -1331,11 +1331,11 @@ Módulo: `scripts/coletar_estadual_rs.py`; dados em `dados/estaduais/RS/`. 55 de
 | Dado | Fonte | Status |
 |---|---|---|
 | Deputados: nome parlamentar, nome civil, partido | TSE 2022 | mostrado no site |
-| Foto, e-mail, link da ficha da Assembleia | `www.al.rs.gov.br` | disponível na fonte, não coletado (sem resposta) |
+| Foto, e-mail, link da ficha da Assembleia | `www.al.rs.gov.br` | bloqueado (sem resposta) |
 | Diárias 2023-2026 (só linhas cujo favorecido casa com um deputado) | CKAN `dados.rs.gov.br`, pacote "Diárias do Estado" (ZIP por ano; deu timeout no teste de 2026-10-24) | mostrado no site |
 | Diárias: `dataFim`, `tipo`, `origem`, `empenho`; destino e motivo do CSV | CKAN `dados.rs.gov.br` | coletado, não usado no site |
 | Remuneração dos deputados | CKAN `dados.rs.gov.br` (folha estadual) | disponível na fonte, não coletado (dado por deputado não confirmado) |
-| Projetos, votações nominais, presença, gabinete, contratos | `www.al.rs.gov.br` | disponível na fonte, não coletado (sem resposta; o CKAN não tem pacote legislativo nem contratos da Assembleia) |
+| Projetos, votações nominais, presença, gabinete, contratos | `www.al.rs.gov.br` | bloqueado (sem resposta; o CKAN não tem pacote legislativo nem contratos da Assembleia) |
 | Emendas | portal do Estado, `www.transparencia.rs.gov.br/emendas-parlamentares/` | disponível na fonte, não coletado (é do Executivo) |
 | Verba ou cota de gabinete | portal do Estado e CKAN | não existe (não achada; painel de diárias em Power BI manda pedir pela LAI) |
 
@@ -1552,7 +1552,7 @@ Módulo: `scripts/coletar_estaduais.py` (SAPL), dados em `dados/estaduais/TO/`. 
 | Projetos (autoria) | igual ao comum; matérias por ano: 2023: 589, 2024: 394, 2025: 542, 2026: 275 | mostrado no site |
 | Tramitação (`movimentos`) | igual ao comum | mostrado no site |
 | Votações nominais | o SAPL não registra votos nominais (`votacoes.json` vazio) | não existe |
-| Presença, cota/verba, remuneração, diárias, gabinete, contratos | portal de transparência da Assembleia (não investigado; ver `DADOS_FALTANTES.md`) | disponível na fonte, não coletado |
+| Presença, cota/verba, remuneração, diárias, gabinete, contratos, emendas, pautas e atas, normas com autoria | portal de transparência da Assembleia (não investigado; ver `DADOS_FALTANTES.md`) | disponível na fonte, não coletado |
 
 ### Governo do estado
 
@@ -1608,7 +1608,7 @@ Legenda: ✅ coletado e mostrado no site; ○ disponível na fonte e não coleta
 | BA | ✅ | ✅ | ✅ | ✅ | ✖ | ✅ | ✅ | ○ | ○ | ✖ | ✅ | ✖ | ✅ | ○ | ✖ |
 | CE | ✅ | ✅ | ✅ | ✅ | ✅ | ✖ | ✅ | ✅ | ✅ | ✅ | ○ | ✅ | ✅ | ✖ | ✖ |
 | DF | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ |
-| ES | ✅ | ✅ | ○ | ○ | ✖ | ○ | ✅ | ✖ | ○ | ✅ | ✖ | ○ | ○ | ○ | ○ |
+| ES | ✅ | ✅ | ✖ | ✖ | ✖ | ✖ | ✅ | ✖ | ✖ | ✅ | ✖ | ✖ | ✖ | ✖ | ✖ |
 | GO | ✅ | ✅ | ✅ | ✅ | ✅ | ○ | ✅ | ✖ | ✅ | ✅ | ✖ | ○ | ✅ | ○ | ○ |
 | MA | ✖ | ✖ | ✖ | ✖ | ✖ | ✖ | ✖ | ✖ | ✖ | ✖ | ✖ | ✖ | ✖ | ✖ | ✖ |
 | MG | ✅ | ✅ | ○ | ✅ | ✖ | ✖ | ✅ | ✅ | ✖ | ✖ | ✖ | ✖ | ○ | ○ | ○ |
@@ -1623,7 +1623,7 @@ Legenda: ✅ coletado e mostrado no site; ○ disponível na fonte e não coleta
 | RN | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✖ | ✖ | ✖ | ✖ | ✖ | ✖ | ✅ | ✅ | ✅ |
 | RO | ✅ | ○ | ✅ | ✅ | ✅ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ |
 | RR | ✅ | ✅ | ✅ | ✖ | ✖ | ✖ | ✅ | ✖ | ✖ | ✅ | ✖ | ✅ | ✅ | ○ | ○ |
-| RS | ✅ | ✅ | ○ | ○ | ○ | ○ | ✖ | ✖ | ○ | ✅ | ○ | ○ | ○ | ○ | ○ |
+| RS | ✅ | ✅ | ✖ | ✖ | ✖ | ✖ | ✖ | ✖ | ○ | ✅ | ○ | ✖ | ✖ | ✖ | ✖ |
 | SC | ✅ | ✅ | ✖ | ✅ | ✖ | ✅ | ✅ | ✅ | ✅ | ✅ | ○ | ✅ | ✅ | ○ | ✖ |
 | SE | ✅ | ✅ | ✅ | ✖ | ✖ | ✖ | ✅ | ✖ | ✅ | ○ | ○ | ✅ | ✅ | ✖ | ✖ |
 | SP | ✅ | ✅ | ✅ | ✅ | ○ | ✅ | ✅ | ✅ | ✅ | ✖ | ✖ | ✖ | ✅ | ✅ | ✅ |

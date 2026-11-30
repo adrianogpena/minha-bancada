@@ -58,6 +58,7 @@ TIPO_REMUNERACAO = "deputado estadual"
 NORMAS_PAGINA = PROPOSICOES_PAGINA
 VOTACOES_API = f"{PORTAL}/api/votacoes"
 PRIMEIRO_ANO = 2026   # só 2026; o que já existe de 2023 a 2025 fica como está
+ANO_COM_TOTAIS = 2023   # primeiro ano de presença guardado (ver `presenca_atualizada`)
 FONTE_ID = "alep_pr"
 CONTRATOS_URL = f"{PORTAL}/compras-e-licitacoes/contratos/contratos"
 RESSARCIMENTO_REGRAS_PAGINA = f"{PORTAL}/legislacao/atos-normativos-proprios/ressarcimento-atividade-parlamentar"
@@ -257,7 +258,8 @@ def diarias_do_ano(sessao, ano: int, deputados: list[dict], existentes: list[dic
 # ---------------------------------------------------------------- presença
 
 def contar_presenca(sessoes: list[dict]) -> dict:
-    """{nome como veio da fonte: {periodo: [presente, licenca, ausente]}}; colunas PRESENTES, JUSTIFICADOS, AUSENTES."""
+    """{nome como veio da fonte: {periodo: [presente, licenca, ausente]}}; colunas PRESENTES, JUSTIFICADOS, AUSENTES.
+    Cada sessão termina com uma linha de totais (['', '5', '1', '48']): célula sem letra não é nome."""
     contagem: dict = {}
     for s in sessoes:
         m = re.match(r"\d{2}/(\d{2})/(\d{4})$", s.get("data") or "")
@@ -267,7 +269,7 @@ def contar_presenca(sessoes: list[dict]) -> dict:
         for linha in (s.get("linhas") or [])[1:]:
             for coluna in range(3):
                 nome = " ".join(str(linha[coluna] if len(linha) > coluna else "").split())
-                if not nome:
+                if not any(c.isalpha() for c in nome):
                     continue
                 for p in periodos:
                     contagem.setdefault(nome, {}).setdefault(p, [0, 0, 0])[coluna] += 1
@@ -286,6 +288,30 @@ def itens_presenca(contagem: dict, deputados: list[dict]) -> list[dict]:
                 soma[i] += v
     return [{"idDeputado": i, "periodo": p, "presente": s[0], "ausente": s[2], "licenca": s[1], "totalSessoes": sum(s), "fonte": PRESENCA_PAGINA}
             for (i, p), s in sorted(somas.items())]
+
+
+def presenca_atualizada(sessao, deputados: list[dict], arquivo: dict, hoje: date) -> tuple[list[dict], bool]:
+    """(itens, totais corrigidos?). Anos encerrados e anteriores a PRIMEIRO_ANO vêm do arquivo. Exceção, uma vez só: arquivo sem a
+    marca `semTotais` contou a linha de totais como nome, e a releitura vai desde ANO_COM_TOTAIS. Ela só vale se nenhum deputado
+    sumir de nenhum ano (resposta vazia ou deputado fora da lista atual); senão fica o guardado e tenta de novo na próxima coleta."""
+    antigos = arquivo.get("itens") or []
+    normal = max(PRIMEIRO_ANO, hoje.year - 1)
+    corrigido = not antigos or bool(arquivo.get("semTotais"))
+    primeiro = normal if corrigido else ANO_COM_TOTAIS
+    sessoes = []
+    for ano in range(primeiro, hoje.year + 1):
+        sessoes += get_json(sessao, f"{PORTAL}/api/presenca/ano", ano=ano).get("sessoes") or []
+    novos = itens_presenca(contar_presenca(sessoes), deputados)
+    if not corrigido:
+        chave = lambda i: (i["idDeputado"], i["periodo"][:4])
+        somem = {chave(i) for i in antigos if int(i["periodo"][:4]) >= primeiro} - {chave(i) for i in novos}
+        if somem:
+            comum.avisar(f"PR: presença sem a correção dos totais: a releitura perderia {len(somem)} deputado-ano ({sorted(somem)[:5]})")
+            primeiro = normal
+            novos = [i for i in novos if int(i["periodo"][:4]) >= primeiro]
+        else:
+            corrigido = True
+    return [i for i in antigos if int(i["periodo"][:4]) < primeiro] + novos, corrigido
 
 
 # ---------------------------------------------------------------- endpoints que vêm vazios
@@ -764,13 +790,8 @@ def coletar() -> None:
 
     def presenca():
         arq = pasta / "presenca.json"
-        primeiro = max(PRIMEIRO_ANO, hoje.year - 1)   # anos encerrados e anteriores a PRIMEIRO_ANO não são relidos: vêm do arquivo
-        guardados = [i for i in comum.ler(arq, {"itens": []})["itens"] if int(i["periodo"][:4]) < primeiro]
-        sessoes = []
-        for ano in range(primeiro, hoje.year + 1):
-            sessoes += get_json(s, f"{PORTAL}/api/presenca/ano", ano=ano).get("sessoes") or []
-        itens = guardados + itens_presenca(contar_presenca(sessoes), deputados)
-        comum.salvar(arq, {"coletadoEm": agora, "fonte": PRESENCA_PAGINA, "itens": itens})
+        itens, sem_totais = presenca_atualizada(s, deputados, comum.ler(arq, {}), hoje)
+        comum.salvar(arq, {"coletadoEm": agora, "fonte": PRESENCA_PAGINA, "semTotais": sem_totais, "itens": itens})
         print(f"PR: presença {len(itens)} linhas")
 
     def orgao(ano):

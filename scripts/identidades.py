@@ -452,7 +452,7 @@ def _estrategia_pr(nomes, deputados, uf):
     "PEDRO PAULO BAZANA"); por fim, nomes quase iguais."""
     partidos = {comum.sem_acento(d["partido"]) for d in deputados if d.get("partido")}
     por_alias = [(a, d["id"]) for d in deputados for a in
-                 [x for x in (_tokens_pr(d["nome"]), _tokens_pr(d.get("nomeCivil") or ""), d["id"].split("-")) if x]]
+                 [x for x in (_tokens_pr(d["nome"]), _tokens_pr(d.get("nomeCivil") or ""), [p for p in d["id"].split("-") if not p.isdigit()]) if x]]
     ligados, ambiguos = {}, {}
     for n in nomes:
         t = _tokens_pr(n)
@@ -1029,7 +1029,9 @@ def gravar_ligacoes(uf: str | None = None, raiz: Path | None = None) -> None:
         nomes = {**antes.get("nomes", {}), **log["nomes"]}
         ambiguos = {n: v for n, v in {**antes.get("ambiguos", {}), **log["ambiguos"]}.items() if n not in nomes}
         sem_par = {n for n in [*antes.get("semPar", []), *log["semPar"]] if n not in nomes and n not in ambiguos}
-        salvar(arq, {"nomes": nomes, "ambiguos": ambiguos, "semPar": sorted(sem_par)})
+        e_nome = lambda n: any(c.isalpha() for c in n)  # noqa: E731  (número gravado antes como nome sai daqui)
+        salvar(arq, {"nomes": {n: v for n, v in nomes.items() if e_nome(n)}, "ambiguos": {n: v for n, v in ambiguos.items() if e_nome(n)},
+                     "semPar": sorted(filter(e_nome, sem_par))})
 
 
 def construir(deputados: dict, bruto: Path) -> dict:

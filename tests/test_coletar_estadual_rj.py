@@ -636,7 +636,9 @@ def test_coletar_emendas_pagina_sem_links_nao_grava_e_erro_http_propaga(tmp_path
         rj.coletar_emendas(SessaoErro(), DEPUTADOS, tmp_path, date(2026, 11, 2))
 
 
-ETAPAS_RJ = ["coletar_presenca", "coletar_emendas", "coletar_normas", "coletar_proposicoes", "coletar_pautas", "coletar_orgao"]
+ETAPAS_ALERJLN1 = ["coletar_presenca", "coletar_normas", "coletar_proposicoes", "coletar_pautas"]
+ETAPAS_TRANSPARENCIA = ["coletar_emendas", "coletar_orgao"]
+ETAPAS_RJ = ETAPAS_ALERJLN1 + ETAPAS_TRANSPARENCIA
 
 
 def test_coletar_sem_deputados_so_avisa_e_nao_roda_etapas(tmp_path, monkeypatch, capsys):
@@ -650,9 +652,10 @@ def test_coletar_sem_deputados_so_avisa_e_nao_roda_etapas(tmp_path, monkeypatch,
     assert "sem eleitos de 2022" in avisos(capsys)
 
 
-def test_coletar_roda_etapas_na_ordem_e_isola_erro(tmp_path, monkeypatch, capsys):
+def test_coletar_roda_etapas_na_ordem_de_cada_servidor_e_isola_erro(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(comum, "DADOS", tmp_path / "estaduais")
-    monkeypatch.setattr(comum, "sessao", lambda: "sessao")
+    sessoes = iter(["alerjln1", "transparencia"])
+    monkeypatch.setattr(comum, "sessao", lambda: next(sessoes))
     monkeypatch.setattr(rj, "deputados_do_tse", lambda: DEPUTADOS)
     chamadas = []
     for nome in ETAPAS_RJ:
@@ -663,10 +666,14 @@ def test_coletar_roda_etapas_na_ordem_e_isola_erro(tmp_path, monkeypatch, capsys
 
         monkeypatch.setattr(rj, nome, etapa)
     rj.coletar()
-    assert [c[0] for c in chamadas] == ETAPAS_RJ
+    nomes = [c[0] for c in chamadas]
+    assert [n for n in nomes if n in ETAPAS_ALERJLN1] == ETAPAS_ALERJLN1
+    assert [n for n in nomes if n in ETAPAS_TRANSPARENCIA] == ETAPAS_TRANSPARENCIA
     pasta = tmp_path / "estaduais" / "RJ"
     hoje = date.today()
-    assert chamadas[0][1] == ("sessao", DEPUTADOS, pasta, hoje) and chamadas[4][1] == ("sessao", pasta, hoje) and chamadas[5][1] == ("sessao", pasta, hoje)
+    args = dict(chamadas)
+    assert args["coletar_presenca"] == ("alerjln1", DEPUTADOS, pasta, hoje) and args["coletar_pautas"] == ("alerjln1", pasta, hoje)
+    assert args["coletar_emendas"] == ("transparencia", DEPUTADOS, pasta, hoje) and args["coletar_orgao"] == ("transparencia", pasta, hoje)
     gravado = json.loads((pasta / "deputados.json").read_text(encoding="utf-8"))
     assert gravado["legislatura"] == "2023-2027" and gravado["host"] is None and gravado["deputados"] == DEPUTADOS
     saida = capsys.readouterr()

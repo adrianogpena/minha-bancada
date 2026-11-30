@@ -5,6 +5,16 @@ Regra: toda fonte nova ou mudança de coleta ganha uma entrada aqui, no mesmo co
 Datas dos conjuntos que já existiam vêm do primeiro commit que os trouxe (`git log --diff-filter=A`).
 Todas as coletas rodam sozinhas no GitHub Actions (`.github/workflows/atualizar.yml`, todo dia às 05:00 de Brasília), salvo onde indicado.
 
+## Coleta diária mais curta: tramitações e leis guardadas, host fora do ar e jobs em paralelo (2026-11-30)
+
+Sem fonte nova. Na execução de 2026-11-30 (run 46438556685, 56 min) a Câmara levou 48 min e segurou todo o resto. Mudanças:
+- **Tramitações das proposições da Câmara e leis citadas.** `dados/proposicoes_tramitacoes.json` não ia no pacote da Câmara nem para o git, e `dados/leis.json` ia no pacote mas não para o git: a cada dia as 3.000 tramitações e as 400 leis eram lidas de novo do zero (log: "23131 novos", "no cache: 0"). Os dois passam a ser commitados pelo job `publicar`.
+- **Leis num job próprio** (`leis`), depois do Senado: lê as proposições da Câmara já no git (as do dia entram no dia seguinte) e `senado_autorias.json` do pacote do Senado, que antes não chegava ao passo das leis.
+- **Teste das APIs num job próprio** (`status_apis`), em paralelo com as coletas, fora do job que publica (3 min).
+- **Host que recusa conexão.** A sessão de `estaduais_comum` tira o host da coleta depois de `FALHAS_DE_CONEXAO_SEGUIDAS` (6) erros de conexão seguidos, além do `ConnectTimeout` que já tirava; a sessão do SAPL (`coletar_estaduais.sessao`) passa a usá-la. Antes, `sapl.al.pb.leg.br` recusou 92 tramitações, cerca de 1 min cada, até o prazo de 25 min do job.
+- **RJ em dois servidores ao mesmo tempo.** As etapas do `alerjln1` (presença, normas, proposições, pautas) e as do portal da transparência (emendas, contratos e atas de registro) rodam em paralelo, cada servidor com a sua sessão e o seu ritmo. Antes, o `alerjln1` gastava o prazo e as etapas de contratos nem rodavam.
+- `PYTHONUNBUFFERED=1` no workflow: o log mostra a hora de cada linha, o que permite medir cada etapa.
+
 ## Pagamentos das emendas Pix, viagens dos ministros e autores coletivos de emenda (2026-11-30)
 
 - **Pagamentos das Emendas Pix.** Sem host novo (`https://api-publica.transferegov.gestao.gov.br/especiais`): `/relatorios-gestao-novos-especiais` (27.788 relatórios, um por plano e executor) e `/relatorios-gestao-documento-liquidacao-especiais` (107.771 documentos), paginados de 200 em 200. Nos 16.512 relatórios com documentos, a soma dos documentos é igual ao valor executado do relatório. Rascunhos ficam de fora; sobram 14.566 planos com pagamento, todos casados com um plano já coletado. `dados/transferegov/pagamentos.json` (4,6 MB) soma por plano e favorecido; pessoa física não tem nome nem documento gravados. Leitura medida: 577 s (~700 páginas); como não há filtro por data, é refeita só a cada 14 dias, e o job `emendas` passou a ter 60 min. O primeiro arquivo saiu dessas respostas, baixadas em 2026-11-30. Não usados: `/gestao-financeira-subtransacoes-especiais` (movimento bancário, ligado à conta e não ao plano) e `/ordens-pagamentos-ordens-bancarias-especiais` e `/empenhos-especiais` (o repasse da União, não o favorecido final).

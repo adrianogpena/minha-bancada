@@ -87,6 +87,31 @@ def test_host_sem_conexao_falha_na_hora_no_resto_da_coleta(monkeypatch):
     assert chamadas == ["https://fora.gov.br/a", "https://outro.gov.br/b"]
 
 
+def test_host_que_recusa_conexao_seguidas_vezes_sai_da_coleta(monkeypatch):
+    monkeypatch.setattr(ec, "PRAZO_FIM", None)
+    monkeypatch.setattr(ec, "FALHAS_DE_CONEXAO_SEGUIDAS", 3)
+    chamadas = []
+    respostas = iter([ec.requests.ConnectionError("recusada"), ec.requests.ConnectionError("recusada"), "ok",
+                      ec.requests.ConnectionError("recusada"), ec.requests.ConnectionError("recusada"), ec.requests.ConnectionError("recusada")])
+
+    def request(self, method, url, **kw):
+        chamadas.append(url)
+        r = next(respostas)
+        if isinstance(r, Exception):
+            raise r
+        return r
+    monkeypatch.setattr(ec.requests.Session, "request", request)
+    s = ec.sessao()
+    for esperado in [ec.requests.ConnectionError, ec.requests.ConnectionError, None, ec.requests.ConnectionError,
+                     ec.requests.ConnectionError, ec.requests.ConnectionError, ec.requests.ConnectTimeout]:
+        if esperado is None:
+            assert s.get("https://pb.leg.br/x") == "ok"
+        else:
+            with pytest.raises(esperado):
+                s.get("https://pb.leg.br/x")
+    assert len(chamadas) == 6
+
+
 def test_matriz_do_workflow_cobre_todas_as_ufs():
     """Cada UF nova (SAPL ou módulo coletar_estadual_<uf>.py) precisa entrar na matriz do job `estaduais` em atualizar.yml."""
     import re

@@ -32,6 +32,7 @@ regras do ressarcimento.
 import re
 import time
 import unicodedata
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from html import unescape
 from functools import partial
@@ -728,14 +729,21 @@ def coletar() -> None:
         return
     comum.salvar(pasta / "deputados.json", {"fonte": "https://divulgacandcontas.tse.jus.br/divulga/#/home", "host": None, "legislatura": "2023-2027",
                                             "deputados": deputados})
-    comum.rodar_etapas(UF, [
+    # Um grupo por servidor, os dois ao mesmo tempo: o alerjln1 (lento, com PAUSA) consumia o prazo do job e as etapas do
+    # portal da transparência, que vinham depois, não rodavam. Cada servidor segue no seu ritmo, numa sessão própria.
+    t = comum.sessao()
+    alerjln1 = [
         ("presença", lambda: coletar_presenca(s, deputados, pasta, hoje)),
-        ("emendas", lambda: coletar_emendas(s, deputados, pasta, hoje)),
         ("normas", lambda: coletar_normas(s, deputados, pasta, hoje)),
         ("proposições", lambda: coletar_proposicoes(s, deputados, pasta, hoje)),
         ("pautas e atas", lambda: coletar_pautas(s, pasta, hoje)),
-        ("contratos e atas de registro", lambda: coletar_orgao(s, pasta, hoje)),
-    ])
+    ]
+    transparencia = [
+        ("emendas", lambda: coletar_emendas(t, deputados, pasta, hoje)),
+        ("contratos e atas de registro", lambda: coletar_orgao(t, pasta, hoje)),
+    ]
+    with ThreadPoolExecutor(2) as ex:
+        list(ex.map(lambda etapas: comum.rodar_etapas(UF, etapas), [alerjln1, transparencia]))
     print(f"RJ: {len(deputados)} deputados")
 
 

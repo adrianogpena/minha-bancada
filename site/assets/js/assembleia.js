@@ -106,6 +106,55 @@ function montarContratos(alvo, o) {
   desenhar();
 }
 
+const TIPOS_LICITACAO = { licitacao: "Licitação", contratacao_direta: "Contratação direta" };
+
+/* Estimativa e valor homologado não são gasto; sem valor na fonte não se inventa número. */
+export function valoresLicitacao(i) {
+  const partes = [["estimado", i.valorEstimado], ["homologado", i.valorHomologado]]
+    .filter(([, v]) => typeof v === "number" && v > 0).map(([rotulo, v]) => `valor ${rotulo} ${reaisCentavos(v)}`);
+  if (partes.length) return partes.join(" · ");
+  return i.parRepetido ? "data e valor omitidos: a fonte repete os mesmos em dezenas de processos" : "valor não publicado";
+}
+
+function itemLicitacao(i) {
+  const numero = i.procedimento || i.processo;
+  const quem = i.vencedor ? `<br>Empresa na fonte: ${esc(i.vencedor)}${i.cnpj ? ` <span class="quando">CNPJ ${esc(i.cnpj)}</span>` : ""}` : "";
+  const extra = [i.modalidade, i.processo && i.processo !== numero ? `processo ${i.processo}` : "", i.situacao,
+    i.referenciaDiario ? `no lugar do vencedor, a fonte cita ${i.referenciaDiario}` : ""].filter(Boolean).map(esc).join(" · ");
+  const onde = i.arquivo ? `<br><span class="quando">Onde achar na página da fonte: ${esc(i.arquivo.split("/").join(" › "))}</span>` : "";
+  return `<li>
+    <span class="quando">${esc(i.data ? data(i.data) : `ano ${i.ano}`)}</span>
+    <span class="texto"><b>${esc(TIPOS_LICITACAO[i.tipo] || "Licitação")}${numero ? ` ${esc(numero)}` : ""}</b>: ${esc(i.objeto)}
+      ${quem}<br><span class="quando">${esc(valoresLicitacao(i))}${extra ? ` · ${extra}` : ""}</span>${onde}</span>
+    ${fontes([["Página na fonte", i.fonte]])}</li>`;
+}
+
+function montarLicitacoes(alvo, o) {
+  const itens = o.licitacoes || [];
+  if (!itens.length) return;
+  const sec = document.createElement("section");
+  const varios = new Set(itens.map((i) => i.tipo)).size > 1;
+  sec.innerHTML = `<h2>Licitações e contratações diretas</h2>
+    <p class="nota-lista">Processos de compra, e não contratos assinados nem pagamentos: por isso ficam fora dos maiores fornecedores. Contratação direta é a feita sem disputa (dispensa ou inexigibilidade).</p>
+    ${fontes([["Licitações no portal da Assembleia", o.fonteLicitacoes]])}
+    <div class="filtros"><label class="campo">Objeto, empresa, número ou CNPJ<input id="busca-licitacoes" type="search" autocomplete="off"></label>
+      ${varios ? `<label class="campo">Tipo<select id="tipo-licitacoes"><option value="">Todos</option><option value="licitacao">Licitações</option><option value="contratacao_direta">Contratações diretas</option></select></label>` : ""}</div>
+    <p class="contagem" id="contagem-licitacoes" aria-live="polite"></p><div id="lista-licitacoes"></div>`;
+  alvo.append(sec);
+  const busca = $("#busca-licitacoes", sec), tipo = $("#tipo-licitacoes", sec);
+  const desenhar = () => {
+    const b = semAcento(busca.value.trim());
+    const digitos = b.replace(/\D/g, "");
+    const f = itens.filter((i) => (!tipo || !tipo.value || i.tipo === tipo.value) &&
+      (!b || semAcento(`${i.objeto} ${i.vencedor || ""} ${i.procedimento || ""} ${i.processo || ""}`).includes(b) || (digitos.length >= 4 && (i.cnpj || "").includes(digitos))));
+    $("#contagem-licitacoes", sec).textContent = `${numeroBr(f.length)} de ${plural(itens.length, "processo", "processos")}, do mais novo ao mais antigo`;
+    listaPaginada($("#lista-licitacoes", sec), f, itemLicitacao, 20, "Nenhum processo com essa busca.");
+  };
+  busca.addEventListener("input", desenhar);
+  if (tipo) tipo.addEventListener("change", desenhar);
+  desenhar();
+}
+
 const AMBITOS = { plenario: "Plenário", comissao: "Comissão" };
 
 function quandoPauta(i) {
@@ -198,6 +247,7 @@ function resumoUf(a) {
   const partes = [];
   if (a.contratos) partes.push(plural(a.contratos, "contrato", "contratos"));
   if (a.atas) partes.push(plural(a.atas, "ata", "atas"));
+  if (a.licitacoes) partes.push(plural(a.licitacoes, "licitação ou contratação direta", "licitações e contratações diretas"));
   if (a.regras) partes.push(plural(a.regras, "regra da verba", "regras da verba"));
   if (a.pautas) partes.push(plural(a.pautas, "pauta ou ata", "pautas e atas"));
   if (a.normas) partes.push(plural(a.normas, "norma", "normas"));
@@ -225,7 +275,7 @@ export async function paginaAssembleia() {
   document.title = `Assembleia ${deUf(uf)} | Minha Bancada`;
   let o = { itens: [], fornecedores: [] }, pautas = null, leis = null;
   try {
-    if (resumo.contratos || resumo.atas || resumo.regras) o = await carregar(`dados/orgao/${uf}.json`);
+    if (resumo.contratos || resumo.atas || resumo.regras || resumo.licitacoes) o = await carregar(`dados/orgao/${uf}.json`);
     if (resumo.pautas) pautas = await carregar(`dados/pautas/${uf}.json`);
     if (resumo.normas) leis = await carregar(`dados/leis/${uf}.json`);
   } catch (e) { return erro(alvo, e); }
@@ -239,6 +289,7 @@ export async function paginaAssembleia() {
     ${o.itens.length ? `<p class="nota-lista">Cada linha tem o link da página ou do PDF na fonte. Quando a Assembleia publica só o PDF, o fornecedor e o valor ficam dentro dele e não são lidos.</p>${fontes([["Contratos no portal da Assembleia", o.fonte]])}` : ""}
     ${blocoFornecedores(o.fornecedores)}${blocoRegras(o.regrasRessarcimento)}`;
   montarContratos(alvo, o);
+  montarLicitacoes(alvo, o);
   montarPautas(alvo, pautas);
   montarNormas(alvo, leis);
 }

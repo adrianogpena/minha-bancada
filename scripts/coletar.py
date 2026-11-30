@@ -1847,10 +1847,43 @@ def ler_presenca_plenario(pagina: str) -> dict | None:
     return resultado if len(resultado) == len(_ROTULOS_PRESENCA) else None
 
 
+def ler_presenca_comissoes(pagina: str) -> dict | None:
+    """Totais do ano na página 'presenca-comissoes/<ano>', que traz uma linha por dia com um <div> por reunião: o vínculo do
+    deputado com a comissão e a frequência. `titular` são as reuniões como membro titular (presentes + justificadas +
+    naoJustificadas + escusas); `outras`, as presenças como suplente ou não membro. {} sem reuniões; None se o layout mudou."""
+    tabela = re.search(r"<table[^>]*>(.*?)</table>", pagina, re.S)
+    if not tabela or "Tipo de Reuni" not in tabela.group(1):
+        return None
+    chaves = {"Presença": "presentes", "Ausência justificada": "justificadas", "Ausência não justificada": "naoJustificadas", "Escusa": "escusas"}
+    total = dict.fromkeys(("titular", *chaves.values(), "outras"), 0)
+    linhas = reunioes = 0
+    for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", tabela.group(1), re.S):
+        c = re.findall(r"<td[^>]*>(.*?)</td>", tr, re.S)
+        if not c:
+            continue
+        linhas += 1
+        if len(c) != 4:
+            return None
+        vinculos, frequencias = ([_texto_html(x) for x in re.findall(r"<div[^>]*>(.*?)</div>", c[i], re.S)] for i in (1, 3))
+        if not vinculos or len(vinculos) != len(frequencias):
+            return None
+        for vinculo, frequencia in zip(vinculos, frequencias, strict=True):
+            if vinculo.startswith("Titular - ") and frequencia in chaves:
+                total["titular"] += 1
+                total[chaves[frequencia]] += 1
+                reunioes += 1
+            elif frequencia == "Presença":
+                total["outras"] += 1
+                reunioes += 1
+    if linhas and not reunioes:
+        return None
+    return total if linhas else {}
+
+
 def coletar_recursos_camara() -> None:
     """Benefícios (imóvel funcional, auxílio-moradia, viagens, passaporte diplomático), pessoal e verba de gabinete de cada
-    deputado, raspados da página dele no portal da Câmara (não estão na API). Fica em dados/camara_recursos.json
-    (não vai para o git). Fonte opcional: uma página que falha mantém o que já estava guardado."""
+    deputado, e a frequência dele no plenário e nas comissões, raspados da página dele no portal da Câmara (não estão na
+    API). Fica em dados/camara_recursos.json (não vai para o git; o Actions o guarda em cache). Fonte opcional: uma página que falha mantém o que já estava guardado."""
     ids = ler(DADOS / "deputados.json", [])
     if not ids:
         raise RuntimeError("lista de deputados vazia; recursos não coletados")
@@ -1884,12 +1917,21 @@ def coletar_recursos_camara() -> None:
         etapas += [(f"presenca-plenario/{a}", lambda t, a=a: presenca.__setitem__(str(a), ler_presenca_plenario(t) or {}))
                    for a in anos_antigos if str(a) not in presenca]
         etapas.append((f"presenca-plenario/{hoje.year}", lambda t: presenca.__setitem__(str(hoje.year), ler_presenca_plenario(t) or {})))
+        comissoes = {a: v for a, v in antes.get("presencaComissoes", {}).items() if int(a) in anos_antigos or int(a) == hoje.year}
+
+        def frequencia(texto, ano):
+            if (lido := ler_presenca_comissoes(texto)) is None:
+                raise ValueError("página sem a tabela de frequência esperada")
+            comissoes[str(ano)] = lido
+
+        etapas += [(f"presenca-comissoes/{a}", lambda t, a=a: frequencia(t, a))
+                   for a in [*(a for a in anos_antigos if str(a) not in comissoes), hoje.year]]
         for caminho, aplicar in etapas:
             try:
                 aplicar(pagina(f"{PORTAL_CAMARA}/{did}/{caminho}"))
             except Exception as e:  # complemento do complemento: mantém o que já tinha
                 avisar(f"{caminho} do deputado {did} (portal): {e}")
-        item["verbaAnos"], item["presenca"] = verba, presenca
+        item["verbaAnos"], item["presenca"], item["presencaComissoes"] = verba, presenca, comissoes
         return str(did), item
 
     falhas = sem_bloco = 0

@@ -165,7 +165,7 @@ function painelPresencaDeputado(dep) {
     <section class="painel" aria-labelledby="t-presenca">
       <div class="painel-titulo">
         <h2 id="t-presenca">Presença em sessões e reuniões</h2>
-        <p>Eventos da Câmara em que ${esc(dep.nome)} registrou presença. Nas sessões deliberativas do Plenário há o total do ano para comparar; as reuniões de comissão e audiências não têm total, porque dependem das comissões de que o deputado participa. O ano corrente ainda está em andamento.</p>
+        <p>Eventos da Câmara em que ${esc(dep.nome)} registrou presença. Nas sessões deliberativas do Plenário há o total do ano para comparar; esta tabela não traz o total das reuniões de comissão e audiências; a frequência nas comissões em que é titular, quando o portal da Câmara a traz, está em "Recursos e benefícios". O ano corrente ainda está em andamento.</p>
       </div>
       <div class="rolagem"><table class="tabela"><thead><tr><th>Ano</th><th>Sessões deliberativas</th><th>Mediana dos deputados</th><th>Reuniões e audiências</th><th>Outros eventos</th></tr></thead><tbody>
         ${anos.map((a) => `<tr><td>${a.ano}</td><td><b>${a.sessoes}</b> de ${a.sessoesDeliberativas} (${pct(a.sessoes, a.sessoesDeliberativas)})</td><td>${a.medianaSessoes}</td><td>${a.comissoes}</td><td>${a.outros}</td></tr>`).join("")}
@@ -183,6 +183,7 @@ function painelRecursosDeputado(dep) {
   const portal = `https://www.camara.leg.br/deputados/${encodeURIComponent(dep.id)}`;
   const verbaAnos = Object.entries(rec.verbaAnos || {}).filter(([, m]) => m.length).sort();
   const presencas = Object.entries(rec.presenca || {}).filter(([, p]) => p.dias).sort();
+  const comissoes = Object.entries(rec.presencaComissoes || {}).filter(([, p]) => p.titular || p.outras).sort();
   return `
     <h2>Recursos e benefícios em ${rec.ano}</h2>
     <div class="rolagem"><table class="tabela"><thead><tr><th>Recurso</th><th>Situação</th></tr></thead><tbody>
@@ -200,6 +201,11 @@ function painelRecursosDeputado(dep) {
       <div class="rolagem"><table class="tabela"><thead><tr><th>Ano</th><th>Dias de sessão</th><th>Presente</th><th>Ausência justificada</th><th>Ausência não justificada</th></tr></thead><tbody>
         ${presencas.map(([a, p]) => `<tr><td>${esc(a)}</td><td>${p.dias}</td><td>${p.presentes}</td><td>${p.justificadas}</td><td>${p.naoJustificadas}</td></tr>`).join("")}
       </tbody></table></div>` : ""}
+    ${comissoes.length ? `<h3>Frequência nas reuniões de comissão</h3>
+      <div class="rolagem"><table class="tabela"><thead><tr><th>Ano</th><th>Reuniões como titular</th><th>Presente</th><th>Ausência justificada</th><th>Ausência não justificada</th><th>Escusa</th><th>Presenças como suplente ou não membro</th></tr></thead><tbody>
+        ${comissoes.map(([a, p]) => `<tr><td><a href="${portal}/presenca-comissoes/${encodeURIComponent(a)}" rel="noopener">${esc(a)}</a></td><td>${p.titular}</td><td>${p.presentes}${p.titular ? ` (${pct(p.presentes, p.titular)})` : ""}</td><td>${p.justificadas}</td><td>${p.naoJustificadas}</td><td>${p.escusas}</td><td>${p.outras}</td></tr>`).join("")}
+      </tbody></table></div>
+      <p>Escusa é a falta que o membro comunica ao presidente da comissão (art. 44 do Regimento Interno). Cada ano leva à lista das reuniões no portal da Câmara, a fonte destes números.</p>` : ""}
     ${fontes([["Recursos do deputado (portal da Câmara)", portal], rec.pessoal ? ["Pessoal de gabinete (portal da Câmara)", `${portal}/pessoal-gabinete`] : null,v ? ["Verba de gabinete (portal da Câmara)", `${portal}/verba-gabinete?ano=${rec.ano}`] : null])}
     ${rec.atualizadoEm ? `<p class="vazio">Informações do portal atualizadas em ${data(rec.atualizadoEm.slice(0, 10), true)}.</p>` : ""}`;
 }

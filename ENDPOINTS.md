@@ -65,6 +65,7 @@ Status: ✅ OK · ❌ ERRO (resposta com falha ou fora do ar) · ❔ não testad
 | senado_requerimentos | Senado | https://legis.senado.leg.br/dadosabertos/processo?sigla=RQS&ano=2026 | scripts/coletar_ministros.py | ❔ | — | — |
 | camara_portal_pessoal | Câmara | https://www.camara.leg.br/deputados/204379/pessoal-gabinete | scripts/coletar.py (raspagem da contagem de pessoal por grupo funcional), site/assets/js/deputado.js (link de fonte) | ❔ | — | — |
 | camara_portal_verba_ano | Câmara | https://www.camara.leg.br/deputados/204379/verba-gabinete?ano=2025 | scripts/coletar.py (raspagem da verba de gabinete mês a mês), site/assets/js/deputado.js (link de fonte) | ❔ | — | — |
+| camara_portal_comissoes | Câmara | https://www.camara.leg.br/deputados/204379/presenca-comissoes/2025 | scripts/coletar.py (frequência nas reuniões de comissão), site/assets/js/deputado.js (link de fonte) | ✅ OK | 2026-11-30 | HTTP 200, text/html |
 | camara_portal_presenca | Câmara | https://www.camara.leg.br/deputados/204379/presenca-plenario/2025 | scripts/coletar.py (raspagem da ausências justificadas e não justificadas), site/assets/js/deputado.js (link de fonte) | ❔ | — | — |
 | camara_portal_recursos | Câmara | https://www.camara.leg.br/deputados/204379 | scripts/coletar.py (raspagem do bloco "Recursos" e da verba de gabinete), site/assets/js/deputado.js (link de fonte) | ❔ | — | — |
 | planalto_ministros | Planalto | https://www.gov.br/planalto/pt-br/conheca-a-presidencia/ministros-e-ministras | scripts/coletar_ministros.py | ❔ | — | — |

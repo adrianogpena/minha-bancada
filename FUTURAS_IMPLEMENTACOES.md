@@ -20,10 +20,9 @@ Status de cada pacote (também repetido sob cada título; ao concluir um pacote,
 | Nº | Pacote | Status |
 |---|---|---|
 | 1.1 | Glossário e "O que isso significou" nas demais páginas | Parcial |
-| 2.1 | Emendas e Portal da Transparência | Disponível |
-| 2.2 | Ministros de Estado: o que fica para depois | Parcial |
-| 2.3 | Ministérios em números | Parcial |
-| 2.4 | Atuação de cada ministro | Parcial |
+| 2.1 | Ministros de Estado: o que fica para depois | Parcial |
+| 2.2 | Ministérios em números | Parcial |
+| 2.3 | Atuação de cada ministro | Parcial |
 | 3.1 | Assembleias e Câmaras Municipais | Parcial |
 | 3.2 | Ministros dos tribunais superiores | Parcial |
 | 3.3 | Assembleia do Paraná: o que falta | Parcial |
@@ -44,23 +43,9 @@ Falta:
 
 ## Nível 2: raspagem ou chave de API
 
-### 2.1 Emendas e Portal da Transparência
+### 2.1 Ministros de Estado: o que fica para depois
 
-**Status: Disponível.** A chave `PORTAL_TRANSPARENCIA_CHAVE` está no `.env` local e no Actions e respondeu em 2026-11-30; `dados/emendas/` e `dados/transferegov/` estão no checkout. A API do Transferegov não pede chave.
-
-Falta:
-- Autores de emenda sem ligação: 702 em `semLigacao.emendas` no `nucleo/ligacoes.json` publicado (a geração local dá 766, provavelmente
-  porque `dados/deputados/`, fora do git, está incompleto aqui; usar o publicado ou coletar os deputados). Falta separar bancada,
-  comissão e nome repetido (em 2026-11-28 eram 71 coletivos e 7 ambíguos).
-- Emendas Pix: o plano de ação (executor, objeto e situação) já aparece na ficha. Conferido em 2026-11-30: 159 de 58.990 planos não casam
-  com emenda do Portal (57 códigos; 112 planos de 2026). Faltam pagamentos e favorecidos finais, com endpoints ainda não testados
-  (`/gestao-financeira-subtransacoes-especiais`, `/relatorios-gestao-documento-liquidacao-especiais`,
-  `/ordens-pagamentos-ordens-bancarias-especiais`, `/empenhos-especiais`).
-- Viagens a serviço e cargos do Executivo federal (ver 2.2).
-
-### 2.2 Ministros de Estado: o que fica para depois
-
-**Status: Parcial.** Disponível: viagens e cartão (a API do Portal respondeu por órgão em 2026-11-30; falta testar a ligação com cada ministro). A testar: salário, resposta a requerimento do Senado, posse do ministro do Empreendedorismo, exposições de motivos. Depende do usuário: tudo que vem do DOU (a busca e o `leiturajornal` recusam com WAF, "Request Rejected"; o INLABS voltou e pede cadastro) e a agenda (token do e-Agendas).
+**Status: Parcial.** Disponível: cartão (a API do Portal respondeu por órgão em 2026-11-30; falta testar a ligação com cada ministro). A testar: salário, resposta a requerimento do Senado, posse do ministro do Empreendedorismo, exposições de motivos. Depende do usuário: tudo que vem do DOU (a busca e o `leiturajornal` recusam com WAF, "Request Rejected"; o INLABS voltou e pede cadastro) e a agenda (token do e-Agendas).
 
 Já existem o coletor da lista do Planalto, requerimentos de informação, convocações e licenças, a ligação às
 pessoas, as páginas `ministerios.html` e `ministro.html` e os eventos no histórico. Limites atuais: o Planalto não
@@ -73,7 +58,7 @@ resposta a requerimento do Senado não é coletada. Levantado em 2026-10-29; DOU
 | Portarias, instruções normativas e resoluções assinadas | DOU (mesmas fontes) | não medido | aba "Atos" e eventos no histórico diário; filtrar só atos normativos, o volume é grande |
 | Exposições de motivos de MPs e PLs do Executivo | texto do documento (Câmara `inteiroTeor`, Planalto) | a assinatura não vem em campo da API, só no texto | ligar as propostas de `dados/executivo.json` ao ministro que assinou, não só à Presidência |
 | Decretos presidenciais referendados | DOU / Planalto (legislação) | não medido | lista de decretos com a assinatura do ministro |
-| Salário, viagens a serviço, cartão corporativo, jetons de conselhos de estatais | API do Portal da Transparência (chave do 2.1) | 2026-11-30: `viagens` e `cartoes` por órgão respondem; salário e jetons não testados | abas de gastos e histórico de viagens; os dados chegam com semanas de atraso |
+| Salário e cargos no Executivo, cartão corporativo, jetons de conselhos de estatais | API do Portal da Transparência (chave `PORTAL_TRANSPARENCIA_CHAVE`) | 2026-11-30: `cartoes` por órgão responde; salário (`/servidores`), cargos e jetons não testados | abas de gastos; os dados chegam com semanas de atraso |
 | Agenda de compromissos | e-Agendas (CGU), API `https://eagendas.cgu.gov.br/api/v2` (README em `github.com/cgugovbr/eagendas-publico`, pasta `api-consulta`) | 2026-11-30: API pública, exige token gerado no perfil após login; não testada | só reuniões com empresas e entidades privadas; a agenda inteira vira ruído |
 | Votos em conselhos (CMN, CNPE, Conama) | atas de cada conselho | não medido | costuma sair só a decisão, sem o voto de cada membro |
 | Posse do ministro do Empreendedorismo (Paulo Henrique Rodrigues Pereira) | a definir (Wikipédia desatualizada: ainda mostra Tadeu Alencar) | sem data de posse; hoje vale o dia em que o Planalto passou a listá-lo | completar `scripts/ministros_posse.json` com data e `fonte` |
@@ -82,7 +67,7 @@ resposta a requerimento do Senado não é coletada. Levantado em 2026-10-29; DOU
 
 Descartado: Wikidata (consulta SPARQL de 2026-10-29 trouxe 6 ministros sem data de saída, parte já fora do cargo).
 
-### 2.3 Ministérios em números
+### 2.2 Ministérios em números
 
 **Status: Parcial.** Feitos em 2026-11-28: pedidos por assunto (só RIC da Câmara) e orçamento (empenhado, liquidado e pago por órgão, sem a dotação autorizada; 33 pastas, sem as 5 da Presidência). Disponível: contratos (Portal, com chave; respondeu em 2026-11-30). A testar: convênios, servidores e dotação autorizada. Bloqueado: os `vinculados` das 28 pastas (o Planalto derruba a conexão, retestado em 2026-11-30; a API de legislação do Senado acha o decreto pelo número, mas o texto não foi conferido).
 
@@ -104,9 +89,9 @@ Números de cada ministério em `ministerios.html?pasta=...`:
 O código de órgão do orçamento já está ligado à chave de `PASTAS` (`ministerios.ORGAO_SUPERIOR`, não por nome); novos números seguem as
 regras do projeto (`valor_br`, ids por `ids.gerar_id`).
 
-### 2.4 Atuação de cada ministro
+### 2.3 Atuação de cada ministro
 
-**Status: Parcial.** Disponível: resumo do mandato de quem veio do Legislativo (dados já coletados). Dependem do usuário (ver 2.2): atos assinados (cadastro no INLABS) e agenda (token do e-Agendas). Votos em conselhos têm fonte não medida.
+**Status: Parcial.** Disponível: resumo do mandato de quem veio do Legislativo (dados já coletados). Dependem do usuário (ver 2.1): atos assinados (cadastro no INLABS) e agenda (token do e-Agendas). Votos em conselhos têm fonte não medida.
 
 O que o cargo comporta vem da descrição da pasta. A atuação da pessoa, além do que já existe (pedidos durante o mandato, tempo no
 cargo, licença do parlamentar):
@@ -114,9 +99,9 @@ cargo, licença do parlamentar):
 | Ideia | Fonte | Situação em 2026-10-30 | O que daria no site |
 |---|---|---|---|
 | Projetos, votos e licenças de quem veio do Legislativo | dados da Câmara e do Senado já coletados | dados existem | resumo do mandato anterior na página do ministro |
-| Agenda de compromissos | e-Agendas (CGU) | ver 2.2 | só reuniões com entidades privadas |
-| Atos assinados (portarias, instruções normativas) | DOU | ver 2.2 | aba "Atos" |
-| Votos em conselhos | atas | ver 2.2 | ver 2.2 |
+| Agenda de compromissos | e-Agendas (CGU) | ver 2.1 | só reuniões com entidades privadas |
+| Atos assinados (portarias, instruções normativas) | DOU | ver 2.1 | aba "Atos" |
+| Votos em conselhos | atas | ver 2.1 | ver 2.1 |
 
 ## Nível 3: fontes grandes, sem padrão ou cruzamentos sensíveis
 

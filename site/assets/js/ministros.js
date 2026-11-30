@@ -1,5 +1,5 @@
 /* Ministros de Estado e ministérios (dados/ministerios.json, dados/ministerio/<pasta>.json, dados/ministro/<pessoa>.json; scripts/gerar_ministros.py). */
-import { $, esc, data, param, carregar, numeroBr, pct, urlSegura, reais } from "./util.js";
+import { $, esc, data, param, carregar, numeroBr, pct, urlSegura, reais, reaisCentavos } from "./util.js";
 import { termo } from "./glossario.js";
 import { erro, listaPaginada, abas, ligarAbas, foto, itemFicha } from "./comum.js";
 import { fontes, CAMARA_API, SENADO_API, linkTramitacao, linkParlamentar } from "./apis.js";
@@ -88,6 +88,32 @@ export function blocoOrcamento(o) {
     ${o.nota ? `<p class="nota-lista">${esc(o.nota.texto)} ${urlSegura(o.nota.url) ? fontes([[o.nota.rotulo, o.nota.url]]) : ""}</p>` : ""}
     <div class="rolagem"><table class="tabela"><thead><tr><th>Ano</th><th>Empenhado</th><th>Liquidado</th><th>Pago</th><th>Pago / empenhado</th></tr></thead><tbody>${linhas}</tbody></table></div>
     <h3>Onde mais foi pago em ${esc(anos[0])}</h3><ul class="lista-simples">${orgaos}</ul>`;
+}
+
+const FONTE_VIAGENS = "https://portaldatransparencia.gov.br/download-de-dados/viagens";
+const valorViagem = (v) => (v.diarias || 0) + (v.passagens || 0) + (v.outros || 0) - (v.devolucao || 0);
+
+export function renderViagem(v) {
+  const periodo = v.fim && v.fim !== v.inicio ? `${data(v.inicio)} a ${data(v.fim)}` : data(v.inicio);
+  return `<li class="cartao-item">
+    <span class="quando"><b>${esc(periodo)}</b> · ${reaisCentavos(valorViagem(v))}${v.urgente ? " · pedida como urgente" : ""}${v.situacao && v.situacao !== "Realizada" ? ` · ${esc(v.situacao)}` : ""}</span>
+    <span class="texto">${esc(v.destinos || "Destino não informado")}</span>
+    ${v.motivo ? `<span class="texto quando">${esc(v.motivo)}</span>` : ""}
+    <span class="texto quando">Diárias ${reaisCentavos(v.diarias || 0)} · passagens ${reaisCentavos(v.passagens || 0)} · outros ${reaisCentavos(v.outros || 0)} · devolvido ${reaisCentavos(v.devolucao || 0)}</span>
+    <span class="texto">${fontes([[`Arquivo de viagens de ${v.ano} (Portal da Transparência)`, `${FONTE_VIAGENS}/${encodeURIComponent(v.ano)}`]])}</span>
+  </li>`;
+}
+
+/* Totais por ano das viagens a serviço de um cargo (gerar_ministros.resumo_viagens) e os links dos arquivos de origem. */
+export function blocoViagens(c) {
+  const v = c.viagens;
+  if (!v?.anos?.length) return "";
+  return `<h3>${esc(c.nomePasta || c.cargo)}</h3>
+    ${v.nomeNaFonte ? `<p class="nota-lista">No Portal da Transparência o nome é ${esc(v.nomeNaFonte)}, diferente do usado pelo Planalto: a ligação foi anotada à mão pelo projeto.</p>` : ""}
+    <div class="rolagem"><table class="tabela"><thead><tr><th>Ano</th><th>Viagens</th><th>Diárias</th><th>Passagens</th><th>Outros</th><th>Devolvido</th><th>Total</th></tr></thead><tbody>
+      ${v.anos.map((a) => `<tr><td>${esc(a.ano)}</td><td>${numeroBr(a.n)}</td><td>${reaisCentavos(a.diarias)}</td><td>${reaisCentavos(a.passagens)}</td><td>${reaisCentavos(a.outros)}</td><td>${reaisCentavos(a.devolucao)}</td><td>${reaisCentavos(a.total)}</td></tr>`).join("")}
+    </tbody></table></div>
+    ${fontes(v.anos.map((a) => [`Viagens de ${a.ano}, arquivo ZIP (Portal da Transparência)`, `${FONTE_VIAGENS}/${encodeURIComponent(a.ano)}`]))}`;
 }
 
 /* Números, filtros e lista de pedidos de uma pasta ou de um ministro. `ctx`: nomes de deputados e senadores, autores que já saíram, nome das pastas. */
@@ -191,6 +217,13 @@ export async function paginaMinistro() {
     <p>Pedidos de informação, convocações e convites do Congresso ligados a ${esc(m.nome)}. Só entram aqui os pedidos que citam o nome ou foram feitos depois ${m.cargos.length === 1 ? "do início no cargo" : "do início de cada cargo"}; como o Planalto não publica a data da posse, os pedidos anteriores à pasta ficam na página do ministério.</p>
     <div id="pedidos"></div></section>`;
 
+  const comViagens = m.cargos.filter((c) => c.viagens?.anos?.length);
+  const nViagens = comViagens.reduce((n, c) => n + c.viagens.itens.length, 0);
+  const painelViagens = `<section class="painel"><div class="painel-titulo"><h2>Viagens a serviço</h2></div>
+    ${nViagens ? `<p class="nota-lista">Viagens que o Portal da Transparência registra com o nome de ${esc(comViagens[0].viagens.nomeNaFonte || m.nome)}, em cargo de natureza especial, no órgão da pasta e a partir do início no cargo. A ligação é por nome, órgão e período (confiança média, salvo a anotada à mão). O Portal publica com atraso.</p>
+      ${comViagens.map(blocoViagens).join("")}<h3>Cada viagem</h3><div id="viagens"></div>`
+      : `<p class="vazio">Nenhuma viagem a serviço ligada a este ministro nos arquivos do Portal da Transparência.</p>${fontes([["Viagens a serviço (Portal da Transparência)", "https://portaldatransparencia.gov.br/viagens"]])}`}</section>`;
+
   alvo.innerHTML = `
     <section class="perfil">
       ${foto({ nome: m.nome }, true)}
@@ -201,12 +234,15 @@ export async function paginaMinistro() {
       <button type="button" role="tab" id="aba-eleicao" aria-controls="painel-eleicao" data-aba="eleicao">Quem o elegeu?</button>
       ${abaEventos}
       <button type="button" role="tab" id="aba-contas" aria-controls="painel-contas" data-aba="contas">Prestação de contas <small>${numeroBr(m.cargos.reduce((n, c) => n + c.requerimentos.length, 0))}</small></button>
+      <button type="button" role="tab" id="aba-viagens" aria-controls="painel-viagens" data-aba="viagens">Viagens <small>${numeroBr(nViagens)}</small></button>
     </div>
     <div role="tabpanel" id="painel-perfil" aria-labelledby="aba-perfil">${painelPerfil}</div>
     <div role="tabpanel" id="painel-eleicao" aria-labelledby="aba-eleicao" hidden>${painelEleicao}</div>
     <div role="tabpanel" id="painel-contas" aria-labelledby="aba-contas" hidden>${painelContas}</div>
+    <div role="tabpanel" id="painel-viagens" aria-labelledby="aba-viagens" hidden>${painelViagens}</div>
     ${painelEventos}`;
   ligarAbas(alvo);
+  if (nViagens) listaPaginada($("#viagens", alvo), comViagens.flatMap((c) => c.viagens.itens).sort((a, b) => (b.inicio || "").localeCompare(a.inicio || "")), renderViagem, 10, "Nenhuma viagem.");
   montarEventos(alvo, [...m.cargos.filter((c) => c.atual).map((c) => `min:${c.pasta}`), `ministro.html?id=${id}`]);
   const lista = m.cargos.flatMap((c, i) => pedidosDe(c, i)).sort((a, b) => (b.data || "").localeCompare(a.data || ""));
   montarPedidos($("#pedidos"), lista, ctx);

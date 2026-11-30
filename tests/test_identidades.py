@@ -227,13 +227,15 @@ def test_emendas_ligam_so_por_nome_unico_de_parlamentar_federal(tmp_path):
     gravar(bruto / "emendas" / "2024.json", {"itens": [
         {"codigo": "1", "ano": 2024, "autor": "ANA SOUZA", "empenhado": 10.0},
         {"codigo": "2", "ano": 2024, "autor": "ANA SOUZA", "empenhado": 5.0},
-        {"codigo": "3", "ano": 2024, "autor": "BANCADA DO CEARÁ"},
+        {"codigo": "3", "ano": 2024, "autor": "BANCADA DO CEARÁ", "tipo": "Emenda de Bancada"},
+        {"codigo": "5", "ano": 2024, "autor": "COM. DA SAUDE", "tipo": "Emenda de Comissão"},
         {"codigo": "4", "ano": 2024, "autor": "CARLÃO"}]})
     n = ident.construir({}, bruto)
     assert [(e["codigo"], e["autor"]) for e in n["emendas"]] == [("1", "ANA SOUZA"), ("2", "ANA SOUZA")]
     ana = next(p for p in n["pessoas"] if p["id"] == n["emendas"][0]["pessoa"])
     assert ana["ligacao"]["emendas"] == ["nome+cargo", "média"]
-    assert n["ligacoes"]["semLigacao"]["emendas"] == 2
+    assert n["ligacoes"]["semLigacao"]["emendas"] == 1
+    assert n["ligacoes"]["semLigacao"]["emendas_coletivas"] == 2
 
 
 def test_estrategia_ms_liga_por_nome_e_nao_liga_ambiguo():

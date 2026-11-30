@@ -392,6 +392,32 @@ def itens_comissoes(reunioes: list[dict]) -> list[dict]:
     return achados
 
 
+# item de pauta ou ordem do dia: "1 - [Votação adiada - ]PL 912/2026 Autoria:". Exigir "Autoria:" deixa de fora o projeto só citado em ementa
+ITEM_DA_PAUTA = re.compile(r"(?<![\w/])(PLC|PL|PEC|PDL|PR) (\d+)/((?:19|20)\d\d) Autoria:")
+
+
+def projetos_do_documento(pagina: str) -> list[dict]:
+    """[{tipo, numero, ano}] dos itens de um documento HTML de pauta, ordem do dia ou pauta de comissão, sem repetir."""
+    texto = comum.compactar(html_lib.unescape(re.sub(r"<[^>]+>", " ", pagina)))
+    return [{"tipo": t, "numero": int(n), "ano": int(a)} for t, n, a in dict.fromkeys(ITEM_DA_PAUTA.findall(texto))]
+
+
+def documentos_da_pauta(item: dict) -> list[dict]:
+    if item.get("tipo") != "ordem-do-dia" or "cancel" in comum.sem_acento(item.get("situacao") or "").lower():
+        return []
+    return [a for a in item["arquivos"] if a["url"].lower().endswith((".html", ".htm"))]
+
+
+def ler_processos(s, itens: dict, anterior: dict, hoje: date) -> int:
+    def ler_arquivo(a):
+        time.sleep(PAUSA)
+        pagina = comum.baixar(s, a["url"], timeout=60).decode("utf-8", "replace")
+        emendas = comum.sem_acento(a["nome"]).lower().startswith("pauta para emendas")
+        return [{**p, **({"fase": "pauta para emendas e recursos"} if emendas else {})} for p in projetos_do_documento(pagina)]
+
+    return comum.ler_processos(itens, anterior, hoje, documentos_da_pauta, ler_arquivo)
+
+
 def coletar_pautas_atas(s, hoje: date) -> None:
     agora = hoje.isoformat()
     estado = {}
@@ -403,6 +429,8 @@ def coletar_pautas_atas(s, hoje: date) -> None:
         e.setdefault("falhas", {})
         e["_novo"] = not comum.ano_encerrado(ano, hoje, arq)
         estado[ano] = e
+    anteriores = {ano: dict(e["itens"]) for ano, e in estado.items()}
+    sem_ler = 0
     recentes = (hoje - timedelta(days=RELER_SESSOES_DIAS)).isoformat()
     recentes_falha = (hoje - timedelta(days=RELER_FALHA_DIAS)).isoformat()
     pendentes = []
@@ -447,6 +475,7 @@ def coletar_pautas_atas(s, hoje: date) -> None:
             reunioes = list(paginas(s, "/colegiado/reunioes", ano=ano))
             e["itens"] = {k: v for k, v in e["itens"].items() if v.get("origem") != "comissao"}
             e["itens"].update({f"{i['tipo']}|{i['id']}": i for i in itens_comissoes(reunioes)})
+            sem_ler += ler_processos(s, e["itens"], anteriores[ano], hoje)
     finally:
         for ano, e in estado.items():
             if e["_novo"] or e["itens"]:
@@ -458,6 +487,8 @@ def coletar_pautas_atas(s, hoje: date) -> None:
             contagem[(i["origem"], i["tipo"])] = contagem.get((i["origem"], i["tipo"]), 0) + 1
     print(f"SP: pautas e atas {sum(contagem.values())} ({', '.join(f'{o} {t} {n}' for (o, t), n in sorted(contagem.items()))}); {lidas} sessões lidas agora")
     falhas = sum(len(e["falhas"]) for e in estado.values())
+    if sem_ler:
+        comum.avisar(f"SP: {sem_ler} documentos de pauta não puderam ser lidos")
     if falhas:
         comum.avisar(f"SP: pauta ou ata de {falhas} sessões plenárias respondeu erro; tentadas de novo em {RELER_FALHA_DIAS} dias")
 
@@ -846,6 +877,23 @@ def _contrato_sessoes(ctx):
             "integra": pegar_json(s, f"{base}/integra")}
 
 
+def _contrato_pauta_doc(ctx):
+    """Pauta da reunião de comissão mais recente em HTML, cortada depois dos 3 primeiros itens."""
+    s = comum.sessao()
+    reunioes = pegar_json(s, "/colegiado/reunioes", ano=date.today().year, page=0, size=TAMANHO_PAGINA)["content"]
+    for item in sorted(itens_comissoes(reunioes), key=lambda i: i["data"] or "", reverse=True):
+        for a in documentos_da_pauta(item):
+            pagina = comum.baixar(s, a["url"], timeout=60).decode("utf-8", "replace")
+            fins = [m.end() for m in re.finditer("Autoria:", pagina)]
+            if projetos_do_documento(pagina) and fins:
+                return {"url": a["url"], "html": pagina[pagina.find("<body"):fins[:3][-1]]}
+    return {"url": None, "html": ""}
+
+
+def _conferir_pauta_doc(registro):
+    return ([] if projetos_do_documento(registro["html"]) else ["nenhum item de projeto reconhecido no documento da pauta"]), []
+
+
 def _conferir_sessoes(registro):
     x = registro["sessao"]
     pauta = item_pauta(x, [registro["pauta"]], [registro["ordemDoDia"]])
@@ -922,6 +970,7 @@ CONTRATOS = [
     {"nome": "estadual_sp_proposituras", "fonte": PROPOSITURAS_ZIP, "buscar": _contrato_proposituras, "html": _conferir_proposituras},
     {"nome": "estadual_sp_normas", "fonte": f"{API}/processo/detalhes/todos/<sigla>/<ano>/<número>", "buscar": _contrato_normas, "html": _conferir_normas},
     {"nome": "estadual_sp_sessoes", "fonte": f"{API}/sessoes-plenarias/<id>/pauta", "buscar": _contrato_sessoes, "html": _conferir_sessoes},
+    {"nome": "estadual_sp_pauta_doc", "fonte": f"{SITE}/legis/docs/<ano>/<mês>/<dia>/<id>.html", "buscar": _contrato_pauta_doc, "html": _conferir_pauta_doc},
     {"nome": "estadual_sp_reunioes", "fonte": f"{API}/colegiado/reunioes", "buscar": _contrato_reunioes, "html": _conferir_reunioes},
     {"nome": "estadual_sp_contratos", "fonte": CONTRATOS_PAGINA, "buscar": _contrato_contratos, "html": _conferir_contratos},
     {"nome": "estadual_sp_regras", "fonte": DESPESAS_PAGINA, "buscar": _contrato_regras, "html": _conferir_regras},

@@ -26,7 +26,6 @@ Status de cada pacote (também repetido sob cada título; ao concluir um pacote,
 | 3.2 | Ministros dos tribunais superiores | Bloqueado |
 | 3.3 | Assembleia do Paraná: o que falta | Parcial |
 | 3.4 | Levar às outras Assembleias o que o PR coleta | Parcial |
-| 3.5 | Dados coletados que o site ainda não mostra | Disponível |
 
 ## Nível 1: acabamentos
 
@@ -196,12 +195,12 @@ esforço, risco) em `docs/levantamento_estaduais/<UF>.md`. BA CE GO MS MT PA PE 
 
 **Pendências dos estados já feitos:**
 - PA: **proposições** (paginação do pager DevExpress não resolvida; usar janela de datas ou inspecionar no DevTools); remuneração 2026 só de janeiro a maio
-  (conferir se o Actions completou) e tempo do zero não medido; anexos de contratos (URL não achada). `dados/estaduais/PA/` não tem `materias_<ano>.json`.
+  (conferir se o Actions completou) e tempo do zero não medido; anexos de contratos (URL não achada). `dados/estaduais/PA/` não tem `materias_<ano>.json`; sem isso, o PA também não tem "na pauta desta semana".
 - RN: coleta do zero 18 min; gabinete, remuneração, verba e regras exigem token do site (não usado).
 - SP: coleta do zero ~30 min, acima dos 25 min do job `sp` (a primeira no Actions fecha na segunda execução); gabinete parado em 2023.
 - RJ: só as normas de 2023 e 2024 foram coletadas ao vivo (parciais); proposições, pautas, atas e órgão só testados em amostra; resoluções de 2025 e 2026 batem o teto de 1000 linhas (divisão por deputado não exercitada ao vivo).
 - SE: diárias e folha de 2023-2024 fora; Alese Legis segue recusando conexão.
-- MS: hosts em `ENDPOINTS.md` como "não testado" (rodar `scripts/testar_endpoints.py`).
+- MS: hosts em `ENDPOINTS.md` como "não testado" (rodar `scripts/testar_endpoints.py`). Fornecedor e valor dos contratos: fica só o link (PNCP sem contratos nem atas do CNPJ 03.979.390/0001-81; os PDFs são escaneados, com OCR com erros e vários CNPJs e valores por arquivo).
 - BA: atas de registro de preço fora.
 - MT: coletor escrito sem teste ao vivo (HTTP 451 na rede de desenvolvimento); regravar as amostras com `python scripts/contrato_apis.py --gravar estadual_mt_gabinete` (e os outros) de uma rede que responda.
 
@@ -216,21 +215,6 @@ esforço, risco) em `docs/levantamento_estaduais/<UF>.md`. BA CE GO MS MT PA PE 
 **Observações transversais**
 - Contratos e atas do órgão (quando existem) não trazem CNPJ na maioria (BA, PE, GO, RR, SE, MS): só em SP, e via PNCP em RN. O vínculo a `nucleo/fornecedores` fica para depois, como no PR.
 - O job manual `.github/workflows/testar-hosts.yml` testa do Actions os hosts das Assembleias sem coletor. **Resultado de 2026-11-13** (run 43412347819): respondem do Actions **MG** (página da verba indenizatória 200; `dadosabertos.almg.gov.br/api/v2` 404 na raiz, testar uma rota), **MT** (`www.al.mt.gov.br` 200; `almt.eloweb.net/servidores` 404, a rota mudou ou exige parâmetro) e **RJ** (`alerjln1` 200). **RR** segue 403 no SAPL. Sem resposta (timeout) também do Actions: AP, DF, MA, ES, RS e SE (Alese Legis); GO alegodigital falha no TLS (curl 35); `sapl.al.ap.leg.br` e `sapl.cl.df.gov.br` não resolvem no DNS. Próximos possíveis: MG, MT e RJ pelo Actions; os outros dependem de outra rede ou de pedido à Casa.
-
-### 3.5 Dados coletados que o site ainda não mostra
-
-**Status: Disponível.** Levantado em 2026-11-29 sobre os dados do checkout, com testes por amostra nas fontes.
-
-**Já no site:** `assembleia.html?uf=XX` mostra contratos, atas, maiores fornecedores, regras da verba, normas, pautas e atas (14 UFs com
-`orgao/<UF>.json`, inclusive MT, com 427 itens e 257 fornecedores). O link da pauta e da ata da sessão já aparece nas votações
-nominais do PR (687 de 687), RN (86 de 86) e PA (81 de 157).
-
-| Falta | Temos | Como conseguir |
-|---|---|---|
-| "Na pauta desta semana" em SP, RJ e PA | RN e PR já mostram | Itens da pauta não coletados, formato a levantar |
-| Fornecedor e valor em MS | 100 processos com vários PDFs | PNCP sem contratos nem atas (CNPJ 03.979.390/0001-81). Resta ler PDFs escaneados: 3 de 4 contratos da amostra têm camada de OCR, com erros e vários CNPJs e valores por arquivo. Risco alto; manter só o link |
-
-- PNCP: a busca derrubou a conexão com um User-Agent próprio e respondeu com `estaduais_comum.sessao()`. RN, SE e RR usam `scripts/pncp.py`.
 
 ## Pendências de cobertura do que já existe
 

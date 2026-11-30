@@ -67,7 +67,6 @@ ORGAO_APIS = {"ata_registro": f"{PORTAL}/api/atas-registro-preco", "ata_adesao":
 RELER_SEM_ZIP_DIAS = 45   # sessão sem ZIP é conferida de novo até esta idade (o ZIP sai com atraso)
 RENOVAR_COMPLETA_DIAS = 14   # de tempos em tempos lista o ano todo, por segurança contra o que a leitura incremental não enxergue
 RELER_PAUTAS_DIAS = 60   # pautas e atas: leitura diária só até esta idade; o resto vem do arquivo anterior
-LER_PROCESSOS_DIAS = 30   # só as pautas desta idade (e as futuras) têm o PDF lido: o site mostra a pauta da semana
 MESES_RECENTES = 2   # meses de diárias relidos todo dia; os anteriores vêm do arquivo
 RELER_ULTIMO_MES_DIAS = 7   # o último mês da remuneração (um POST por deputado) é relido uma vez por semana, para pegar correções
 GABINETE_API = f"{PORTAL}/api/remuneracao/recente"
@@ -701,38 +700,16 @@ def pdfs_da_pauta(item: dict) -> list[dict]:
 
 
 def ler_processos(sessao, itens: dict, anterior: dict, hoje: date) -> int:
-    """Preenche `processos` (com a `url` do PDF) e `lidos` (PDFs já lidos) dos itens. O que o arquivo anterior já leu não é baixado de novo;
-    PDF com erro fica fora de `lidos` e é tentado na próxima coleta. Devolve quantos PDFs falharam."""
-    corte, falhas = (hoje - timedelta(days=LER_PROCESSOS_DIAS)).isoformat(), 0
-    for chave, item in itens.items():
-        if item["tipo"] not in TIPOS_COM_PROJETOS:
-            continue
-        velho = anterior.get(chave) or {}
-        urls = {a["url"] for a in item["arquivos"]}
-        lidos = [u for u in velho.get("lidos") or [] if u in urls]
-        processos = [p for p in velho.get("processos") or [] if p["url"] in urls]
-        if (item["data"] or "") >= corte:
-            for a in pdfs_da_pauta(item):
-                if a["url"] in lidos:
-                    continue
-                try:
-                    r = sessao.get(a["url"], timeout=60)
-                    r.raise_for_status()
-                    achados = projetos_do_texto(texto_do_pdf(r.content))
-                except comum.PrazoEsgotado:
-                    raise
-                except Exception:
-                    falhas += 1
-                    continue
-                finally:
-                    time.sleep(PAUSA)
-                lidos.append(a["url"])
-                processos += [{**p, "url": a["url"]} for p in achados]
-        item.pop("lidos", None)
-        item.pop("processos", None)
-        if lidos:
-            item["lidos"], item["processos"] = lidos, processos
-    return falhas
+    """`comum.ler_processos` sobre os PDFs de pauta do plenário, da CCJ e das comissões."""
+    def ler_arquivo(a):
+        try:
+            r = sessao.get(a["url"], timeout=60)
+            r.raise_for_status()
+            return projetos_do_texto(texto_do_pdf(r.content))
+        finally:
+            time.sleep(PAUSA)
+
+    return comum.ler_processos(itens, anterior, hoje, lambda i: pdfs_da_pauta(i) if i["tipo"] in TIPOS_COM_PROJETOS else [], ler_arquivo)
 
 
 # ---------------------------------------------------------------- coleta

@@ -6,6 +6,10 @@ Datas dos conjuntos que já existiam vêm do primeiro commit que os trouxe (`git
 Todas as coletas rodam sozinhas no GitHub Actions (`.github/workflows/atualizar.yml`, todo dia às 05:00 de Brasília), salvo onde indicado.
 
 
+## Cota da Câmara ligada pela coluna certa do CSV (2026-11-30)
+
+Sem fonte nova. O site publicado mostrava 0 de 513 deputados com gasto: `coletar_cota_csv` ligava as despesas por `nuDeputadoId`, outra numeração. No `https://www.camara.leg.br/cotas/Ano-2026.csv.zip`, o id da API é `ideCadastro` (casa 512 dos 513; o outro não tem linha no arquivo; vazio nas lideranças). Se nenhuma despesa do CSV ligar a um deputado em exercício, a coleta avisa e usa `/deputados/{id}/despesas`. `conferir_dados.py` passa a acusar Câmara ou Senado sem nenhum gasto.
+
 ## Leis do LexML param após falhas seguidas e sondas de endpoint sem texto extra (2026-11-30)
 
 Sem fonte nova. `coletar_leis.py` encerra o dia após 3 falhas seguidas do LexML (cada lei gastava cerca de 2 min nas tentativas; o resto fica para a coleta seguinte). `testar_endpoints.py` usa só a primeira palavra da célula de URL: o texto depois dela (ex.: `(ZIP anual)`) ia na requisição e dava HTTP 400/404/422 em `portal_transparencia_viagens` e `transferegov_pagamentos`; o ERRO agora imprime a URL testada.

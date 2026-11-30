@@ -55,6 +55,7 @@ import unicodedata
 from collections import Counter, defaultdict
 from pathlib import Path
 
+import coletar_emendas
 import coletar_vereadores
 import estaduais_comum as comum
 import ministerios
@@ -187,7 +188,8 @@ class _Registro:
             return self.por_id[pid]
         self.ancoras[pid] = ancora
         p = self.por_id[pid] = {"id": pid, "nome": None, "nascimento": None, "genero": None, "nomes": {},
-                                "tse": [], "camara": None, "senado": None, "estadual": [], "planalto": [], "ligacao": {}, "partidoFonte": None}
+                                "tse": [], "camara": None, "senado": None, "estadual": [], "planalto": [], "ligacao": {}, "partidoFonte": None,
+                                "ufsFederais": set(), "anosEmenda": []}
         return p
 
 
@@ -738,12 +740,31 @@ def ligar_aposentados(aposentados: dict, reg: "_Registro", ambiguos: list, resum
 
 
 EMENDAS_COLETIVAS = ("de bancada", "de comissao", "de relator")   # tipo da emenda no Portal da Transparência
+EXERCICIO_ATUAL = 2022   # eleição da legislatura de quem está na lista da Câmara ou do Senado
+
+
+def _federal(p: dict, uf: str | None, eleicao: int, cargo_eleito: str | None = "DEPUTADO FEDERAL") -> None:
+    """Anota a UF do vínculo federal e, se houve mandato (`cargo_eleito`), os anos de emenda dele: a emenda de um ano é feita no anterior,
+    então a primeira é a do segundo ano depois da eleição, e a última a do ano seguinte ao fim da legislatura (do segundo, no Senado)."""
+    if uf:
+        p["ufsFederais"].add(uf)
+    if cargo_eleito:
+        p["anosEmenda"].append((eleicao + 2, eleicao + (9 if cargo_eleito in SENADORES else 5)))
+
+
+def _pode_ser_autor(p: dict, itens: list[dict]) -> bool:
+    """Falso só quando nada prova mandato em ano algum das emendas, elas têm destino em município ou estado e nenhum é de UF da pessoa:
+    é um homônimo de quem fez a emenda e não está nos dados coletados."""
+    if any(ini <= (x.get("ano") or 0) <= fim for x in itens for ini, fim in p["anosEmenda"]):
+        return True
+    destinos = {coletar_emendas.destino(x.get("local"))[1] for x in itens} - {None}
+    return not destinos or bool(destinos & p["ufsFederais"])
 
 
 def ligar_emendas(emendas: list[dict], reg: "_Registro", ambiguos: list, resumo, sem_ligacao) -> list[dict]:
     """`emendas`: itens de dados/emendas/<ano>.json. O autor (nome parlamentar ou civil, como o Portal da Transparência publica) é ligado à
     pessoa do núcleo que já foi parlamentar federal (Câmara, Senado ou candidata a deputado federal ou senador) e tem esse nome; nome de mais de
-    uma pessoa não liga. Autor coletivo (emenda de bancada, de comissão ou de relator) não tem pessoa e conta à parte, em
+    uma pessoa não liga. A decisão é por nome e código do autor, e `_pode_ser_autor` recusa o homônimo. Autor coletivo (emenda de bancada, de comissão ou de relator) não tem pessoa e conta à parte, em
     `semLigacao["emendas_coletivas"]`; `semLigacao["emendas"]` fica com os autores individuais (os de nome repetido também vão para `ambiguos`).
     Só `nome+cargo`, confiança média. Devolve os itens ligados, com `pessoa`."""
     por_nome = defaultdict(set)
@@ -752,29 +773,38 @@ def ligar_emendas(emendas: list[dict], reg: "_Registro", ambiguos: list, resumo,
             for n in (norm_nome(p["nome"]), *p["nomes"]):
                 if n:
                     por_nome[n].add(pid)
-    resultado = {}   # nome do autor -> id ou None, para decidir uma vez por nome
+    grupos = defaultdict(list)   # (nome, código do autor no código da emenda) -> itens individuais: um nome pode ter dois autores
     coletivos = set()
-    saida = []
+    individuais = []
     for x in emendas:
-        chave = norm_nome(x["autor"])
+        nome = norm_nome(x["autor"])
         if any(t in sem_acento(x.get("tipo")).lower() for t in EMENDAS_COLETIVAS):
-            if chave not in coletivos:
-                coletivos.add(chave)
+            if nome not in coletivos:
+                coletivos.add(nome)
                 sem_ligacao["emendas_coletivas"] += 1
             continue
-        if chave not in resultado:
-            ids = por_nome.get(chave, set())
-            resultado[chave] = next(iter(ids)) if len(ids) == 1 else None
-            if len(ids) == 1:
-                reg.por_id[resultado[chave]]["ligacao"].setdefault("emendas", ["nome+cargo", "média"])
-                resumo["emendas"]["nome+cargo"] += 1
-            else:
-                if ids:
-                    ambiguos.append({"fonte": "emendas", "id": chave, "nome": x["autor"], "uf": None, "candidatos": sorted(ids)})
-                sem_ligacao["emendas"] += 1
-        if resultado[chave]:
-            saida.append({"pessoa": resultado[chave], **x})
-    return saida
+        chave = (nome, str(x.get("codigo") or "")[4:8])
+        grupos[chave].append(x)
+        individuais.append((chave, x))
+    resultado = {}   # grupo -> id da pessoa
+    vistos = {}      # nome -> algum grupo dele ligou, para contar cada autor uma vez
+    for chave, itens in grupos.items():
+        nome = chave[0]
+        ids = por_nome.get(nome, set())
+        if nome not in vistos:
+            vistos[nome] = False
+            if len(ids) > 1:
+                ambiguos.append({"fonte": "emendas", "id": nome, "nome": itens[0]["autor"], "uf": None, "candidatos": sorted(ids)})
+        if len(ids) == 1 and _pode_ser_autor(reg.por_id[next(iter(ids))], itens):
+            resultado[chave] = next(iter(ids))
+            reg.por_id[resultado[chave]]["ligacao"].setdefault("emendas", ["nome+cargo", "média"])
+            vistos[nome] = True
+    for ligou in vistos.values():
+        if ligou:
+            resumo["emendas"]["nome+cargo"] += 1
+        else:
+            sem_ligacao["emendas"] += 1
+    return [{"pessoa": resultado[chave], **x} for chave, x in individuais if chave in resultado]
 
 
 def ligar_inabilitados(inabilitados: dict, reg: "_Registro", indice: "_IndiceTse", ambiguos: list, resumo, sem_ligacao) -> list[dict]:
@@ -1030,6 +1060,8 @@ def construir(deputados: dict, bruto: Path) -> dict:
                 _guardar_nome(p, e.get("urna"))
                 par = partido(e.get("partido"))
                 p["tse"].append([ano, e["sequencial"], e["cargo"], par])
+                if e["cargo"] in FEDERAIS | SENADORES:
+                    _federal(p, e.get("uf"), ano, e["cargo"] if e.get("situacao") == "eleito" else None)
                 chaves[("tse", ano, e["sequencial"])] = p["id"]
                 indice.adicionar(p["id"], e)
                 if nome and nasc:
@@ -1072,6 +1104,7 @@ def construir(deputados: dict, bruto: Path) -> dict:
         _preencher(p, civil or d.get("nome"), nasc)
         _guardar_nome(p, d.get("nome"))
         p["camara"] = d["id"]
+        _federal(p, d["uf"], EXERCICIO_ATUAL)
         p["partidoFonte"] = partido(d.get("partido")) or p["partidoFonte"]
         chaves[("camara", str(d["id"]))] = p["id"]
 
@@ -1083,6 +1116,7 @@ def construir(deputados: dict, bruto: Path) -> dict:
         _preencher(p, civil or s.get("nome"), None, s.get("genero") and sem_acento(s["genero"]))
         _guardar_nome(p, s.get("nome"))
         p["senado"] = str(s["id"])
+        _federal(p, s["uf"], EXERCICIO_ATUAL)
         p["partidoFonte"] = partido(s.get("partido")) or p["partidoFonte"]
         chaves[("senado", str(s["id"]))] = p["id"]
 

@@ -6,6 +6,10 @@ Datas dos conjuntos que já existiam vêm do primeiro commit que os trouxe (`git
 Todas as coletas rodam sozinhas no GitHub Actions (`.github/workflows/atualizar.yml`, todo dia às 05:00 de Brasília), salvo onde indicado.
 
 
+## Emendas deixam de ligar homônimos de outro estado (2026-11-30)
+
+Sem fonte nova. O autor era ligado ao único parlamentar federal de mesmo nome nos dados coletados, mesmo que fosse outra pessoa (Mariana Carvalho, Jair Bolsonaro e Bebeto de 2019: 96 itens, cerca de R$ 126 mi). A ligação passa a ser decidida por nome e código do autor (4 dígitos do código da emenda) e é recusada quando não há prova de mandato em nenhum dos anos, há destino em município ou estado e nenhum é de UF da pessoa.
+
 ## Cota da Câmara ligada pela coluna certa do CSV (2026-11-30)
 
 Sem fonte nova. O site publicado mostrava 0 de 513 deputados com gasto: `coletar_cota_csv` ligava as despesas por `nuDeputadoId`, outra numeração. No `https://www.camara.leg.br/cotas/Ano-2026.csv.zip`, o id da API é `ideCadastro` (casa 512 dos 513; o outro não tem linha no arquivo; vazio nas lideranças). Se nenhuma despesa do CSV ligar a um deputado em exercício, a coleta avisa e usa `/deputados/{id}/despesas`. `conferir_dados.py` passa a acusar Câmara ou Senado sem nenhum gasto.

@@ -52,6 +52,7 @@ def bundle_extra() -> str:
 
 
 def testar(url: str, verify=True, tentativa: int = 0) -> tuple[bool, str]:
+    url = url.split()[0]   # a célula pode ter texto depois da URL ("https://... (ZIP anual)")
     try:
         cabecalhos = {"User-Agent": UA, "Accept": "*/*"}
         if any(h in url for h in HOSTS_XHR):
@@ -126,6 +127,7 @@ def main() -> int:
         print(f"{'OK  ' if ok else 'ERRO'} {c[0]:32} {detalhe}")
         if not ok:
             erros.append(c[0])
+            print(f"     {c[2].split()[0]}")
     if not a.sem_tabela:
         ARQUIVO.write_text("\n".join(linhas), encoding="utf-8")
     atualizar_status(alvo, resultados, agora)

@@ -22,13 +22,16 @@ Uso:
 """
 
 import argparse
+import gc
 import json
 import os
 import re
 import statistics
 import sys
 from collections import Counter, defaultdict
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
+from functools import cache
 from pathlib import Path
 
 import candidaturas
@@ -55,8 +58,25 @@ TIPOS_COM_PROBLEMA = ("perdido", "alterado", "inventado", "ligacao", "mudou")
 
 def ler(caminho: Path, padrao=None):
     if caminho.exists():
-        return json.loads(caminho.read_text(encoding="utf-8"))
+        return json.loads(caminho.read_bytes())   # em bytes, sem a camada de texto: são dezenas de milhares de arquivos
     return padrao
+
+
+@cache
+def ler_uma_vez(caminho: Path):
+    """Para o que mais de uma parte lê (candidatos do TSE, pessoas, fichas p/t). Quem recebe não altera; conferir() esvazia."""
+    return ler(caminho)
+
+
+# o mesmo nome, sigla ou tipo se repete em centenas de milhares de registros
+chave_nome = cache(gerar_politicos.chave_nome)
+partido_id = cache(identidades.partido_id)
+
+
+@cache
+def emenda_coletiva(tipo: str | None) -> bool:
+    texto = identidades.sem_acento(tipo).lower()
+    return any(t in texto for t in identidades.EMENDAS_COLETIVAS)
 
 
 def numero(x) -> float:
@@ -274,7 +294,7 @@ def conferir_emendas(r: Relatorio, bruto: Path, site: Path) -> dict:
 
     individuais, por_autor = Counter(), defaultdict(list)
     for i in itens:
-        if any(t in identidades.sem_acento(i.get("tipo")).lower() for t in identidades.EMENDAS_COLETIVAS):
+        if emenda_coletiva(i.get("tipo")):
             r.excluir("emendas: autor coletivo (bancada, comissão, relator)", numero(i.get("empenhado")))
             continue
         individuais[assinatura(i)] += 1
@@ -463,16 +483,22 @@ def conferir_fornecedores(r: Relatorio, bruto: Path, site: Path):
 
 # --- Núcleo e referências -------------------------------------------------------------------------
 
-REFERENCIAS = (("pessoas", re.compile(r'"(pes_[0-9a-f]{12})"')),
-               ("fornecedores", re.compile(r'"(for_(?:\d{8}|pf_[0-9a-f]{12}|n_[0-9a-f]{12}))"')))
+REFERENCIAS = (("pessoas", re.compile(rb'"(pes_[0-9a-f]{12})"')),
+               ("fornecedores", re.compile(rb'"(for_(?:\d{8}|pf_[0-9a-f]{12}|n_[0-9a-f]{12}))"')))
+LEITURAS_SIMULTANEAS = 8   # na varredura do site inteiro o tempo é quase todo de abrir arquivo
+
+
+def referencias_do_arquivo(arq: Path) -> list:
+    texto = arq.read_bytes()
+    return [{i.decode() for i in padrao.findall(texto)} for _, padrao in REFERENCIAS]
 
 
 def conferir_nucleo(r: Relatorio, bruto: Path, site: Path):
     nucleo = site / "nucleo"
-    pessoas = ler(nucleo / "pessoas.json", []) or []
+    pessoas = ler_uma_vez(nucleo / "pessoas.json") or []
     ids = {"pessoas": {p["id"] for p in pessoas}, "fornecedores": {f["id"] for f in ler(nucleo / "fornecedores.json", []) or []}}
     for nome, arquivo in (("pessoas", "pessoas.json"), ("fornecedores", "fornecedores.json"), ("mandatos", "mandatos.json")):
-        todos = [x["id"] for x in ler(nucleo / arquivo, []) or []]
+        todos = [x["id"] for x in ler_uma_vez(nucleo / arquivo) or []]
         r.contar("núcleo: ids sem repetição", len(todos))
         for i, n in Counter(todos).items():
             if n > 1:
@@ -486,12 +512,11 @@ def conferir_nucleo(r: Relatorio, bruto: Path, site: Path):
             r.problema("núcleo: ids sem repetição", "ligacao", f"candidaturas: {i} aparece {n} vezes")
 
     orfaos = {nome: {} for nome, _ in REFERENCIAS}
-    for arq in site.rglob("*.json"):
-        if "historico" in arq.relative_to(site).parts:   # o histórico guarda ids de dias antigos
-            continue
-        texto = arq.read_text(encoding="utf-8")
-        for nome, padrao in REFERENCIAS:
-            achados = set(padrao.findall(texto))
+    arquivos = [a for a in site.rglob("*.json") if "historico" not in a.relative_to(site).parts]   # o histórico guarda ids de dias antigos
+    with ThreadPoolExecutor(LEITURAS_SIMULTANEAS) as executor:
+        lidos = list(executor.map(referencias_do_arquivo, arquivos))   # na ordem dos arquivos
+    for arq, por_tipo in zip(arquivos, lidos):
+        for (nome, _), achados in zip(REFERENCIAS, por_tipo):
             r.contar(f"núcleo: referências a {nome}", len(achados))
             for i in achados - ids[nome]:
                 orfaos[nome].setdefault(i, arq.relative_to(site).as_posix())
@@ -502,7 +527,7 @@ def conferir_nucleo(r: Relatorio, bruto: Path, site: Path):
     do_tse, cargo_tse, nascimento = defaultdict(set), {}, {}
     for pasta in sorted(p for p in (bruto / "tse").glob("*") if p.is_dir() and p.name.isdigit()):
         for arq in sorted(pasta.glob("[A-Z][A-Z].json")):
-            for e in ler(arq, []):
+            for e in ler_uma_vez(arq):
                 chave = (int(pasta.name), str(e["sequencial"]))
                 cargo_tse[chave] = e["cargo"]
                 nascimento[chave] = e.get("nascimento")
@@ -630,7 +655,7 @@ def arquivos_tse(bruto: Path):
     """(ano, UF, eleitos) de dados/tse/<ano>/<UF>.json."""
     for pasta in sorted(p for p in (bruto / "tse").glob("[0-9]*") if p.is_dir() and p.name.isdigit()):
         for arq in sorted(pasta.glob("[A-Z][A-Z].json")):
-            yield int(pasta.name), arq.stem, ler(arq, [])
+            yield int(pasta.name), arq.stem, ler_uma_vez(arq)
 
 
 def resumos_tse(bruto: Path):
@@ -648,14 +673,14 @@ def uf_do_tse(e: dict) -> str:
 
 
 def pessoas_do_tse(site: Path) -> dict:
-    return {(ano, str(seq)): p["id"] for p in ler(site / "nucleo" / "pessoas.json", []) or []
+    return {(ano, str(seq)): p["id"] for p in ler_uma_vez(site / "nucleo" / "pessoas.json") or []
             for ano, seq, *_ in p.get("fontes", {}).get("tse", [])}
 
 
 def donos_das_casas(site: Path) -> dict:
     """{(casa, id na Casa; "UF:id" nas Assembleias): pessoa}."""
     donos = {}
-    for p in ler(site / "nucleo" / "pessoas.json", []) or []:
+    for p in ler_uma_vez(site / "nucleo" / "pessoas.json") or []:
         f = p.get("fontes", {})
         donos.update({(casa, str(f[casa])): p["id"] for casa in ("camara", "senado") if f.get(casa)})
         donos.update({("estadual", f"{uf}:{i}"): p["id"] for uf, i in f.get("estadual", [])})
@@ -686,7 +711,7 @@ def conferir_fichas_tse(r: Relatorio, bruto: Path, site: Path):
                 custos[(ano, e["cargo"])].append(custo)
                 custos[(ano, e["cargo"], e.get("partido"))].append(custo)
             if e.get("totalBens") is not None and e.get("nascimento"):
-                bens[(gerar_politicos.chave_nome(e.get("nome"), None), e["nascimento"])].setdefault(ano, [e["cargo"], e["totalBens"]])
+                bens[(chave_nome(e.get("nome"), None), e["nascimento"])].setdefault(ano, [e["cargo"], e["totalBens"]])
             if ano == gerar_politicos.ELEICAO_NOVA or e["cargo"] in gerar_politicos.MANDATO_ATUAL.get(ano, ()):
                 local = e["unidadeEleitoral"] if e["cargo"] in gerar_politicos.MUNICIPAIS else uf_do_tse(e)
                 chave = (f"t/{ano}/{local}", str(e["sequencial"]))
@@ -707,7 +732,7 @@ def conferir_fichas_tse(r: Relatorio, bruto: Path, site: Path):
                 extra[nome] = {"mediana": round(medianas[chave][0], 2), "n": medianas[chave][1]}
         return {**c, "custoVoto": extra}
 
-    arquivos = {a.relative_to(site / "p").with_suffix("").as_posix(): ler(a) for a in (site / "p" / "t").rglob("*.json")}
+    arquivos = {a.relative_to(site / "p").with_suffix("").as_posix(): ler_uma_vez(a) for a in (site / "p" / "t").rglob("*.json")}
     no_site = {(nome, seq): f for nome, mapa in arquivos.items() for seq, f in mapa.items() if seq != gerar_politicos.COMUNS}
     r.conjunto("tse: fichas", "p/t/", esperadas, no_site)
     r.contar("tse: contas, custo do voto e patrimônio", 0)
@@ -728,7 +753,7 @@ def conferir_fichas_tse(r: Relatorio, bruto: Path, site: Path):
             igual(r, "tse: fichas", f"{onde} {campo}", v, f.get(campo))
         r.contar("tse: contas, custo do voto e patrimônio")
         igual(r, "tse: contas, custo do voto e patrimônio", f"{onde} contas", contas_esperadas(ano, e), f.get("contas"))
-        anos = bens.get((gerar_politicos.chave_nome(e.get("nome"), None), e.get("nascimento")), {})
+        anos = bens.get((chave_nome(e.get("nome"), None), e.get("nascimento")), {})
         igual(r, "tse: contas, custo do voto e patrimônio", f"{onde} patrimonio",
               [[a, *anos[a]] for a in sorted(anos)] if len(anos) > 1 else None, f.get("patrimonio"))
     r.contar("tse: disputa, partidos e coligações das fichas", len(arquivos))
@@ -796,14 +821,14 @@ def conferir_candidaturas(r: Relatorio, bruto: Path, site: Path):
                 somas = {}
                 for sigla, (legenda, nominais, federacao) in partidos[chave]["partidos"].items():
                     fed = identidades.federacao_de(federacao)
-                    s = somas.setdefault(identidades.partido_id(sigla) or sigla, [0, 0, *([identidades.federacao_id(fed)] if fed else [])])
+                    s = somas.setdefault(partido_id(sigla) or sigla, [0, 0, *([identidades.federacao_id(fed)] if fed else [])])
                     s[0] += legenda
                     s[1] += nominais
                 d.update(totalVotosPartidos=partidos[chave]["totalVotos"], partidos=somas)
             if chave in aliancas:
                 a = aliancas[chave]
                 d["coligacoes"] = [{"tipo": t, "nome": n or None, "composicao": c, "situacao": s,
-                                    "comEleitos": sorted(identidades.partido_id(p) or p for p, j in a["coligacaoDoPartido"].items() if j == i)}
+                                    "comEleitos": sorted(partido_id(p) or p for p, j in a["coligacaoDoPartido"].items() if j == i)}
                                    for i, (t, n, c, s) in enumerate(a["coligacoes"])]
             disputas[ano][did] = d
         for e in eleitos:
@@ -813,7 +838,7 @@ def conferir_candidaturas(r: Relatorio, bruto: Path, site: Path):
             fed = identidades.federacao_de(e.get("federacao"))
             x = {"eleicao": ano, "pessoa": pessoas.get((ano, seq)), "cargo": e["cargo"], "uf": uf_do_tse(e),
                  "local": e["unidadeEleitoral"] if e["unidadeEleitoral"] != e["uf"] else None,
-                 "partido": identidades.partido_id(e.get("partido")),
+                 "partido": partido_id(e.get("partido")),
                  "federacao": identidades.federacao_id(fed) if fed else None, "numero": e.get("numero"), "resultado": e.get("resultado"),
                  "situacao": e.get("situacao") if e.get("situacao") != "eleito" else None, "votos": votos_somados(e) or None,
                  "percentual": e["votos"][-1].get("percentual") if e.get("votos") else None, "bens": e.get("totalBens") or None,
@@ -862,7 +887,7 @@ def conferir_candidaturas(r: Relatorio, bruto: Path, site: Path):
 # --- Mandatos e vereadores ------------------------------------------------------------------------
 
 def conferir_mandatos(r: Relatorio, bruto: Path, site: Path):
-    mandatos = ler(site / "nucleo" / "mandatos.json", []) or []
+    mandatos = ler_uma_vez(site / "nucleo" / "mandatos.json") or []
     do_tse = pessoas_do_tse(site)
     hoje = date.today().isoformat()
 
@@ -891,7 +916,7 @@ def conferir_mandatos(r: Relatorio, bruto: Path, site: Path):
         onde = f"{m['id']} {m['cargo']} {m['uf']}"
         for campo, v, s in (("eleicao", ano, m["eleicao"]), ("fim", fim, m.get("fim")),
                             ("fontes.tse", str(e["sequencial"]), str(m.get("fontes", {}).get("tse"))),
-                            ("partidoEleicao", identidades.partido_id(e.get("partido")), m.get("partidoEleicao"))):
+                            ("partidoEleicao", partido_id(e.get("partido")), m.get("partidoEleicao"))):
             igual(r, "mandatos: um por eleito do TSE", f"{onde} {campo}", v, s)
 
     r.contar("mandatos: status coerente com o período", len(mandatos))
@@ -978,7 +1003,7 @@ def conferir_vereadores(r: Relatorio, bruto: Path, site: Path, mandatos: list, h
             camara_de[m["pessoa"]] = url.split("|")[0]
     r.contar("vereadores: Câmara na ficha", 0)
     for arq in (site / "p" / "t" / "2024").glob("*.json"):
-        for seq, f in ler(arq, {}).items():
+        for seq, f in ler_uma_vez(arq).items():
             if seq != gerar_politicos.COMUNS and f.get("cargoTse") == "VEREADOR":
                 esperado = camara_de.get(f.get("pessoa"))
                 if esperado or f.get("camara"):
@@ -1761,7 +1786,7 @@ def retrato_das_ligacoes(site: Path, emendas: dict) -> dict:
     """{registro da fonte: para onde ele aponta}. Os candidatos do TSE ficam de fora: são o ponto de partida das pessoas."""
     nucleo = site / "nucleo"
     atual = {f"emendas|{autor}": pessoa for autor, pessoa in emendas.items()}
-    for p in ler(nucleo / "pessoas.json", []) or []:
+    for p in ler_uma_vez(nucleo / "pessoas.json") or []:
         fontes = p.get("fontes", {})
         for casa in ("camara", "senado"):
             if fontes.get(casa):
@@ -1803,14 +1828,23 @@ def conferir(bruto: Path, site: Path, retrato: Path | None = None) -> Relatorio:
               ("ministros", conferir_ministros), ("tribunais", conferir_tribunais), ("doadores e empresas", conferir_doadores_e_empresas),
               ("prefeituras", conferir_prefeituras), ("páginas das Assembleias", conferir_assembleias_paginas),
               ("coautoria", conferir_coautoria), ("tramitação", conferir_tramitacao), ("cortes", contar_cortes)]
-    for nome, parte in partes:
-        try:   # uma parte quebrada (formato inesperado) não derruba as outras
-            da_emenda() if parte is None else parte(r, bruto, site)
-        except Exception as e:
-            r.contar(f"{nome}: a conferência rodou")
-            r.problema(f"{nome}: a conferência rodou", "alterado", f"{type(e).__name__}: {e}")
+    # são milhões de objetos de JSON, sem ciclos: o coletor de ciclos só os percorre de novo a cada leva (um quarto do tempo)
+    coletor_ligado = gc.isenabled()
+    gc.disable()
+    ler_uma_vez.cache_clear()
+    try:
+        for nome, parte in partes:
+            try:   # uma parte quebrada (formato inesperado) não derruba as outras
+                da_emenda() if parte is None else parte(r, bruto, site)
+            except Exception as e:
+                r.contar(f"{nome}: a conferência rodou")
+                r.problema(f"{nome}: a conferência rodou", "alterado", f"{type(e).__name__}: {e}")
+        atual = retrato_das_ligacoes(site, emendas) if retrato else None
+    finally:
+        ler_uma_vez.cache_clear()
+        if coletor_ligado:
+            gc.enable()
     if retrato:
-        atual = retrato_das_ligacoes(site, emendas)
         conferir_mudancas(r, ler(retrato), atual)
         retrato.parent.mkdir(parents=True, exist_ok=True)
         # uma ligação por linha: o diff do git mostra o que mudou a cada dia

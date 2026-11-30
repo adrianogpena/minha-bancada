@@ -13,7 +13,7 @@ def autoria(*ids):
 
 def construir(autorias, deputados=None, siglas=None):
     siglas = siglas or {"1": "AAA", "2": "AAA", "3": "BBB"}
-    deputados = deputados or {i: dep((100, "PL"), (200, "PL"), (300, "REQ")) for i in siglas}
+    deputados = deputados or {int(i): dep((100, "PL"), (200, "PL"), (300, "REQ")) for i in siglas}
     return gerar_coautoria.construir(deputados, autorias, TIPOS, lambda i, dia: siglas.get(i))
 
 

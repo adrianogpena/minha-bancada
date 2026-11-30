@@ -83,6 +83,13 @@ def test_disputa_junta_comparecimento_votos_por_partido_e_coligacoes_uma_vez(tmp
     assert res["resumo"]["semDisputa"] == 1       # o deputado estadual não tem disputa coletada
 
 
+def test_disputa_soma_siglas_do_mesmo_partido(tmp_path):
+    gravar(tmp_path / "tse" / "partidos" / "2024" / "PA.json", {"VEREADOR|04898": {"totalVotos": 900, "partidos": {
+        "PC do B": [1, 162, ""], "PCDOB": [8, 285, ""]}}})
+    d = C._disputas(tmp_path, 2024, "PA")["VEREADOR|04898"]
+    assert d["partidos"] == {"par_pcdob": [9, 447]}
+
+
 def test_salvar_candidaturas_por_ano(tmp_path):
     res, _ = rodar(tmp_path)
     C.salvar_candidaturas(res, tmp_path / "saida")

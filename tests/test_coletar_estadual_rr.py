@@ -303,6 +303,20 @@ def test_itens_licitacoes_contratacao_direta_distingue_procedimentos_do_mesmo_pr
     assert rr.itens_licitacoes([["x"]], "licitacao", "f", 1) == {}
 
 
+def test_gerar_orgao_publica_licitacoes_sem_repetir_nem_deixar_link_expirado(tmp_path, monkeypatch):
+    import gerar_estaduais
+    monkeypatch.setattr(gerar_estaduais, "SAIDA", tmp_path / "site")
+    velho = {"tipo": "licitacao", "objeto": "x", "data": "2025-10-08", "fonte": "https://x/?wpdf_download=true&wpdf_id=1"}
+    comum.salvar(tmp_path / "licitacoes_2025.json", {"fonte": "https://x/lista", "itens": {"lic_a": velho, "lic_b": {**velho, "data": None}}})
+    comum.salvar(tmp_path / "licitacoes_2026.json", {"fonte": "https://x/lista", "itens": {"lic_a": {**velho, "data": "2026-01-02"}}})
+    resumo = gerar_estaduais.gerar_orgao("RR", tmp_path)
+    assert resumo["licitacoes"] == 2 and resumo["contratos"] == 0 and resumo["fornecedores"] == 0
+    saida = json.loads((tmp_path / "site" / "orgao" / "RR.json").read_text(encoding="utf-8"))
+    assert [(i["id"], i["ano"], i["data"]) for i in saida["licitacoes"]] == [("lic_a", 2026, "2026-01-02"), ("lic_b", 2025, None)]
+    assert saida["fonteLicitacoes"] == "https://x/lista" and {i["fonte"] for i in saida["licitacoes"]} == {"https://x/lista"}
+    assert saida["itens"] == []
+
+
 def test_coletar_grava_gabinete_contratos_e_licitacoes(tmp_path, monkeypatch):
     hoje = date.today()
     ano = hoje.year

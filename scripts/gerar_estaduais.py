@@ -224,6 +224,21 @@ def regras_em_documentos(regras: dict | None) -> dict | None:
     return {"ano": regras.get("ano"), "fonte": regras.get("fonte"), "documentos": [doc] if doc["url"] else []}
 
 
+def ler_licitacoes(pasta: Path) -> tuple[list, str | None]:
+    """(licitações e contratações diretas da mais nova à mais antiga, página da fonte) de `licitacoes_<ano>.json`; o processo
+    repetido entre anos vale o do arquivo mais novo. Não são contratos: ficam fora da lista de contratos e do ranking."""
+    itens, fonte = {}, None
+    for arq in sorted(pasta.glob("licitacoes_[0-9]*.json")):
+        env = ler(arq, {})
+        fonte = env.get("fonte") or fonte
+        ano = int(arq.stem.rsplit("_", 1)[1])
+        itens |= {iid: {"id": iid, "ano": ano, **i, "data": data_plausivel(i.get("data"))} for iid, i in env.get("itens", {}).items()}
+    for i in itens.values():   # RR: o link de download gravado expira (500); vale a página da lista
+        if "wpdf_download" in i["fonte"]:
+            i["fonte"] = fonte
+    return sorted(itens.values(), key=lambda i: (i["data"] or "", i["ano"], i["id"]), reverse=True), fonte
+
+
 def gerar_orgao(uf: str, pasta: Path) -> dict | None:
     """site/dados/orgao/<UF>.json: contratos e atas da Assembleia (despesa do órgão, não de deputado) e maiores fornecedores.
 
@@ -235,7 +250,8 @@ def gerar_orgao(uf: str, pasta: Path) -> dict | None:
         itens |= env.get("itens", {})
         fonte = env.get("fonte") or fonte
     regras = regras_em_documentos(ler(pasta / "regras_ressarcimento.json"))
-    if not itens and not regras:
+    licitacoes, fonte_licitacoes = ler_licitacoes(pasta)
+    if not itens and not regras and not licitacoes:
         return None
     for i in itens.values():   # arquivo de ano encerrado não é recoletado: o dado guardado também passa pelo filtro
         i.update({c: data_plausivel(i[c]) for c in ("inicio", "fim") if c in i})
@@ -260,10 +276,11 @@ def gerar_orgao(uf: str, pasta: Path) -> dict | None:
     ranking = sorted(({**g, "valorContratado": round(g["valorContratado"], 2), "valorRegistrado": round(g["valorRegistrado"], 2)} for g in grupos.values()),
                      key=lambda g: (-g["valorContratado"], -g["valorRegistrado"], g["nome"]))
     lista = sorted(({"id": iid, **i} for iid, i in itens.items()), key=lambda i: (i["inicio"] or "", i["id"]), reverse=True)
-    salvar(SAIDA / "orgao" / f"{uf}.json", {"fonte": fonte, "regrasRessarcimento": regras,
-                                              "fornecedores": ranking, "itens": lista})
+    salvar(SAIDA / "orgao" / f"{uf}.json", {"fonte": fonte, "regrasRessarcimento": regras, "fornecedores": ranking, "itens": lista,
+                                              **({"fonteLicitacoes": fonte_licitacoes, "licitacoes": licitacoes} if licitacoes else {})})
     return {"contratos": sum(i["tipo"] == "contrato" for i in lista), "atas": sum(i["tipo"] != "contrato" for i in lista),
-            "fornecedores": len(ranking), "regras": len((regras or {}).get("documentos") or [])}
+            "fornecedores": len(ranking), "regras": len((regras or {}).get("documentos") or []),
+            **({"licitacoes": len(licitacoes)} if licitacoes else {})}
 
 
 def gerar_leis(uf: str, pasta: Path) -> int:

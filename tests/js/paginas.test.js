@@ -816,6 +816,34 @@ test("paginaAssembleia monta fornecedores, regras, contratos com filtro e normas
   });
 });
 
+test("paginaAssembleia lista licitações à parte, com valor, fonte e filtro por tipo", async () => {
+  const licitacoes = [
+    { id: "lic_1", ano: 2026, tipo: "licitacao", processo: "22/2025", modalidade: "PREGÃO", objeto: "Impressão <A>", vencedor: null, referenciaDiario: "DOALE ED. 1",
+      valorEstimado: 100, valorHomologado: 50, data: "2026-10-22", arquivo: "10 - OUT/L.pdf", fonte: "https://al.exemplo/l" },
+    { id: "lic_2", ano: 2023, tipo: "contratacao_direta", procedimento: "001/2023", modalidade: "Dispensa", objeto: "Água", vencedor: "Fonte <B>",
+      valorEstimado: null, data: null, parRepetido: true, fonte: "https://al.exemplo/l" },
+  ];
+  const respostas = { "dados/assembleias.json": [{ uf: "RR", licitacoes: 2 }],
+    "dados/orgao/RR.json": { itens: [], fornecedores: [], fonteLicitacoes: "https://al.exemplo/l", licitacoes } };
+  await comPagina({ search: "?uf=RR" }, respostas, async (dom) => {
+    await paginaAssembleia();
+    const [secao] = dom.el("#conteudo").children;
+    const lista = () => secao.querySelector("#lista-licitacoes").querySelector("ul").innerHTML;
+    assert.equal(secao.querySelector("#contagem-licitacoes").textContent, "2 de 2 processos, do mais novo ao mais antigo");
+    assert.match(lista(), /<b>Licitação 22\/2025<\/b>: Impressão &lt;A&gt;/);
+    assert.match(lista(), /valor estimado R\$\s100,00 · valor homologado R\$\s50,00/);
+    assert.match(lista(), /no lugar do vencedor, a fonte cita DOALE ED\. 1/);
+    assert.match(lista(), /Onde achar na página da fonte: 10 - OUT › L\.pdf/);
+    assert.match(lista(), /ano 2023/);
+    assert.match(lista(), /Empresa na fonte: Fonte &lt;B&gt;/);
+    assert.match(lista(), /data e valor omitidos/);
+    assert.match(lista(), /href="https:\/\/al\.exemplo\/l"/);
+    secao.querySelector("#tipo-licitacoes").value = "contratacao_direta";
+    await secao.querySelector("#tipo-licitacoes").disparar("change");
+    assert.equal(secao.querySelector("#contagem-licitacoes").textContent, "1 de 2 processos, do mais novo ao mais antigo");
+  });
+});
+
 test("paginaAssembleia lista pautas e atas com filtro por documento e projetos do item", async () => {
   const pautas = { fonte: "https://al.exemplo/pautas", itens: [
     { especie: "pauta", ambito: "plenario", titulo: "Em <discussão>", prazoEmendas: "2026-12-01", fonte: "https://al.exemplo/p",

@@ -84,6 +84,8 @@ PAUTAS = {"ordem-do-dia": (f"{ALEPA}/Legislativo/Pautas", f"{ALEPA}/Legislativo/
 CONTRATOS_PAGINA = f"{ALEPA}/Transparencia/Page/Contratos"
 LICITACOES_PAGINA = f"{ALEPA}/Transparencia/Page/Licitacoes"
 DASHBOARD_CONTRATOS, DASHBOARD_LICITACOES = ("dashboard52", "gridDashboardItem1"), ("dashboard59", "gridDashboardItem2")
+PAR_REPETIDO_EMPRESAS = 10   # a partir de quantas empresas a mesma data com o mesmo valor é erro da grade
+MODALIDADES_DIRETAS = ("Dispensa", "Inexigibilidade")
 VOTOS_PA = {"SIM": "sim", "NAO": "não", "ABSTENCAO": "abstenção", "NAO VOTARAM": "não votou"}
 SIGLAS = {"PROJETO DE LEI": "PL", "PROJETO DE LEI COMPLEMENTAR": "PLC", "PROJETO DE DECRETO LEGISLATIVO": "PDL", "PROJETO DE RESOLUCAO": "PRE",
           "PROPOSTA DE EMENDA A CONSTITUICAO": "PEC", "VETO": "VET"}
@@ -588,13 +590,20 @@ def coletar_catalogos(s, pasta, hoje: date) -> None:
     def orgao():
         itens = itens_contratos(celulas_grade(consulta_grade(s, DASHBOARD_CONTRATOS)))
         n_contratos = len(itens)
-        itens |= itens_atas_registro(celulas_grade(consulta_grade(s, DASHBOARD_LICITACOES)))
+        linhas = sem_par_repetido(celulas_grade(consulta_grade(s, DASHBOARD_LICITACOES)))
+        itens |= itens_atas_registro(linhas)
         por_ano = orgao_por_ano(itens)
         if not por_ano and any(pasta.glob("orgao_[0-9]*.json")):
             raise RuntimeError("dashboards devolveram lista vazia; mantém os arquivos anteriores")
         for ano, lista in por_ano.items():
             comum.salvar(pasta / f"orgao_{ano}.json", {"coletadoEm": agora, "fonte": CONTRATOS_PAGINA, "itens": lista})
         print(f"PA: contratos {n_contratos} e atas de registro {len(itens) - n_contratos} do órgão em {len(por_ano)} anos")
+        licitacoes = licitacoes_por_ano(itens_licitacoes(linhas))
+        if not licitacoes and any(pasta.glob("licitacoes_[0-9]*.json")):
+            raise RuntimeError("painel de licitações sem linhas; mantém os arquivos anteriores")
+        for ano, lista in licitacoes.items():
+            comum.salvar(pasta / f"licitacoes_{ano}.json", {"coletadoEm": agora, "fonte": LICITACOES_PAGINA, "itens": lista})
+        print(f"PA: {sum(map(len, licitacoes.values()))} licitações e contratações diretas do órgão")
 
     for ano in range(PRIMEIRO_ANO_LEGISLATIVO, hoje.year + 1):
         comum.tentar(UF, f"pautas e atas {ano}", partial(pautas, ano))
@@ -743,6 +752,54 @@ def itens_atas_registro(linhas: list[dict]) -> dict:
                                      numeroModalidade=f"{numero}/{ano}", situacao=comum.compactar(lin.get("DataItem10")), protocolo=None, diretoria=None)
         itens[iid] = item
     return itens
+
+
+def sem_par_repetido(linhas: list[dict]) -> list[dict]:
+    """A grade de licitações repete a mesma data e o mesmo valor em dezenas de processos de anos e empresas diferentes (57 em
+    2026-11-30): par assim não é de nenhum deles. Essas linhas voltam sem os dois campos e marcadas com `parRepetido`."""
+    grupos = {}
+    for lin in linhas:
+        grupos.setdefault((lin.get("DataItem9"), lin.get("DataItem11")), []).append(lin)
+    ruins = {par for par, g in grupos.items()
+             if len({x.get("DataItem7") for x in g}) >= PAR_REPETIDO_EMPRESAS and len({x.get("DataItem6") for x in g}) > 1}
+    return [{**x, "DataItem9": None, "DataItem11": None, "parRepetido": True} if (x.get("DataItem9"), x.get("DataItem11")) in ruins else x
+            for x in linhas]
+
+
+def itens_licitacoes(linhas: list[dict]) -> dict:
+    """{id: item} das demais linhas do dashboard59 (as de registro de preços são atas, em `itens_atas_registro`): licitações e
+    contratações diretas. Id da fonte: ano|modalidade|número|empresa, porque o número se repete entre empresas; linhas iguais
+    nos quatro são uma só. O valor é o estimado e a empresa vem só pelo nome."""
+    import fornecedores
+    itens = {}
+    for lin in sorted(linhas, key=lambda x: tuple(str(x.get(k)) for k in ("DataItem6", "DataItem0", "DataItem2", "DataItem7", "DataItem1"))):
+        objeto, empresa = comum.compactar(lin.get("DataItem1")), comum.compactar(lin.get("DataItem7"))
+        if not objeto or "REGISTRO DE PRECO" in comum.sem_acento(objeto).upper():
+            continue
+        data = comum.data_iso(lin.get("DataItem9"))
+        ano = str(lin.get("DataItem6") or "").strip()
+        ano = ano if re.fullmatch(r"20\d\d", ano) else (data or "")[:4]
+        numero, modalidade = comum.compactar(lin.get("DataItem2")), comum.compactar(lin.get("DataItem0"))
+        if not ano or not numero:
+            continue
+        idf = f"{ano}|{modalidade}|{numero}|{fornecedores.nome_chave(empresa)}"
+        valor = lin.get("DataItem11")
+        itens.setdefault(ids.gerar_id("lic", f"{FONTE_ID}_licitacao", idf), {
+            "tipo": "contratacao_direta" if modalidade in MODALIDADES_DIRETAS else "licitacao", "idFonte": idf, "ano": int(ano),
+            "processo": None, "procedimento": f"{numero}/{ano}", "modalidade": modalidade, "objeto": objeto,
+            "valorEstimado": valor if isinstance(valor, (int, float)) and valor > 0 else None, "valorHomologado": None,
+            "vencedor": empresa, "cnpj": None, "data": data, "situacao": comum.compactar(lin.get("DataItem10")),
+            "parRepetido": bool(lin.get("parRepetido")), "fonte": LICITACOES_PAGINA})
+    return itens
+
+
+def licitacoes_por_ano(itens: dict) -> dict[int, dict]:
+    """{ano: {id: item}} pelo ano do processo, de PRIMEIRO_ANO em diante."""
+    anos = {}
+    for iid, i in itens.items():
+        if i["ano"] >= PRIMEIRO_ANO:
+            anos.setdefault(i["ano"], {})[iid] = i
+    return anos
 
 
 def orgao_por_ano(itens: dict) -> dict[int, dict]:
@@ -1031,7 +1088,8 @@ def _contrato_orgao(ctx):
     s = comum.sessao()
     contratos = recortar_grade(consulta_grade(s, DASHBOARD_CONTRATOS), lambda lin: True, 3)
     licitacoes = recortar_grade(consulta_grade(s, DASHBOARD_LICITACOES), lambda lin: "REGISTRO DE PRE" in comum.sem_acento(lin.get("DataItem1") or "").upper(), 2)
-    return {"contratos": contratos, "licitacoes": licitacoes}
+    outras = recortar_grade(consulta_grade(s, DASHBOARD_LICITACOES), lambda lin: "REGISTRO DE PRE" not in comum.sem_acento(lin.get("DataItem1") or "").upper() and str(lin.get("DataItem6")) >= str(PRIMEIRO_ANO), 3)
+    return {"contratos": contratos, "licitacoes": licitacoes, "outras": outras}
 
 
 def _conferir_orgao(registro):
@@ -1042,6 +1100,11 @@ def _conferir_orgao(registro):
             falhas.append(f"{chave}: nenhum item lido")
         for i in itens.values():
             falhas += [f"{chave}: faltou {c}" for c in ("fornecedor", "inicio", "objeto", "situacao", "modalidade") if not i[c]]
+    outras = itens_licitacoes(celulas_grade(registro["outras"]))
+    if not outras:
+        falhas.append("outras: nenhum item lido")
+    for i in outras.values():
+        falhas += [f"outras: faltou {c}" for c in ("vencedor", "objeto", "situacao", "modalidade") if not i[c]]
     return falhas, []
 
 

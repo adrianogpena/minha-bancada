@@ -280,6 +280,8 @@ def test_orgao_do_contrato():
     assert all(i["tipo"] == "ata_registro" and i["cnpj"] is None and i["fonte"] == pa.LICITACOES_PAGINA for i in atas.values())
     assert set(contratos) == set(pa.itens_contratos(pa.celulas_grade(registro["contratos"])))
     assert all(iid.startswith("ctr_") for iid in contratos | atas)
+    outras = pa.itens_licitacoes(pa.celulas_grade(registro["outras"]))
+    assert outras and all(iid.startswith("lic_") and i["fonte"] == pa.LICITACOES_PAGINA and i["cnpj"] is None for iid, i in outras.items())
 
 
 def test_itens_do_orgao_filtra_e_agrupa_por_ano():
@@ -304,6 +306,36 @@ def test_itens_do_orgao_filtra_e_agrupa_por_ano():
     ata = next(i for i in atas.values() if i["idFonte"] == "2026|Pregão|003")
     assert (ata["valor"], ata["numeroModalidade"], ata["situacao"], ata["inicio"]) == (128310.23, "003/2026", "Suspenso", "2026-02-27")
     assert sorted(pa.orgao_por_ano(contratos | atas)) == [2025, 2026]
+
+
+def linha_licitacao(ano, numero, empresa, modalidade="Pregão", objeto="SERVIÇO", data="2026-03-01T00:00:00.0000000", valor=10.0):
+    return {"DataItem6": ano, "DataItem0": modalidade, "DataItem2": numero, "DataItem1": objeto, "DataItem9": data,
+            "DataItem10": "Homologado", "DataItem11": valor, "DataItem7": empresa}
+
+
+def test_itens_licitacoes_deixa_atas_de_fora_e_separa_empresas_do_mesmo_numero():
+    linhas = [linha_licitacao("2026", "001", "CLARO S.A", "Dispensa", valor=0.0),
+              linha_licitacao("2026", "001", "VIVO LTDA", "Dispensa"),
+              linha_licitacao("2026", "001", "VIVO LTDA.", "Dispensa", objeto="SERVIÇO DE NOVO"),
+              linha_licitacao("2026", "002", "TINTAS SA", objeto="REGISTRO DE PREÇOS DE TINTA"),
+              linha_licitacao("2022", "003", "VELHA SA")]
+    itens = pa.itens_licitacoes(linhas)
+    assert sorted(i["idFonte"] for i in itens.values()) == ["2022|Pregão|003|VELHA", "2026|Dispensa|001|CLARO", "2026|Dispensa|001|VIVO"]
+    assert set(itens) == set(pa.itens_licitacoes(linhas[::-1]))
+    claro = next(i for i in itens.values() if i["vencedor"] == "CLARO S.A")
+    assert (claro["tipo"], claro["procedimento"], claro["valorEstimado"], claro["data"]) == ("contratacao_direta", "001/2026", None, "2026-03-01")
+    assert list(pa.licitacoes_por_ano(itens)) == [2026]
+
+
+def test_sem_par_repetido_apaga_data_e_valor_iguais_em_muitas_empresas_de_anos_diferentes():
+    repetidas = [linha_licitacao(str(2021 + n % 2), f"{n:03}", f"EMPRESA {n}") for n in range(pa.PAR_REPETIDO_EMPRESAS)]
+    boa = linha_licitacao("2026", "100", "OUTRA", valor=20.0)
+    limpas = pa.sem_par_repetido([*repetidas, boa])
+    assert limpas[-1] == boa
+    assert all(x["DataItem9"] is None and x["DataItem11"] is None and x["parRepetido"] for x in limpas[:-1])
+    assert pa.sem_par_repetido(repetidas[:-1]) == repetidas[:-1]
+    item = next(iter(pa.itens_licitacoes(limpas[:1]).values()))
+    assert (item["ano"], item["data"], item["valorEstimado"], item["parRepetido"]) == (2021, None, None, True)
 
 
 CSV_PESSOAL = (
@@ -641,20 +673,24 @@ def test_coletar_remuneracao_mes_sem_deputado_levanta_e_nao_grava(tmp_path, monk
 
 def orgao_de_amostra(s, dashboard):
     registro = amostra("estadual_pa_orgao")
-    return registro["contratos"] if dashboard == pa.DASHBOARD_CONTRATOS else registro["licitacoes"]
+    return registro["contratos"] if dashboard == pa.DASHBOARD_CONTRATOS else {**registro["licitacoes"], "outras": registro["outras"]}
 
 
 def test_coletar_catalogos_grava_pautas_normas_e_orgao_por_ano(tmp_path, monkeypatch, capsys):
     pasta = tmp_path / "PA"
     monkeypatch.setattr(pa, "pautas_do_ano", lambda s, ano, hoje, anterior: ({f"atas|{ano}": {"id": str(ano)}}, {f"atas|{ano}-01": "2026-11-02"}))
     monkeypatch.setattr(pa, "normas_do_ano", lambda s, ano: {"1": {"numero": "1", "ano": ano}})
+    celulas = pa.celulas_grade
     monkeypatch.setattr(pa, "consulta_grade", orgao_de_amostra)
+    monkeypatch.setattr(pa, "celulas_grade", lambda dto: celulas(dto) + (celulas(dto["outras"]) if "outras" in dto else []))
     pa.coletar_catalogos(None, pasta, date(2026, 11, 2))
     for ano in (2025, 2026):
         assert list(json.loads((pasta / f"pautas_{ano}.json").read_text(encoding="utf-8"))["itens"]) == [f"atas|{ano}"]
         assert json.loads((pasta / f"leis_{ano}.json").read_text(encoding="utf-8"))["normas"] == {"1": {"numero": "1", "ano": ano}}
     orgaos = sorted(pasta.glob("orgao_[0-9]*.json"))
     assert orgaos and all(json.loads(p.read_text(encoding="utf-8"))["itens"] for p in orgaos)
+    licitacoes = sorted(pasta.glob("licitacoes_[0-9]*.json"))
+    assert licitacoes and all(json.loads(p.read_text(encoding="utf-8"))["itens"] for p in licitacoes)
     assert capsys.readouterr().err == ""
 
 

@@ -48,6 +48,17 @@ def test_acusa_deputado_sem_arquivo(pastas):
     assert ("câmara: deputados", "perdido") in achados(conferir_dados.conferir(*pastas))
 
 
+@pytest.mark.parametrize("casa,arquivo,zerar", [
+    ("câmara", "deputados/101.json", lambda f: f["despesas"].update(itens=[])),
+    ("senado", "senado_ceaps.json", lambda f: f.update(itens={})),
+])
+def test_acusa_casa_sem_nenhum_gasto(pastas, casa, arquivo, zerar):
+    if not (pastas[0] / arquivo).exists():
+        (pastas[0] / arquivo).write_text('{"ano": 2026, "itens": {"7": [{"valor": 1}]}}', encoding="utf-8")
+    mudar(pastas[0] / arquivo, zerar)
+    assert (f"{casa}: gastos da Casa não zerados", "perdido") in achados(conferir_dados.conferir(*pastas))
+
+
 def test_retrato_acusa_ligacao_que_mudou_ou_sumiu(pastas, tmp_path):
     retrato = tmp_path / "conferencia" / "ligacoes.json"
     assert conferir_dados.conferir(*pastas, retrato).total_problemas() == 0

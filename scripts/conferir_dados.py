@@ -10,6 +10,8 @@ As contas são refeitas aqui, a partir do bruto, sem as funções de soma dos ge
   ligacao    id citado que não existe, id repetido, registro em mais de uma pessoa, ambíguo que ligou assim mesmo
   mudou      registro que apontava para uma pessoa na conferência anterior e agora aponta para outra, ou deixou de ligar
 
+Gasto zerado na Casa inteira conta como perdido: bruto e site batem, mas a coleta não ligou despesa a ninguém.
+
 Cortes (listas que o site encurta de propósito) e exclusões (o que não liga) não são problema: são contados à parte.
 Não prova que uma ligação está certa; para isso o relatório lista as ligações de confiança baixa.
 
@@ -122,6 +124,14 @@ class Relatorio:
         return "\n".join(linhas) + "\n"
 
 
+def conferir_gasto_da_casa(r: Relatorio, casa: str, parlamentares: int, itens):
+    if not parlamentares:
+        return
+    r.contar(f"{casa}: gastos da Casa não zerados")
+    if not any(numero(i.get("valor")) for i in itens):
+        r.problema(f"{casa}: gastos da Casa não zerados", "perdido", f"nenhum dos {parlamentares} parlamentares tem gasto")
+
+
 # --- Câmara ---------------------------------------------------------------------------------------
 
 def conferir_camara(r: Relatorio, bruto: Path, site: Path):
@@ -134,6 +144,8 @@ def conferir_camara(r: Relatorio, bruto: Path, site: Path):
             deputados[str(did)] = d
         else:
             r.problema("câmara: deputados", "perdido", f"{did}: está em deputados.json, mas o arquivo falta ou está vazio (o gerar.py pula em silêncio)")
+    conferir_gasto_da_casa(r, "câmara", len(deputados),
+                           (i for d in deputados.values() for i in (d.get("despesas") or {}).get("itens", [])))
     lista = {str(d["id"]): d for d in ler(site / "deputados.json", []) or []}
     r.conjunto("câmara: lista de deputados", "deputados.json", deputados, [str(d["id"]) for d in ler(site / "deputados.json", []) or []])
     r.conjunto("câmara: fichas", "deputado/", deputados, [a.stem for a in (site / "deputado").glob("*.json")])
@@ -202,6 +214,8 @@ def conferir_senado(r: Relatorio, bruto: Path, site: Path):
         r.conjunto("senado: votos por votação", vid, [(str(s), t) for s, t, *_ in v["votos"]], [(str(x["id"]), x["voto"]) for x in det.get("votos", [])])
     autorias = ler(bruto / "senado_autorias.json", {}) or {}
     ceaps = ler(bruto / "senado_ceaps.json", {}) or {}
+    if ceaps:
+        conferir_gasto_da_casa(r, "senado", len(senadores), (i for sid in senadores for i in ceaps["itens"].get(sid, [])))
     r.contar("senado: total de despesas", 0)
     lista = {str(s["id"]): s for s in ler(site / "senado.json", []) or []}
     for sid in senadores:

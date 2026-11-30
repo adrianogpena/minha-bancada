@@ -194,9 +194,10 @@ def coletar_cota_csv(ano: int) -> dict[int, list]:
     texto = zf.read(zf.namelist()[0]).decode("utf-8-sig")
     por_dep: dict[int, list] = {}
     for lin in csv.DictReader(io.StringIO(texto), delimiter=";"):
-        if not lin.get("nuDeputadoId", "").isdigit() or lin.get("numAno") != str(ano):
+        # ideCadastro é o id do deputado na API; nuDeputadoId é outra numeração. Vem vazio nas lideranças.
+        if not lin.get("ideCadastro", "").isdigit() or lin.get("numAno") != str(ano):
             continue
-        por_dep.setdefault(int(lin["nuDeputadoId"]), []).append({
+        por_dep.setdefault(int(lin["ideCadastro"]), []).append({
             "mes": int(lin["numMes"]) if lin.get("numMes", "").isdigit() else None,
             "tipo": lin.get("txtDescricao"), "valor": float(lin["vlrLiquido"] or 0),
             **comum.fornecedor(lin.get("txtFornecedor"), lin.get("txtCNPJCPF")),
@@ -406,6 +407,9 @@ def coletar_deputados(limite: int | None) -> list:
         cota = coletar_cota_csv(ano) or None
     except Exception as e:  # sem o CSV, a cota vem da API, deputado a deputado
         avisar(f"cota pelo CSV anual: {e}")
+        cota = None
+    if cota and not cota.keys() & {d["id"] for d in lista}:  # o arquivo mudou de coluna ou de numeração
+        avisar("cota pelo CSV anual: nenhuma despesa ligada a deputado em exercício; usando a API")
         cota = None
     resumo, falhas, adiados = [], 0, 0
     limite_em = time.monotonic() + PRAZO_DEPUTADOS_MIN * 60

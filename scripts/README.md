@@ -25,7 +25,7 @@ Cada linha é um job. Os jobs de coleta rodam em paralelo (só `regras_leis_cita
 | Job | Scripts, na ordem |
 |---|---|
 | camara | `coletar_congresso.py --so deputados`, `--so votacoes`, `--so proposicoes` |
-| senado | `coletar_congresso.py --so senado` |
+| senado | `coletar_congresso.py --so senado`, `coletar_legislaturas.py` |
 | tse | `coletar_tse_eleitos.py`, `coletar_tse_titulos.py` |
 | executivo | `coletar_executivo.py` |
 | ministros | `coletar_ministros.py`, `coletar_tribunais.py`, `coletar_relatorias.py` |
@@ -185,7 +185,7 @@ Os demais nomes (histórico, avisos, manutenção e bases) estão explicados na 
 
 | Grupo | Scripts |
 |---|---|
-| Federal | `coletar_congresso.py`, `coletar_executivo.py`, `coletar_ministros.py`, `coletar_tribunais.py`, `coletar_relatorias.py`, `coletar_emendas.py`, `coletar_orcamento_ministerios.py`, `coletar_viagens_ministros.py`, `coletar_transferegov_especiais.py`, `coletar_tcu.py`, `coletar_leis.py`, `coletar_receita.py` |
+| Federal | `coletar_congresso.py`, `coletar_executivo.py`, `coletar_ministros.py`, `coletar_tribunais.py`, `coletar_relatorias.py`, `coletar_emendas.py`, `coletar_orcamento_ministerios.py`, `coletar_viagens_ministros.py`, `coletar_transferegov_especiais.py`, `coletar_tcu.py`, `coletar_leis.py`, `coletar_receita.py`, `coletar_legislaturas.py` |
 | TSE | `coletar_tse_eleitos.py`, `coletar_tse_titulos.py`, `coletar_tse_contas.py`, `coletar_tse_disputa.py`, `coletar_tse_secoes.py`, `coletar_tse_eleitorado.py`, `coletar_tse_partidos.py`, `coletar_tse_coligacoes.py` |
 | Estadual | `coletar_estaduais.py`, `coletar_estadual_<uf>.py` (17), `coletar_governadores.py`, `coletar_siconfi.py` |
 | Municipal | `coletar_prefeituras.py`, `coletar_prefeitura_{ba,go,sp}.py`, `coletar_vereadores.py`, `coletar_vereadores_sapl.py`, `coletar_siconfi_municipios.py` |

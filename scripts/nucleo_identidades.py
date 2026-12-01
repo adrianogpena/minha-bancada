@@ -16,6 +16,9 @@ Ligação com o TSE, da mais para a menos segura (`ligacao[fonte] = [método, co
   nome+nascimento (alta)         nome civil e data de nascimento iguais
   sequencial (alta)              o id da Assembleia é o sequencial do TSE (RJ)
   nome+cargo+uf, nome+uf (média) nome civil igual, no cargo da Casa ou em qualquer cargo, na mesma UF
+  nome parecido+nascimento (média)  mesmo nascimento e UF, e nome civil que difere em uma letra, na pontuação ou em nome do meio
+                                 abreviado (`nomes_parecidos`); vale antes do nome de urna e nunca une dois registros do TSE
+  manual (alta)                  deputado em exercício apontado em ligacoes_manuais.json (`camara`) para um registro do TSE
   urna+cargo+uf (baixa)          nome parlamentar igual ao nome de urna, no cargo da Casa e na mesma UF
 Se mais de uma pessoa casa, ou as datas de nascimento divergem, não liga: a fonte fica com id próprio e entra em
 `ambiguos`. Partidos: `partido_id` unifica grafias (PC do B, PCdoB; União Brasil, UB) e `PARTIDOS` guarda
@@ -45,6 +48,9 @@ Sem par, o ministro ganha pessoa própria (fonte "planalto"). `ligar_requeriment
 `ligar_autoria_senado` liga o texto de autoria dos requerimentos do Senado ao senador (nome+uf, média).
 `ligar_inabilitados` liga cada inabilitado do TCU (dados/tcu/inabilitados.json, só nome e UF do caso) à pessoa com candidatura de mesmo nome
 completo na mesma UF (`ligacao["inabilitados"]` = nome+uf, média); nome repetido na UF vai para `ambiguos`.
+`ligar_legislaturas` (dados/legislaturas.json) dá a quem exerceu mandato federal desde 2015 os nomes parlamentares, as UFs e os anos de
+mandato (`fontes.camaraLegislaturas`, `fontes.senadoLegislaturas`; nome+nascimento alta, nome+uf média) e cria a pessoa que falta, mantida
+só quando é autora de emenda (id de "nome|nascimento" ou, sem nascimento, o da fonte).
 `ligar_emendas` liga o autor de cada emenda federal (dados/emendas, Portal da Transparência) à pessoa que foi parlamentar federal e tem esse
 nome (`ligacao["emendas"]` = nome+cargo, média); nome de mais de uma pessoa vai para `ambiguos`, autor coletivo (bancada, comissão) não liga.
 """
@@ -219,6 +225,7 @@ class _Registro:
         self.ancoras[pid] = ancora
         p = self.por_id[pid] = {"id": pid, "nome": None, "nascimento": None, "genero": None, "nomes": {},
                                 "tse": [], "camara": None, "senado": None, "estadual": [], "planalto": [], "ligacao": {}, "partidoFonte": None,
+                                "legislaturas": {},
                                 "ufsFederais": set(), "anosEmenda": []}
         return p
 
@@ -234,6 +241,42 @@ def _preencher(p: dict, nome=None, nascimento=None, genero=None) -> None:
     p["genero"] = p["genero"] or (genero.upper() if genero else None)
 
 
+PARECIDO = "nome parecido+nascimento"
+MINIMO_UMA_LETRA = 12   # abaixo disto, uma letra a mais ou a menos pode ser outro nome
+
+
+def _uma_edicao(a: str, b: str) -> bool:
+    """Uma letra trocada, a mais ou a menos, ou duas vizinhas invertidas."""
+    if len(a) > len(b):
+        a, b = b, a
+    i = next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), len(a))
+    if len(b) - len(a) == 1:
+        return a[i:] == b[i + 1:]
+    if len(a) != len(b) or i == len(a):
+        return False
+    if a[i + 1:] == b[i + 1:]:   # "o" por "a" no fim de uma palavra muda o gênero: podem ser gêmeos
+        return not ({a[i], b[i]} == {"a", "o"} and a[i + 1:i + 2] in ("", " "))
+    return a[i:i + 2] == b[i:i + 2][::-1] and a[i + 2:] == b[i + 2:]
+
+
+def nomes_parecidos(a: str | None, b: str | None) -> bool:
+    """Grau mínimo para tratar dois nomes civis como o mesmo. Só vale com nascimento e UF iguais, conferidos por quem chama. Aceita:
+    pontuação ou espaço diferente ("D'Angelo", "D Angelo"); uma única letra de diferença no nome inteiro (erro de digitação); ou
+    nomes do meio abreviados pela inicial, com as outras palavras iguais ("Guilherme A. Uchoa"). Sobrenome a mais ou a menos não vale."""
+    x, y = (re.findall(r"[a-z0-9]+", norm_nome(n)) for n in (a, b))
+    if len(x) < 2 or len(y) < 2:
+        return False
+    if "".join(x) == "".join(y):
+        return True
+    junto_x, junto_y = " ".join(x), " ".join(y)
+    if min(len(junto_x), len(junto_y)) >= MINIMO_UMA_LETRA and _uma_edicao(junto_x, junto_y):
+        # a letra não pode ser uma palavra inteira nem a única diferença entre dois números
+        return len(x) == len(y) and all(min(len(p), len(q)) > 1 for p, q in zip(x, y) if p != q)
+    if len(x) != len(y) or len(x) < 3 or x[0] != y[0] or x[-1] != y[-1]:
+        return False
+    return all(p == q or (min(len(p), len(q)) == 1 and p[0] == q[0]) for p, q in zip(x, y))
+
+
 class _IndiceTse:
     """Pessoas do TSE por nome, para ligar quem vem de outra fonte."""
 
@@ -244,11 +287,14 @@ class _IndiceTse:
         self.urna_cargo = defaultdict(set)     # (urna, uf, cargo)
         self.por_nome_nasc = {}                # (nome, nascimento)
         self.sequencial_estadual = {}          # (uf, sequencial) das Assembleias
+        self.por_data = defaultdict(set)       # (uf, nascimento) -> {(id, nome civil)}
 
     def adicionar(self, pid: str, e: dict) -> None:
         uf, cargo = e.get("uf"), e["cargo"]
         self.civil_cargo[(norm_nome(e.get("nome")), uf, cargo)].add(pid)
         self.civil[(norm_nome(e.get("nome")), uf)].add(pid)
+        if e.get("nascimento"):
+            self.por_data[(uf, e["nascimento"])].add((pid, e.get("nome")))
         self.urna_cargo[(norm_nome(e.get("urna")), uf, cargo)].add(pid)
         if cargo in ESTADUAIS:
             self.sequencial_estadual[(uf, str(e["sequencial"]))] = pid
@@ -276,7 +322,7 @@ class _IndiceTse:
 # ---------------------------------------------------------------- nome em registro -> deputado da Assembleia
 
 POSSES = {(x["pasta"], x["nome"]): x for x in ler(Path(__file__).with_name("ministros_posse.json"), []) or []}   # posse e quem nomeou (Wikipédia), por pasta e nome do Planalto
-MANUAIS = ler(Path(__file__).with_name("ligacoes_manuais.json"), {}) or {}   # {uf: {nome da fonte, como em `chave_manual`: nome do deputado}, "viagens": {"pasta|nome no Planalto": nome civil}}
+MANUAIS = ler(Path(__file__).with_name("ligacoes_manuais.json"), {}) or {}   # {uf: {nome da fonte, como em `chave_manual`: nome do deputado}, "viagens": {"pasta|nome no Planalto": nome civil}, "camara": {id na Câmara: {nome, nascimento} do registro no TSE}}
 CAMPOS_NOME = ("nome", "nomeCivil")
 SEM_NOME = "sem-nome"   # id da pessoa "Sem Nome": quem uma fonte cita e não achamos (ou achamos ambíguo) no banco; página sem-nome.html
 SEM_NOME_PESSOA = "pes_sem_nome"
@@ -771,6 +817,7 @@ def ligar_aposentados(aposentados: dict, reg: "_Registro", ambiguos: list, resum
 
 EMENDAS_COLETIVAS = ("de bancada", "de comissao", "de relator")   # tipo da emenda no Portal da Transparência
 EXERCICIO_ATUAL = 2022   # eleição da legislatura de quem está na lista da Câmara ou do Senado
+LEGISLATURA_ATUAL = 57   # a eleita em EXERCICIO_ATUAL
 
 
 def _federal(p: dict, uf: str | None, eleicao: int, cargo_eleito: str | None = "DEPUTADO FEDERAL") -> None:
@@ -806,6 +853,92 @@ def _pode_ser_autor(p: dict, itens: list[dict]) -> bool:
     return not destinos or bool(destinos & p["ufsFederais"])
 
 
+CASAS_LEGISLATURAS = {"camara": "camaraLegislaturas", "senado": "senadoLegislaturas"}   # casa -> fonte
+
+
+def _chave_civil(nome: str | None) -> str:
+    """Nome sem pontuação nem espaço: "D'Angelo" e "D Angelo" são o mesmo na comparação com as listas por legislatura."""
+    return re.sub(r"[^a-z0-9]", "", norm_nome(nome))
+
+
+def _parlamentar_federal(p: dict) -> bool:
+    return bool(p["camara"] or p["senado"] or p["legislaturas"] or any(t[2] in FEDERAIS | SENADORES for t in p["tse"]))
+
+
+def ligar_legislaturas(listas: dict, reg: "_Registro", ambiguos: list, resumo, sem_ligacao) -> list:
+    """`listas`: dados/legislaturas.json, quem exerceu mandato na Câmara e no Senado desde 2015. Dá à pessoa os nomes parlamentares, as UFs
+    e os anos de emenda de cada legislatura (`fontes.camaraLegislaturas` e `fontes.senadoLegislaturas`; `fontes.camara` e `fontes.senado`
+    continuam sendo só de quem está no cargo). A pessoa é a do mesmo id na Casa, a de nome civil e nascimento iguais (alta) ou a única de
+    nome civil igual com vínculo federal na UF e sem nascimento diferente (média). Sem ninguém com o nome civil, e sem parlamentar ou
+    candidato federal com um dos nomes parlamentares, cria a pessoa. As criadas são provisórias: `descartar_sem_emendas` apaga as que não
+    são autoras. Devolve os ids das criadas."""
+    por_civil = defaultdict(set)
+    federais = set()   # nomes de quem já era parlamentar ou candidato federal antes das listas
+    for pid, p in reg.por_id.items():
+        nomes = [n for n in (p["nome"], *p["nomes"]) if n]
+        for n in nomes:
+            por_civil[_chave_civil(n)].add(pid)
+        if _parlamentar_federal(p):
+            federais.update(_chave_civil(n) for n in nomes)
+    criadas = []
+    por_data = defaultdict(set)
+    for pid, p in reg.por_id.items():
+        if p["nascimento"]:
+            por_data[p["nascimento"]].add(pid)
+    for casa, fonte in CASAS_LEGISLATURAS.items():
+        proprios = {str(p[casa]): pid for pid, p in reg.por_id.items() if p[casa]}
+        for x in listas.get(casa, []):
+            civil, nasc, ufs = x.get("nomeCivil"), x.get("nascimento") or None, {uf for uf, _ in x["vinculos"]}
+            if not civil:
+                continue
+            ids = por_civil.get(_chave_civil(civil), set())
+            pid, como = proprios.get(x["id"]), None
+            if not pid:
+                mesma_data = {i for i in ids if nasc and reg.por_id[i]["nascimento"] == nasc}
+                na_uf = {i for i in ids if reg.por_id[i]["ufsFederais"] & ufs
+                         and not (nasc and reg.por_id[i]["nascimento"] not in (None, nasc))}
+                parecidos = {i for i in por_data.get(nasc, ()) if reg.por_id[i]["ufsFederais"] & ufs
+                             and nomes_parecidos(civil, reg.por_id[i]["nome"])} if nasc else set()
+                if len(mesma_data) == 1:
+                    pid, como = next(iter(mesma_data)), ["nome+nascimento", "alta"]
+                elif len(na_uf) == 1:
+                    pid, como = next(iter(na_uf)), ["nome+uf", "média"]
+                elif len(parecidos) == 1:
+                    pid, como = next(iter(parecidos)), [PARECIDO, "média"]
+            if pid:
+                p = reg.por_id[pid]
+            elif not ids and not federais & {_chave_civil(n) for n in (civil, *x["nomes"])}:
+                p = reg.obter("nn", f"{norm_nome(civil)}|{nasc}") if nasc else reg.obter(fonte, x["id"])
+                criadas.append(p["id"])
+                if nasc:
+                    por_data[nasc].add(p["id"])
+                _preencher(p, civil, nasc)
+                por_civil[_chave_civil(civil)].add(p["id"])
+            else:
+                if len(ids) > 1:
+                    ambiguos.append({"fonte": fonte, "id": x["id"], "nome": civil, "uf": None, "candidatos": sorted(ids)})
+                sem_ligacao[fonte] += 1
+                continue
+            if como:
+                p["ligacao"][fonte] = como
+                resumo[fonte][como[0]] += 1
+            p["legislaturas"].setdefault(fonte, x["id"])   # registro repetido na fonte: vale o de menor id (a lista vem em ordem)
+            for nome in (civil, *x["nomes"]):
+                _guardar_nome(p, nome)
+            for uf, legislatura in x["vinculos"]:
+                _federal(p, uf, EXERCICIO_ATUAL + 4 * (legislatura - LEGISLATURA_ATUAL))
+    return criadas
+
+
+def descartar_sem_emendas(criadas: list, reg: "_Registro", ambiguos: list) -> None:
+    """Apaga a pessoa criada por `ligar_legislaturas` que não ficou com emenda nem é candidata de um nome ambíguo."""
+    citadas = {pid for a in ambiguos for pid in a["candidatos"]}
+    for pid in criadas:
+        if "emendas" not in reg.por_id[pid]["ligacao"] and pid not in citadas:
+            del reg.por_id[pid]
+            del reg.ancoras[pid]
+
+
 def ligar_emendas(emendas: list[dict], reg: "_Registro", ambiguos: list, resumo, sem_ligacao) -> list[dict]:
     """`emendas`: itens de dados/emendas/<ano>.json. O autor (nome parlamentar ou civil, como o Portal da Transparência publica) é ligado à
     pessoa do núcleo que já foi parlamentar federal (Câmara, Senado ou candidata a deputado federal ou senador) e tem esse nome; nome de mais de
@@ -814,7 +947,7 @@ def ligar_emendas(emendas: list[dict], reg: "_Registro", ambiguos: list, resumo,
     Só `nome+cargo`, confiança média. Devolve os itens ligados, com `pessoa`."""
     por_nome = defaultdict(set)
     for pid, p in reg.por_id.items():
-        if p["camara"] or p["senado"] or any(t[2] in FEDERAIS | SENADORES for t in p["tse"]):
+        if _parlamentar_federal(p):
             for n in (norm_nome(p["nome"]), *p["nomes"]):
                 if n:
                     por_nome[n].add(pid)
@@ -1150,12 +1283,20 @@ def construir(deputados: dict, bruto: Path) -> dict:
     def ligar(fonte, ident, uf, civis, urnas, cargos, nome, nascimento=None, ancora_propria=None, sequencial=None):   # ancora_propria: (fonte, id)
         """Acha (ou cria) a pessoa da fonte e anota o método da ligação. Devolve a pessoa."""
         achado = None
-        if nascimento and civis and (norm_nome(civis[0]), nascimento) in indice.por_nome_nasc:
+        manual = MANUAIS.get(fonte, {}).get(str(ident)) if fonte == "camara" else None   # fontes divergem demais para a regra
+        no_tse = manual and indice.por_nome_nasc.get((norm_nome(manual["nome"]), manual["nascimento"]))
+        if no_tse:
+            achado = (no_tse, "manual", "alta")
+        elif nascimento and civis and (norm_nome(civis[0]), nascimento) in indice.por_nome_nasc:
             achado = (indice.por_nome_nasc[(norm_nome(civis[0]), nascimento)], "nome+nascimento", "alta")
         elif sequencial and (uf, str(sequencial)) in indice.sequencial_estadual:
             achado = (indice.sequencial_estadual[(uf, str(sequencial))], "sequencial", "alta")
         else:
             r = indice.achar(civis, urnas, uf, cargos, nascimento)
+            if nascimento and civis and (not r or r[0] == "ambiguo" or r[2] == "baixa"):
+                parecidos = {i for i, n in indice.por_data.get((uf, nascimento), ()) if nomes_parecidos(civis[0], n)}
+                if len(parecidos) == 1:
+                    r = (next(iter(parecidos)), PARECIDO, "média")
             if r and r[0] == "ambiguo":
                 ambiguos.append({"fonte": fonte, "id": str(ident), "nome": nome, "uf": uf, "candidatos": sorted(r[1])})
             elif r:
@@ -1173,6 +1314,7 @@ def construir(deputados: dict, bruto: Path) -> dict:
         civil, nasc = d.get("nomeCivil"), d.get("nascimento")
         p = ligar("camara", did, d["uf"], [civil] if civil else [], [d.get("nome")], FEDERAIS, d.get("nome"), nasc,
                   ancora_propria=("nn", f"{norm_nome(civil)}|{nasc}") if civil and nasc else ("camara", did))
+        _guardar_nome(p, civil)
         _preencher(p, civil or d.get("nome"), nasc)
         _guardar_nome(p, d.get("nome"))
         p["camara"] = d["id"]
@@ -1226,8 +1368,10 @@ def construir(deputados: dict, bruto: Path) -> dict:
     aposentados = ligar_aposentados(ler(bruto / "senado_aposentados.json", {}) or {}, reg, ambiguos, resumo, sem_ligacao)
     inabilitados = ligar_inabilitados(ler(bruto / "tcu" / "inabilitados.json", {}) or {}, reg, indice, ambiguos, resumo, sem_ligacao)
 
+    criadas = ligar_legislaturas(ler(bruto / "legislaturas.json", {}) or {}, reg, ambiguos, resumo, sem_ligacao)
     emendas = ligar_emendas([i for arq in sorted((bruto / "emendas").glob("[0-9]*.json")) for i in (ler(arq, {}) or {}).get("itens", [])],
                             reg, ambiguos, resumo, sem_ligacao)
+    descartar_sem_emendas(criadas, reg, ambiguos)
 
     vereadores = ligar_vereadores(bruto, reg, eleitos_ver, codigos_mun, chaves, ambiguos, resumo, sem_ligacao)
 
@@ -1235,7 +1379,8 @@ def construir(deputados: dict, bruto: Path) -> dict:
     for pid in sorted(reg.por_id):
         p = reg.por_id[pid]
         tse = sorted(p["tse"], key=lambda t: (t[0], str(t[1])))
-        fontes = {k: v for k, v in (("tse", tse), ("camara", p["camara"]), ("senado", p["senado"]), ("estadual", p["estadual"]), ("planalto", p["planalto"])) if v}
+        fontes = {k: v for k, v in (("tse", tse), ("camara", p["camara"]), ("senado", p["senado"]), ("estadual", p["estadual"]), ("planalto", p["planalto"]),
+                                   *sorted(p["legislaturas"].items())) if v}
         nomes = [v for k, v in p["nomes"].items() if k != norm_nome(p["nome"])]
         atual = p["partidoFonte"] or (tse[-1][3] if tse else None)
         pessoas.append({k: v for k, v in {

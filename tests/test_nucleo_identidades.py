@@ -1,6 +1,8 @@
 import json
 from collections import defaultdict
 
+import pytest
+
 import nucleo_identidades as ident
 
 
@@ -420,3 +422,74 @@ def test_registros_unidos_viram_uma_pessoa_com_o_id_do_mais_antigo_e_o_nome_mais
     assert ident.norm_nome(p["nome"]) == "ana maria souza" and p["nascimento"] == "1980-01-02"
     assert p["ligacao"]["tse"] == ["titulo", "alta"] and "Ana Maria Pereira" in p["nomes"]
 
+
+
+def test_legislaturas_dao_nome_parlamentar_e_criam_so_quem_e_autor(tmp_path):
+    bruto = tmp_path / "dados"
+    def candidato(seq, nome, nascimento):
+        return {"sequencial": seq, "nome": nome, "urna": nome, "cargo": "DEPUTADO FEDERAL", "uf": "RJ", "situacao": "eleito",
+                "partido": "PT", "nascimento": nascimento}
+    def da_lista(cid, civil, nome, nascimento="1960-05-05", uf="RJ"):
+        return {"id": cid, "nomeCivil": civil, "nomes": [nome], "nascimento": nascimento, "vinculos": [[uf, 56]]}
+    gravar(bruto / "tse" / "2022" / "RJ.json", [candidato("1", "Leda D'Avila", "1970-01-01"), candidato("2", "Nei Comum", "1971-01-01")])
+    gravar(bruto / "legislaturas.json", {
+        "camara": [da_lista("10", "LEDA D AVILA", "Leda do Volei", "1970-01-01"),
+                   da_lista("11", "Marta Nova Silva", "Marta Nova"),
+                   da_lista("12", "Sem Emenda Souza", "Sem Emenda"),
+                   da_lista("13", "Nei Outro Nome", "Nei Comum")],
+        "senado": [da_lista("90", "Marta Nova Silva", "Marta Suplente"),
+                   {"id": "91", "nomeCivil": "Pia Sem Data", "nomes": ["Pia"], "nascimento": "", "vinculos": [["AC", 56]]}]})
+    gravar(bruto / "emendas" / "2021.json", {"itens": [
+        {"codigo": "202111110001", "ano": 2021, "autor": "LEDA DO VOLEI", "local": "NITERÓI - RJ"},
+        {"codigo": "202122220001", "ano": 2021, "autor": "MARTA SUPLENTE", "local": "NITERÓI - RJ"},
+        {"codigo": "202133330001", "ano": 2021, "autor": "PIA", "local": "RIO BRANCO - AC"}]})
+    n = ident.construir({}, bruto)
+    por_nome = {p["nome"]: p for p in n["pessoas"]}
+    leda, marta, pia = por_nome["Leda D'Avila"], por_nome["Marta Nova Silva"], por_nome["Pia Sem Data"]
+    assert [e["pessoa"] for e in n["emendas"]] == [leda["id"], marta["id"], pia["id"]]
+    assert leda["fontes"]["camaraLegislaturas"] == "10" and leda["ligacao"]["camaraLegislaturas"] == ["nome+nascimento", "alta"]
+    assert marta["id"] == ident.gerar_id("pes", "nn", "marta nova silva|1960-05-05")
+    assert marta["fontes"] == {"camaraLegislaturas": "11", "senadoLegislaturas": "90"}
+    assert pia["id"] == ident.gerar_id("pes", "senadoLegislaturas", "91")
+    assert "Sem Emenda Souza" not in por_nome and "Nei Outro Nome" not in por_nome
+    assert n["ligacoes"]["semLigacao"]["camaraLegislaturas"] == 1
+
+
+def test_nome_civil_com_um_erro_de_digitacao_liga_pelo_nascimento_e_uf(tmp_path):
+    bruto = tmp_path / "dados"
+    gravar(bruto / "tse" / "2022" / "ES.json", [{"sequencial": "1", "nome": "Paulo Roberto Foletto", "urna": "Paulo Foletto", "cargo": "DEPUTADO FEDERAL",
+                                                  "uf": "ES", "situacao": "eleito", "partido": "PSB", "nascimento": "1956-04-30"}])
+    n = ident.construir({"160517": {"id": 160517, "nome": "Paulo Folletto", "nomeCivil": "PAULO ROBERTO FOLLETTO", "nascimento": "1956-04-30",
+                                    "uf": "ES", "partido": "PSB"}}, bruto)
+    (p,) = [x for x in n["pessoas"] if not x.get("semNome")]
+    assert p["id"] == ident.gerar_id("pes", "nn", "paulo roberto foletto|1956-04-30")
+    assert p["fontes"]["camara"] == 160517 and p["ligacao"]["camara"] == ["nome parecido+nascimento", "média"]
+
+
+@pytest.mark.parametrize("a, b, igual", [
+    ("PAULO ROBERTO FOLLETTO", "Paulo Roberto Foletto", True),
+    ("GUILHERME A. UCHOA JUNIOR", "Guilherme Aristoteles Uchoa Junior", True),
+    ("Francisco José D'Angelo Pinto", "Francisco Jose D Angelo Pinto", True),
+    ("Marcos Antonio Sousa", "Marcos Antonio Souza", True),
+    ("Marcos Antonio Souza", "Marcos Antonoi Souza", True),
+    ("Mario Pereira Lima", "Maria Pereira Lima", False),
+    ("Eliane de Sousa Alves", "Eliane de Sousa Alves Machado", False),
+    ("Joao Paulo Silva Costa", "Joao Pedro Silva Costa", False),
+    ("Jose A Silva", "Jose B Silva", False),
+    ("Ana Sa", "Ana Si", False),
+    ("Carlos Alberto Lima", "C. Alberto Lima", False),
+])
+def test_nomes_parecidos(a, b, igual):
+    assert ident.nomes_parecidos(a, b) is igual and ident.nomes_parecidos(b, a) is igual
+
+
+def test_correcao_manual_liga_deputado_com_nome_e_nascimento_diferentes_do_tse(tmp_path, monkeypatch):
+    bruto = tmp_path / "dados"
+    gravar(bruto / "tse" / "2022" / "AC.json", [{"sequencial": "1", "nome": "José Estephan Barbary Filho", "urna": "Zezinho Barbary",
+                                                  "cargo": "DEPUTADO FEDERAL", "uf": "AC", "situacao": "eleito", "partido": "PP", "nascimento": "1964-05-28"}])
+    monkeypatch.setitem(ident.MANUAIS, "camara", {"220592": {"nome": "José Estephan Barbary Filho", "nascimento": "1964-05-28"}})
+    n = ident.construir({"220592": {"id": 220592, "nome": "Zezinho Barbary", "nomeCivil": "JOSÉ ESTEPHAN AMORIM BARBARY FILHO",
+                                    "nascimento": "1966-05-28", "uf": "AC", "partido": "PP"}}, bruto)
+    (p,) = [x for x in n["pessoas"] if not x.get("semNome")]
+    assert p["id"] == ident.gerar_id("pes", "nn", "jose estephan barbary filho|1964-05-28") and p["nascimento"] == "1964-05-28"
+    assert p["fontes"]["camara"] == 220592 and p["ligacao"]["camara"] == ["manual", "alta"]

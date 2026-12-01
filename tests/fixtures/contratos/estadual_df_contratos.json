@@ -1,0 +1,94 @@
+{
+ "fonte": "https://dados.cl.df.gov.br/dataset/contratos-atas-de-registro-de-preco-acordos-e-convenios",
+ "capturadoEm": "2026-12-01",
+ "amostra": {
+  "linhas": [
+   {
+    "A": "NºContrato",
+    "B": "ProcessoSEI",
+    "C": "Arquivo (Contrato e aditivos)",
+    "D": "NomeDaEmpresa",
+    "E": "ObjetoDoContrato",
+    "F": "Modalidade/Contratação",
+    "G": "CNPJ",
+    "H": "Gestor",
+    "I": "FiscalTecnico",
+    "J": "FiscalAdministrativo",
+    "K": "AtoDeNomeação",
+    "L": "ValorDoContrato",
+    "M": "Ano da contratação",
+    "N": "Data Início do Contrato",
+    "O": "Data Término do contrato"
+   },
+   {
+    "A": "044-25",
+    "B": "027422/2025-61",
+    "C": "https://dados.cl.df.gov.br/dataset/9a83b18e-f831-4a9b-bef0-08218441a13f/resource/8f0012fd-ad4e-41af-8e35-4055f3057617/download/02-ct-044_2025-2a-fabricacao-de-esquadrias-de-aco-ltda.pdf",
+    "D": "2A FABRICACAO DE ESQUADRIAS DE ACO LTDA",
+    "E": "Empresa especializada no fornecimento e instalação de corrimão em aço inox, sob medida, com todos os complementos necessários (barras, fixações, acabamentos, etc.) para atender às necessidades do edifício da CLDF",
+    "F": "Dispensa",
+    "G": "33.520.545/0001-88",
+    "I": "Luiz Marino Kuller /  João Lucas Santos Flores",
+    "K": "PSG nº 283, de 07/10/2025, DCL nº 221, de 10/10/2025.",
+    "L": "20999.77",
+    "M": "45936",
+    "N": "45936",
+    "O": "46117"
+   },
+   {
+    "A": "004-22",
+    "B": "015230/2020-05",
+    "C": "https://dados.cl.df.gov.br/dataset/9a83b18e-f831-4a9b-bef0-08218441a13f/resource/4e376a25-5729-433a-b421-95653e0b2184/download/03-ct-004_2022-2l-comercio-e-servicos-de-telecomunicacoes-eireli-me.pdf",
+    "D": "2L COMÉRCIO E SERVIÇOS DE TELECOMUNICAÇÕES EIRELI ME",
+    "E": "Construção de diagnóstico completo das necessidades, acompanhado da entrega de projeto técnico/executivo e prestação de assessoria técnica, visando à atualização tecnológica dos recursos audiovisuais da CLDF.",
+    "F": "Dispensa",
+    "G": "27.719.713/0001-66",
+    "L": "16628.400000000001",
+    "M": "44774",
+    "N": "44774",
+    "O": "45138"
+   },
+   {
+    "A": "025-23",
+    "B": "030927/2023-41",
+    "C": "https://dados.cl.df.gov.br/dataset/9a83b18e-f831-4a9b-bef0-08218441a13f/resource/55fe18ad-5ab6-41c1-8708-afb663d8ba22/download/04-ct-025_2023-3f-ltda.pdf",
+    "D": "3F LTDA",
+    "E": "Licenciamento de uso de software de orçamentação de obras e serviços de engenharia e arquitetura",
+    "F": "Inexigibilidade",
+    "G": "23.484.444/0001-45",
+    "L": "9591",
+    "M": "45185",
+    "N": "45185",
+    "O": "46281"
+   },
+   {
+    "A": "049-26",
+    "B": "014516/2026-51",
+    "C": "https://dados.cl.df.gov.br/dataset/9a83b18e-f831-4a9b-bef0-08218441a13f/resource/961f78c5-faae-4c45-9c82-aa35ea80d74a/download/06-ct-049_2026-3f-ltda.pdf",
+    "D": "3F LTDA",
+    "E": "Subscrição de licença de uso de software especializado em orçamentação de obras públicas e serviços de engenharia e arquitetura, contemplando 5 (cinco) usuários simultâneos.",
+    "F": "Inexigibilidade",
+    "G": "23.484.444/0001-45",
+    "H": "Luiz Gustavo Ribeiro",
+    "I": "Luiz Gustavo Ribeiro / Hugo Pierre Lapa\t\n",
+    "K": "PSG 235 de 22/07/2026\nDCL 153 de 24/07/2026",
+    "L": "6794",
+    "M": "46219",
+    "N": "46219",
+    "O": "16/07/2028"
+   },
+   {
+    "A": "S/N",
+    "C": "Ver arquivo",
+    "D": "3F LTDA",
+    "E": "Contratação de empresa especializada visando à aquisição de licenças de uso do software ORÇAFASCIO, pelo período de 12 meses para cinco usuários da CLDF",
+    "F": "Inexigibilidade",
+    "G": "23.484.444/0001-45",
+    "L": "2797",
+    "M": "44803",
+    "N": "44803",
+    "O": "45167"
+   }
+  ]
+ }
+}

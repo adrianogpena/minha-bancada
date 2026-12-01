@@ -1,0 +1,527 @@
+{
+ "fonte": "https://dados.cl.df.gov.br/api/3/action/package_show?id=relacao-nominal-de-deputados-e-servidores",
+ "capturadoEm": "2026-12-01",
+ "amostra": {
+  "help": "https://dados.cl.df.gov.br/api/3/action/help_show?name=package_show",
+  "success": true,
+  "result": {
+   "author": "",
+   "author_email": "",
+   "creator_user_id": "c564bc8b-8b87-46d2-ad5a-c38f50ea6581",
+   "id": "7feec130-fc96-48fe-a506-00f522786008",
+   "isopen": true,
+   "license_id": "cc-by-sa",
+   "license_title": "Creative Commons Atribuição e Compartilhamento pela mesma Licença",
+   "license_url": "http://www.opendefinition.org/licenses/cc-by-sa",
+   "maintainer": "",
+   "maintainer_email": "",
+   "metadata_created": "2025-06-23T18:22:33.631374",
+   "metadata_modified": "2026-11-24T20:09:57.629876",
+   "name": "relacao-nominal-de-deputados-e-servidores",
+   "notes": "Neste espaço, são disponibilizadas informações detalhadas sobre deputados e servidores vinculados à CLDF. Os dados incluem nome completo, cargo, função, lotação, datas de admissão/exoneração, bem como a carga horária correspondente às atividades desempenhadas.\r\n\r\nEsclarecemos que cada lista, contend",
+   "num_resources": 53,
+   "num_tags": 10,
+   "organization": {
+    "id": "4a716ff7-7419-48aa-adc0-2ccde3883b2b",
+    "name": "camara-legislativa-do-distrito-federal",
+    "title": "Câmara Legislativa do Distrito Federal",
+    "type": "organization",
+    "description": "## Histórico\r\n\r\nBrasília surgiu como um apêndice federal sem autonomia econômica ou política. Prefeitos nomeados diretamente pelo presidente da República administrariam a cidade-sede do governo. Em plena democracia, Brasília nasceu seguindo o modelo do município neutro imperial e do Distrito Federal",
+    "image_url": "2024-08-13-220219.699967cldf_marca_pos_hor_colorida_chapada.png",
+    "created": "2024-08-13T21:22:40.714266",
+    "is_organization": true,
+    "approval_status": "approved",
+    "state": "active"
+   },
+   "owner_org": "4a716ff7-7419-48aa-adc0-2ccde3883b2b",
+   "private": false,
+   "state": "active",
+   "title": "Relação nominal de deputados e servidores",
+   "type": "dataset",
+   "url": "",
+   "version": "",
+   "extras": [
+    {
+     "key": "Unidade Responsável",
+     "value": "Diretoria de Gestão de Pessoas"
+    }
+   ],
+   "groups": [
+    {
+     "description": "",
+     "display_name": "Gestão de Pessoas",
+     "id": "9c68f29e-e675-4a23-a8ec-fee050173328",
+     "image_display_url": "https://dados.ufrn.br/base/images/groups/pessoas.png",
+     "name": "gestao-de-pessoas",
+     "title": "Gestão de Pessoas"
+    }
+   ],
+   "resources": [
+    {
+     "cache_last_updated": null,
+     "cache_url": null,
+     "created": "2026-11-24T20:08:51.929409",
+     "datastore_active": true,
+     "description": "",
+     "format": "CSV",
+     "hash": "",
+     "id": "8bb48502-a890-47b3-a7da-43456320ce8b",
+     "last_modified": "2026-11-24T20:08:51.797228",
+     "metadata_modified": "2026-11-24T20:08:51.890894",
+     "mimetype": "text/csv",
+     "mimetype_inner": null,
+     "name": "2026-10",
+     "package_id": "7feec130-fc96-48fe-a506-00f522786008",
+     "position": 0,
+     "resource_type": null,
+     "size": 277022,
+     "state": "active",
+     "url": "https://dados.cl.df.gov.br/dataset/7feec130-fc96-48fe-a506-00f522786008/resource/8bb48502-a890-47b3-a7da-43456320ce8b/download/qdpc202610.csv",
+     "url_type": "upload"
+    },
+    {
+     "cache_last_updated": null,
+     "cache_url": null,
+     "created": "2026-10-20T21:42:54.086400",
+     "datastore_active": true,
+     "description": "",
+     "format": "CSV",
+     "hash": "",
+     "id": "78b00d75-9045-4497-bdb0-0afaf30f9bab",
+     "last_modified": "2026-10-20T21:42:53.982833",
+     "metadata_modified": "2026-10-20T21:42:54.062784",
+     "mimetype": "text/csv",
+     "mimetype_inner": null,
+     "name": "2026-09",
+     "package_id": "7feec130-fc96-48fe-a506-00f522786008",
+     "position": 1,
+     "resource_type": null,
+     "size": 275476,
+     "state": "active",
+     "url": "https://dados.cl.df.gov.br/dataset/7feec130-fc96-48fe-a506-00f522786008/resource/78b00d75-9045-4497-bdb0-0afaf30f9bab/download/qdpc202609.csv",
+     "url_type": "upload"
+    }
+   ],
+   "tags": [
+    {
+     "display_name": "admissão",
+     "id": "fa6d9fb3-f094-4c69-92b2-e26f5f17924a",
+     "name": "admissão",
+     "state": "active",
+     "vocabulary_id": null
+    },
+    {
+     "display_name": "carga horária",
+     "id": "4f914e9c-7024-42d6-9bb7-5f38e3c4f8de",
+     "name": "carga horária",
+     "state": "active",
+     "vocabulary_id": null
+    }
+   ],
+   "relationships_as_subject": [],
+   "relationships_as_object": []
+  }
+ },
+ "forma": {
+  "help": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result": {
+   "tipos": [
+    "dict"
+   ]
+  },
+  "result.author": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.author_email": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.creator_user_id": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.extras": {
+   "tipos": [
+    "list"
+   ]
+  },
+  "result.extras[]": {
+   "tipos": [
+    "dict"
+   ]
+  },
+  "result.extras[].key": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.extras[].value": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.groups": {
+   "tipos": [
+    "list"
+   ]
+  },
+  "result.groups[]": {
+   "tipos": [
+    "dict"
+   ]
+  },
+  "result.groups[].description": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.groups[].display_name": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.groups[].id": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.groups[].image_display_url": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.groups[].name": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.groups[].title": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.id": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.isopen": {
+   "tipos": [
+    "bool"
+   ]
+  },
+  "result.license_id": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.license_title": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.license_url": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.maintainer": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.maintainer_email": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.metadata_created": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.metadata_modified": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.name": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.notes": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.num_resources": {
+   "tipos": [
+    "int"
+   ]
+  },
+  "result.num_tags": {
+   "tipos": [
+    "int"
+   ]
+  },
+  "result.organization": {
+   "tipos": [
+    "dict"
+   ]
+  },
+  "result.organization.approval_status": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.organization.created": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.organization.description": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.organization.id": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.organization.image_url": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.organization.is_organization": {
+   "tipos": [
+    "bool"
+   ]
+  },
+  "result.organization.name": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.organization.state": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.organization.title": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.organization.type": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.owner_org": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.private": {
+   "tipos": [
+    "bool"
+   ]
+  },
+  "result.relationships_as_object": {
+   "tipos": [
+    "list"
+   ]
+  },
+  "result.relationships_as_subject": {
+   "tipos": [
+    "list"
+   ]
+  },
+  "result.resources": {
+   "tipos": [
+    "list"
+   ]
+  },
+  "result.resources[]": {
+   "tipos": [
+    "dict"
+   ]
+  },
+  "result.resources[].cache_last_updated": {
+   "tipos": [
+    "null"
+   ]
+  },
+  "result.resources[].cache_url": {
+   "tipos": [
+    "null"
+   ]
+  },
+  "result.resources[].created": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.resources[].datastore_active": {
+   "tipos": [
+    "bool"
+   ]
+  },
+  "result.resources[].description": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.resources[].format": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.resources[].hash": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.resources[].id": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.resources[].last_modified": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.resources[].metadata_modified": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.resources[].mimetype": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.resources[].mimetype_inner": {
+   "tipos": [
+    "null"
+   ]
+  },
+  "result.resources[].name": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.resources[].package_id": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.resources[].position": {
+   "tipos": [
+    "int"
+   ]
+  },
+  "result.resources[].resource_type": {
+   "tipos": [
+    "null"
+   ]
+  },
+  "result.resources[].size": {
+   "tipos": [
+    "int"
+   ]
+  },
+  "result.resources[].state": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.resources[].url": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.resources[].url_type": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.state": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.tags": {
+   "tipos": [
+    "list"
+   ]
+  },
+  "result.tags[]": {
+   "tipos": [
+    "dict"
+   ]
+  },
+  "result.tags[].display_name": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.tags[].id": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.tags[].name": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.tags[].state": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.tags[].vocabulary_id": {
+   "tipos": [
+    "null"
+   ]
+  },
+  "result.title": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.type": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.url": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.version": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "success": {
+   "tipos": [
+    "bool"
+   ]
+  }
+ }
+}

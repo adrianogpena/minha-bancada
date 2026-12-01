@@ -411,6 +411,9 @@ def faltando(presentes, esperadas, rotulo: str) -> list[str]:
     return [f"{rotulo} sem a coluna {c}" for c in esperadas if c not in presentes]
 
 
+CARGOS_ESTADUAIS = ("DEPUTADO ESTADUAL", "DEPUTADO DISTRITAL")
+
+
 def arquivo_tse(uf: str) -> Path:
     return RAIZ / "dados" / "tse" / "2022" / f"{uf}.json"
 
@@ -420,8 +423,8 @@ def ficha_tse(uf: str) -> str:
 
 
 def eleitos_tse(arquivo: Path) -> list[dict]:
-    """Candidatos eleitos a deputado estadual em 2022 (dados/tse/2022/<UF>.json)."""
-    return [e for e in ler(arquivo, []) if e.get("cargo") == "DEPUTADO ESTADUAL" and e.get("situacao") == "eleito"]
+    """Candidatos eleitos a deputado estadual (no DF, distrital) em 2022 (dados/tse/2022/<UF>.json)."""
+    return [e for e in ler(arquivo, []) if e.get("cargo") in CARGOS_ESTADUAIS and e.get("situacao") == "eleito"]
 
 
 def deputados_do_tse(arquivo: Path, ficha: str) -> list[dict]:

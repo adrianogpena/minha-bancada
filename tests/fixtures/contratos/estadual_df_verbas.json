@@ -1,0 +1,14 @@
+{
+ "fonte": "https://dados.cl.df.gov.br/dataset/verbas-indenizatorias",
+ "capturadoEm": "2026-12-01",
+ "amostra": {
+  "linhas": [
+   "ID_REGISTRO;NOME_PARLAMENTAR;NOME_PRESTADOR;CNPJ_PRESTADOR;NR_COMPROVANTE;DATA_COMPROVANTE;VALOR_DESPESA;CLASSIFICACAO;OBSERVACOES",
+   "1;Jane Klébia do Nascimento da Silva;ELDORADO FROTAS LTDA;41.685.059/0001-48;2533574;02/01/2026;R$ 5.600,00;Locação de veículo;",
+   "2;Deputado Robério Negreiros;Elegis Gestão Estratégica Consultoria e Tecnologia Ltda.;28.067.410/0001-79;285;05/01/2026;R$ 649,00;VIII - Divulgação de atividade parlamentar;",
+   "3;Deputado Joaquim Roriz Neto;SUPREMA Mobilidade LTDA;24.894.397/0001-70;797;01/07/2026;R$ 7.000,00;Locação de Veículos;",
+   "4;Jane Klébia do Nascimento da Silva;VIZION GESTÃO DE NEGÓCIOS EMPRESARIAIS LTDA;07.979.987/0001-87;2533569;11/01/2026;R$ 788,40;Consultoria Especializada;",
+   "5;Deputado Robério Negreiros;Vivo Telefônica Brasil S/A - Gabinete de Apoio ;02.558.157/0001-62;161681;12/01/2026;R$ 264,78;I- Locação e Manutenção de Imóveis ;"
+  ]
+ }
+}

@@ -11,6 +11,8 @@ const DO = new Set(["AC", "AP", "AM", "CE", "DF", "ES", "MA", "PA", "PR", "PI", 
 const DA = new Set(["BA", "PB"]);
 /* "do Paraná", "da Bahia", "de São Paulo". */
 export const deUf = (uf) => `${DO.has(uf) ? "do" : DA.has(uf) ? "da" : "de"} ${UFS[uf] || uf}`;
+/* O Distrito Federal tem Câmara Legislativa, não Assembleia. */
+export const casaLegislativa = (uf) => (uf === "DF" ? { curta: "Câmara", longa: "Câmara Legislativa" } : { curta: "Assembleia", longa: "Assembleia Legislativa" });
 
 const link = (rotulo, url) => (urlSegura(url) ? `<a href="${esc(url)}" rel="noopener">${esc(rotulo)}</a>` : esc(rotulo));
 const plural = (n, um, varios) => `${numeroBr(n)} ${n === 1 ? um : varios}`;
@@ -275,7 +277,8 @@ export async function paginaAssembleia() {
   try { indice = await carregar("dados/assembleias.json"); } catch (e) { return erro(alvo, e); }
   const resumo = indice.find((a) => a.uf === uf);
   if (!resumo) return paginaIndice(alvo, indice);
-  document.title = `Assembleia ${deUf(uf)} | Minha Bancada`;
+  const casa = casaLegislativa(uf);
+  document.title = `${casa.curta} ${deUf(uf)} | Minha Bancada`;
   let o = { itens: [], fornecedores: [] }, pautas = null, leis = null;
   try {
     if (resumo.contratos || resumo.atas || resumo.regras || resumo.licitacoes) o = await carregar(`dados/orgao/${uf}.json`);
@@ -285,11 +288,11 @@ export async function paginaAssembleia() {
   const contagem = [o.itens.length ? plural(o.itens.length, "contrato ou ata", "contratos e atas") : "",
     o.fornecedores.length ? plural(o.fornecedores.length, "fornecedor", "fornecedores") : ""].filter(Boolean).join(" · ");
   alvo.innerHTML = `
-    <section class="abertura"><h1>Assembleia Legislativa ${esc(deUf(uf))}</h1>
-      <p>A Assembleia como órgão (não um deputado): contratos, atas de registro de preços e quem mais vende a ela, além de pautas, atas e normas quando publicadas.
+    <section class="abertura"><h1>${casa.longa} ${esc(deUf(uf))}</h1>
+      <p>${uf === "DF" ? "A Câmara Legislativa" : "A Assembleia"} como órgão (não um deputado): contratos, atas de registro de preços e quem mais vende a ela, além de pautas, atas e normas quando publicadas.
         <a href="assembleia.html">Outras Assembleias</a></p></section>
     ${contagem ? `<p class="contagem">${contagem}</p>` : ""}
-    ${o.itens.length ? `<p class="nota-lista">Cada linha tem o link da página ou do PDF na fonte. Quando a Assembleia publica só o PDF, o fornecedor e o valor ficam dentro dele e não são lidos.</p>${fontes([["Contratos no portal da Assembleia", o.fonte]])}` : ""}
+    ${o.itens.length ? `<p class="nota-lista">Cada linha tem o link da página ou do PDF na fonte. Quando a ${casa.curta} publica só o PDF, o fornecedor e o valor ficam dentro dele e não são lidos.</p>${fontes([[`Contratos no portal da ${casa.curta}`, o.fonte]])}` : ""}
     ${blocoFornecedores(o.fornecedores)}${blocoRegras(o.regrasRessarcimento)}`;
   montarContratos(alvo, o);
   montarLicitacoes(alvo, o);

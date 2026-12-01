@@ -5,6 +5,15 @@ Regra: toda fonte nova ou mudança de coleta ganha uma entrada aqui, no mesmo co
 Datas dos conjuntos que já existiam vêm do primeiro commit que os trouxe (`git log --diff-filter=A`).
 Todas as coletas rodam sozinhas no GitHub Actions (`.github/workflows/atualizar.yml`, todo dia às 05:00 de Brasília), salvo onde indicado.
 
+## Câmara Legislativa do Distrito Federal pelo CKAN (2026-12-01)
+
+Coletor novo `scripts/coletar_estadual_df.py` (job `df` da matriz `estaduais`). Fonte: CKAN `https://dados.cl.df.gov.br/api/3/action/package_show?id=<dataset>`, sem chave; a URL de cada recurso sai da lista do `package_show` e um recurso só é baixado de novo quando o `last_modified` muda. Deputados: eleitos de 2022 do TSE (cargo "DEPUTADO DISTRITAL", `coleta_comum.CARGOS_ESTADUAIS`). Datasets:
+- `verbas-indenizatorias` (`verbas_<ano>.json`, de 2023 em diante): um recurso por ano, CSV `;` ou XLSX (tipo pelo conteúdo, colunas pelo cabeçalho, linhas com a coluna do CPF faltando são realinhadas pelo valor; o CPF do deputado nunca é gravado). A planilha de um ano repete lançamentos do vizinho: só vale a data do próprio ano; data ambígua (mês e dia até 12 em texto de XLSX) fica sem mês.
+- `relacao-nominal-de-deputados-e-servidores` (`gabinete.json`): CSV mensal mais novo; lotação "GABINETE DO(A) DEPUTADO(A) <nome>", sem desligados.
+- `contratos-atas-de-registro-de-preco-acordos-e-convenios` (`orgao_<ano>.json`): XLSX, aba CKAN, com o link do PDF.
+- `licitacoes` (`licitacoes_<ano>.json`): CSV cp1252.
+Medição contra a API real (2026-12-01, uma conexão): coleta do zero 12,4 s; com cache (anos encerrados e recursos sem mudança pulados) 9,8 s.
+
 ## Quem exerceu mandato federal desde 2015, para o autor de emenda que saiu do cargo (2026-12-01)
 
 Fontes novas, sem chave, baixadas por `python scripts/coletar_legislaturas.py` (job do Senado) e gravadas em `dados/legislaturas.json`: deputados por legislatura (`https://dadosabertos.camara.leg.br/api/v2/deputados?idLegislatura=<55 a 57>`), nome civil e nascimento (`https://dadosabertos.camara.leg.br/arquivos/deputados/json/deputados.json`), senadores em exercício (`https://legis.senado.leg.br/dadosabertos/senador/lista/legislatura/55/57?exercicio=S`) e o nascimento de cada um (`/dadosabertos/senador/<código>`). Coleta do zero: 75 s (1.252 deputados e 252 senadores); com cache: 6 s. Legislatura encerrada da Câmara, arquivo de todos os deputados e detalhe de senador já lidos não são baixados de novo.

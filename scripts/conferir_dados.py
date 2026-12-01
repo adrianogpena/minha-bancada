@@ -10,6 +10,9 @@ As contas são refeitas aqui, a partir do bruto, sem as funções de soma dos ge
   ligacao    id citado que não existe, id repetido, registro em mais de uma pessoa, ambíguo que ligou assim mesmo
   mudou      registro que apontava para uma pessoa na conferência anterior e agora aponta para outra, ou deixou de ligar
 
+  vazio      a verificação não comparou nada
+
+Fonte principal ausente ou vazia (CEAPS, listas da Câmara, do Senado e de cada Assembleia) também conta como perdido.
 Gasto zerado na Casa inteira conta como perdido: bruto e site batem, mas a coleta não ligou despesa a ninguém.
 
 Cortes (listas que o site encurta de propósito) e exclusões (o que não liga) não são problema: são contados à parte.
@@ -53,7 +56,9 @@ from coleta_comum import data_plausivel
 RAIZ = Path(__file__).resolve().parent.parent
 TOLERANCIA = 0.02   # em reais: os totais do site são arredondados em centavos
 EXEMPLOS = 5
-TIPOS_COM_PROBLEMA = ("perdido", "alterado", "inventado", "ligacao", "mudou")
+TIPOS_COM_PROBLEMA = ("perdido", "alterado", "inventado", "ligacao", "mudou", "vazio")
+# podem não ter o que comparar sem que falte dado: primeira conferência com retrato; nenhum nome ambíguo
+PODEM_FICAR_VAZIAS = {"ligações: mudanças desde a conferência anterior", "ligações: ambíguo não liga"}
 
 
 def ler(caminho: Path, padrao=None):
@@ -531,16 +536,23 @@ def conferir_nucleo(r: Relatorio, bruto: Path, site: Path):
                 chave = (int(pasta.name), str(e["sequencial"]))
                 cargo_tse[chave] = e["cargo"]
                 nascimento[chave] = e.get("nascimento")
+    unidos = {r_ for grupo in (ler(bruto / "tse" / "mesma_pessoa.json", {}) or {}).get("grupos", []) for r_ in grupo}
     donos = defaultdict(set)
     for p in pessoas:
         fontes = p.get("fontes", {})
+        registros_dela = [(ano, str(seq)) for ano, seq, *_ in fontes.get("tse", [])]
+        mais_recentes = set()   # unida pelo título de eleitor: vale o nascimento da eleição mais recente
+        if any(f"{ano}:{seq}" in unidos for ano, seq in registros_dela):
+            com_data = [c for c in registros_dela if nascimento.get(c)]
+            ultimo = max((ano for ano, _ in com_data), default=None)
+            mais_recentes = {nascimento[c] for c in com_data if c[0] == ultimo}
         for ano, seq, cargo, _ in fontes.get("tse", []):
             chave = (ano, str(seq))
             do_tse[chave].add(p["id"])
             r.contar("núcleo: cargo e nascimento do TSE")
             if chave in cargo_tse and cargo != cargo_tse[chave]:
                 r.problema("núcleo: cargo e nascimento do TSE", "alterado", f"{p['id']} {chave}: cargo {cargo_tse[chave]!r} virou {cargo!r}")
-            if nascimento.get(chave) and p.get("nascimento") != nascimento[chave]:
+            if nascimento.get(chave) and p.get("nascimento") not in (mais_recentes or {nascimento[chave]}):
                 r.problema("núcleo: cargo e nascimento do TSE", "alterado",
                            f"{p['id']} {chave}: nascimento {nascimento[chave]} no TSE, {p.get('nascimento')} na pessoa")
         for casa in ("camara", "senado"):
@@ -1815,6 +1827,26 @@ def conferir_mudancas(r: Relatorio, antes: dict | None, atual: dict):
             r.problema("ligações: mudanças desde a conferência anterior", "mudou", f"{chave}: {destino} -> {atual[chave]}")
 
 
+def conferir_cobertura(r: Relatorio, bruto: Path):
+    """Acusa o que passaria calado: fonte principal ausente ou vazia e verificação que não comparou nada.
+    Fica fora de conferir(): só faz sentido sobre a coleta completa."""
+    fontes = {"deputados.json": ler(bruto / "deputados.json"), "senado.json": ler(bruto / "senado.json"),
+              "senado_ceaps.json": (ler(bruto / "senado_ceaps.json") or {}).get("itens")}
+    pastas = sorted(p for p in (bruto / "estaduais").glob("*") if p.is_dir())
+    for pasta in pastas:
+        fontes[f"estaduais/{pasta.name}/deputados.json"] = (ler(pasta / "deputados.json") or {}).get("deputados")
+    if not pastas:
+        fontes["estaduais/"] = None
+    r.contar("fontes principais", len(fontes))
+    for nome, conteudo in fontes.items():
+        if not conteudo or (isinstance(conteudo, dict) and not any(conteudo.values())):
+            r.problema("fontes principais", "perdido", f"{nome}: ausente ou vazia")
+    com_problema = {v for (v, _), itens in r.problemas.items() if itens}
+    for verificacao, n in r.conferidos.items():
+        if not n and verificacao not in PODEM_FICAR_VAZIAS | com_problema:
+            r.problema(verificacao, "vazio", "nenhum item conferido")
+
+
 def conferir(bruto: Path, site: Path, retrato: Path | None = None) -> Relatorio:
     r = Relatorio()
     emendas = {}
@@ -1863,6 +1895,7 @@ def main(argv=None) -> int:
     if not (args.site / "meta.json").exists():
         raise SystemExit(f"Nada em {args.site}. Rode antes: python scripts/gerar.py")
     r = conferir(args.bruto, args.site, args.retrato)
+    conferir_cobertura(r, args.bruto)
     texto = r.markdown()
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(errors="replace")

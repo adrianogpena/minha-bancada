@@ -61,6 +61,34 @@ def test_acusa_casa_sem_nenhum_gasto(pastas, casa, arquivo, zerar):
     assert (f"{casa}: gastos da Casa não zerados", "perdido") in achados(conferir_dados.conferir(*pastas))
 
 
+def test_cobertura_acusa_fonte_ausente_e_verificacao_vazia(tmp_path):
+    for nome, conteudo in (("deputados.json", [1]), ("senado.json", []), ("senado_ceaps.json", {"ano": 2026, "itens": {"7": []}})):
+        dados_minimos.gravar(tmp_path / nome, conteudo)
+    dados_minimos.gravar(tmp_path / "estaduais" / "CE" / "deputados.json", {"deputados": []})
+    r = conferir_dados.Relatorio()
+    for nome in ("vazia", "ligações: ambíguo não liga"):
+        r.contar(nome, 0)
+    r.contar("cheia")
+    conferir_dados.conferir_cobertura(r, tmp_path)
+    assert [t.split(":")[0] for t in r.problemas[("fontes principais", "perdido")]] == [
+        "senado.json", "senado_ceaps.json", "estaduais/CE/deputados.json"]
+    assert [v for v, t in achados(r) if t == "vazio"] == ["vazia"]
+
+
+@pytest.mark.parametrize("nascimento,acusa", [("1970-02-02", False), ("1970-01-01", True)])
+def test_unidos_pelo_titulo_ficam_com_o_nascimento_mais_recente(tmp_path, nascimento, acusa):
+    bruto, site = tmp_path / "dados", tmp_path / "site"
+    for ano, seq, data in ((2014, "a", "1970-01-01"), (2022, "b", "1970-02-02")):
+        dados_minimos.gravar(bruto / "tse" / str(ano) / "SP.json", [{"sequencial": seq, "cargo": "GOVERNADOR", "nascimento": data}])
+    dados_minimos.gravar(bruto / "tse" / "mesma_pessoa.json", {"grupos": [["2014:a", "2022:b"]]})
+    dados_minimos.gravar(site / "nucleo" / "pessoas.json", [{"id": "pes_000000000001", "nascimento": nascimento, "fontes": {
+        "tse": [[2014, "a", "GOVERNADOR", None], [2022, "b", "GOVERNADOR", None]]}}])
+    conferir_dados.ler_uma_vez.cache_clear()
+    r = conferir_dados.Relatorio()
+    conferir_dados.conferir_nucleo(r, bruto, site)
+    assert (("núcleo: cargo e nascimento do TSE", "alterado") in achados(r)) == acusa
+
+
 def test_retrato_acusa_ligacao_que_mudou_ou_sumiu(pastas, tmp_path):
     retrato = tmp_path / "conferencia" / "ligacoes.json"
     assert conferir_dados.conferir(*pastas, retrato).total_problemas() == 0

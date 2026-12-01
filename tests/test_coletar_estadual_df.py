@@ -197,6 +197,7 @@ def test_coletar_grava_o_que_a_fonte_traz_e_nao_baixa_de_novo(tmp_path, monkeypa
     monkeypatch.setattr(df, "deputados_do_tse", lambda: deputados)
     monkeypatch.setattr(df, "pacote", lambda s, url: pacotes[url])
     monkeypatch.setattr(df, "baixar", baixar)
+    monkeypatch.setattr(df, "_post_ple", lambda s, url, corpo: {"content": [], "totalElements": 0, "totalPages": 0})
     df.coletar()
     pasta = tmp_path / "DF"
     verbas = json.loads((pasta / "verbas_2026.json").read_text(encoding="utf-8"))
@@ -207,3 +208,58 @@ def test_coletar_grava_o_que_a_fonte_traz_e_nao_baixa_de_novo(tmp_path, monkeypa
     df.coletar()
     assert "https://x/v26.csv" not in baixados
     assert comum.ano_encerrado(2022, date(2026, 12, 1), pasta / "licitacoes_2022.json")
+
+
+def test_autores_ple_separa_deputados_e_deixa_orgaos_de_fora():
+    assert df.autores_ple("Deputado Pepa, Deputada Doutora Jane, Deputado Pepa") == ["Deputado Pepa", "Deputada Doutora Jane"]
+    assert df.autores_ple("Deputado Martins Machado, Mesa Diretora") == ["Deputado Martins Machado"]
+    assert df.autores_ple("Deputado João Cardoso ") == ["Deputado João Cardoso"]
+    assert df.autores_ple("Poder Executivo") == []
+    assert df.autores_ple("Comissão de Economia, Orçamento e Finanças") == []
+    assert df.autores_ple(None) == []
+
+
+def test_itens_proposicoes_ple_so_com_deputado_distrital():
+    base = amostra("estadual_df_proposicoes")["content"][0]
+    itens = [{**base, "id": 1, "autoria": "Deputada Doutora Jane, Deputado Robério Negreiros"},
+             {**base, "id": 2, "autoria": "Poder Executivo", "siglaNumeroAno": "PL 9/2026"},
+             {**base, "id": 3, "autoria": "Deputado Robério Negreiros", "siglaNumeroAno": "PL 40876"}]
+    materias = df.itens_proposicoes_ple(itens, DEPUTADOS, {1: df.PAGINA_DOCUMENTO_PLE + "7"})
+    assert list(materias) == ["1"]
+    m = materias["1"]
+    assert (m["tipo"], m["tipoDescricao"], m["numero"], m["ano"]) == ("PL", "Projeto de Lei", 2541, 2026)
+    assert m["idsDeputados"] == ["2", "3"] and m["idsAutores"] == ["Deputada Doutora Jane", "Deputado Robério Negreiros"]
+    assert m["linkTexto"] == m["fonte"] == "https://ple.cl.df.gov.br/#/visualizar-documento/7" and m["emTramitacao"] is None
+
+
+def test_coletar_proposicoes_confere_total_e_nao_busca_link_de_novo(tmp_path, monkeypatch):
+    base = amostra("estadual_df_proposicoes")["content"][0]
+    chamadas = []
+
+    def post(s, url, corpo):
+        chamadas.append((url.split("?")[0], corpo))
+        if url.startswith(df.FILTRO_PLE):
+            if corpo.get("tipoProposicao") != "Projeto de Lei":
+                return {"content": [], "totalElements": 0, "totalPages": 0}
+            return {"content": [{**base, "id": 1, "autoria": "Deputado Robério Negreiros"}], "totalElements": 1, "totalPages": 1}
+        return {"content": [{"id": 50, "idProposicao": 1, "nomeTipoDocumento": "Despacho"}, {"id": 40, "idProposicao": 1, "nomeTipoDocumento": "Projeto de Lei"}]}
+
+    monkeypatch.setattr(df, "_post_ple", post)
+    monkeypatch.setattr(df, "PAUSA_PLE", 0)
+    pasta = tmp_path
+    df.coletar_proposicoes(None, DEPUTADOS, pasta, date(2026, 12, 1))
+    assert sorted(p.name for p in pasta.glob("materias_*.json")) == ["materias_2023.json", "materias_2024.json", "materias_2025.json", "materias_2026.json"]
+    materias = json.loads((pasta / "materias_2026.json").read_text(encoding="utf-8"))["materias"]
+    assert materias["1"]["linkTexto"].endswith("/visualizar-documento/40")
+    chamadas.clear()
+    df.coletar_proposicoes(None, DEPUTADOS, pasta, date(2026, 12, 1))
+    assert not [c for c in chamadas if c[0] == df.DOCUMENTOS_PLE]
+    assert comum.ano_encerrado(2023, date(2026, 12, 1), pasta / "materias_2023.json")
+
+    def incompleto(s, url, corpo):
+        return {"content": [], "totalElements": 3, "totalPages": 1}
+
+    monkeypatch.setattr(df, "_post_ple", incompleto)
+    antes = (pasta / "materias_2026.json").read_text(encoding="utf-8")
+    df.coletar_proposicoes(None, DEPUTADOS, pasta, date(2026, 12, 1))
+    assert (pasta / "materias_2026.json").read_text(encoding="utf-8") == antes

@@ -20,7 +20,7 @@ chamada e o pager não se reproduz).
 Voto nominal por deputado: https://alepa.pa.gov.br/Legislativo/VotacoesNominais. O filtro é um callback DevExpress
 (POST /Legislativo/CallbackPanelVotacoesNominais, __DXCallbackName=cbpPautas, ano e mes; o mes é obrigatório e o cookie vem do GET da
 página) com uma linha por proposição e turno; o detalhe (GET /Legislativo/DetalhesVotacaoNominal?IdProposicao=&IdVotacao=) lista nome e
-partido por voto (SIM, NÃO, ABSTENÇÃO, NÃO VOTARAM), sem id de deputado: a ligação é por nome (`identidades.ligar_nomes`, UF PA).
+partido por voto (SIM, NÃO, ABSTENÇÃO, NÃO VOTARAM), sem id de deputado: a ligação é por nome (`nucleo_identidades.ligar_nomes`, UF PA).
 Leitura incremental: mês encerrado vem do arquivo; só os MESES_RECENTES últimos e os meses que faltam são listados de novo, e só
 votação ainda não lida baixa o detalhe.
 
@@ -39,8 +39,8 @@ from datetime import date
 from html import unescape
 from functools import partial
 
-import estaduais_comum as comum
-import identidades
+import coleta_comum as comum
+import nucleo_identidades
 import ids
 
 UF = "PA"
@@ -91,7 +91,7 @@ SIGLAS = {"PROJETO DE LEI": "PL", "PROJETO DE LEI COMPLEMENTAR": "PLC", "PROJETO
           "PROPOSTA DE EMENDA A CONSTITUICAO": "PEC", "VETO": "VET"}
 
 
-ligar = partial(identidades.ligar_nomes, uf=UF)
+ligar = partial(nucleo_identidades.ligar_nomes, uf=UF)
 
 
 def mes_anterior(ano: int, mes: int) -> tuple[int, int]:
@@ -344,11 +344,11 @@ def componentes_remuneracao(valores: dict) -> dict:
 
 def com_nome_civil_tse(deputados: list[dict]) -> list[dict]:
     """A folha traz o nome civil, que a ficha da Assembleia nem sempre dá certo ("Maria do Carmo Maria Martins"): o nome do TSE
-    (eleito de 2022 que `identidades.eleito_do_tse` acha pelo nome de urna) vale primeiro."""
+    (eleito de 2022 que `nucleo_identidades.eleito_do_tse` acha pelo nome de urna) vale primeiro."""
     eleitos = comum.eleitos_tse(comum.arquivo_tse(UF))
     saida = []
     for d in deputados:
-        e = identidades.eleito_do_tse(UF, d["nome"], eleitos) if eleitos else None
+        e = nucleo_identidades.eleito_do_tse(UF, d["nome"], eleitos) if eleitos else None
         saida.append({**d, "nomeCivil": e["nome"]} if e else d)
     return saida
 
@@ -537,7 +537,7 @@ def votacoes_dos_meses(sessao, deputados: list[dict], arquivo: dict, hoje: date,
             lidas.add(chave)
             if not any(lido["votos"].get(r) for r in VOTOS_PA):
                 continue
-            sem_par |= {n for lista in lido["votos"].values() for n, _ in lista if ligacao.get(n) == identidades.SEM_NOME}
+            sem_par |= {n for lista in lido["votos"].values() for n, _ in lista if ligacao.get(n) == nucleo_identidades.SEM_NOME}
             vid, votacao, materia = votacao_gravada(lido, item, ligacao)
             votacoes[vid], materias[vid] = votacao, materia
         estado[periodo] = {"lidoEm": hoje.isoformat(), "lidas": sorted(lidas)}
@@ -770,7 +770,7 @@ def itens_licitacoes(linhas: list[dict]) -> dict:
     """{id: item} das demais linhas do dashboard59 (as de registro de preços são atas, em `itens_atas_registro`): licitações e
     contratações diretas. Id da fonte: ano|modalidade|número|empresa, porque o número se repete entre empresas; linhas iguais
     nos quatro são uma só. O valor é o estimado e a empresa vem só pelo nome."""
-    import fornecedores
+    import nucleo_fornecedores
     itens = {}
     for lin in sorted(linhas, key=lambda x: tuple(str(x.get(k)) for k in ("DataItem6", "DataItem0", "DataItem2", "DataItem7", "DataItem1"))):
         objeto, empresa = comum.compactar(lin.get("DataItem1")), comum.compactar(lin.get("DataItem7"))
@@ -782,7 +782,7 @@ def itens_licitacoes(linhas: list[dict]) -> dict:
         numero, modalidade = comum.compactar(lin.get("DataItem2")), comum.compactar(lin.get("DataItem0"))
         if not ano or not numero:
             continue
-        idf = f"{ano}|{modalidade}|{numero}|{fornecedores.nome_chave(empresa)}"
+        idf = f"{ano}|{modalidade}|{numero}|{nucleo_fornecedores.nome_chave(empresa)}"
         valor = lin.get("DataItem11")
         itens.setdefault(ids.gerar_id("lic", f"{FONTE_ID}_licitacao", idf), {
             "tipo": "contratacao_direta" if modalidade in MODALIDADES_DIRETAS else "licitacao", "idFonte": idf, "ano": int(ano),

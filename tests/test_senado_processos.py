@@ -1,7 +1,7 @@
 import datetime as dt
 import json
 
-import coletar
+import coletar_congresso
 import gerar_proposicoes
 from conftest import RAIZ
 from gerar import TIPOS_PROJETO, destino_projeto
@@ -14,7 +14,7 @@ def amostra(nome):
 
 
 def registro():
-    return coletar.processo_senado(amostra("senado_processo_detalhe"), amostra("senado_relatoria_materia"), amostra("senado_emendas"))
+    return coletar_congresso.processo_senado(amostra("senado_processo_detalhe"), amostra("senado_relatoria_materia"), amostra("senado_emendas"))
 
 
 def test_processo_senado_com_a_amostra_real():
@@ -29,7 +29,7 @@ def test_processo_senado_com_a_amostra_real():
     assert r["relatorias"][0][:4] == ["4994", "Eduardo Braga", "MDB", "AM"] and r["relatorias"][0][7:9] == ["2026-11-11", "2026-11-18"]
     assert [e[0] for e in r["emendas"]] == ["1", "2"] and r["emendas"][0][6] == "531a5911-8467-42a5-9fd7-71e8c13c5edf"
     assert all(len(i) == 3 and len(i[0]) == 16 for i in r["informes"])
-    assert all(d[1] not in coletar.DOCS_FORA and "/" not in d[4] for d in r["documentos"])
+    assert all(d[1] not in coletar_congresso.DOCS_FORA and "/" not in d[4] for d in r["documentos"])
     assert r["situacoes"][0][2] == "AGDESP"
     assert "LEI KANDIR" in r["indexacao"] and "ALTERAÇÃO" not in r["indexacao"]
 
@@ -38,34 +38,34 @@ def test_processo_senado_norma_gerada_e_documento_de_outro_site():
     d = {**amostra("senado_processo_detalhe"), "normaGerada": {"codigo": 43749703, "descricao": "Decreto Legislativo nº 386 de 03/09/2026",
                                                                 "dataAssinatura": "2026-09-03", "veiculoPublicacao": "DOU"}}
     d["documento"] = {**d["documento"], "url": "https://outro.exemplo/x.pdf"}
-    r = coletar.processo_senado(d, [], [])
+    r = coletar_congresso.processo_senado(d, [], [])
     assert r["norma"] == {"codigo": 43749703, "descricao": "Decreto Legislativo nº 386 de 03/09/2026", "data": "2026-09-03", "publicacao": "DOU"}
     assert r["texto"] == "https://outro.exemplo/x.pdf" and "relatorias" not in r and "emendas" not in r
 
 
 def test_indexacao_senado():
-    assert coletar.indexacao_senado(" ALTERAÇÃO ,  LEI KANDIR ,  DISTRITO FEDERAL (DF) . ALTERAÇÃO ,  LEI KANDIR ,  META FISCAL .") == [
+    assert coletar_congresso.indexacao_senado(" ALTERAÇÃO ,  LEI KANDIR ,  DISTRITO FEDERAL (DF) . ALTERAÇÃO ,  LEI KANDIR ,  META FISCAL .") == [
         "LEI KANDIR", "DISTRITO FEDERAL (DF)", "META FISCAL"]
-    assert coletar.indexacao_senado(None) == []
+    assert coletar_congresso.indexacao_senado(None) == []
 
 
 def test_orientacoes_senado_vale_a_ultima_orientacao():
-    o = coletar.orientacoes_senado(amostra("senado_orientacoes"))
+    o = coletar_congresso.orientacoes_senado(amostra("senado_orientacoes"))
     assert o[4431]["PSDB"] == "Sim" and o[4431]["PSD"] == "Não" and o[4432]["Governo"] == "Sim"
     duas = {"votacoes": [{"sequencialVotacao": 1, "orientacoesLideranca": [
         {"partido": "PT", "voto": "SIM", "dataHora": "2026-01-01T10:00:00"}, {"partido": "PT", "voto": "LIBERADO", "dataHora": "2026-01-01T09:00:00"}]}]}
-    assert coletar.orientacoes_senado(duas) == {1: {"PT": "Sim"}}
-    assert coletar.orientacoes_senado(None) == {}
+    assert coletar_congresso.orientacoes_senado(duas) == {1: {"PT": "Sim"}}
+    assert coletar_congresso.orientacoes_senado(None) == {}
 
 
 def _autorias(tmp_path, atualizado):
-    coletar.salvar(tmp_path / "senado_autorias.json", {"581": [
+    coletar_congresso.salvar(tmp_path / "senado_autorias.json", {"581": [
         {"id": "176328", "processo": 9127383, "tipo": "PLP", "numero": "299", "ano": 2026, "atualizadoEm": atualizado},
         {"id": "9", "processo": 1, "tipo": "REQ", "numero": "1", "ano": 2026}]})
 
 
 def test_coletar_processos_senado_incremental_e_id_da_camara(tmp_path, monkeypatch):
-    monkeypatch.setattr(coletar, "DADOS", tmp_path)
+    monkeypatch.setattr(coletar_congresso, "DADOS", tmp_path)
     senado, camara = [], []
 
     def get_senado(caminho, **p):
@@ -73,37 +73,37 @@ def test_coletar_processos_senado_incremental_e_id_da_camara(tmp_path, monkeypat
         return {"/processo/9127383": amostra("senado_processo_detalhe"), "/processo/relatoria": amostra("senado_relatoria_materia"),
                 "/processo/emenda": amostra("senado_emendas")}[caminho]
 
-    monkeypatch.setattr(coletar, "get_senado", get_senado)
-    monkeypatch.setattr(coletar, "get", lambda caminho, **p: camara.append(p) or {"dados": [{"id": 2655570}]})
+    monkeypatch.setattr(coletar_congresso, "get_senado", get_senado)
+    monkeypatch.setattr(coletar_congresso, "get", lambda caminho, **p: camara.append(p) or {"dados": [{"id": 2655570}]})
     _autorias(tmp_path, "2026-11-19T18:15:33.79")
-    coletar.coletar_processos_senado(HOJE)
-    r = coletar.ler(tmp_path / "senado_processos" / "2026.json", {})
+    coletar_congresso.coletar_processos_senado(HOJE)
+    r = coletar_congresso.ler(tmp_path / "senado_processos" / "2026.json", {})
     assert list(r) == ["176328"]   # o requerimento não é projeto
     assert r["176328"]["camara"] == "2655570" and r["176328"]["camaraNumero"] == "PLP 299/2026" and r["176328"]["processo"] == 9127383
     assert len(senado) == 3 and camara == [{"siglaTipo": "PLP", "numero": 299, "ano": 2026}]
-    assert coletar.ids_camara_do_senado(tmp_path) == {"2655570"}
+    assert coletar_congresso.ids_camara_do_senado(tmp_path) == {"2655570"}
 
-    coletar.coletar_processos_senado(HOJE)   # mesma marca de alteração: nada a ler
+    coletar_congresso.coletar_processos_senado(HOJE)   # mesma marca de alteração: nada a ler
     assert len(senado) == 3
 
     _autorias(tmp_path, "2026-11-20T08:00:00")   # mudou: relê, e o id da Câmara já achado não é procurado de novo
-    coletar.coletar_processos_senado(HOJE)
+    coletar_congresso.coletar_processos_senado(HOJE)
     assert len(senado) == 6 and len(camara) == 1
-    assert coletar.ler(tmp_path / "senado_processos" / "2026.json", {})["176328"]["atualizadoEm"] == "2026-11-20T08:00:00"
+    assert coletar_congresso.ler(tmp_path / "senado_processos" / "2026.json", {})["176328"]["atualizadoEm"] == "2026-11-20T08:00:00"
 
 
 def test_coletar_orientacoes_senado_grava_e_deixa_dia_recente_sem_orientacao_para_depois(tmp_path, monkeypatch):
-    monkeypatch.setattr(coletar, "DADOS", tmp_path)
-    coletar.salvar(tmp_path / "senado_votacoes" / "2026.json", {
+    monkeypatch.setattr(coletar_congresso, "DADOS", tmp_path)
+    coletar_congresso.salvar(tmp_path / "senado_votacoes" / "2026.json", {
         "7117": {"id": "7117", "data": "2026-11-18", "sessao": {"votacao": 4431}, "votos": []},
         "7200": {"id": "7200", "data": "2026-11-19", "sessao": {"votacao": 9999}, "votos": []},
         "7000": {"id": "7000", "data": "2026-10-01", "sessao": {"votacao": 1}, "votos": []},
         "6000": {"id": "6000", "data": "2026-09-01", "sessao": {"votacao": 2}, "votos": [], "orientacoes": {}}})
     dias = []
-    monkeypatch.setattr(coletar, "get_senado", lambda caminho, **p: dias.append(caminho[-8:]) or amostra("senado_orientacoes"))
-    coletar.coletar_orientacoes_senado(HOJE)
+    monkeypatch.setattr(coletar_congresso, "get_senado", lambda caminho, **p: dias.append(caminho[-8:]) or amostra("senado_orientacoes"))
+    coletar_congresso.coletar_orientacoes_senado(HOJE)
     assert sorted(dias) == ["20261001", "20261118", "20261119"]   # quem já tem o campo não é consultado
-    v = coletar.ler(tmp_path / "senado_votacoes" / "2026.json", {})
+    v = coletar_congresso.ler(tmp_path / "senado_votacoes" / "2026.json", {})
     assert v["7117"]["orientacoes"]["PSDB"] == "Sim"
     assert "orientacoes" not in v["7200"]          # dia recente sem orientação: tenta de novo depois
     assert v["7000"]["orientacoes"] == {}          # dia antigo sem orientação: marcado como consultado

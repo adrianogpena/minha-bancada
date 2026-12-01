@@ -31,7 +31,7 @@ Nenhum host novo estava em ENDPOINTS.md exceto alepa.pa.gov.br, sigep, quarterte
 - Cobertura: testado 2015, 2019, 2023, 2024, 2025, 2026 (todos retornam itens). Leitura incremental: reler so os 2 ultimos meses; meses encerrados ficam em cache.
 - Detalhe: GET /Legislativo/DetalhesVotacaoNominal?IdProposicao=16339&IdVotacao=8869 (os parametros type=DOC/PDF devolvem o MESMO HTML, nao ha arquivo).
   HTML com sessao, numero da sessao, projeto, data, autor (ex. MINISTERIO PUBLICO DO ESTADO), turno, resultado (APROVADA) e listas por voto: blocos `SIM`, `NAO`, `ABSTENCAO`, `NAO VOTARAM`, cada um com `Nome  Partido` por deputado e `Quantidade: N`. Exemplo: `SIM  ANDREIA XARAO MDB | ANGELO FERRARI FE UNIAO PP | ... Quantidade: 25 ... NAO VOTARAM ADRIANO COELHO MDB ... Quantidade: 16`.
-- Liga ao deputado SO POR NOME (sem id) -> identidades.ligar_nomes com UF=PA (nomes de urna, igual aos de deputados.json; partido vem como federacao "FE UNIAO PP").
+- Liga ao deputado SO POR NOME (sem id) -> nucleo_identidades.ligar_nomes com UF=PA (nomes de urna, igual aos de deputados.json; partido vem como federacao "FE UNIAO PP").
 - Volume: ~8 a 10 votacoes por mes, 1 GET de ~95 KB por votacao. 2026 inteiro ~60-100 GET.
 - Esforco: medio (parse HTML, mapear blocos de voto). Risco: HTML sem estrutura semantica (texto corrido); sessao pode ter voto simbolico (so lista nominal publicada aqui).
 

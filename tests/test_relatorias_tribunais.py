@@ -1,7 +1,7 @@
 """Relatorias do TCU e do STJ (scripts/coletar_relatorias.py) e o que o gerar_tribunais.py faz com elas."""
 import coletar_relatorias as r
 import gerar_tribunais as g
-import identidades
+import nucleo_identidades
 
 
 def test_agregar_tcu_por_dia_e_relator():
@@ -57,7 +57,7 @@ def test_juntar_relatorias_soma_grafias_do_mesmo_ministro():
 
 
 def test_id_do_ministro_estavel_e_sem_wikipedia():
-    com = identidades.id_ministro_tribunal("STF", {"nome": "Gilmar Mendes", "wiki": "Gilmar_Mendes"})
-    sem = identidades.id_ministro_tribunal("TST", {"nome": "Lélio Bentes Corrêa", "wiki": None})
+    com = nucleo_identidades.id_ministro_tribunal("STF", {"nome": "Gilmar Mendes", "wiki": "Gilmar_Mendes"})
+    sem = nucleo_identidades.id_ministro_tribunal("TST", {"nome": "Lélio Bentes Corrêa", "wiki": None})
     assert com.startswith("mtr_") and sem.startswith("mtr_") and com != sem
-    assert sem == identidades.id_ministro_tribunal("TST", {"nome": "Lelio Bentes Correa", "wiki": None})
+    assert sem == nucleo_identidades.id_ministro_tribunal("TST", {"nome": "Lelio Bentes Correa", "wiki": None})

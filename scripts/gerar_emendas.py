@@ -1,6 +1,6 @@
 """
 Emendas parlamentares de cada deputado e senador: site/dados/emendas/<pessoa>.json, a partir de `nucleo["emendas"]`
-(identidades.ligar_emendas, que lê dados/emendas/<ano>.json do coletar_emendas.py). Sem internet.
+(nucleo_identidades.ligar_emendas, que lê dados/emendas/<ano>.json do coletar_emendas.py). Sem internet.
 
 Arquivo da pessoa: {anos:[{ano, n, empenhado, liquidado, pago}] (mais recente primeiro),
 funcoes:[{nome, n, empenhado, pago}] (totais por área, a função orçamentária como o Portal publica; do maior empenhado ao menor),
@@ -9,7 +9,7 @@ quando o nome casa com o município, e é o que o mapa do site usa; os campos pi
 funcao, subfuncao, empenhado, liquidado, pago}]}. Valores em reais; o link da fonte de cada ano é montado no site.
 
 Emenda Pix é a emenda individual de "Transferências Especiais" (a verba vai direto ao caixa do município, sem convênio).
-O código IBGE vem de dados/municipios_nomes.json (gerar_municipios_ibge.py --nomes).
+O código IBGE vem de dados/municipios_nomes.json (atualizar_municipios_ibge.py --nomes).
 
 Cada emenda Pix ganha `planos` quando o Transferegov tem plano de ação com o código dela (dados/transferegov/, coletar_transferegov_especiais.py):
 [{situacao, objeto, beneficiario, executores:[{nome, cnpj}], pagamentos?}]. A ligação é pelo código de 12 dígitos (`emenda` do plano = `codigo` da emenda), sem nome.
@@ -21,8 +21,8 @@ from collections import defaultdict
 from pathlib import Path
 
 import coletar_emendas
-import estaduais_comum as comum
-import gerar_municipios_ibge as ibge_nomes
+import coleta_comum as comum
+import atualizar_municipios_ibge as ibge_nomes
 
 NOMES = comum.RAIZ / "dados" / "municipios_nomes.json"
 TRANSFEREGOV = comum.RAIZ / "dados" / "transferegov"

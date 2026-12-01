@@ -19,8 +19,8 @@ import time
 from collections import defaultdict
 from pathlib import Path
 
-import estaduais_comum as comum
-from estaduais_comum import avisar
+import coleta_comum as comum
+from coleta_comum import avisar
 
 RAIZ = Path(__file__).resolve().parent.parent
 PASTA = RAIZ / "dados" / "tribunais"

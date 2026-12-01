@@ -1,7 +1,7 @@
 # SC (ALESC): pesquisa de endpoints equivalentes ao coletor do PR
 
 Testado em 2026-10-31, curl sem login nem captcha, 1 req/s. Amostras em `scratchpad/pesquisa/sc/`.
-Hosts: `https://transparencia.alesc.sc.gov.br` (T), `https://portalelegis.alesc.sc.gov.br` (E), `https://leis.alesc.sc.gov.br` (L). Todos HTML renderizado no servidor (sem JSON). Nome de deputado sempre por texto, nunca id; ligar via `identidades.ligar_nomes` (ESTRATEGIAS).
+Hosts: `https://transparencia.alesc.sc.gov.br` (T), `https://portalelegis.alesc.sc.gov.br` (E), `https://leis.alesc.sc.gov.br` (L). Todos HTML renderizado no servidor (sem JSON). Nome de deputado sempre por texto, nunca id; ligar via `nucleo_identidades.ligar_nomes` (ESTRATEGIAS).
 
 Já coletado hoje: deputados, remuneração (contracheque HTMX), gabinetes-parlamentares CSV (verba), diárias CSV, presença em sessões plenárias.
 
@@ -49,7 +49,7 @@ Já coletado hoje: deputados, remuneração (contracheque HTMX), gabinetes-parla
 ## Contratos e atas de registro de preço do órgão: ENCONTRADO (esforço baixo-médio)
 - GET `T/contratos?page=N&limit=20` (200, HTML em cards, 66 páginas ~1300 contratos). Filtros: `ano_vigencia, tipo_contrato_id, modalidade_id, numero_contrato, objeto, contratada, cpf_cnpj, valor_min, valor_max`. Modalidade inclui "Ata de Registro de Preço". Sem filtro de data de assinatura, mas `ano_vigencia` permite reler só o ano corrente.
 - Card: tipo, situação (Vigente), "Nº 273/2026", contratada, "CNPJ: 62.348.936/0001-65", objeto. Detalhe `T/contratos/<id>` (ex.: 4783); PDF `T/contratos/download/<id>` (application/pdf, 200). Id numérico da fonte serve para `ctr_`.
-- CNPJ já vem com máscara: normalizar com `fornecedores.documento`. Também `T/licitacoes` e `T/plano-contratacoes` (não testados em detalhe).
+- CNPJ já vem com máscara: normalizar com `nucleo_fornecedores.documento`. Também `T/licitacoes` e `T/plano-contratacoes` (não testados em detalhe).
 
 ## Regras/PDF do ressarcimento (verba): ENCONTRADO (esforço baixo)
 - Regras em HTML, não PDF: `L/alesc/regulamentacao-interna#gabinetes-parlamentares` (lista de resoluções, cada uma em `L/ato-normativo/legislativo/<id>`, com link do Diário em PDF `https://www.alesc.sc.gov.br/diarios/pdf/4627dia.pdf#page=8`). `T/gabinetes-parlamentares` aponta ainda `http://leis.alesc.sc.gov.br/html/resolucao/2009/008_2009.html` e `.../Resolucao/2006/001_2006.html`. Diárias: `T/diarias/regulamentacao` (200).

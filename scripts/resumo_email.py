@@ -25,9 +25,9 @@ from pathlib import Path
 from urllib.parse import quote
 
 import cadastro_proposicoes
-import ministros_mudancas
+import historico_ministros
 import nomes_legados
-from fuso import BRASILIA
+from regras_fuso_horario import BRASILIA
 
 RAIZ = Path(__file__).resolve().parent.parent
 GIT = shutil.which("git") or "git"
@@ -170,19 +170,19 @@ def titulares_ministros() -> dict[str, dict]:
         return {}
 
 
-def ministros_mudancas_do_dia(antes: str, depois: str, dia_coleta: str | None) -> list[dict]:
+def historico_ministros_do_dia(antes: str, depois: str, dia_coleta: str | None) -> list[dict]:
     """Novidades sobre ministros (troca, pedido novo, resposta, prazo vencido, convocação aprovada), as mesmas do histórico diário
-    (ministros_mudancas). Cada uma leva o código min:<pasta> do feed, o ministro atual e o cargo. Primeira coleta de dados/ministros/ não conta."""
+    (historico_ministros). Cada uma leva o código min:<pasta> do feed, o ministro atual e o cargo. Primeira coleta de dados/ministros/ não conta."""
     if not git("ls-tree", "-r", "--name-only", antes, "--", "dados/ministros").split():
         return []
     hoje, ontem = dia_da_coleta(depois) or "", dia_da_coleta(antes) or ""   # o prazo vence no dia da coleta, como no histórico
     itens = lambda rev, f: (carregar(rev, f) or {}).get("itens", {})   # noqa: E731
-    mudancas = ministros_mudancas.trocas(carregar(antes, "dados/ministros/planalto.json"), carregar(depois, "dados/ministros/planalto.json"))
+    mudancas = historico_ministros.trocas(carregar(antes, "dados/ministros/planalto.json"), carregar(depois, "dados/ministros/planalto.json"))
     for f in arquivos(antes, depois, "dados/ministros"):
         if re.fullmatch(r"dados/ministros/camara_\d{4}\.json", f):
-            mudancas += ministros_mudancas.pedidos_camara(itens(antes, f), itens(depois, f), hoje, ontem)
+            mudancas += historico_ministros.pedidos_camara(itens(antes, f), itens(depois, f), hoje, ontem)
         elif re.fullmatch(r"dados/ministros/senado_\d{4}\.json", f):
-            mudancas += ministros_mudancas.pedidos_senado(itens(antes, f), itens(depois, f))
+            mudancas += historico_ministros.pedidos_senado(itens(antes, f), itens(depois, f))
     titulares = titulares_ministros()
     saida = []
     for m in mudancas:
@@ -206,7 +206,7 @@ def coletar(antes: str, depois: str, dia_coleta: str | None = None) -> dict:
     d["executivo"] = [i for i in y if i["id"] not in ids and na_janela(i.get("dataApresentacao") or i.get("dataSituacao"), dia_coleta)]
     situacao = {i["id"]: i.get("situacao") for i in x}
     d["executivo_situacao"] = [(i, situacao[i["id"]]) for i in y if i["id"] in situacao and i.get("situacao") != situacao[i["id"]] and na_janela(i.get("dataSituacao"), dia_coleta)]
-    d["ministros"] = ministros_mudancas_do_dia(antes, depois, dia_coleta)
+    d["ministros"] = historico_ministros_do_dia(antes, depois, dia_coleta)
     d["estaduais"] = materias(antes, depois, "dados/estaduais", "materias_2026.json", dia_coleta)
     d["governo"] = materias(antes, depois, "dados/estaduais", "governo_2026.json", dia_coleta)
     d["municipais"] = materias(antes, depois, "dados/municipais", "prefeitura_2026.json", dia_coleta)

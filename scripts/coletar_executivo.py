@@ -16,8 +16,8 @@ import sys
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
-import estaduais_comum as comum
-from coletar import avisar, get, get_todos
+import coleta_comum as comum
+from coletar_congresso import avisar, get, get_todos
 
 RAIZ = Path(__file__).resolve().parent.parent
 ARQUIVO = RAIZ / "dados" / "executivo.json"

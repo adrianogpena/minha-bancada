@@ -3,10 +3,10 @@ Os ZIPs são montados aqui, com o formato real (CSV em latin-1, separado por ";"
 import json
 
 import baixar_tse
-import coletar_coligacoes
-import coletar_disputa
-import coletar_eleitorado
-import coletar_partidos
+import coletar_tse_coligacoes
+import coletar_tse_disputa
+import coletar_tse_eleitorado
+import coletar_tse_partidos
 from tse_zip import zip_csv
 
 
@@ -18,9 +18,9 @@ def ler(caminho):
 
 def test_coligacoes_so_dos_partidos_eleitos_e_sem_suplentes(tmp_path, monkeypatch):
     raiz = tmp_path
-    monkeypatch.setattr(coletar_coligacoes, "RAIZ", raiz)
-    monkeypatch.setattr(coletar_coligacoes, "BRUTO", raiz / "bruto")
-    monkeypatch.setattr(coletar_coligacoes, "SAIDA", raiz / "saida")
+    monkeypatch.setattr(coletar_tse_coligacoes, "RAIZ", raiz)
+    monkeypatch.setattr(coletar_tse_coligacoes, "BRUTO", raiz / "bruto")
+    monkeypatch.setattr(coletar_tse_coligacoes, "SAIDA", raiz / "saida")
     (raiz / "dados" / "tse" / "2024").mkdir(parents=True)
     (raiz / "dados" / "tse" / "2024" / "SP.json").write_text(json.dumps([
         {"cargo": "PREFEITO", "unidadeEleitoral": "71072", "partido": "AAA"}]), encoding="utf-8")
@@ -33,24 +33,24 @@ def test_coligacoes_so_dos_partidos_eleitos_e_sem_suplentes(tmp_path, monkeypatc
                                            linha("AAA", "COLIGAÇÃO", "X", cargo="1º Suplente de Senador"),
                                            linha("CCC", "PARTIDO ISOLADO", "#NULO", ue="1")],
         "consulta_coligacao_2024_BRASIL.csv": [linha("AAA", "COLIGAÇÃO", "IGNORADO")]})
-    coletar_coligacoes.coletar_ano(2024)
+    coletar_tse_coligacoes.coletar_ano(2024)
     sp = ler(raiz / "saida" / "2024" / "SP.json")
     assert list(sp) == ["PREFEITO|71072"]   # BBB não elegeu ninguém, suplente e BRASIL ficam de fora
     assert sp["PREFEITO|71072"] == {"coligacoes": [["C", "UNIÃO POR SP", "AAA / BBB", "Deferido"]], "coligacaoDoPartido": {"AAA": 0}}
     assert not (raiz / "saida" / "2024" / "BRASIL.json").exists()
-    assert ler(raiz / "saida" / "2024" / "_coleta.json")["versao"] == coletar_coligacoes.VERSAO
+    assert ler(raiz / "saida" / "2024" / "_coleta.json")["versao"] == coletar_tse_coligacoes.VERSAO
 
 
 def test_coligacoes_trata_nulo_e_tipo_desconhecido():
-    assert coletar_coligacoes.limpo("#NULO") == "" and coletar_coligacoes.limpo("x") == "x"
-    assert coletar_coligacoes.TIPOS["FEDERAÇÃO"] == "F"
+    assert coletar_tse_coligacoes.limpo("#NULO") == "" and coletar_tse_coligacoes.limpo("x") == "x"
+    assert coletar_tse_coligacoes.TIPOS["FEDERAÇÃO"] == "F"
 
 
 # ================================================================ partidos
 
 def test_partidos_soma_legenda_e_nominais_so_em_cargos_proporcionais(tmp_path, monkeypatch):
-    monkeypatch.setattr(coletar_partidos, "BRUTO", tmp_path / "bruto")
-    monkeypatch.setattr(coletar_partidos, "SAIDA", tmp_path / "saida")
+    monkeypatch.setattr(coletar_tse_partidos, "BRUTO", tmp_path / "bruto")
+    monkeypatch.setattr(coletar_tse_partidos, "SAIDA", tmp_path / "saida")
 
     def linha(cargo, partido, leg, nom, fed="#NULO", ue="71072"):
         return {"DS_CARGO": cargo, "SG_UE": ue, "SG_PARTIDO": partido, "SG_FEDERACAO": fed,
@@ -60,20 +60,20 @@ def test_partidos_soma_legenda_e_nominais_so_em_cargos_proporcionais(tmp_path, m
             linha("Vereador", "AAA", 10, 90, fed="FED"), linha("Vereador", "AAA", 5, 5, fed="FED"),   # duas zonas do mesmo partido
             linha("Vereador", "BBB", "#NULO", 40), linha("Prefeito", "AAA", 0, 999)],
         "votacao_partido_munzona_2024_BRASIL.csv": [linha("Vereador", "AAA", 1, 1)]})
-    coletar_partidos.coletar_ano(2024)
+    coletar_tse_partidos.coletar_ano(2024)
     sp = ler(tmp_path / "saida" / "2024" / "SP.json")
     assert sp == {"VEREADOR|71072": {"totalVotos": 150, "partidos": {"AAA": [15, 95, "FED"], "BBB": [0, 40, ""]}}}
 
 
 def test_partidos_inteiro_aceita_lixo():
-    assert coletar_partidos.inteiro("12") == 12 and coletar_partidos.inteiro("#NULO") == 0 and coletar_partidos.inteiro(None) == 0
+    assert coletar_tse_partidos.inteiro("12") == 12 and coletar_tse_partidos.inteiro("#NULO") == 0 and coletar_tse_partidos.inteiro(None) == 0
 
 
 # ================================================================ disputa
 
 def test_disputa_soma_turnos_e_junta_vagas(tmp_path, monkeypatch):
-    monkeypatch.setattr(coletar_disputa, "BRUTO", tmp_path / "bruto")
-    monkeypatch.setattr(coletar_disputa, "SAIDA", tmp_path / "saida")
+    monkeypatch.setattr(coletar_tse_disputa, "BRUTO", tmp_path / "bruto")
+    monkeypatch.setattr(coletar_tse_disputa, "SAIDA", tmp_path / "saida")
 
     def detalhe(turno, aptos, comp, abst, br, nu, val, ue="71072"):
         return {"SG_UF": "SP", "DS_CARGO": "Prefeito", "SG_UE": ue, "NR_TURNO": turno, "QT_APTOS": aptos, "QT_COMPARECIMENTO": comp,
@@ -83,7 +83,7 @@ def test_disputa_soma_turnos_e_junta_vagas(tmp_path, monkeypatch):
         "detalhe_votacao_munzona_2024_BRASIL.csv": [detalhe(1, 999, 999, 0, 0, 0, 999)]})
     zip_csv(tmp_path / "bruto" / "consulta_vagas" / "consulta_vagas_2024.zip", {
         "consulta_vagas_2024_SP.csv": [{"SG_UF": "SP", "DS_CARGO": "Prefeito", "SG_UE": "71072", "QT_VAGA": 1}]})
-    coletar_disputa.coletar_ano(2024)
+    coletar_tse_disputa.coletar_ano(2024)
     d = ler(tmp_path / "saida" / "2024" / "SP.json")["PREFEITO|71072"]
     assert d["vagas"] == 1
     assert d["turnos"]["1"] == {"aptos": 150, "comparecimento": 120, "abstencoes": 30, "brancos": 6, "nulos": 7, "validos": 107}
@@ -93,22 +93,22 @@ def test_disputa_soma_turnos_e_junta_vagas(tmp_path, monkeypatch):
 # ================================================================ eleitorado
 
 def test_faixa_etaria_pelos_codigos_do_tse():
-    f = coletar_eleitorado.faixa
+    f = coletar_tse_eleitorado.faixa
     assert f(1500) is None                      # antes dos 16 anos
     assert (f(1617), f(1824), f(2529), f(7579), f(9999)) == (0, 1, 2, 7, 7)
     assert [f(c) for c in (1600, 1800, 2500, 3500, 4500, 5500, 6500, 7500)] == list(range(8))
 
 
 def test_eleitorado_soma_por_municipio_e_total_da_uf(tmp_path, monkeypatch):
-    monkeypatch.setattr(coletar_eleitorado, "BRUTO", tmp_path / "bruto")
-    monkeypatch.setattr(coletar_eleitorado, "SAIDA", tmp_path / "saida")
+    monkeypatch.setattr(coletar_tse_eleitorado, "BRUTO", tmp_path / "bruto")
+    monkeypatch.setattr(coletar_tse_eleitorado, "SAIDA", tmp_path / "saida")
 
     def linha(mun, genero, faixa, escolaridade, n):
         return {"CD_MUNICIPIO": mun, "CD_GENERO": genero, "CD_FAIXA_ETARIA": faixa, "CD_GRAU_ESCOLARIDADE": escolaridade, "QT_ELEITORES": n}
     zip_csv(tmp_path / "bruto" / "perfil_eleitorado_2024.zip", {
         "perfil_eleitorado_2024_SP.csv": [linha(1, 4, 2529, 1, 10), linha(1, 2, 7579, 8, 5), linha(2, 3, 1617, 0, 7)],
         "perfil_eleitorado_2024_BRASIL.csv": [linha(9, 4, 2529, 1, 1000)]})
-    coletar_eleitorado.coletar_ano(2024)
+    coletar_tse_eleitorado.coletar_ano(2024)
     sp = ler(tmp_path / "saida" / "2024" / "SP.json")
     assert sp["1"]["total"] == 15 and sp["1"]["porGenero"] == [5, 10]    # [masculino, feminino]
     assert sp["1"]["porFaixaEtaria"][2] == 10 and sp["1"]["porFaixaEtaria"][7] == 5

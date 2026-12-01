@@ -18,7 +18,7 @@ Grava em dados/ministros/ (vai para o git; o histórico de quem passou pela past
       deputados da legislatura fora de exercício que se licenciaram para ser ministro (os em exercício já têm o histórico
       em dados/deputados/) e senadores afastados para ocupar cargo de ministro ou secretário.
 
-A ligação de cada requerimento ao ministro da pasta na data e dos nomes às pessoas fica em `identidades.py`, no `gerar`.
+A ligação de cada requerimento ao ministro da pasta na data e dos nomes às pessoas fica em `nucleo_identidades.py`, no `gerar`.
 
 Uso:
     python scripts/coletar_ministros.py
@@ -31,8 +31,8 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-import estaduais_comum as comum
-from coletar import API, LEGISLATURA, S, avisar, get, get_todos
+import coleta_comum as comum
+from coletar_congresso import API, LEGISLATURA, S, avisar, get, get_todos
 
 RAIZ = Path(__file__).resolve().parent.parent
 PASTA = RAIZ / "dados" / "ministros"

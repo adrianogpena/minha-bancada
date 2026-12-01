@@ -5,7 +5,7 @@ from datetime import date
 import pytest
 
 import coletar_estadual_ms as ms
-import estaduais_comum as comum
+import coleta_comum as comum
 from conftest import RAIZ
 
 FIX = RAIZ / "tests" / "fixtures" / "contratos"

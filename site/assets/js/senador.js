@@ -18,7 +18,7 @@ function painelPresenca(pr) {
     ${faltas.length ? `Nas demais: ${faltas.join("; ")}.` : "Não faltou a nenhuma."} Fonte: <a href="${SENADO_API}/votacao" rel="noopener">votações nominais do Senado (Dados Abertos)</a>.</p>`;
 }
 
-/* Recursos e benefícios do senador (coletar.py: coletar_recursos_senado). */
+/* Recursos e benefícios do senador (coletar_congresso.py: coletar_recursos_senado). */
 function painelRecursos(rec) {
   const selos = (rec.beneficios || []).length
     ? selosPar(rec.beneficios.map(([b, u]) => [b, u === "Utilizou" ? "usa" : "não usa"]), true) : "";
@@ -44,7 +44,7 @@ export function painelAposentadoria(a) {
     ${fontes([["Aposentados do Senado", `${SENADO_ADM_API}/senadores/aposentados`]])}`;
 }
 
-/* Comissões e mandatos do senador (coletar.py: coletar_ficha_senado). */
+/* Comissões e mandatos do senador (coletar_congresso.py: coletar_ficha_senado). */
 function painelComissoesMandatos(sen, id) {
   const comissoes = sen.comissoes || [], mandatos = sen.mandatos || [];
   const periodo = (a, b) => `${a ? `desde ${data(a)}` : ""}${b ? ` até ${data(b)}` : ""}`;
@@ -74,7 +74,7 @@ function painelPresencaAno(anos) {
     </section>`;
 }
 
-/* Lideranças atuais, cargos em comissões e licenças (coletar.py: coletar_atividade_senado). */
+/* Lideranças atuais, cargos em comissões e licenças (coletar_congresso.py: coletar_atividade_senado). */
 function painelCargos(sen, id) {
   const lid = sen.liderancas || [], cargos = sen.cargos || [], lic = sen.licencas || [];
   if (!lid.length && !cargos.length && !lic.length) return "";
@@ -87,7 +87,7 @@ function painelCargos(sen, id) {
     ${fontes([lid.length ? ["Lideranças do Senado", `${SENADO_API}/composicao/lideranca`] : null, ["Cargos do senador", `${api}/cargos`], ["Licenças do senador", `${api}/licencas`]])}`;
 }
 
-/* Pronunciamentos e apartes (coletar.py: discursos_senador). */
+/* Pronunciamentos e apartes (coletar_congresso.py: discursos_senador). */
 function painelDiscursos(d, id, nome) {
   if (!d) return "";
   const max = d.assuntos?.[0]?.[1] || 1;
@@ -112,7 +112,7 @@ function coautoriaSenador(c) {
   });
 }
 
-/* Relatorias na legislatura (coletar.py: relatorias_senador). */
+/* Relatorias na legislatura (coletar_congresso.py: relatorias_senador). */
 function painelRelatorias(r, id, nome) {
   if (!r) return "";
   return `<h2>Relatorias <small class="sub">(${numeroBr(r.total)})</small></h2>

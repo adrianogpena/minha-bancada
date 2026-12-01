@@ -13,7 +13,7 @@ e lei aprovada vêm das listas por promovente; o que não está em nenhuma delas
 import datetime as dt
 from concurrent.futures import ThreadPoolExecutor
 
-import estaduais_comum as comum
+import coleta_comum as comum
 from coletar_estaduais import RENOVAR_ANO_ANTIGO_DIAS, avisar, ler, salvar, sessao
 from coletar_estaduais import DADOS as DADOS_ESTADUAIS
 

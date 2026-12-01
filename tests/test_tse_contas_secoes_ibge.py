@@ -3,9 +3,9 @@ import json
 
 import pytest
 
-import coletar_contas
-import coletar_secoes
-import gerar_municipios_ibge
+import coletar_tse_contas
+import coletar_tse_secoes
+import atualizar_municipios_ibge
 from tse_zip import zip_csv
 
 
@@ -21,13 +21,13 @@ def gravar(caminho, obj):
 # ================================================================ contas
 
 def test_valor_e_nulo():
-    assert coletar_contas.valor("1.234,56") == 1234.56 and coletar_contas.valor("") == 0.0 and coletar_contas.valor("x") == 0.0
-    assert coletar_contas.nulo("#NULO#") is None and coletar_contas.nulo("-1") is None and coletar_contas.nulo(" Ana ") == "Ana"
+    assert coletar_tse_contas.valor("1.234,56") == 1234.56 and coletar_tse_contas.valor("") == 0.0 and coletar_tse_contas.valor("x") == 0.0
+    assert coletar_tse_contas.nulo("#NULO#") is None and coletar_tse_contas.nulo("-1") is None and coletar_tse_contas.nulo(" Ana ") == "Ana"
 
 
 def monta_contas(tmp_path, monkeypatch):
-    monkeypatch.setattr(coletar_contas, "TSE", tmp_path / "tse")
-    monkeypatch.setattr(coletar_contas, "ZIPS", tmp_path / "zips")
+    monkeypatch.setattr(coletar_tse_contas, "TSE", tmp_path / "tse")
+    monkeypatch.setattr(coletar_tse_contas, "ZIPS", tmp_path / "zips")
     gravar(tmp_path / "tse" / "2024" / "SP.json", [
         {"uf": "SP", "sequencial": "10", "cargo": "PREFEITO"},
         {"uf": "SP", "sequencial": "11", "sequencialChapa": "10", "cargo": "VICE-PREFEITO"},   # vice usa a prestação do titular
@@ -57,7 +57,7 @@ def monta_contas(tmp_path, monkeypatch):
 
 def test_contas_resume_receitas_doadores_originarios_e_despesas(tmp_path, monkeypatch):
     monta_contas(tmp_path, monkeypatch)
-    coletar_contas.coletar_ano(2024)
+    coletar_tse_contas.coletar_ano(2024)
     sp = ler(tmp_path / "tse" / "contas" / "2024" / "SP.json")
     assert list(sp) == ["10"]   # vereador sem movimento e candidato fora da lista não aparecem
     c = sp["10"]
@@ -73,24 +73,24 @@ def test_contas_resume_receitas_doadores_originarios_e_despesas(tmp_path, monkey
 
 
 def test_contas_sem_zip_orienta_o_download(tmp_path, monkeypatch):
-    monkeypatch.setattr(coletar_contas, "TSE", tmp_path / "tse")
-    monkeypatch.setattr(coletar_contas, "ZIPS", tmp_path / "zips")
+    monkeypatch.setattr(coletar_tse_contas, "TSE", tmp_path / "tse")
+    monkeypatch.setattr(coletar_tse_contas, "ZIPS", tmp_path / "zips")
     (tmp_path / "tse" / "2024").mkdir(parents=True)
     with pytest.raises(SystemExit) as e:
-        coletar_contas.coletar_ano(2024)
+        coletar_tse_contas.coletar_ano(2024)
     assert "baixar_tse.py prestacao_contas" in str(e.value)
 
 
 # ================================================================ seções
 
 def test_coordenada_descarta_zero_e_menos_um():
-    c = coletar_secoes.coordenada
+    c = coletar_tse_secoes.coordenada
     assert c("-23.55052") == -23.5505 and c("0") is None and c("-1") is None and c("abc") is None
 
 
 def test_secoes_votos_por_local_municipio_e_ultimo_turno(tmp_path, monkeypatch):
-    monkeypatch.setattr(coletar_secoes, "TSE", tmp_path / "tse")
-    monkeypatch.setattr(coletar_secoes, "BRUTO", tmp_path / "bruto")
+    monkeypatch.setattr(coletar_tse_secoes, "TSE", tmp_path / "tse")
+    monkeypatch.setattr(coletar_tse_secoes, "BRUTO", tmp_path / "bruto")
     gravar(tmp_path / "tse" / "2022" / "SP.json", [
         {"uf": "SP", "sequencial": "1", "cargo": "GOVERNADOR"}, {"uf": "SP", "sequencial": "2", "sequencialChapa": "1", "cargo": "VICE-GOVERNADOR"},
         {"uf": "SP", "sequencial": "3", "cargo": "PRESIDENTE"}])
@@ -106,7 +106,7 @@ def test_secoes_votos_por_local_municipio_e_ultimo_turno(tmp_path, monkeypatch):
         v("1", 1, 1, "Santos", 10, "Escola A", 100), v("1", 1, 2, "Campinas", 20, "Escola C", 999),   # 1º turno: descartado, há 2º
         v("1", 2, 1, "Santos", 10, "Escola A", 60), v("1", 2, 1, "Santos", 11, "Escola B", 40), v("1", 2, 2, "Campinas", 20, "Escola C", 30),
         v("3", 1, 1, "Santos", 10, "Escola A", 7), v("77", 1, 1, "Santos", 10, "Escola A", 5)]})
-    coletar_secoes.coletar_ano(2022)
+    coletar_tse_secoes.coletar_ano(2022)
     sp = ler(tmp_path / "tse" / "secoes" / "2022" / "SP.json")
     assert set(sp) == {"1", "3"}   # o vice entra pela chapa do titular; 77 não é eleito
     g = sp["1"]
@@ -121,13 +121,13 @@ def test_secoes_votos_por_local_municipio_e_ultimo_turno(tmp_path, monkeypatch):
 # ================================================================ município TSE -> IBGE
 
 def test_chave_ignora_acento_caixa_e_pontuacao():
-    assert gerar_municipios_ibge.chave("São Luís do Paraitinga") == "sao luis do paraitinga"
-    assert gerar_municipios_ibge.chave("Alvorada D'Oeste") == "alvorada d oeste"
+    assert atualizar_municipios_ibge.chave("São Luís do Paraitinga") == "sao luis do paraitinga"
+    assert atualizar_municipios_ibge.chave("Alvorada D'Oeste") == "alvorada d oeste"
 
 
 def test_municipios_tse_le_utf8_ou_latin1_e_ignora_exterior(tmp_path, monkeypatch):
-    monkeypatch.setattr(gerar_municipios_ibge, "ZIPS", tmp_path)
-    monkeypatch.setattr(gerar_municipios_ibge, "ANOS", [2024, 2022])
+    monkeypatch.setattr(atualizar_municipios_ibge, "ZIPS", tmp_path)
+    monkeypatch.setattr(atualizar_municipios_ibge, "ANOS", [2024, 2022])
     zip_csv(tmp_path / "detalhe_votacao_munzona_2024.zip", {
         "detalhe_votacao_munzona_2024_SP.csv": [{"SG_UF": "SP", "NM_MUNICIPIO": "SÃO PAULO", "CD_MUNICIPIO": "71072"},
                                                 {"SG_UF": "SP", "NM_MUNICIPIO": "SÃO PAULO", "CD_MUNICIPIO": "71072"}],
@@ -135,21 +135,21 @@ def test_municipios_tse_le_utf8_ou_latin1_e_ignora_exterior(tmp_path, monkeypatc
         "detalhe_votacao_munzona_2024_ZZ.csv": [{"SG_UF": "ZZ", "NM_MUNICIPIO": "Y", "CD_MUNICIPIO": "2"}]})
     zip_csv(tmp_path / "detalhe_votacao_munzona_2022.zip", {
         "detalhe_votacao_munzona_2022_DF.csv": [{"SG_UF": "DF", "NM_MUNICIPIO": "BRASÍLIA", "CD_MUNICIPIO": "97012"}]})
-    assert gerar_municipios_ibge.municipios_tse() == {("SP", "SÃO PAULO"): "71072", ("DF", "BRASÍLIA"): "97012"}
+    assert atualizar_municipios_ibge.municipios_tse() == {("SP", "SÃO PAULO"): "71072", ("DF", "BRASÍLIA"): "97012"}
 
 
 def test_municipios_tse_sem_zip_orienta_o_download(tmp_path, monkeypatch):
-    monkeypatch.setattr(gerar_municipios_ibge, "ZIPS", tmp_path)
+    monkeypatch.setattr(atualizar_municipios_ibge, "ZIPS", tmp_path)
     with pytest.raises(SystemExit) as e:
-        gerar_municipios_ibge.municipios_tse()
+        atualizar_municipios_ibge.municipios_tse()
     assert "baixar_tse.py detalhe_votacao_munzona" in str(e.value)
 
 
 def test_main_liga_por_nome_usa_ajustes_e_so_grava_com_flag(tmp_path, monkeypatch, capsys):
     destino = tmp_path / "municipios_ibge.json"
     gravar(destino, {"71072": "3550308", "99999": "1"})
-    monkeypatch.setattr(gerar_municipios_ibge, "DESTINO", destino)
-    monkeypatch.setattr(gerar_municipios_ibge, "municipios_tse", lambda: {
+    monkeypatch.setattr(atualizar_municipios_ibge, "DESTINO", destino)
+    monkeypatch.setattr(atualizar_municipios_ibge, "municipios_tse", lambda: {
         ("SP", "SÃO PAULO"): "71072", ("PR", "Munhoz de Mello"): "70001", ("MG", "Inexistente"): "5"})
 
     ibge = [{"id": 3550308, "nome": "São Paulo", "microrregiao": {"mesorregiao": {"UF": {"sigla": "SP"}}}},
@@ -160,12 +160,12 @@ def test_main_liga_por_nome_usa_ajustes_e_so_grava_com_flag(tmp_path, monkeypatc
         def __enter__(s): return s
         def __exit__(s, *a): return False
         def read(s): return json.dumps(ibge).encode()
-    monkeypatch.setattr(gerar_municipios_ibge.urllib.request, "urlopen", lambda *a, **k: Resp())
-    monkeypatch.setattr("sys.argv", ["gerar_municipios_ibge"])
-    gerar_municipios_ibge.main()
+    monkeypatch.setattr(atualizar_municipios_ibge.urllib.request, "urlopen", lambda *a, **k: Resp())
+    monkeypatch.setattr("sys.argv", ["atualizar_municipios_ibge"])
+    atualizar_municipios_ibge.main()
     out = capsys.readouterr().out
     assert "sem par no IBGE: MG Inexistente" in out and "só no antigo: 99999" in out and "só no novo: 70001" in out
     assert ler(destino) == {"71072": "3550308", "99999": "1"}   # sem --gravar não mexe no arquivo
-    monkeypatch.setattr("sys.argv", ["gerar_municipios_ibge", "--gravar"])
-    gerar_municipios_ibge.main()
+    monkeypatch.setattr("sys.argv", ["atualizar_municipios_ibge", "--gravar"])
+    atualizar_municipios_ibge.main()
     assert ler(destino) == {"70001": "4115309", "71072": "3550308"}

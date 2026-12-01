@@ -21,7 +21,7 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 
 import coletar_siconfi as sic
-import estaduais_comum as comum
+import coleta_comum as comum
 
 DADOS = comum.RAIZ / "dados" / "siconfi_municipios"
 MUNICIPIOS_IBGE = comum.RAIZ / "dados" / "municipios_ibge.json"

@@ -6,7 +6,7 @@ import zipfile
 import pytest
 
 import coletar_receita as R
-import empresas
+import gerar_empresas
 
 TIM = "02421421"
 VIVO = "02558157"
@@ -84,19 +84,19 @@ def montar_empresas(tmp_path, pasta):
 
 def test_empresas_junta_receita_com_a_primeira_nota(tmp_path, pasta):
     bruto = montar_empresas(tmp_path, pasta)
-    r = empresas.construir(bruto, {f"for_{TIM}", f"for_{VIVO}", "for_pf_x", "for_00000000"}, {f"for_{TIM}": ("1999-02-01", "1999-12-31")})
+    r = gerar_empresas.construir(bruto, {f"for_{TIM}", f"for_{VIVO}", "for_pf_x", "for_00000000"}, {f"for_{TIM}": ("1999-02-01", "1999-12-31")})
     assert set(r["empresas"]) == {f"for_{TIM}", f"for_{VIVO}"}
     e = r["empresas"][f"for_{TIM}"]
     assert e["primeiraNota"] == "1999-02-01" and e["diasAteNota"] == 92 and r["fonte"]["competencia"] == "2026-09"
     assert "primeiraNota" not in r["empresas"][f"for_{VIVO}"] and "diasAteNota" not in r["empresas"][f"for_{VIVO}"]
     assert r["tabelas"]["situacao"]["02"] == "Ativa" and r["tabelas"]["cnae"]["6190601"] == "Provedores de acesso"
     assert r["fonte"]["url"].startswith("https://")
-    empresas.salvar_empresas(r, tmp_path / "site")
+    gerar_empresas.salvar_empresas(r, tmp_path / "site")
     assert (tmp_path / "site" / "nucleo" / "empresas.json").is_file()
 
 
 def test_empresas_sem_coleta_da_receita_gera_arquivo_vazio(tmp_path):
-    r = empresas.construir(tmp_path, {f"for_{TIM}"}, {})
+    r = gerar_empresas.construir(tmp_path, {f"for_{TIM}"}, {})
     assert r["fonte"] is None and r["empresas"] == {}
-    empresas.salvar_empresas(r, tmp_path / "site")
+    gerar_empresas.salvar_empresas(r, tmp_path / "site")
     assert json.loads((tmp_path / "site" / "nucleo" / "empresas.json").read_text(encoding="utf-8"))["empresas"] == {}

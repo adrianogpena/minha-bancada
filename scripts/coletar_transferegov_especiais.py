@@ -9,14 +9,14 @@ carga foi renovada pela última vez.
 
 A ligação com a emenda do Portal da Transparência é pelo código: `numero_emenda_parlamentar_plano_acao` (12 dígitos, ex.
 202027070006) é o `codigoEmenda` de dados/emendas/<ano>.json. O nome do parlamentar não é guardado aqui (vive em
-dados/emendas/ e no núcleo); a ligação a pessoa é de identidades.py, nunca daqui.
+dados/emendas/ e no núcleo); a ligação a pessoa é de nucleo_identidades.py, nunca daqui.
 
 Grava em dados/transferegov/:
   especiais/<ano>.json  {coletadoEm, fonte, planos:[{id, codigo, emenda, ano, situacao, aceite, beneficiario, custeio, investimento,
                         areas, objeto, executores:[{id, cnpj, nome, objeto, custeio, investimento}]}]}  (ano do plano de ação)
   beneficiarios.json    {coletadoEm, fonte, itens:{<id_beneficiario>: {nome, uf, cnpj}}}
   atualizacao.json      {atualizadoEm, coletadoEm}; gravado por último. Se a data da API não mudou desde a última coleta, nada é baixado.
-Valores em reais (float), datas em ISO, CNPJ só dígitos e válido (fornecedores.documento).
+Valores em reais (float), datas em ISO, CNPJ só dígitos e válido (nucleo_fornecedores.documento).
 
 Pagamentos e favorecidos finais vêm dos relatórios de gestão que o executor envia: `relatorios-gestao-novos-especiais` (um por plano e
 executor) e `relatorios-gestao-documento-liquidacao-especiais` (cada documento pago, com quem recebeu). Rascunho ("Em elaboração") fica de
@@ -38,8 +38,8 @@ import time
 from collections import defaultdict
 from pathlib import Path
 
-import estaduais_comum as comum
-import fornecedores
+import coleta_comum as comum
+import nucleo_fornecedores
 
 DADOS = comum.RAIZ / "dados" / "transferegov"
 URL = "https://api-publica.transferegov.gestao.gov.br/especiais"
@@ -63,7 +63,7 @@ def limpar(item: dict) -> dict:
 
 
 def cnpj(bruto) -> str | None:
-    doc = fornecedores.documento(bruto)
+    doc = nucleo_fornecedores.documento(bruto)
     return doc[1] if doc and doc[0] == "cnpj" else None
 
 
@@ -125,7 +125,7 @@ def somar_pagamentos(relatorios: list[dict], documentos: list[dict]) -> dict[int
     for plano, docs in sorted(por_plano.items()):
         favorecidos: dict[str, dict] = {}
         for d in sorted((d for d in docs if not d.get("pessoaFisica")), key=lambda d: (d.get("data", ""), d.get("nome", ""))):
-            f = favorecidos.setdefault(d.get("cnpj") or fornecedores.nome_chave(d.get("nome", "")), {"valor": 0.0, "n": 0})
+            f = favorecidos.setdefault(d.get("cnpj") or nucleo_fornecedores.nome_chave(d.get("nome", "")), {"valor": 0.0, "n": 0})
             f.update({k: d[k] for k in ("nome", "cnpj") if d.get(k)})
             f["valor"] = round(f["valor"] + d["valor"], 2)
             f["n"] += 1

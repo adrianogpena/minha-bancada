@@ -2,8 +2,8 @@ import json
 
 import pytest
 
-import identidades
-import mandatos as M
+import nucleo_identidades
+import nucleo_mandatos as M
 
 
 def gravar(caminho, obj):
@@ -35,7 +35,7 @@ def montar(bruto, itens):
 
 def rodar(tmp_path, itens, hoje="2026-10-23"):
     montar(tmp_path, itens)
-    nucleo = identidades.construir({}, tmp_path)
+    nucleo = nucleo_identidades.construir({}, tmp_path)
     return M.construir({}, tmp_path, nucleo, hoje), nucleo
 
 
@@ -96,7 +96,7 @@ def test_eleito_afastado_ou_que_o_tce_nao_lista_vira_fora_de_exercicio(tmp_path)
     res, n = rodar(tmp_path, ITENS)
     assert mandato(res, n, "2")["status"] == "fora_de_exercicio"       # saiu em 2025-08-31
     montar(tmp_path, [i for i in ITENS if i["nome"] != "JOSE LIMA DA SILVA"])
-    n = identidades.construir({}, tmp_path)
+    n = nucleo_identidades.construir({}, tmp_path)
     assert mandato(M.construir({}, tmp_path, n, "2026-10-23"), n, "1")["status"] == "fora_de_exercicio"
 
 
@@ -114,7 +114,7 @@ def test_municipio_do_tce_sem_codigo_do_tse_e_registrado_e_nao_liga(tmp_path):
 
 def test_uf_sem_lista_nada_muda(tmp_path):
     gravar(tmp_path / "tse" / "2024" / "PE.json", [vereador("1", "José Lima da Silva", "Zé", "20001", "Afogados da Ingazeira", "1970-01-01")])
-    n = identidades.construir({}, tmp_path)
+    n = nucleo_identidades.construir({}, tmp_path)
     res = M.construir({}, tmp_path, n, "2026-10-23")
     assert n["vereadores"]["itens"] == [] and res["mandatos"][0]["status"] == "atual" and "confirmado" not in res["mandatos"][0]
 
@@ -140,7 +140,7 @@ def montar_sapl(bruto, itens, outros_eleitos=()):
         *({**base, **e} for e in outros_eleitos),
     ])
     gravar(bruto / "municipais" / "MG" / "vereadores_sapl.json", {"camaras": {"https://sapl.abrecampo.mg.leg.br": {"municipio": "Abre Campo", "itens": itens}}})
-    nucleo = identidades.construir({}, bruto)
+    nucleo = nucleo_identidades.construir({}, bruto)
     return M.construir({}, bruto, nucleo, "2026-10-23"), nucleo
 
 

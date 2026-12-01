@@ -9,7 +9,7 @@ Uso:
     python scripts/coletar_estaduais.py PB AM        # só algumas
 
 Também roda os módulos scripts/coletar_estadual_<uf>.py (Assembleias fora do SAPL), que expõem
-`UF` e `coletar()`; ver o contrato em estaduais_comum.py.
+`UF` e `coletar()`; ver o contrato em coleta_comum.py.
 """
 
 import datetime as dt
@@ -23,7 +23,7 @@ from pathlib import Path
 
 import requests
 
-import estaduais_comum as comum
+import coleta_comum as comum
 
 RAIZ = Path(__file__).resolve().parent.parent
 DADOS = RAIZ / "dados" / "estaduais"
@@ -47,7 +47,7 @@ TIPO_PROJETO = re.compile(r"^(projeto|proposta de emenda|medida provis)", re.I)
 
 
 def sessao() -> requests.Session:
-    # sessão de estaduais_comum: host que para de aceitar conexão sai da coleta em vez de gastar o prazo do job em tentativas
+    # sessão de coleta_comum: host que para de aceitar conexão sai da coleta em vez de gastar o prazo do job em tentativas
     s = comum.sessao(TRABALHADORES * 2, tentativas=5, bloquear=False)
     s.headers.update({"Accept": "application/json",
                       "User-Agent": "Mozilla/5.0 (compatible; minha-bancada; projeto de transparencia)"})
@@ -346,12 +346,12 @@ def main() -> None:
         if uf not in ASSEMBLEIAS and uf not in modulos:
             avisar(f"{uf}: sem coletor")
 
-    import identidades   # aqui dentro: identidades chega a este módulo por gerar_politicos e coletar_prefeituras
+    import nucleo_identidades   # aqui dentro: identidades chega a este módulo por gerar_politicos e coletar_prefeituras
 
     def uma(uf):
         if uf in modulos:
             modulos[uf].coletar()
-            identidades.gravar_ligacoes(uf)
+            nucleo_identidades.gravar_ligacoes(uf)
         elif uf in ASSEMBLEIAS:
             coletar_assembleia(uf, ASSEMBLEIAS[uf])
 

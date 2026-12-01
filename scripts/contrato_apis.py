@@ -524,42 +524,42 @@ ENDPOINTS.append(Endpoint("planalto_ministros", "https://www.gov.br/planalto/pt-
 
 
 def _portal_camara_pagina(ctx):
-    import coletar
+    import coletar_congresso
     did = http_json(f"{CAMARA}/deputados", itens=1, ordem="ASC", ordenarPor="nome")["dados"][0]["id"]
-    html = requests.get(f"{coletar.PORTAL_CAMARA}/{did}", headers={"User-Agent": UA, "Accept": "text/html"}, timeout=60).text
+    html = requests.get(f"{coletar_congresso.PORTAL_CAMARA}/{did}", headers={"User-Agent": UA, "Accept": "text/html"}, timeout=60).text
     ini = html.find('<h3 class="gastos__titulo">Verba de gabinete')
     fim = html.find("</section>", html.find('id="recursos-section"'))
     return {"html": html[ini:fim + 10] if ini >= 0 and fim >= 0 else html[:0]}
 
 
 def _portal_camara_conferir(registro):
-    import coletar
-    r = coletar.ler_recursos_camara(registro["html"])
+    import coletar_congresso
+    r = coletar_congresso.ler_recursos_camara(registro["html"])
     if not r:
         return ["página do deputado sem o bloco 'Recursos'"], []
     return [], [f"página sem {n}" for n, ok in (("verba de gabinete", r.get("verba")), ("data de atualização", r.get("atualizadoEm"))) if not ok]
 
 
 def _portal_camara_pessoal(ctx):
-    import coletar
+    import coletar_congresso
     did = http_json(f"{CAMARA}/deputados", itens=1, ordem="ASC", ordenarPor="nome")["dados"][0]["id"]
-    html = requests.get(f"{coletar.PORTAL_CAMARA}/{did}/pessoal-gabinete", headers={"User-Agent": UA, "Accept": "text/html"}, timeout=60).text
+    html = requests.get(f"{coletar_congresso.PORTAL_CAMARA}/{did}/pessoal-gabinete", headers={"User-Agent": UA, "Accept": "text/html"}, timeout=60).text
     ini = html.find("Pessoal de gabinete - ")
     fim = html.find("Histórico de contratação")
     return {"html": html[ini:fim] if ini >= 0 and fim > ini else html[:0]}
 
 
 def _portal_camara_pessoal_conferir(registro):
-    import coletar
-    r = coletar.ler_pessoal_gabinete(registro["html"])
+    import coletar_congresso
+    r = coletar_congresso.ler_pessoal_gabinete(registro["html"])
     return ([], []) if r and r["total"] else (["página de pessoal de gabinete sem a seção 'Em exercício' ou sem secretários"], [])
 
 
 def _portal_camara_pagina_anual(caminho, inicio, tamanho=6000):
     def buscar(ctx):
-        import coletar
+        import coletar_congresso
         did = http_json(f"{CAMARA}/deputados", itens=1, ordem="ASC", ordenarPor="nome")["dados"][0]["id"]
-        html = requests.get(f"{coletar.PORTAL_CAMARA}/{did}/{caminho.format(ano=dt.date.today().year - 1)}", headers={"User-Agent": UA, "Accept": "text/html"}, timeout=60).text
+        html = requests.get(f"{coletar_congresso.PORTAL_CAMARA}/{did}/{caminho.format(ano=dt.date.today().year - 1)}", headers={"User-Agent": UA, "Accept": "text/html"}, timeout=60).text
         ini = html.find(inicio)
         if ini >= 0 and not inicio.startswith("<"):
             ini = html.rfind("<tr>", 0, ini)
@@ -568,13 +568,13 @@ def _portal_camara_pagina_anual(caminho, inicio, tamanho=6000):
 
 
 def _portal_camara_verba_conferir(registro):
-    import coletar
-    return ([], []) if coletar.ler_verba_ano(registro["html"]) else (["página de verba de gabinete sem a tabela mensal"], [])
+    import coletar_congresso
+    return ([], []) if coletar_congresso.ler_verba_ano(registro["html"]) else (["página de verba de gabinete sem a tabela mensal"], [])
 
 
 def _portal_camara_presenca_conferir(registro):
-    import coletar
-    return ([], []) if coletar.ler_presenca_plenario(registro["html"]) else (["página de presença em plenário sem os totais"], [])
+    import coletar_congresso
+    return ([], []) if coletar_congresso.ler_presenca_plenario(registro["html"]) else (["página de presença em plenário sem os totais"], [])
 
 
 def _portal_camara_comissoes(ctx):
@@ -586,8 +586,8 @@ def _portal_camara_comissoes(ctx):
 
 
 def _portal_camara_comissoes_conferir(registro):
-    import coletar
-    r = coletar.ler_presenca_comissoes(registro["html"])
+    import coletar_congresso
+    r = coletar_congresso.ler_presenca_comissoes(registro["html"])
     return ([], []) if r and r["titular"] else (["página de presença em comissões sem a tabela de frequência"], [])
 
 
@@ -717,8 +717,8 @@ def _(ctx):
 # ---------------------------------------------------------------- TSE (colunas dos CSV)
 
 def _colunas_cand():
-    import coletar_tse
-    return coletar_tse.COLUNAS
+    import coletar_tse_eleitos
+    return coletar_tse_eleitos.COLUNAS
 
 
 @ep("tse_consulta_cand", f"{TSE}/consulta_cand/consulta_cand_2024.zip", colunas_criticas=["SQ_CANDIDATO", "DS_CARGO", "DS_SIT_TOT_TURNO", "SG_UF", "SG_UE", "NM_UE", "NR_CANDIDATO"],

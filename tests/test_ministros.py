@@ -1,12 +1,12 @@
-"""Pastas, ligação de ministros e de requerimentos e mandato de ministro (ministerios.py, identidades.py, mandatos.py, gerar_ministros.py)."""
+"""Pastas, ligação de ministros e de requerimentos e mandato de ministro (regras_ministerios.py, nucleo_identidades.py, nucleo_mandatos.py, gerar_ministros.py)."""
 from collections import Counter, defaultdict
 
 import pytest
 
 import gerar_ministros
-import identidades
-import mandatos
-import ministerios
+import nucleo_identidades
+import nucleo_mandatos
+import regras_ministerios
 
 
 @pytest.mark.parametrize("texto,esperado", [
@@ -23,23 +23,23 @@ import ministerios
     ("Requer audiência pública sobre o piso salarial", []),
 ])
 def test_pastas_do_texto(texto, esperado):
-    assert ministerios.pastas_do_texto(texto) == esperado
+    assert regras_ministerios.pastas_do_texto(texto) == esperado
 
 
 def test_pasta_do_cargo_do_planalto():
-    assert ministerios.pasta_do_cargo("Ministro de Estado da Saúde") == "saude"
-    assert ministerios.pasta_do_cargo("Ministra de Estado dos Direitos Humanos e da Cidadania") == "direitos_humanos"
-    assert ministerios.pasta_do_cargo("Ministro de Estado Chefe do Gabinete de Segurança Institucional da Presidência da República") == "gsi"
-    assert ministerios.pasta_do_cargo("Advocacia-Geral da União") == "agu"
-    assert ministerios.pasta_do_cargo("Ministro de Estado da Secretaria de Comunicação Social da Presidência da República") == "comunicacao_social"
-    assert ministerios.pasta_do_cargo("Cargo qualquer") is None
+    assert regras_ministerios.pasta_do_cargo("Ministro de Estado da Saúde") == "saude"
+    assert regras_ministerios.pasta_do_cargo("Ministra de Estado dos Direitos Humanos e da Cidadania") == "direitos_humanos"
+    assert regras_ministerios.pasta_do_cargo("Ministro de Estado Chefe do Gabinete de Segurança Institucional da Presidência da República") == "gsi"
+    assert regras_ministerios.pasta_do_cargo("Advocacia-Geral da União") == "agu"
+    assert regras_ministerios.pasta_do_cargo("Ministro de Estado da Secretaria de Comunicação Social da Presidência da República") == "comunicacao_social"
+    assert regras_ministerios.pasta_do_cargo("Cargo qualquer") is None
 
 
 def _registro(*pessoas):
-    reg = identidades._Registro()
+    reg = nucleo_identidades._Registro()
     for fonte, ident, nome, extra in pessoas:
         p = reg.obter(fonte, ident)
-        identidades._preencher(p, nome)
+        nucleo_identidades._preencher(p, nome)
         p.update(extra)
     return reg
 
@@ -47,12 +47,12 @@ def _registro(*pessoas):
 def _ligar(planalto, reg, licenciados=None):
     chaves, ambiguos = {}, []
     resumo, sem = defaultdict(Counter), Counter()
-    ms = identidades.ligar_ministros(planalto, reg, licenciados or {}, chaves, ambiguos, resumo, sem)
+    ms = nucleo_identidades.ligar_ministros(planalto, reg, licenciados or {}, chaves, ambiguos, resumo, sem)
     return ms, chaves, ambiguos, resumo, sem
 
 
 def test_ministro_licenciado_liga_por_nome_com_confianca_alta_e_inicio_da_licenca(monkeypatch):
-    monkeypatch.setattr(identidades, "POSSES", {})
+    monkeypatch.setattr(nucleo_identidades, "POSSES", {})
     reg = _registro(("camara", "1", "ALEXANDRE ROCHA SANTOS PADILHA", {"camara": 1}))
     licencas = {"camara": {"1": {"historico": [
         {"data": "2023-02-02", "situacao": "Licença", "descricao": "Saída - Afastamento sem prazo determinado - Ministro de Estado"},
@@ -72,7 +72,7 @@ def test_posse_da_wikipedia_vale_sobre_licenca_e_traz_quem_nomeou(monkeypatch):
         {"data": "2025-03-05", "situacao": "Licença", "descricao": "Saída - Afastamento sem prazo determinado - Ministro de Estado"}]}}}
     posse = {"pasta": "saude", "nome": "Alexandre Rocha Santos Padilha", "posse": "2025-03-10", "nomeadoPor": "Luiz Inácio Lula da Silva",
              "fonte": "https://pt.wikipedia.org/wiki/Lista_de_ministros_da_Sa%C3%BAde_do_Brasil"}
-    monkeypatch.setattr(identidades, "POSSES", {("saude", posse["nome"]): posse})
+    monkeypatch.setattr(nucleo_identidades, "POSSES", {("saude", posse["nome"]): posse})
     planalto = {"atuais": [{"cargo": "Ministro de Estado da Saúde", "nome": posse["nome"], "vistoDesde": "2026-10-29"}],
                 "anteriores": [{"cargo": "Ministro de Estado da Saúde", "nome": posse["nome"], "vistoDesde": "2024-01-01", "vistoAte": "2024-06-01"}]}
     (atual, anterior), *_ = _ligar(planalto, reg, licencas)
@@ -99,7 +99,7 @@ MINISTROS = [
 
 def test_requerimento_com_nome_do_ministro_liga_com_confianca_alta():
     itens = {"x": {"ementa": "Solicita ao Ministro da Defesa, José Múcio, informações", "dataApresentacao": "2023-05-01", "pastas": ["defesa"]}}
-    assert identidades.ligar_requerimentos(itens, MINISTROS) == {"x": ["pes_b", "nome+pasta", "alta"]}
+    assert nucleo_identidades.ligar_requerimentos(itens, MINISTROS) == {"x": ["pes_b", "nome+pasta", "alta"]}
 
 
 def test_requerimento_sem_nome_liga_pela_pasta_depois_do_inicio_do_ministro():
@@ -107,7 +107,7 @@ def test_requerimento_sem_nome_liga_pela_pasta_depois_do_inicio_do_ministro():
              "depois": {"ementa": "x", "dataApresentacao": "2025-04-01", "pastas": ["saude"]},
              "inicio_planalto": {"ementa": "x", "dataApresentacao": "2026-11-02", "pastas": ["defesa"]},
              "sem_pasta": {"ementa": "x", "dataApresentacao": "2026-11-02", "pastas": []}}
-    assert identidades.ligar_requerimentos(itens, MINISTROS) == {
+    assert nucleo_identidades.ligar_requerimentos(itens, MINISTROS) == {
         "depois": ["pes_a", "pasta+data", "média"], "inicio_planalto": ["pes_b", "pasta+data", "baixa"]}
 
 
@@ -115,7 +115,7 @@ def test_autoria_do_senado_liga_cada_senador_pelo_nome_e_uf():
     senadores = [{"id": 1, "nome": "Eduardo Girão", "nomeCivil": "Eduardo Girão", "uf": "CE"},
                  {"id": 2, "nome": "Tereza Cristina", "nomeCivil": "Tereza Cristina Corrêa", "uf": "MS"},
                  {"id": 3, "nome": "Damares Alves", "uf": "DF"}, {"id": 4, "nome": "Damares Alves", "uf": "DF"}]
-    r = identidades.ligar_autoria_senado([
+    r = nucleo_identidades.ligar_autoria_senado([
         "Senador Eduardo Girão (NOVO/CE), Senadora Tereza Cristina (PP/MS)", "Líder do PP Tereza Cristina (PP/MS)",
         "Senadora Damares Alves (REPUBLICANOS/DF)", "Senador Fora da Lista (PT/BA)", None], senadores)
     assert r["Senador Eduardo Girão (NOVO/CE), Senadora Tereza Cristina (PP/MS)"] == [["1", "nome+uf", "média"], ["2", "nome+uf", "média"]]
@@ -145,7 +145,7 @@ def test_mandato_de_ministro_sem_prazo_e_encerrado_quando_sai_da_lista(tmp_path)
         {"pasta": "saude", "cargo": "Ministro de Estado da Saúde", "nome": "A B", "pessoa": "pes_a", "inicio": "2025-03-10", "inicioFonte": "licenca"},
         {"pasta": "esporte", "cargo": "Ministro de Estado do Esporte", "nome": "C D", "pessoa": "pes_c", "inicio": "2026-01-01",
          "inicioFonte": "planalto", "fim": "2026-06-01"}]}
-    res = mandatos.construir({}, tmp_path, nucleo, hoje="2026-10-29")
+    res = nucleo_mandatos.construir({}, tmp_path, nucleo, hoje="2026-10-29")
     atual, encerrado = sorted((m for m in res["mandatos"] if m["cargo"] == "MINISTRO DE ESTADO"), key=lambda m: m["pasta"], reverse=True)
     assert (atual["pasta"], atual["status"], atual["semPrazo"], atual["inicioAproximado"], "fim" in atual) == ("saude", "atual", True, True, False)
     assert (encerrado["status"], encerrado["fim"], "semPrazo" in encerrado) == ("encerrado", "2026-06-01", False)
@@ -157,7 +157,7 @@ def test_descricao_cobre_todas_as_pastas():
     import json
     import pathlib
     descricao = json.loads((pathlib.Path(gerar_ministros.__file__).parent / "ministerios_descricao.json").read_text(encoding="utf-8"))
-    assert set(descricao) == set(ministerios.PASTAS)
+    assert set(descricao) == set(regras_ministerios.PASTAS)
     for chave, d in descricao.items():
         assert d["resumo"].strip() and d["areas"] and d["base"] and d["revisadoEm"], chave
         assert all(a.strip() for a in d["areas"]), chave
@@ -172,7 +172,7 @@ def test_descricoes_avisa_pasta_sem_descricao(tmp_path, capsys):
     d = gerar_ministros.descricoes(arq)
     assert list(d) == ["saude"]
     assert "sem descrição" in capsys.readouterr().err
-    assert set(gerar_ministros.descricoes()) == set(ministerios.PASTAS)
+    assert set(gerar_ministros.descricoes()) == set(regras_ministerios.PASTAS)
 
 
 def test_indice_de_ministros_para_o_fique_informado(tmp_path):

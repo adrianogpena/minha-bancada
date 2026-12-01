@@ -1,7 +1,7 @@
 import datetime as dt
 
 import coletar_siconfi_municipios as mun
-import estaduais_comum as comum
+import coleta_comum as comum
 import gerar_politicos as gp
 from test_coletar_siconfi import DCA, Resp
 

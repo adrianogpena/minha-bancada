@@ -7,8 +7,8 @@ chamado por gerar.py.
                                relatorias?: {ano: n}, confirmado?, recentes?: [{numero, ano, tipo, colegiado, data, url}]}],
                                outrosRelatores?: [{nome, relatorias: {ano: n}, ultimo, recentes?}], saidas: [{id, nome, vistoDesde, vistoAte}]}]
 
-`id` = identidades.id_ministro_tribunal (ids.gerar_id("mtr", "wikipedia", página do ministro ou tribunal|nome)); `pessoa` vem da ligação por nome
-civil feita em `identidades.ligar_tribunais` (`nucleo["tribunais"]`); `parlamentar` {casa, id} quando ela já foi deputada ou senadora. `relatorias` (TCU e STJ, fontes oficiais) conta acórdãos relatados por ano;
+`id` = nucleo_identidades.id_ministro_tribunal (ids.gerar_id("mtr", "wikipedia", página do ministro ou tribunal|nome)); `pessoa` vem da ligação por nome
+civil feita em `nucleo_identidades.ligar_tribunais` (`nucleo["tribunais"]`); `parlamentar` {casa, id} quando ela já foi deputada ou senadora. `relatorias` (TCU e STJ, fontes oficiais) conta acórdãos relatados por ano;
 `confirmado` diz se o ministro relatou algo no ano corrente ou no anterior. O relator que não casa com nenhum ministro da lista
 (ministro-substituto, convocado ou ex-ministro) vai para `outrosRelatores`.
 """
@@ -17,9 +17,9 @@ import re
 from collections import defaultdict
 from pathlib import Path
 
-import identidades
+import nucleo_identidades
 from coletar_relatorias import ordenar
-from estaduais_comum import sem_acento
+from coleta_comum import sem_acento
 from gerar_politicos import ler, salvar
 
 CAMPOS = ("wiki", "posse", "posseTexto", "nomeadoPor", "vaga", "estado", "nascimento", "limite", "categoria", "observacao", "vistoDesde")
@@ -59,7 +59,7 @@ def relatorias_stj(bruto: Path) -> dict:
 
 
 def id_ministro(sigla: str, m: dict) -> str:
-    return identidades.id_ministro_tribunal(sigla, m)
+    return nucleo_identidades.id_ministro_tribunal(sigla, m)
 
 
 def ministro(sigla: str, m: dict, pessoas: dict, fontes: dict) -> dict:

@@ -32,7 +32,7 @@ Portais: `transparencia2.al.ms.gov.br` (novo, JSON/CSV, sem captcha), `www.trans
 - NÃO resolvi o desafio (é controle de acesso contra automação; contornar fica para decisão do dono). Se for aceito resolver PoW (complexity 16 = ~65 mil hashes, trivial), a API teria proposições com autoria (`proponente/autoria`) por id, mas não verifiquei campos, paginação nem votação (votação nominal não aparece nas rotas listadas; só `proposicao-linha-tempo-processo`).
 - Risco: alto (burla de proteção anti-bot, pode mudar, host pode bloquear IP do Actions). Esforço: alto.
 - Alternativa pública sem captcha (parcial, só o que está em pauta agora, sem histórico):
-  - `https://al.ms.gov.br/Pauta` (HTML, 200, 41 KB): "Projeto de Lei nº 151/2026 Processo nº 289/2026 Deputado ANTONIO VAZ - ementa", com prazo de emendas. Autoria por nome (liga via `identidades.ligar_nomes`), tipo, número, processo, ementa.
+  - `https://al.ms.gov.br/Pauta` (HTML, 200, 41 KB): "Projeto de Lei nº 151/2026 Processo nº 289/2026 Deputado ANTONIO VAZ - ementa", com prazo de emendas. Autoria por nome (liga via `nucleo_identidades.ligar_nomes`), tipo, número, processo, ementa.
   - `https://al.ms.gov.br/Ordemdodia` (HTML, 37 KB): sessão do dia, fase (1ª/2ª discussão), projeto, autor, ementa, pareceres.
   - Só um instantâneo; para histórico precisaria guardar a cada coleta diária. Esforço: baixo-médio. Risco: HTML mudar; autor pode ser "PODER EXECUTIVO" ou comissão.
 

@@ -155,7 +155,7 @@ function leisCitadas(ids, leis) {
     <p class="quando">O resumo é a ementa oficial da lei, não uma interpretação do que o projeto muda nela.</p>`;
 }
 
-/* Relator, comissões e projetos relacionados (coletar.py: coletar_tramitacoes_proposicoes); a linha do tempo está em linha-tempo.js. */
+/* Relator, comissões e projetos relacionados (coletar_congresso.py: coletar_tramitacoes_proposicoes); a linha do tempo está em linha-tempo.js. */
 function vidaDoProjeto(alvo, id, t, comRelator) {
   if (!t) return;
   const orgaos = [...new Set((t.eventos || []).map((e) => e[1]).filter(Boolean))];
@@ -167,7 +167,7 @@ function vidaDoProjeto(alvo, id, t, comRelator) {
     ${relacionadas.length ? `<p class="texto-longo"><b>Proposições relacionadas (${relacionadas.length}):</b> ${relacionadas.map(([rid, rot]) => `<a href="${esc(linkTramitacao(rid))}" rel="noopener">${esc(rot)}</a>`).join(", ")}</p>` : ""}`;
 }
 
-/* Relatores, despacho, comissões, documentos, emendas e relacionados de uma matéria do Senado (coletar.py: coletar_processos_senado). */
+/* Relatores, despacho, comissões, documentos, emendas e relacionados de uma matéria do Senado (coletar_congresso.py: coletar_processos_senado). */
 function vidaNoSenado(alvo, id, t, comRelator) {
   if (!t) return;
   const informes = t.informes || [], situacoes = t.situacoes || [], relatorias = t.relatorias || [];

@@ -28,8 +28,8 @@ from io import BytesIO
 from functools import partial
 from defusedxml import ElementTree
 
-import estaduais_comum as comum
-import identidades
+import coleta_comum as comum
+import nucleo_identidades
 import ids
 import pncp
 
@@ -69,7 +69,7 @@ CATEGORIAS = {
 }
 
 
-ligar = partial(identidades.ligar_nomes, uf=UF)
+ligar = partial(nucleo_identidades.ligar_nomes, uf=UF)
 
 
 # ---------------------------------------------------------------- deputados
@@ -460,8 +460,8 @@ def tipo_da_planilha(nome: str) -> str | None:
 
 def cnpj_do_texto(texto: str | None) -> str | None:
     """CNPJ válido quando o texto do vencedor traz exatamente um ("LOTE ÚNICO: GRZ LTDA CNPJ: 07.872.397/0001-50")."""
-    import fornecedores
-    achados = {fornecedores.documento(c) for c in CNPJ_NO_TEXTO.findall(texto or "")}
+    import nucleo_fornecedores
+    achados = {nucleo_fornecedores.documento(c) for c in CNPJ_NO_TEXTO.findall(texto or "")}
     doc = next(iter(achados)) if len(achados) == 1 else None
     return doc[1] if doc and doc[0] == "cnpj" else None
 

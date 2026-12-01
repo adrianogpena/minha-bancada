@@ -33,7 +33,7 @@ import time
 import zipfile
 from pathlib import Path
 
-import estaduais_comum as comum
+import coleta_comum as comum
 
 RAIZ = Path(__file__).resolve().parent.parent
 BRUTO = RAIZ / "dados" / "receita_bruto"

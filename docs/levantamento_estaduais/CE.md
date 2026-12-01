@@ -21,7 +21,7 @@ Proposições: faltam duas tabelas que o numero.php oferece e `TABELAS` não lê
 
 ### Presença em plenário: ENCONTRADO (proxy), sem lista oficial de presença
 - Oradores do dia: https://www.al.ce.gov.br/legislativo/oradores (HTML) e CSV https://www.al.ce.gov.br/legislativo/oradoresCsv (200, text/csv, ~1 KB, só o dia atual). Histórico: https://www.al.ce.gov.br/legislativo/oradores-historico?ano=2025&texto= (HTML, anos 2025 e 2026; lista por data: expediente, ordem de oradores, "cedido para").
-- Formato: `29.10.2026 PRIMEIRO EXPEDIENTE 90min (10min cada) 1º FERNANDO SANTANA cedido para RENATO ROSENO ...` ; liga ao deputado só por nome (usar `identidades.ligar_nomes`).
+- Formato: `29.10.2026 PRIMEIRO EXPEDIENTE 90min (10min cada) 1º FERNANDO SANTANA cedido para RENATO ROSENO ...` ; liga ao deputado só por nome (usar `nucleo_identidades.ligar_nomes`).
 - Dá: pronunciamentos/cessões de tempo, não presença. Quem votou (XLSX) já indica presença na votação (quem ficou em branco pode ser ausente). Esforço médio. Risco: texto livre.
 - Atas com lista de presentes: ver Atas (vazio).
 
@@ -48,7 +48,7 @@ Proposições: faltam duas tabelas que o numero.php oferece e `TABELAS` não lê
 - CSV completo de uma vez (873 KB, 2.098 linhas, UTF-8 BOM, `;`, campos multilinha por lote/aditivo): https://transparencia.al.ce.gov.br/licitacoes-e-contratos/contratos/csv . Traz ainda "Nº VDOC", "ÓRGÃO SOLICITANTE", tipo e preço do aditivo. Espécies: 1.218 atas de registro de preço, 741 contratos, 138 fornecimento. Anos 2021 a 2026.
 - Outros endpoints da mesma API: /api/licitacoes (77 em 2026; filtros numero_edital, ano_edital, modalidade_edital, situacao_edital...), /api/empenhos, /api/pagamentos, /api/termos-credenciamento. Não ligam a deputado (dados do órgão).
 - Incremental: ordenação por mais recente na página 1 (id_contrato crescente); ler até achar id já guardado; releitura completa a cada 14 dias (aditivos mudam).
-- Esforço baixo. Risco: valores em string BR (`valor_br`), documentos já só dígitos (validar com `fornecedores.documento`), nova entrada no ENDPOINTS.md (`/api/contratos` mesmo host já listado; o CSV também).
+- Esforço baixo. Risco: valores em string BR (`valor_br`), documentos já só dígitos (validar com `nucleo_fornecedores.documento`), nova entrada no ENDPOINTS.md (`/api/contratos` mesmo host já listado; o CSV também).
 
 ### Regras/PDF do ressarcimento (verba): ENCONTRADO
 - https://transparencia.al.ce.gov.br/despesas/verba-desempenho-parlamentar (HTML estático) lista os normativos da VDP com status: Resolução 287/1992 (revogada), Ato Normativo 225/2003 (revogado), 231/2005 (revogado), Ato Deliberativo 929 de 14/03/2023 (vigente), Resolução 762 de 21/12/2023, Ato Normativo 343/2024.

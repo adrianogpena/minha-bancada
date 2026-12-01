@@ -27,7 +27,7 @@ Já coleta (coletar_estadual_go.py): deputados, verbas, remuneração (só 2026;
 - Campos: `id, numero ("23/2025"), numero_processo, tipo_contrato, descricao, nome_favorecido, cpf_cnpj (mascarado), data_inicio, data_fim, valor_empenhado, valor_pago, url (PDF no saba.al.go.leg.br), aditivo[{url_aditivo, data_inicial, data_final, valor}], licitacao{identificador, url_edital}, historico_gestor_suplentes[], historico_fiscal_contratos[]`.
 - Exemplo: `{"id":662,"nome_favorecido":"VÓLUS INSTITUIÇÃO DE PAGAMENTO LTDA","cpf_cnpj":"03.817.702/0001-50","numero":"23/2025","valor_pago":149950.45,"url":"https://saba.al.go.leg.br/v1/view/aquisicoes/public/.../contrato-alego-662"}`.
 - Liga ao deputado: não (é do órgão; gestor/fiscal são servidores, não deputados). Id estável: `id` da fonte.
-- Riscos: `data_inicio` e `data_fim` vêm invertidas em alguns registros (id 662: início 2027, fim 2026); validar. CNPJ vem mascarado com pontuação: normalizar com `fornecedores.documento`. A primeira chamada sem `por_pagina` deu timeout uma vez; repetir com `por_pagina`. Volume pequeno (710 contratos, ~1 MB), sem necessidade de incremental.
+- Riscos: `data_inicio` e `data_fim` vêm invertidas em alguns registros (id 662: início 2027, fim 2026); validar. CNPJ vem mascarado com pontuação: normalizar com `nucleo_fornecedores.documento`. A primeira chamada sem `por_pagina` deu timeout uma vez; repetir com `por_pagina`. Volume pequeno (710 contratos, ~1 MB), sem necessidade de incremental.
 - Também: `/contratos-e-convenios/convenios`, `/outras-contratacoes` (dispensas, inexigibilidades), `/fiscais_de_contratos`.
 
 ### Atas de registro de preço (ENCONTRADO)

@@ -76,7 +76,7 @@ Descartado: Wikidata (consulta SPARQL de 2026-10-29 trouxe 6 ministros sem data 
   utilizável (Minas e Energia e Justiça têm, mas incompleta). A fonte seria o decreto de estrutura de cada pasta, que o
   Planalto bloqueia para coleta automática; conferir à mão ou de outro ambiente.
 - Alterações legais posteriores à Lei 14.816/2024 não foram conferidas pasta a pasta. Reforma ministerial deixa o texto velho:
-  revisar `scripts/ministerios_descricao.json` (e `revisadoEm`) junto com cada mudança em `ministerios.PASTAS`.
+  revisar `scripts/ministerios_descricao.json` (e `revisadoEm`) junto com cada mudança em `regras_ministerios.PASTAS`.
 
 Números de cada ministério em `ministerios.html?pasta=...`:
 
@@ -86,7 +86,7 @@ Números de cada ministério em `ministerios.html?pasta=...`:
 | Servidores da pasta | Painel Estatístico de Pessoal; Portal (`/servidores` ou download de dados) | 2026-11-30: `/servidores?orgaoServidorExercicio=36000` veio vazio (filtro a conferir); página de download responde, arquivo não baixado; Painel não medido | quantos servidores e quanto custam |
 | Contratos e convênios | Portal da Transparência | 2026-11-30: `/contratos?codigoOrgao=36000` traz dados; `/convenios` (out/2026) veio vazio (filtro a conferir) | maiores fornecedores da pasta, ligados a `nucleo/fornecedores` |
 
-O código de órgão do orçamento já está ligado à chave de `PASTAS` (`ministerios.ORGAO_SUPERIOR`, não por nome); novos números seguem as
+O código de órgão do orçamento já está ligado à chave de `PASTAS` (`regras_ministerios.ORGAO_SUPERIOR`, não por nome); novos números seguem as
 regras do projeto (`valor_br`, ids por `ids.gerar_id`).
 
 ### 2.3 Atuação de cada ministro
@@ -156,7 +156,7 @@ Restos dos pacotes já feitos:
   (`/api/atos-normativos`) vale ler primeiro: explica o que a verba cobre.
 
 **Antes de cada pacote** (regras do projeto): endpoint já está no `ENDPOINTS.md`; amostra real em `tests/fixtures/contratos/`
-(`CONTRATOS` do coletor) e teste offline em `tests/test_coletar_estadual_pr.py`; ligação em `identidades.py`; entrada no
+(`CONTRATOS` do coletor) e teste offline em `tests/test_coletar_estadual_pr.py`; ligação em `nucleo_identidades.py`; entrada no
 `CHANGELOG.md` e no `site/mapa-dados.html`; fonte com link ao lado de cada dado. Medir uma coleta do zero e uma com cache e
 anotar no `CHANGELOG.md`; o job do PR já tem prazo próprio.
 
@@ -173,7 +173,7 @@ esforço, risco) em `docs/levantamento_estaduais/<UF>.md`. BA CE GO MS MT PA PE 
 **Antes de implementar um estado:** reler o relatório da UF, refazer o teste do endpoint (a pesquisa foi uma passada só, em
 2026-10-31), registrar o host no `ENDPOINTS.md`, gravar amostra em `tests/fixtures/contratos/` e seguir as regras de
 "Coletores de Assembleias estaduais" e "Dados sem duplicação" do `CLAUDE.md` (incremental, prazo, teste offline, ligação por
-`identidades.ligar_nomes` com entrada em `ESTRATEGIAS`, `CHANGELOG.md`, `site/mapa-dados.html`).
+`nucleo_identidades.ligar_nomes` com entrada em `ESTRATEGIAS`, `CHANGELOG.md`, `site/mapa-dados.html`).
 
 **Pendências dos estados já feitos:**
 - PA: **proposições** (paginação do pager DevExpress não resolvida; usar janela de datas ou inspecionar no DevTools); remuneração 2026 só de janeiro a maio

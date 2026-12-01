@@ -445,10 +445,10 @@ def gerar_perfil_casas(deputados: dict | None = None) -> None:
 
 
 def gerar(deputados: dict, estaduais: dict | None = None, pessoas: dict | None = None, camaras: dict | None = None) -> dict:
-    """`pessoas` (identidades.construir()["chaves"]) acrescenta `pessoa`, o id do núcleo, às fichas do TSE e do Senado."""
+    """`pessoas` (nucleo_identidades.construir()["chaves"]) acrescenta `pessoa`, o id do núcleo, às fichas do TSE e do Senado."""
     estaduais = estaduais or {}
     pessoas = pessoas or {}
-    camaras = camaras or {}          # pessoa -> URL da Câmara no SAPL (mandatos.camaras_sapl)
+    camaras = camaras or {}          # pessoa -> URL da Câmara no SAPL (nucleo_mandatos.camaras_sapl)
     indice = defaultdict(list)       # UF -> entradas
     fichas = defaultdict(dict)       # arquivo -> {id: ficha}
     comuns = defaultdict(lambda: defaultdict(dict))   # arquivo -> {disputa|partidos|coligacoes: {cargo|local: dado do TSE}}

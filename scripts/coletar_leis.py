@@ -3,10 +3,10 @@ Resumo oficial das leis citadas nas proposições: a ementa de cada lei, lida no
 que também aponta o texto no Planalto, no Senado e na Câmara.
 
 Quais leis: as citadas (com data completa) na ementa e na ementa detalhada das proposições da Câmara e nas matérias do Senado
-(leis.py extrai a citação e monta a URN). Grava dados/leis.json: {id da lei: {rotulo, urn, ementa, senado, camara, consultadoEm}}:
+(regras_leis_citadas.py extrai a citação e monta a URN). Grava dados/leis.json: {id da lei: {rotulo, urn, ementa, senado, camara, consultadoEm}}:
 `senado` e `camara` são as páginas da norma no Senado e na Câmara que o LexML aponta (o link do Planalto que ele traz, um
 `legislacao.planalto.gov.br/...websearch`, está fora do ar e não é guardado).
-O id vem de leis.py (`ids.gerar_id("lei", "lexml", urn)`).
+O id vem de regras_leis_citadas.py (`ids.gerar_id("lei", "lexml", urn)`).
 
 Lei já com ementa e links não é consultada de novo (a ementa de uma lei não muda); a lida antes de guardarmos os links
 (sem `links` no registro) é lida uma vez mais. Lei sem ementa na resposta é tentada outra vez depois de
@@ -22,8 +22,8 @@ import re
 import time
 from pathlib import Path
 
-import estaduais_comum as comum
-import leis
+import coleta_comum as comum
+import regras_leis_citadas
 
 DADOS = Path(__file__).resolve().parent.parent / "dados"
 ORCAMENTO_LEIS = 400
@@ -47,7 +47,7 @@ def textos_citantes(dados: Path = DADOS) -> list[str]:
 def citadas(textos) -> dict[str, dict]:
     achadas = {}
     for t in textos:
-        for lei in leis.citacoes(t):
+        for lei in regras_leis_citadas.citacoes(t):
             achadas.setdefault(lei["id"], lei)
     return achadas
 
@@ -77,7 +77,7 @@ def coletar(dados: Path = DADOS, sessao=None, hoje: dt.date | None = None) -> di
     for i in fila:
         lei = achadas[i]
         try:
-            pagina = comum.get(s, leis.url_lexml(lei["urn"]), timeout=40).text
+            pagina = comum.get(s, regras_leis_citadas.url_lexml(lei["urn"]), timeout=40).text
             cache[i] = {"rotulo": lei["rotulo"], "urn": lei["urn"], **{k: v for k, v in ler_pagina(pagina).items() if v},
                         "links": True, "consultadoEm": hoje.isoformat()}
             feitas += 1

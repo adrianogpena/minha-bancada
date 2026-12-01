@@ -59,7 +59,7 @@ export function painelGastos(desp, explicacao) {
   `;
 }
 
-/* Profissões, mandatos fora da Câmara, histórico de partido e situação e últimos discursos (coletar.py: coletar_complementos). */
+/* Profissões, mandatos fora da Câmara, histórico de partido e situação e últimos discursos (coletar_congresso.py: coletar_complementos). */
 function painelTrajetoria(dep) {
   const api = `${CAMARA_API}/deputados/${encodeURIComponent(dep.id)}`;
   const { profissoes, ocupacoes, mandatosExternos, historico, discursos, discursosResumo, eventos } = dep;
@@ -174,7 +174,7 @@ function painelPresencaDeputado(dep) {
     </section>`;
 }
 
-/* Recursos e verba de gabinete do deputado, raspados do portal da Câmara (coletar.py: coletar_recursos_camara). */
+/* Recursos e verba de gabinete do deputado, raspados do portal da Câmara (coletar_congresso.py: coletar_recursos_camara). */
 function painelRecursosDeputado(dep) {
   const rec = dep.recursos;
   if (!rec) return "";

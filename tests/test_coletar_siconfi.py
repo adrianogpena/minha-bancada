@@ -1,7 +1,7 @@
 import datetime as dt
 
 import coletar_siconfi as sic
-import estaduais_comum as comum
+import coleta_comum as comum
 
 
 def item(conta, coluna, valor, poder="L", instituicao="Assembleia Legislativa do Estado do Amapá"):

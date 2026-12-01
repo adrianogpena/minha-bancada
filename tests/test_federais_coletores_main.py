@@ -10,8 +10,8 @@ import coletar_receita as rec
 import coletar_relatorias as rel
 import coletar_siconfi as sic
 import coletar_tribunais as trib
-import coletar_tse as tse
-import estaduais_comum as comum
+import coletar_tse_eleitos as tse
+import coleta_comum as comum
 from conftest import RAIZ
 
 FIX = RAIZ / "tests" / "fixtures" / "contratos"
@@ -231,7 +231,7 @@ def test_receita_baixar_tamanho_diferente_apaga_e_levanta(receita, tmp_path):
     assert not (pasta / "Cnaes.zip").exists() and not (pasta / "Cnaes.tmp").exists()
 
 
-# ------------------------------------------------------------ coletar_tse.baixar
+# ------------------------------------------------------------ coletar_tse_eleitos.baixar
 
 class RespZip:
     def __init__(self, status=200):

@@ -21,7 +21,7 @@ import re
 from pathlib import Path
 from urllib.parse import unquote
 
-import estaduais_comum as comum
+import coleta_comum as comum
 
 RAIZ = Path(__file__).resolve().parent.parent
 ARQUIVO = RAIZ / "dados" / "tribunais" / "tribunais.json"

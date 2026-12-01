@@ -7,7 +7,7 @@ sem erro. A API pagina de 15 em 15 (`pagina` a partir de 1) e filtra por `ano`; 
 
 Cada item vem com autor (nome, ou "BANCADA DO CEARÁ" etc.), número, tipo, local do gasto ("MUNICÍPIO (UF)", UF ou
 "MÚLTIPLO"), função, subfunção e valores empenhado, liquidado e pago em texto brasileiro. O coletor grava o nome do autor
-como veio: a ligação a deputado ou senador é de identidades.py, nunca daqui.
+como veio: a ligação a deputado ou senador é de nucleo_identidades.py, nunca daqui.
 
 Grava dados/emendas/<ano>.json: {coletadoEm, fonte, itens:[{codigo, ano, tipo, numero, autor, local, municipio, uf, funcao,
 subfuncao, empenhado, liquidado, pago}]}. Valores em reais (float).
@@ -27,7 +27,7 @@ import sys
 import time
 from pathlib import Path
 
-import estaduais_comum as comum
+import coleta_comum as comum
 
 DADOS = Path(__file__).resolve().parent.parent / "dados" / "emendas"
 URL = "https://api.portaldatransparencia.gov.br/api-de-dados/emendas"

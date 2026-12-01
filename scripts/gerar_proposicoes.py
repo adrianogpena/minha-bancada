@@ -11,7 +11,7 @@ autores (deputados e senadores com ficha no site) e as votações do Plenário e
                                      das proposições do ano (casa: "c" Câmara, "s" Senado)
   site/dados/tramitacao_senado/<id>.json   linha do tempo de uma matéria do Senado (dados/senado_processos/, coletar_processos_senado): situações,
                                      informes, documentos, despachos, relatorias, emendas e requerimentos relacionados; a ficha carrega só quando abre
-  site/dados/leis.json               {id da lei: {r: rótulo, u: link do LexML, e: ementa oficial, s: norma no Senado, c: norma na Câmara}} só das leis citadas (leis.py,
+  site/dados/leis.json               {id da lei: {r: rótulo, u: link do LexML, e: ementa oficial, s: norma no Senado, c: norma na Câmara}} só das leis citadas (regras_leis_citadas.py,
                                      coletar_leis.py); o texto da ementa citante fica no índice e na ficha, a lei aqui, uma vez só
   site/dados/senadores.json          id, nome, partido e UF dos senadores (os deputados já estão em deputados.json)
   site/dados/nucleo/autorias.json    a relação proposição -> pessoa: {porPessoa: {id da pessoa: [[chave da proposição, 1 se principal], ...]},
@@ -25,8 +25,8 @@ Os autores são {id[, p: 1 se principal]} ou, sem ficha no site, {nome[, pt: par
 
 from collections import defaultdict
 
-import identidades
-import leis as modulo_leis
+import nucleo_identidades
+import regras_leis_citadas as modulo_leis
 from gerar_politicos import salvar
 
 TAMANHO_EMENTA = 180
@@ -71,7 +71,7 @@ NORMA_SENADO = "https://legis.senado.leg.br/norma/"
 
 
 def _doc(x: str | None) -> str | None:
-    """Documento do Senado guardado só pelo código (coletar.doc_senado) -> link completo."""
+    """Documento do Senado guardado só pelo código (coletar_congresso.doc_senado) -> link completo."""
     return x if not x or x.startswith("http") else DOC_SENADO + x
 
 
@@ -102,7 +102,7 @@ def _detalhe_senado(proc: dict, a: dict) -> dict:
 
 def _sem_ficha(autor: dict, tipo) -> dict:
     """Autor que é parlamentar (senador, deputado) mas sem ficha no site: aponta para a pessoa "Sem Nome"; comissão, Executivo etc. ficam só com o nome."""
-    return {**autor, "id": identidades.SEM_NOME} if str(tipo or "").strip().lower().startswith(("senador", "deputado")) else autor
+    return {**autor, "id": nucleo_identidades.SEM_NOME} if str(tipo or "").strip().lower().startswith(("senador", "deputado")) else autor
 
 
 def _autores_senado(proc: dict, conhecidos: list, sen: dict) -> list:
@@ -143,9 +143,9 @@ def gerar(saida, deputados: dict, detalhes: dict, autorias: dict, votacoes_proje
           senadores: list, autorias_senado: dict, votacoes_senado: list, tipos: set, destino, pessoas: dict | None = None,
           temas: dict | None = None, leis_coletadas: dict | None = None, processos_senado: dict | None = None) -> int:
     """Grava o índice e as fichas; devolve quantas proposições entraram. `nominais`: votações nominais da Câmara por id.
-    `pessoas`: identidades.construir()["chaves"], para a relação proposição -> pessoa. `temas`: proposicoes_temas.json;
+    `pessoas`: nucleo_identidades.construir()["chaves"], para a relação proposição -> pessoa. `temas`: proposicoes_temas.json;
     `leis_coletadas`: dados/leis.json (ementa oficial das leis citadas); `processos_senado`: dados/senado_processos/ de todos os anos
-    ({código da matéria: registro de coletar.processo_senado})."""
+    ({código da matéria: registro de coletar_congresso.processo_senado})."""
     indice, fichas = [], defaultdict(dict)
     citadas, temas = {}, temas or {}
     processos_senado = processos_senado or {}

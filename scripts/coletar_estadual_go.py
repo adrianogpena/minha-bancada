@@ -1,5 +1,5 @@
 """
-Deputados estaduais de Goiás (Alego). Grava em dados/estaduais/GO/ (contrato em estaduais_comum.py).
+Deputados estaduais de Goiás (Alego). Grava em dados/estaduais/GO/ (contrato em coleta_comum.py).
 
 Fontes lidas aqui:
   - lista (nome parlamentar, partido, e-mail) e ficha (nome civil, foto, e-mail): https://portal.al.go.leg.br/deputados/em-exercicio
@@ -24,8 +24,8 @@ import time
 from datetime import date
 from html import unescape
 
-import estaduais_comum as comum
-import identidades
+import coleta_comum as comum
+import nucleo_identidades
 
 UF = "GO"
 PASTA = comum.DADOS / UF
@@ -241,7 +241,7 @@ def coletar_remuneracao(s, deputados: list[dict]) -> None:
         itens = [i for i in existentes if i["mes"] not in ler]
         for mes in ler:
             regs = paginar(s, "remuneracoes", ano=ano, mes=mes, categoria=7)
-            ligacao = identidades.ligar_nomes({r["nome"] for r in regs}, deputados, UF)
+            ligacao = nucleo_identidades.ligar_nomes({r["nome"] for r in regs}, deputados, UF)
             for r in regs:
                 if r["nome"] in ligacao:
                     itens.append(item_remuneracao(r, ligacao[r["nome"]], ano, mes))
@@ -322,8 +322,8 @@ def coletar_votacoes(s, deputados: list[dict]) -> None:
     sem_par = set()
     for ano in range(hoje.year - 1 if votacoes else ANO_INICIAL, hoje.year + 1):
         linhas = pegar_json(s, "votacoes.json", tipo="detalhes", ano=ano)
-        ligacao = identidades.ligar_nomes({lin["parlamentar"] for lin in linhas}, deputados, UF, sem_nome=True)
-        sem_par |= {lin["parlamentar"] for lin in linhas if ligacao.get(lin["parlamentar"]) == identidades.SEM_NOME}
+        ligacao = nucleo_identidades.ligar_nomes({lin["parlamentar"] for lin in linhas}, deputados, UF, sem_nome=True)
+        sem_par |= {lin["parlamentar"] for lin in linhas if ligacao.get(lin["parlamentar"]) == nucleo_identidades.SEM_NOME}
         v, m = montar_votacoes(linhas, ligacao, ano)
         votacoes.update(v)
         materias.update(m)
@@ -356,7 +356,7 @@ def coletar_requerimentos(s, deputados: list[dict]) -> None:
         if destino.exists():
             continue
         registros = paginar(s, "requerimentos", ano=ano)
-        ligacao = identidades.ligar_nomes({(r.get("deputado") or {}).get("nome") for r in registros}, deputados, UF)
+        ligacao = nucleo_identidades.ligar_nomes({(r.get("deputado") or {}).get("nome") for r in registros}, deputados, UF)
         materias = itens_requerimentos(registros, ligacao, ano)
         comum.salvar(destino, {"coletadoEm": hoje, "fonte": f"{REQUERIMENTOS_PAGINA}?ano={ano}", "materias": materias})
         print(f"GO: requerimentos {ano}: {len(materias)} de {len(registros)}")

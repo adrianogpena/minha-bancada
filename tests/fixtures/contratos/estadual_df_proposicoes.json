@@ -1,0 +1,376 @@
+{
+ "fonte": "https://ple.cl.df.gov.br/pleservico/api/public/proposicao/filter",
+ "capturadoEm": "2026-12-01",
+ "amostra": {
+  "content": [
+   {
+    "id": 159674,
+    "idUnidade": null,
+    "siglaNumero": null,
+    "autores": null,
+    "tipoProposicao": "Projeto de Lei",
+    "idTipoProposicao": null,
+    "idUsuarioAtribuido": null,
+    "idUsuarioDisponibilizado": null,
+    "ementa": "Dispõe sobre a presença obrigatória de terapeutas ocupacionais nas unidades de internação neonatal dos estabelecimentos de saúde do Distrito Federal e dá outras providências.",
+    "situacaoProposicao": null,
+    "descricaoProposicao": "2541/2026 - Projeto de Lei",
+    "siglaNumeroAno": "PL 2541/2026",
+    "dataLimite": null,
+    "dataLeitura": "2026-11-26",
+    "autoria": "Deputado Ricardo Vale",
+    "idAutoria": null,
+    "ano": null,
+    "idsMarcadores": [],
+    "etapa": "Apresentação",
+    "regiaoAdministrativaNome": "#DISTRITO FEDERAL (INTEIRO)#",
+    "temaId": "#24#26#30#64#",
+    "temaNome": "#Saúde#Trabalho#Servidor Público#Gestão Pública#",
+    "pesquisa": null,
+    "tipoNumero": null,
+    "dataAcesso": null,
+    "somenteNaoLidas": false,
+    "habilitadoOnline": null,
+    "sessaoVirtual": null,
+    "idRelator": null,
+    "parecer": null,
+    "proposicaoBlacklist": null
+   },
+   {
+    "id": 159642,
+    "idUnidade": null,
+    "siglaNumero": null,
+    "autores": null,
+    "tipoProposicao": "Projeto de Lei",
+    "idTipoProposicao": null,
+    "idUsuarioAtribuido": null,
+    "idUsuarioDisponibilizado": null,
+    "ementa": "Abre crédito suplementar à Lei Orçamentária Anual do Distrito Federal, no valor de R$ 192.266.550,00.",
+    "situacaoProposicao": null,
+    "descricaoProposicao": "2540/2026 - Projeto de Lei",
+    "siglaNumeroAno": "PL 2540/2026",
+    "dataLimite": null,
+    "dataLeitura": "2026-11-24",
+    "autoria": "Poder Executivo",
+    "idAutoria": null,
+    "ano": null,
+    "idsMarcadores": [],
+    "etapa": "Apresentação",
+    "regiaoAdministrativaNome": "#DISTRITO FEDERAL (INTEIRO)#",
+    "temaId": "#99#",
+    "temaNome": "#Outro#",
+    "pesquisa": null,
+    "tipoNumero": null,
+    "dataAcesso": null,
+    "somenteNaoLidas": false,
+    "habilitadoOnline": null,
+    "sessaoVirtual": null,
+    "idRelator": null,
+    "parecer": null,
+    "proposicaoBlacklist": null
+   }
+  ],
+  "pageable": {
+   "sort": {
+    "sorted": false,
+    "unsorted": true,
+    "empty": true
+   },
+   "pageNumber": 0,
+   "pageSize": 3,
+   "offset": 0,
+   "paged": true,
+   "unpaged": false
+  },
+  "totalPages": 147,
+  "last": false,
+  "totalElements": 440,
+  "first": true,
+  "sort": {
+   "sorted": false,
+   "unsorted": true,
+   "empty": true
+  },
+  "size": 3,
+  "number": 0,
+  "numberOfElements": 3,
+  "empty": false
+ },
+ "forma": {
+  "content": {
+   "tipos": [
+    "list"
+   ]
+  },
+  "content[]": {
+   "tipos": [
+    "dict"
+   ]
+  },
+  "content[].ano": {
+   "tipos": [
+    "null"
+   ]
+  },
+  "content[].autores": {
+   "tipos": [
+    "null"
+   ]
+  },
+  "content[].autoria": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "content[].dataAcesso": {
+   "tipos": [
+    "null"
+   ]
+  },
+  "content[].dataLeitura": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "content[].dataLimite": {
+   "tipos": [
+    "null"
+   ]
+  },
+  "content[].descricaoProposicao": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "content[].ementa": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "content[].etapa": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "content[].habilitadoOnline": {
+   "tipos": [
+    "null"
+   ]
+  },
+  "content[].id": {
+   "tipos": [
+    "int"
+   ]
+  },
+  "content[].idAutoria": {
+   "tipos": [
+    "null"
+   ]
+  },
+  "content[].idRelator": {
+   "tipos": [
+    "null"
+   ]
+  },
+  "content[].idTipoProposicao": {
+   "tipos": [
+    "null"
+   ]
+  },
+  "content[].idUnidade": {
+   "tipos": [
+    "null"
+   ]
+  },
+  "content[].idUsuarioAtribuido": {
+   "tipos": [
+    "null"
+   ]
+  },
+  "content[].idUsuarioDisponibilizado": {
+   "tipos": [
+    "null"
+   ]
+  },
+  "content[].idsMarcadores": {
+   "tipos": [
+    "list"
+   ]
+  },
+  "content[].parecer": {
+   "tipos": [
+    "null"
+   ]
+  },
+  "content[].pesquisa": {
+   "tipos": [
+    "null"
+   ]
+  },
+  "content[].proposicaoBlacklist": {
+   "tipos": [
+    "null"
+   ]
+  },
+  "content[].regiaoAdministrativaNome": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "content[].sessaoVirtual": {
+   "tipos": [
+    "null"
+   ]
+  },
+  "content[].siglaNumero": {
+   "tipos": [
+    "null"
+   ]
+  },
+  "content[].siglaNumeroAno": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "content[].situacaoProposicao": {
+   "tipos": [
+    "null"
+   ]
+  },
+  "content[].somenteNaoLidas": {
+   "tipos": [
+    "bool"
+   ]
+  },
+  "content[].temaId": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "content[].temaNome": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "content[].tipoNumero": {
+   "tipos": [
+    "null"
+   ]
+  },
+  "content[].tipoProposicao": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "empty": {
+   "tipos": [
+    "bool"
+   ]
+  },
+  "first": {
+   "tipos": [
+    "bool"
+   ]
+  },
+  "last": {
+   "tipos": [
+    "bool"
+   ]
+  },
+  "number": {
+   "tipos": [
+    "int"
+   ]
+  },
+  "numberOfElements": {
+   "tipos": [
+    "int"
+   ]
+  },
+  "pageable": {
+   "tipos": [
+    "dict"
+   ]
+  },
+  "pageable.offset": {
+   "tipos": [
+    "int"
+   ]
+  },
+  "pageable.pageNumber": {
+   "tipos": [
+    "int"
+   ]
+  },
+  "pageable.pageSize": {
+   "tipos": [
+    "int"
+   ]
+  },
+  "pageable.paged": {
+   "tipos": [
+    "bool"
+   ]
+  },
+  "pageable.sort": {
+   "tipos": [
+    "dict"
+   ]
+  },
+  "pageable.sort.empty": {
+   "tipos": [
+    "bool"
+   ]
+  },
+  "pageable.sort.sorted": {
+   "tipos": [
+    "bool"
+   ]
+  },
+  "pageable.sort.unsorted": {
+   "tipos": [
+    "bool"
+   ]
+  },
+  "pageable.unpaged": {
+   "tipos": [
+    "bool"
+   ]
+  },
+  "size": {
+   "tipos": [
+    "int"
+   ]
+  },
+  "sort": {
+   "tipos": [
+    "dict"
+   ]
+  },
+  "sort.empty": {
+   "tipos": [
+    "bool"
+   ]
+  },
+  "sort.sorted": {
+   "tipos": [
+    "bool"
+   ]
+  },
+  "sort.unsorted": {
+   "tipos": [
+    "bool"
+   ]
+  },
+  "totalElements": {
+   "tipos": [
+    "int"
+   ]
+  },
+  "totalPages": {
+   "tipos": [
+    "int"
+   ]
+  }
+ }
+}

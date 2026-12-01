@@ -8,7 +8,11 @@ Fontes abertas e lidas aqui (CKAN https://dados.cl.df.gov.br; a URL de cada recu
   - gabinete (`relacao-nominal-de-deputados-e-servidores`): CSV mensal da Câmara; entram os servidores lotados em "GABINETE DO
     DEPUTADO <nome>" que não foram desligados (a folha não traz remuneração);
   - contratos e atas do órgão (`contratos-atas-de-registro-de-preco-acordos-e-convenios`): planilha XLSX única, aba CKAN, com o link do PDF;
-  - licitações (`licitacoes`): CSV cp1252 único.
+  - licitações (`licitacoes`): CSV cp1252 único;
+  - proposições (PLE, https://ple.cl.df.gov.br/pleservico/api/public, sem chave): `materias_<ano>.json` de 2023 em diante, só PL, PLC, PELO,
+    PDL e PR com deputado distrital na `autoria` (Poder Executivo, Mesa, comissões e outros órgãos ficam fora). `etapa` é a fase, não o
+    resultado: vira `situacao` e `emTramitacao` fica nulo. O link é o documento principal (`#/visualizar-documento/<id>`), a única página
+    pública (a da proposição pede login).
 Fora: emendas (sem coluna de autor) e tabelas de remuneração (só por cargo).
 
 Cada recurso só é baixado de novo quando o `last_modified` dele no CKAN muda; ano encerrado com arquivo (`comum.ano_encerrado`) não é
@@ -17,9 +21,13 @@ relido. As verbas de uma planilha valem pelo ano da data do comprovante (o recur
 
 import csv
 import io
+import json
 import re
+import time
 from datetime import date, timedelta
 from functools import partial
+
+import requests
 
 import coleta_comum as comum
 import ids
@@ -372,6 +380,125 @@ def coletar_licitacoes(s, pasta, hoje: date) -> None:
         print(f"DF: {ano} licitações {len(itens)}")
 
 
+# ---------------------------------------------------------------- proposições (PLE, API pública sem chave)
+
+PLE = "https://ple.cl.df.gov.br"
+API_PLE = f"{PLE}/pleservico/api"
+TIPOS_PLE_URL = f"{API_PLE}/public/tipo-proposicao/ativas"
+FILTRO_PLE = f"{API_PLE}/public/proposicao/filter"
+DOCUMENTOS_PLE = f"{API_PLE}/public/proposicao/documento"
+PAGINA_DOCUMENTO_PLE = f"{PLE}/#/visualizar-documento/"
+TIPOS_PLE = ("Projeto de Lei", "Projeto de Lei Complementar", "Proposta de Emenda à Lei Orgânica", "Projeto de Decreto Legislativo", "Projeto de Resolução")
+TIPOS_DOCUMENTO_PLE = (25, 66, 77)   # id do tipo de documento (`/public/tipo-documento/ativas`) de PL, PLC e PDL; PEL e PR ficam sem lista própria
+PAUSA_PLE = 0.4
+LINKS_UM_A_UM = 40   # até tantos links faltando, cada um vem do próprio `idProposicao`; acima disso lê-se a lista dos documentos
+_SIGLA_PLE = re.compile(r"([A-Z]+) (\d+)/(\d{4})")
+_AUTOR_DEPUTADO = re.compile(r"Deputad[oa]\s")
+
+
+def _post_ple(s, url: str, corpo: dict, tentativas: int = 3):
+    for n in range(tentativas):
+        try:
+            r = s.post(url, data=json.dumps(corpo).encode("utf-8"), headers={"Content-Type": "application/json; charset=utf-8"}, timeout=90)
+            r.raise_for_status()
+            return r.json()
+        except (requests.RequestException, ValueError):
+            if n == tentativas - 1:
+                raise
+            time.sleep(3 * (n + 1))
+
+
+def _paginas_ple(s, url: str, corpo: dict, ordem: str) -> list[dict]:
+    """Todas as páginas (2000 itens) de uma consulta; confere que a quantidade lida é o `totalElements` (filtro desconhecido a API ignora)."""
+    achados, pagina = {}, 0
+    while True:
+        r = _post_ple(s, f"{url}?page={pagina}&size=2000&sort={ordem}", corpo)
+        for item in r["content"]:
+            achados[item["id"]] = item
+        pagina += 1
+        if pagina >= r["totalPages"]:
+            break
+        time.sleep(PAUSA_PLE)
+    if len(achados) != r["totalElements"]:
+        raise RuntimeError(f"lista incompleta: {len(achados)} de {r['totalElements']}")
+    return list(achados.values())
+
+
+def proposicoes_ple(s, ano: int, tipo: str) -> list[dict]:
+    itens = _paginas_ple(s, FILTRO_PLE, {"ano": ano, "tipoProposicao": tipo}, "id,desc")
+    if any(i.get("tipoProposicao") != tipo for i in itens):
+        raise RuntimeError(f"filtro por tipo ignorado ({tipo})")
+    return itens
+
+
+def autores_ple(autoria) -> list[str]:
+    """Os deputados de `autoria` ("Deputado A, Deputada B"; Poder Executivo, Mesa, comissões e outros órgãos ficam fora; o nome de deputado não
+    tem vírgula, então o que vem depois dela, mesmo sem "Deputado", é outro autor e fica fora)."""
+    partes = [a.split(",")[0].strip() for a in re.split(r",\s*(?=Deputad[oa]\s)", autoria or "")]
+    return list(dict.fromkeys(a for a in partes if _AUTOR_DEPUTADO.match(a)))
+
+
+def itens_proposicoes_ple(itens: list[dict], deputados: list[dict], links: dict) -> dict:
+    """{id: matéria} só das proposições com ao menos um deputado distrital como autor. `links` {id: url do documento} (id sem link fica sem)."""
+    autores = {i["id"]: autores_ple(i.get("autoria")) for i in itens}
+    ligados = ligar([a for nomes in autores.values() for a in nomes], deputados)
+    saida = {}
+    for i in itens:
+        m = _SIGLA_PLE.fullmatch(i.get("siglaNumeroAno") or "")
+        ids_dep = list(dict.fromkeys(ligados[a] for a in autores[i["id"]] if a in ligados))
+        if not m or not ids_dep:
+            continue
+        link = links.get(i["id"])
+        saida[str(i["id"])] = {
+            "tipo": m[1], "tipoDescricao": i["tipoProposicao"], "numero": int(m[2]), "ano": int(m[3]), "dataApresentacao": i.get("dataLeitura"),
+            "ementa": comum.compactar(i.get("ementa")), "situacao": comum.compactar((i.get("etapa") or "").split(",")[0]), "emTramitacao": None,
+            "linkTexto": link, "idsAutores": autores[i["id"]], "idsDeputados": ids_dep, "fonte": link or PLE}
+    return saida
+
+
+def links_documentos_ple(s, faltam: list[dict]) -> dict:
+    """{idProposicao: URL do documento principal (o de mesmo tipo da proposição, o de menor id)} das proposições de `faltam`."""
+    docs = {}
+    if len(faltam) > LINKS_UM_A_UM:
+        for tipo in TIPOS_DOCUMENTO_PLE:
+            for d in _paginas_ple(s, DOCUMENTOS_PLE, {"idTipoDocumento": tipo}, "id,asc"):
+                docs.setdefault(d["idProposicao"], d["id"])
+    for i in faltam:
+        if i["id"] in docs:
+            continue
+        try:
+            achados = _post_ple(s, f"{DOCUMENTOS_PLE}?page=0&size=100", {"idProposicao": i["id"]})["content"]
+        except (requests.RequestException, ValueError, KeyError) as e:
+            comum.avisar(f"DF: documento da proposição {i['id']}: {e}")
+            continue
+        ids_doc = [d["id"] for d in achados if d.get("idProposicao") == i["id"] and d.get("nomeTipoDocumento") == i["tipoProposicao"]]
+        if ids_doc:
+            docs[i["id"]] = min(ids_doc)
+        time.sleep(PAUSA_PLE)
+    return {k: f"{PAGINA_DOCUMENTO_PLE}{v}" for k, v in docs.items()}
+
+
+def coletar_proposicoes(s, deputados, pasta, hoje: date) -> None:
+    for ano in range(PRIMEIRO_ANO, hoje.year + 1):
+        arq = pasta / f"materias_{ano}.json"
+        if comum.ano_encerrado(ano, hoje, arq):
+            continue
+        try:
+            itens = [i for tipo in TIPOS_PLE for i in proposicoes_ple(s, ano, tipo)]
+            antes = (comum.ler(arq) or {}).get("materias") or {}
+            com_deputado = [i for i in itens if autores_ple(i.get("autoria"))]
+            links = {i["id"]: antes[str(i["id"])]["linkTexto"] for i in com_deputado if (antes.get(str(i["id"])) or {}).get("linkTexto")}
+            faltam = [i for i in com_deputado if i["id"] not in links and _SIGLA_PLE.fullmatch(i.get("siglaNumeroAno") or "")]
+            if faltam:
+                links.update(links_documentos_ple(s, faltam))
+            materias = itens_proposicoes_ple(itens, deputados, links)
+        except Exception as e:  # noqa: BLE001 - lista incompleta ou fora do ar: o arquivo anterior fica
+            comum.avisar(f"DF: proposições {ano}: {e}; mantém o arquivo anterior")
+            continue
+        comum.salvar(arq, {"coletadoEm": hoje.isoformat(), "fonte": PLE, "materias": materias})
+        print(f"DF: {ano} proposições {len(materias)} (de {len(itens)} de projeto)")
+
+
 def coletar() -> None:
     pasta = comum.DADOS / UF
     hoje = date.today()
@@ -385,7 +512,8 @@ def coletar() -> None:
     comum.rodar_etapas(UF, [("verbas", partial(coletar_verbas, s, deputados, pasta, hoje)),
                             ("gabinete", partial(coletar_gabinete, s, deputados, pasta, hoje)),
                             ("contratos", partial(coletar_contratos, s, pasta, hoje)),
-                            ("licitações", partial(coletar_licitacoes, s, pasta, hoje))])
+                            ("licitações", partial(coletar_licitacoes, s, pasta, hoje)),
+                            ("proposições", partial(coletar_proposicoes, s, deputados, pasta, hoje))])
     print(f"DF: {len(deputados)} deputados")
 
 
@@ -455,6 +583,10 @@ def _contrato_licitacoes(ctx):
     return {"linhas": decodificar(baixar(s, recurso)).split("\n")[:6]}
 
 
+def _contrato_proposicoes(ctx):
+    return _post_ple(comum.sessao(), f"{FILTRO_PLE}?page=0&size=3&sort=id,desc", {"ano": date.today().year, "tipoProposicao": "Projeto de Lei"})
+
+
 def _conferir_licitacoes(registro):
     cabecalho = next(csv.reader([registro["linhas"][0]], delimiter=";"))
     falhas = comum.faltando([comum.sem_acento(c) for c in cabecalho], ("processo", "objeto", "modalidade", "ano", "data da sessao publica",
@@ -469,6 +601,9 @@ CONTRATOS = [
     {"nome": "estadual_df_ckan_servidores", "fonte": CKAN_SERVIDORES, "buscar": lambda ctx: comum.contrato_json(CKAN_SERVIDORES), "usados": _CKAN_USADOS},
     {"nome": "estadual_df_ckan_contratos", "fonte": CKAN_CONTRATOS, "buscar": lambda ctx: comum.contrato_json(CKAN_CONTRATOS), "usados": _CKAN_USADOS},
     {"nome": "estadual_df_ckan_licitacoes", "fonte": CKAN_LICITACOES, "buscar": lambda ctx: comum.contrato_json(CKAN_LICITACOES), "usados": _CKAN_USADOS},
+    {"nome": "estadual_df_proposicoes", "fonte": FILTRO_PLE, "buscar": _contrato_proposicoes,
+     "usados": ["content[].id", "content[].tipoProposicao", "content[].siglaNumeroAno", "content[].ementa", "content[].autoria", "content[].dataLeitura",
+                "content[].etapa", "totalElements", "totalPages"]},
     {"nome": "estadual_df_verbas", "fonte": PAGINA_VERBAS, "buscar": _contrato_verbas, "html": _conferir_verbas},
     {"nome": "estadual_df_servidores", "fonte": PAGINA_SERVIDORES, "buscar": _contrato_servidores, "html": _conferir_servidores},
     {"nome": "estadual_df_contratos", "fonte": PAGINA_CONTRATOS, "buscar": _contrato_contratos, "html": _conferir_contratos},

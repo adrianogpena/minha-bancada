@@ -139,6 +139,10 @@ export async function paginaPoliticos() {
     const onde = mun ? `${nomes.get(mun)}, ${UFS[uf]}` : uf ? UFS[uf] : "Brasil";
     desenharEleitorado($("#eleitorado"), uf, mun, mun ? `${nomes.get(mun)}, ${uf}` : uf ? UFS[uf] : "");
     desenharPerfilCasas($("#casas"), uf, mun, mun ? `${nomes.get(mun)}, ${uf}` : uf ? UFS[uf] : "");
+    let ligObras = $("#obras-uf");
+    if (!ligObras) { $("#casas").insertAdjacentHTML("afterend", `<p class="nota-lista" id="obras-uf" hidden></p>`); ligObras = $("#obras-uf"); }
+    ligObras.hidden = !uf;
+    ligObras.innerHTML = uf ? `<a href="obras.html?uf=${esc(uf)}">Obras paralisadas e inacabadas: ${esc(UFS[uf])}</a>` : "";
     $("#contagem").textContent = `${total} políticos ${periodo === "agora" ? "no cargo" : "eleitos ou no 2º turno em 2026"}: ${onde}`;
   }
 

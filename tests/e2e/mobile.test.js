@@ -31,6 +31,8 @@ const PAGINAS = [
   ["fornecedores.html", "Cia Aérea"],
   ["assembleia.html", "Paraná"],
   ["assembleia.html?uf=PR", "Limpa Tudo Ltda"],
+  ["obras.html", "Paraná"],
+  ["obras.html?uf=PR", "Ponte do Rio Claro"],
   ["politico.html?f=t/2024/71072&i=500", "Comparecimento e vagas", "attached"],
   ["sobre.html", "Como ler os números"],
   ["mapa-dados.html", "Como uma ligação é feita"],

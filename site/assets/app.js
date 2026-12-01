@@ -13,6 +13,7 @@ const PAGINAS = {
   ministro: ["ministros", "paginaMinistro"],
   tribunais: ["tribunais", "paginaTribunais"],
   assembleia: ["assembleia", "paginaAssembleia"],
+  obras: ["obras", "paginaObras"],
   deputado: ["deputado", "paginaDeputado"],
   votacoes: ["votacoes", "paginaVotacoes"],
   votacao: ["votacoes", "paginaVotacao"],

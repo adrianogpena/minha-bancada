@@ -83,6 +83,9 @@ Status: ✅ OK · ❌ ERRO (resposta com falha ou fora do ar) · ❔ não testad
 | senado_ceaps | Senado | https://adm.senado.gov.br/adm-dadosabertos/api/v1/senadores/despesas_ceaps/2025 | scripts/coletar_congresso.py, site/assets/app.js | ✅ OK | 2026-10-24 | HTTP 200, application/json, 10.1 MB |
 | senado_recursos | Senado | https://adm.senado.gov.br/adm-dadosabertos/api/v1/senadores/5012/recursos-utilizados?ano=2025 | scripts/coletar_congresso.py, site/assets/app.js (link de fonte) | ✅ OK | 2026-10-24 | HTTP 200, application/json |
 | senado_escritorios | Senado | https://adm.senado.gov.br/adm-dadosabertos/api/v1/senadores/escritorios-apoio | scripts/coletar_congresso.py, site/assets/app.js (link de fonte) | ✅ OK | 2026-10-24 | HTTP 200, application/json |
+| camara_deputados_legislatura | Câmara | https://dadosabertos.camara.leg.br/api/v2/deputados?idLegislatura=56&itens=100&pagina=1 | scripts/coletar_legislaturas.py | ❔ | — | — |
+| camara_deputados_todos | Câmara | https://dadosabertos.camara.leg.br/arquivos/deputados/json/deputados.json | scripts/coletar_legislaturas.py | ❔ | — | — |
+| senado_legislaturas | Senado | https://legis.senado.leg.br/dadosabertos/senador/lista/legislatura/55/57?exercicio=S (nascimento em /dadosabertos/senador/5573) | scripts/coletar_legislaturas.py | ❔ | — | — |
 | tcu_inabilitados | TCU | https://contas.tcu.gov.br/ords/condenacao/consulta/inabilitados | scripts/coletar_tcu.py | ❔ | — | — |
 | tcu_inidoneos | TCU | https://contas.tcu.gov.br/ords/condenacao/consulta/inidoneos | scripts/coletar_tcu.py | ❔ | — | — |
 | portal_transparencia_emendas | Portal da Transparência | https://api.portaldatransparencia.gov.br/api-de-dados/emendas?ano=2024&pagina=1 (exige chave) | scripts/coletar_emendas.py | ❔ | — | — |

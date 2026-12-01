@@ -5,6 +5,12 @@ Regra: toda fonte nova ou mudança de coleta ganha uma entrada aqui, no mesmo co
 Datas dos conjuntos que já existiam vêm do primeiro commit que os trouxe (`git log --diff-filter=A`).
 Todas as coletas rodam sozinhas no GitHub Actions (`.github/workflows/atualizar.yml`, todo dia às 05:00 de Brasília), salvo onde indicado.
 
+## Quem exerceu mandato federal desde 2015, para o autor de emenda que saiu do cargo (2026-12-01)
+
+Fontes novas, sem chave, baixadas por `python scripts/coletar_legislaturas.py` (job do Senado) e gravadas em `dados/legislaturas.json`: deputados por legislatura (`https://dadosabertos.camara.leg.br/api/v2/deputados?idLegislatura=<55 a 57>`), nome civil e nascimento (`https://dadosabertos.camara.leg.br/arquivos/deputados/json/deputados.json`), senadores em exercício (`https://legis.senado.leg.br/dadosabertos/senador/lista/legislatura/55/57?exercicio=S`) e o nascimento de cada um (`/dadosabertos/senador/<código>`). Coleta do zero: 75 s (1.252 deputados e 252 senadores); com cache: 6 s. Legislatura encerrada da Câmara, arquivo de todos os deputados e detalhe de senador já lidos não são baixados de novo.
+
+`nucleo_identidades.ligar_legislaturas` dá à pessoa os nomes parlamentares, as UFs e os anos de mandato (`fontes.camaraLegislaturas`, `fontes.senadoLegislaturas`) e cria quem falta, só quando é autor de emenda (99 na medição). Autores individuais sem pessoa: de 197 para 13 (já com as ligações abaixo); empenhado ligado: de R$ 123,65 bi para R$ 131,24 bi. Nova regra `nome parecido+nascimento` (média), para a Câmara e as listas por legislatura: com o mesmo nascimento e a mesma UF, liga o nome civil que difere em uma única letra, só na pontuação ou em nome do meio abreviado (`nucleo_identidades.nomes_parecidos`). Une, por exemplo, os dois registros de Paulo Foletto (a Câmara grafa "Folletto"). Zezinho Barbary diverge no nome e no ano de nascimento, fora da regra: foi ligado por correção manual (`camara` em `scripts/ligacoes_manuais.json`, id na Câmara -> registro do TSE).
+
 ## Scripts renomeados (2026-12-01)
 
 Só os nomes mudaram; fontes e forma de coleta são as mesmas. As entradas anteriores usam os nomes antigos.

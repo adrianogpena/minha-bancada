@@ -1,0 +1,500 @@
+{
+ "fonte": "https://dados.cl.df.gov.br/api/3/action/package_show?id=verbas-indenizatorias",
+ "capturadoEm": "2026-12-01",
+ "amostra": {
+  "help": "https://dados.cl.df.gov.br/api/3/action/help_show?name=package_show",
+  "success": true,
+  "result": {
+   "author": "",
+   "author_email": "",
+   "creator_user_id": "0ad0b1d6-a756-439a-b59c-b7fccf164c20",
+   "id": "662b8e54-727c-4e97-873c-d8c168ecc465",
+   "isopen": true,
+   "license_id": "cc-by-sa",
+   "license_title": "Creative Commons Atribuição e Compartilhamento pela mesma Licença",
+   "license_url": "http://www.opendefinition.org/licenses/cc-by-sa",
+   "maintainer": "",
+   "maintainer_email": "",
+   "metadata_created": "2024-08-14T11:41:27.057488",
+   "metadata_modified": "2026-11-26T16:45:45.212569",
+   "name": "verbas-indenizatorias",
+   "notes": "As verbas indenizatórias são os recursos que o Poder Legislativo repassa para custear os trabalhos dos gabinetes parlamentares. Chama-se indenizatória porque é liberada após os gastos realizados. A verba indenizatória é usada para ressarcir despesas com locação de imóveis e de veículos, material de ",
+   "num_resources": 26,
+   "num_tags": 1,
+   "organization": {
+    "id": "4a716ff7-7419-48aa-adc0-2ccde3883b2b",
+    "name": "camara-legislativa-do-distrito-federal",
+    "title": "Câmara Legislativa do Distrito Federal",
+    "type": "organization",
+    "description": "## Histórico\r\n\r\nBrasília surgiu como um apêndice federal sem autonomia econômica ou política. Prefeitos nomeados diretamente pelo presidente da República administrariam a cidade-sede do governo. Em plena democracia, Brasília nasceu seguindo o modelo do município neutro imperial e do Distrito Federal",
+    "image_url": "2024-08-13-220219.699967cldf_marca_pos_hor_colorida_chapada.png",
+    "created": "2024-08-13T21:22:40.714266",
+    "is_organization": true,
+    "approval_status": "approved",
+    "state": "active"
+   },
+   "owner_org": "4a716ff7-7419-48aa-adc0-2ccde3883b2b",
+   "private": false,
+   "state": "active",
+   "title": "Verbas Indenizatórias",
+   "type": "dataset",
+   "url": "Sistema Eletrônico de Informações",
+   "version": "",
+   "groups": [
+    {
+     "description": "",
+     "display_name": "Orçamento e Finanças",
+     "id": "94cda236-7f2b-43cd-8386-634142f830ef",
+     "image_display_url": "https://dados.ufrn.br/base/images/groups/despesas-e-orcamento.png",
+     "name": "orcamento-e-gestao",
+     "title": "Orçamento e Finanças"
+    }
+   ],
+   "resources": [
+    {
+     "cache_last_updated": null,
+     "cache_url": null,
+     "created": "2026-06-30T19:01:59.308246",
+     "datastore_active": true,
+     "description": "",
+     "format": "XLSX",
+     "hash": "",
+     "id": "5e3b2a07-e18a-439f-b89c-617c68eb1ef2",
+     "last_modified": "2026-11-26T16:45:45.168948",
+     "metadata_modified": "2026-11-26T16:45:45.218926",
+     "mimetype": "text/csv",
+     "mimetype_inner": null,
+     "name": "Verbas Indenizatorias - 2026 (Até Outubro)",
+     "package_id": "662b8e54-727c-4e97-873c-d8c168ecc465",
+     "position": 0,
+     "resource_type": null,
+     "size": 44028,
+     "state": "active",
+     "url": "https://dados.cl.df.gov.br/dataset/662b8e54-727c-4e97-873c-d8c168ecc465/resource/5e3b2a07-e18a-439f-b89c-617c68eb1ef2/download/verba_indenizatoria_out-26.csv",
+     "url_type": "upload"
+    },
+    {
+     "cache_last_updated": null,
+     "cache_url": null,
+     "created": "2026-09-14T20:17:26.842920",
+     "datastore_active": true,
+     "description": "",
+     "format": "XLSX",
+     "hash": "",
+     "id": "1d6f9214-b0d8-4266-a27a-b4ec3c50b250",
+     "last_modified": "2026-09-14T20:18:58.569453",
+     "metadata_modified": "2026-09-14T20:18:58.600838",
+     "mimetype": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+     "mimetype_inner": null,
+     "name": "Verbas Indenizatorias - 2025",
+     "package_id": "662b8e54-727c-4e97-873c-d8c168ecc465",
+     "position": 1,
+     "resource_type": null,
+     "size": 76454,
+     "state": "active",
+     "url": "https://dados.cl.df.gov.br/dataset/662b8e54-727c-4e97-873c-d8c168ecc465/resource/1d6f9214-b0d8-4266-a27a-b4ec3c50b250/download/verbas-indenizatorias-2025.xlsx",
+     "url_type": "upload"
+    }
+   ],
+   "tags": [
+    {
+     "display_name": "verbas indenizatórias",
+     "id": "ff76e1bf-1d42-4fe6-aa56-4f7315f78af2",
+     "name": "verbas indenizatórias",
+     "state": "active",
+     "vocabulary_id": null
+    }
+   ],
+   "extras": [],
+   "relationships_as_subject": [],
+   "relationships_as_object": []
+  }
+ },
+ "forma": {
+  "help": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result": {
+   "tipos": [
+    "dict"
+   ]
+  },
+  "result.author": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.author_email": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.creator_user_id": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.extras": {
+   "tipos": [
+    "list"
+   ]
+  },
+  "result.groups": {
+   "tipos": [
+    "list"
+   ]
+  },
+  "result.groups[]": {
+   "tipos": [
+    "dict"
+   ]
+  },
+  "result.groups[].description": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.groups[].display_name": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.groups[].id": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.groups[].image_display_url": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.groups[].name": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.groups[].title": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.id": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.isopen": {
+   "tipos": [
+    "bool"
+   ]
+  },
+  "result.license_id": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.license_title": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.license_url": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.maintainer": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.maintainer_email": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.metadata_created": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.metadata_modified": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.name": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.notes": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.num_resources": {
+   "tipos": [
+    "int"
+   ]
+  },
+  "result.num_tags": {
+   "tipos": [
+    "int"
+   ]
+  },
+  "result.organization": {
+   "tipos": [
+    "dict"
+   ]
+  },
+  "result.organization.approval_status": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.organization.created": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.organization.description": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.organization.id": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.organization.image_url": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.organization.is_organization": {
+   "tipos": [
+    "bool"
+   ]
+  },
+  "result.organization.name": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.organization.state": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.organization.title": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.organization.type": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.owner_org": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.private": {
+   "tipos": [
+    "bool"
+   ]
+  },
+  "result.relationships_as_object": {
+   "tipos": [
+    "list"
+   ]
+  },
+  "result.relationships_as_subject": {
+   "tipos": [
+    "list"
+   ]
+  },
+  "result.resources": {
+   "tipos": [
+    "list"
+   ]
+  },
+  "result.resources[]": {
+   "tipos": [
+    "dict"
+   ]
+  },
+  "result.resources[].cache_last_updated": {
+   "tipos": [
+    "null"
+   ]
+  },
+  "result.resources[].cache_url": {
+   "tipos": [
+    "null"
+   ]
+  },
+  "result.resources[].created": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.resources[].datastore_active": {
+   "tipos": [
+    "bool"
+   ]
+  },
+  "result.resources[].description": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.resources[].format": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.resources[].hash": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.resources[].id": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.resources[].last_modified": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.resources[].metadata_modified": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.resources[].mimetype": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.resources[].mimetype_inner": {
+   "tipos": [
+    "null"
+   ]
+  },
+  "result.resources[].name": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.resources[].package_id": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.resources[].position": {
+   "tipos": [
+    "int"
+   ]
+  },
+  "result.resources[].resource_type": {
+   "tipos": [
+    "null"
+   ]
+  },
+  "result.resources[].size": {
+   "tipos": [
+    "int"
+   ]
+  },
+  "result.resources[].state": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.resources[].url": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.resources[].url_type": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.state": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.tags": {
+   "tipos": [
+    "list"
+   ]
+  },
+  "result.tags[]": {
+   "tipos": [
+    "dict"
+   ]
+  },
+  "result.tags[].display_name": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.tags[].id": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.tags[].name": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.tags[].state": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.tags[].vocabulary_id": {
+   "tipos": [
+    "null"
+   ]
+  },
+  "result.title": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.type": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.url": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.version": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "success": {
+   "tipos": [
+    "bool"
+   ]
+  }
+ }
+}

@@ -91,7 +91,7 @@ Os `coletar_estadual_<uf>.py` e `coletar_prefeitura_<uf>.py` também podem ser e
 coletar_estaduais.py <UFs>
  ├─ UF do SAPL (lista ASSEMBLEIAS: PB AM AL RO AC PI TO) ──▶ o próprio script coleta
  └─ demais UFs ──▶ coletar_estadual_<uf>.py : coletar()
-                   (BA CE ES GO MG MS MT PA PE PR RJ RN RR RS SC SE SP)
+                   (BA CE DF ES GO MG MS MT PA PE PR RJ RN RR RS SC SE SP)
                    depois: nucleo_identidades.gravar_ligacoes(uf)
 
 coletar_prefeituras.py <UFs>
@@ -187,7 +187,7 @@ Os demais nomes (histórico, avisos, manutenção e bases) estão explicados na 
 |---|---|
 | Federal | `coletar_congresso.py`, `coletar_executivo.py`, `coletar_ministros.py`, `coletar_tribunais.py`, `coletar_relatorias.py`, `coletar_emendas.py`, `coletar_orcamento_ministerios.py`, `coletar_viagens_ministros.py`, `coletar_transferegov_especiais.py`, `coletar_tcu.py`, `coletar_leis.py`, `coletar_receita.py`, `coletar_legislaturas.py` |
 | TSE | `coletar_tse_eleitos.py`, `coletar_tse_titulos.py`, `coletar_tse_contas.py`, `coletar_tse_disputa.py`, `coletar_tse_secoes.py`, `coletar_tse_eleitorado.py`, `coletar_tse_partidos.py`, `coletar_tse_coligacoes.py` |
-| Estadual | `coletar_estaduais.py`, `coletar_estadual_<uf>.py` (17), `coletar_governadores.py`, `coletar_siconfi.py` |
+| Estadual | `coletar_estaduais.py`, `coletar_estadual_<uf>.py` (18), `coletar_governadores.py`, `coletar_siconfi.py` |
 | Municipal | `coletar_prefeituras.py`, `coletar_prefeitura_{ba,go,sp}.py`, `coletar_vereadores.py`, `coletar_vereadores_sapl.py`, `coletar_siconfi_municipios.py` |
 | Bases e downloads | `coleta_comum.py`, `sapl.py`, `pncp.py`, `baixar_tse.py`, `atualizar_malhas_mapa.py`, `atualizar_mapa_df.py` |
 

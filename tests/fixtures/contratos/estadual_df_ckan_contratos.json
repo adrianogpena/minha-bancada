@@ -1,0 +1,527 @@
+{
+ "fonte": "https://dados.cl.df.gov.br/api/3/action/package_show?id=contratos-atas-de-registro-de-preco-acordos-e-convenios",
+ "capturadoEm": "2026-12-01",
+ "amostra": {
+  "help": "https://dados.cl.df.gov.br/api/3/action/help_show?name=package_show",
+  "success": true,
+  "result": {
+   "author": "Eduardo Falcão Damasceno Ferreira",
+   "author_email": "eduardo.ferreira@cl.df.gov.br",
+   "creator_user_id": "b9e19085-e922-4c1f-b2fe-ad1212872ed1",
+   "id": "9a83b18e-f831-4a9b-bef0-08218441a13f",
+   "isopen": true,
+   "license_id": "cc-by-sa",
+   "license_title": "Creative Commons Atribuição e Compartilhamento pela mesma Licença",
+   "license_url": "http://www.opendefinition.org/licenses/cc-by-sa",
+   "maintainer": "Eduardo Falcão Damasceno Ferreira",
+   "maintainer_email": "eduardo.ferreira@cl.df.gov.br",
+   "metadata_created": "2025-06-17T14:44:32.722110",
+   "metadata_modified": "2026-11-27T14:23:33.506600",
+   "name": "contratos-atas-de-registro-de-preco-acordos-e-convenios",
+   "notes": "Relação de contratos, atas de registro de preços, acordos e convênios firmados pela CLDF.",
+   "num_resources": 214,
+   "num_tags": 6,
+   "organization": {
+    "id": "4a716ff7-7419-48aa-adc0-2ccde3883b2b",
+    "name": "camara-legislativa-do-distrito-federal",
+    "title": "Câmara Legislativa do Distrito Federal",
+    "type": "organization",
+    "description": "## Histórico\r\n\r\nBrasília surgiu como um apêndice federal sem autonomia econômica ou política. Prefeitos nomeados diretamente pelo presidente da República administrariam a cidade-sede do governo. Em plena democracia, Brasília nasceu seguindo o modelo do município neutro imperial e do Distrito Federal",
+    "image_url": "2024-08-13-220219.699967cldf_marca_pos_hor_colorida_chapada.png",
+    "created": "2024-08-13T21:22:40.714266",
+    "is_organization": true,
+    "approval_status": "approved",
+    "state": "active"
+   },
+   "owner_org": "4a716ff7-7419-48aa-adc0-2ccde3883b2b",
+   "private": false,
+   "state": "active",
+   "title": "Contratos, Atas de Registro de Preço, Acordos e Convênios",
+   "type": "dataset",
+   "url": "https://www.cl.df.gov.br/web/portal-transparencia/compras-e-patrimonio",
+   "version": "",
+   "extras": [
+    {
+     "key": "Unidade responsável ",
+     "value": "Diretoria de Administração e Finanças "
+    }
+   ],
+   "groups": [
+    {
+     "description": "",
+     "display_name": "Licitações e Contratos",
+     "id": "86da1465-a7cc-4f8e-afb7-cb551493ef04",
+     "image_display_url": "https://dados.ufrn.br/base/images/groups/contratos-e-convenios.png",
+     "name": "licitacoes-e-contratos",
+     "title": "Licitações e Contratos"
+    }
+   ],
+   "resources": [
+    {
+     "cache_last_updated": null,
+     "cache_url": null,
+     "created": "2025-06-17T14:44:56.664849",
+     "datastore_active": true,
+     "description": "PARA VISUALIZAR OS CONTRATOS E SEUS ADITIVOS, CLIQUE COM O BOTÃO DIREITO DO MOUSE SOBRE O LINK NA CÉLULA CORRESPONDENTE DA COLUNA 4 \"ARQUIVO (CONTRATO E ADITIVOS)\" E ESCOLHA \"ABRIR O LINK EM UMA NOVA GUIA\".",
+     "format": "XLSX",
+     "hash": "",
+     "id": "cbd8a127-b6b9-4abc-9a65-50b0248809c8",
+     "last_modified": "2026-11-18T18:26:16.971310",
+     "metadata_modified": "2026-11-18T18:26:17.261220",
+     "mimetype": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+     "mimetype_inner": null,
+     "name": "Contratos, Atas de Registro de Preço, Acordos e Convênios",
+     "package_id": "9a83b18e-f831-4a9b-bef0-08218441a13f",
+     "position": 0,
+     "resource_type": null,
+     "size": 167271,
+     "state": "active",
+     "url": "https://dados.cl.df.gov.br/dataset/9a83b18e-f831-4a9b-bef0-08218441a13f/resource/cbd8a127-b6b9-4abc-9a65-50b0248809c8/download/ckan-18.11.2026.xlsx",
+     "url_type": "upload"
+    },
+    {
+     "cache_last_updated": null,
+     "cache_url": null,
+     "created": "2026-10-23T20:07:03.129378",
+     "datastore_active": false,
+     "description": "",
+     "format": "PDF",
+     "hash": "",
+     "id": "8f0012fd-ad4e-41af-8e35-4055f3057617",
+     "last_modified": "2026-10-23T20:07:03.097097",
+     "metadata_modified": "2026-10-23T20:09:37.270572",
+     "mimetype": "application/pdf",
+     "mimetype_inner": null,
+     "name": "CT 044-25 - 2A FABRICACAO DE ESQUADRIAS DE ACO LTDA",
+     "package_id": "9a83b18e-f831-4a9b-bef0-08218441a13f",
+     "position": 1,
+     "resource_type": null,
+     "size": 132627,
+     "state": "active",
+     "url": "https://dados.cl.df.gov.br/dataset/9a83b18e-f831-4a9b-bef0-08218441a13f/resource/8f0012fd-ad4e-41af-8e35-4055f3057617/download/02-ct-044_2025-2a-fabricacao-de-esquadrias-de-aco-ltda.pdf",
+     "url_type": "upload"
+    }
+   ],
+   "tags": [
+    {
+     "display_name": "Acordo",
+     "id": "c94fc76e-33ea-4472-8adc-bb03876bb36d",
+     "name": "Acordo",
+     "state": "active",
+     "vocabulary_id": null
+    },
+    {
+     "display_name": "Acordo de cooperação técnica",
+     "id": "bd468da9-a3bd-4579-9ccd-bfba3a616f9f",
+     "name": "Acordo de cooperação técnica",
+     "state": "active",
+     "vocabulary_id": null
+    }
+   ],
+   "relationships_as_subject": [],
+   "relationships_as_object": []
+  }
+ },
+ "forma": {
+  "help": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result": {
+   "tipos": [
+    "dict"
+   ]
+  },
+  "result.author": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.author_email": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.creator_user_id": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.extras": {
+   "tipos": [
+    "list"
+   ]
+  },
+  "result.extras[]": {
+   "tipos": [
+    "dict"
+   ]
+  },
+  "result.extras[].key": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.extras[].value": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.groups": {
+   "tipos": [
+    "list"
+   ]
+  },
+  "result.groups[]": {
+   "tipos": [
+    "dict"
+   ]
+  },
+  "result.groups[].description": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.groups[].display_name": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.groups[].id": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.groups[].image_display_url": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.groups[].name": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.groups[].title": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.id": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.isopen": {
+   "tipos": [
+    "bool"
+   ]
+  },
+  "result.license_id": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.license_title": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.license_url": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.maintainer": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.maintainer_email": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.metadata_created": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.metadata_modified": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.name": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.notes": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.num_resources": {
+   "tipos": [
+    "int"
+   ]
+  },
+  "result.num_tags": {
+   "tipos": [
+    "int"
+   ]
+  },
+  "result.organization": {
+   "tipos": [
+    "dict"
+   ]
+  },
+  "result.organization.approval_status": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.organization.created": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.organization.description": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.organization.id": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.organization.image_url": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.organization.is_organization": {
+   "tipos": [
+    "bool"
+   ]
+  },
+  "result.organization.name": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.organization.state": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.organization.title": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.organization.type": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.owner_org": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.private": {
+   "tipos": [
+    "bool"
+   ]
+  },
+  "result.relationships_as_object": {
+   "tipos": [
+    "list"
+   ]
+  },
+  "result.relationships_as_subject": {
+   "tipos": [
+    "list"
+   ]
+  },
+  "result.resources": {
+   "tipos": [
+    "list"
+   ]
+  },
+  "result.resources[]": {
+   "tipos": [
+    "dict"
+   ]
+  },
+  "result.resources[].cache_last_updated": {
+   "tipos": [
+    "null"
+   ]
+  },
+  "result.resources[].cache_url": {
+   "tipos": [
+    "null"
+   ]
+  },
+  "result.resources[].created": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.resources[].datastore_active": {
+   "tipos": [
+    "bool"
+   ]
+  },
+  "result.resources[].description": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.resources[].format": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.resources[].hash": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.resources[].id": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.resources[].last_modified": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.resources[].metadata_modified": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.resources[].mimetype": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.resources[].mimetype_inner": {
+   "tipos": [
+    "null"
+   ]
+  },
+  "result.resources[].name": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.resources[].package_id": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.resources[].position": {
+   "tipos": [
+    "int"
+   ]
+  },
+  "result.resources[].resource_type": {
+   "tipos": [
+    "null"
+   ]
+  },
+  "result.resources[].size": {
+   "tipos": [
+    "int"
+   ]
+  },
+  "result.resources[].state": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.resources[].url": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.resources[].url_type": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.state": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.tags": {
+   "tipos": [
+    "list"
+   ]
+  },
+  "result.tags[]": {
+   "tipos": [
+    "dict"
+   ]
+  },
+  "result.tags[].display_name": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.tags[].id": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.tags[].name": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.tags[].state": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.tags[].vocabulary_id": {
+   "tipos": [
+    "null"
+   ]
+  },
+  "result.title": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.type": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.url": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "result.version": {
+   "tipos": [
+    "str"
+   ]
+  },
+  "success": {
+   "tipos": [
+    "bool"
+   ]
+  }
+ }
+}

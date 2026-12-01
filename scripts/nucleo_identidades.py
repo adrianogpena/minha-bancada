@@ -329,6 +329,7 @@ SEM_NOME_PESSOA = "pes_sem_nome"
 _LOG: dict = defaultdict(lambda: {"nomes": {}, "ambiguos": {}, "semPar": set()})   # uf -> o que `ligar_nomes` decidiu neste processo
 
 TITULOS_UF = {
+    "DF": {"dr", "dra", "doutor", "doutora", "prof", "profa", "dep", "deputado", "deputada", "de", "da", "do", "dos", "das", "e"},
     "MT": {"dr", "dra", "prof", "profa", "dep", "deputado", "deputada", "de", "da", "do", "dos", "das", "e"},
     "PA": {"dr", "dra", "prof", "profa", "deleg", "delegado", "delegada", "dep", "deputado", "deputada"},
     "PE": {"del", "delegado", "delegada", "dr", "dra", "prof", "profa", "dep", "de", "da", "do", "dos", "das"},
@@ -551,7 +552,7 @@ def _estrategia_ce(nomes, deputados, uf):
     return _casar_exato(nomes, deputados, prep=_sem_ponto)
 
 
-ESTRATEGIAS = {"CE": _estrategia_ce, "MS": _estrategia_ms, "MT": _estrategia_mt, "PA": _estrategia_pa, "PE": _estrategia_pe, "PR": _estrategia_pr,
+ESTRATEGIAS = {"CE": _estrategia_ce, "DF": _estrategia_palavras, "MS": _estrategia_ms, "MT": _estrategia_mt, "PA": _estrategia_pa, "PE": _estrategia_pe, "PR": _estrategia_pr,
                "RJ": _estrategia_palavras, "RR": _estrategia_rr, "SC": _estrategia_sc, "SE": _estrategia_mt}
 
 

@@ -160,6 +160,10 @@ Status: ✅ OK · ❌ ERRO (resposta com falha ou fora do ar) · ❔ não testad
 | google_fonts | Links e recursos do site | https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible | site/*.html | ✅ OK | 2026-10-24 | HTTP 200, text/css |
 | rs_dados_diarias | Assembleias (estaduais) | https://dados.rs.gov.br/api/3/action/package_show?id=diarias-do-estado | scripts/coletar_estadual_rs.py | ❌ ERRO | 2026-10-24 | ReadTimeout: HTTPSConnectionPool(host='dados.rs.gov.br', port=443): Read timed out. (read timeout=60) |
 | es_dados_despesas | Assembleias (estaduais) | https://dados.es.gov.br/api/3/action/package_show?id=portal-da-transparencia-despesas-execucao-orcamentaria-e-financeira | scripts/coletar_estadual_es.py | ✅ OK | 2026-10-24 | HTTP 200, application/json, 87 KB |
+| df_ckan_verbas | Assembleias (estaduais) | https://dados.cl.df.gov.br/api/3/action/package_show?id=verbas-indenizatorias | scripts/coletar_estadual_df.py | ❔ | — | — |
+| df_ckan_servidores | Assembleias (estaduais) | https://dados.cl.df.gov.br/api/3/action/package_show?id=relacao-nominal-de-deputados-e-servidores | scripts/coletar_estadual_df.py | ❔ | — | — |
+| df_ckan_contratos | Assembleias (estaduais) | https://dados.cl.df.gov.br/api/3/action/package_show?id=contratos-atas-de-registro-de-preco-acordos-e-convenios | scripts/coletar_estadual_df.py | ❔ | — | — |
+| df_ckan_licitacoes | Assembleias (estaduais) | https://dados.cl.df.gov.br/api/3/action/package_show?id=licitacoes | scripts/coletar_estadual_df.py | ❔ | — | — |
 | rs_transparencia_diarias | Assembleias (estaduais) | https://www.transparencia.rs.gov.br/relatorios/externo/diarias-assembleia/dados/ | scripts/coletar_estadual_rs.py | ✅ OK | 2026-10-24 | HTTP 200, text/html |
 | rn_api_transparencia | Assembleias (estaduais) | https://api-transparencialegislativa.al.rn.leg.br/elegis-api-transp-legislativa/parlamentar | scripts/coletar_estadual_rn.py | ✅ OK | 2026-10-24 | HTTP 200, application/json, 32 KB |
 | rn_transparencia_verbas | Assembleias (estaduais) | https://transparencia.al.rn.leg.br/verbas | scripts/coletar_estadual_rn.py | ✅ OK | 2026-10-24 | HTTP 200, text/html |

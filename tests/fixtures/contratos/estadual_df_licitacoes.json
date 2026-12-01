@@ -1,0 +1,14 @@
+{
+ "fonte": "https://dados.cl.df.gov.br/dataset/licitacoes",
+ "capturadoEm": "2026-12-01",
+ "amostra": {
+  "linhas": [
+   "Processo;Objeto;Demandante;Modalidade;Nº  da licitacao;Ano;Data da sessao publica;Estimado R$;Licitado R$;Situacao\r",
+   "00028402/2021-83;Aquisicao de Licencas SCCM/CALs;CMI;Pregao Eletronico;28;2022;09/02/2023;R$ 827.069,00;R$ 817.506,40;Encerrado\r",
+   "00036933/2022-21;Confeccao de Canetas;CC;Pregao Eletronico;43;2022;05/12/2022;R$ 51.966,00;R$ 44.980,00;Encerrado\r",
+   "00032065/2022-18;Servico de Limpeza;DSG;Pregao Eletronico;48;2022;23/12/2022;R$ 3.656.295,36;R$ 2.488.960,56;Encerrado\r",
+   "00038907/2020-75;Digitalizacao de Midias ;SGDA;Pregao Eletronico;3;2022;10/03/2022;R$ 2.101.785,20;R$ 1.189.916,80;Encerrado\r",
+   "00006132/2020-79;Equipamentos de Impressao Digital;NPG;Pregao Eletronico;5;2022;21/02/2022;R$ 1.111.390,00;R$ 961.250,00;Encerrado\r"
+  ]
+ }
+}

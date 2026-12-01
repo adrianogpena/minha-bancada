@@ -172,6 +172,36 @@ SENADORES = {"SENADOR"}
 ESTADUAIS = {"DEPUTADO ESTADUAL", "DEPUTADO DISTRITAL"}
 
 
+def chave_pessoa(ano: int, e: dict) -> tuple:
+    """(fonte, id original) de `gerar_id("pes", ...)` para um registro do TSE."""
+    nome, nasc = e.get("nome"), e.get("nascimento")
+    return ("nn", f"{norm_nome(nome)}|{nasc}") if nome and nasc else ("tse", f"{ano}|{e['sequencial']}")
+
+
+def _ordem_registro(registro: str) -> tuple:
+    ano, sequencial = registro.split(":")
+    return (int(ano), len(sequencial), sequencial)
+
+
+def grupos_mesma_pessoa(registros: dict) -> tuple[list, int]:
+    """`registros`: {"ano:sequencial": (chave de `chave_pessoa`, título de eleitor ou None)}. Chaves com o mesmo título são a mesma
+    pessoa. Devolve (grupos, chaves recusadas): cada grupo traz o menor registro de cada chave unida, o de menor id primeiro. Chave com
+    dois títulos (homônimos nascidos no mesmo dia) não une ninguém. O título não sai daqui."""
+    titulos_da_chave = defaultdict(set)
+    menor = {}
+    for registro in sorted(registros, key=_ordem_registro):
+        chave, titulo = registros[registro]
+        menor.setdefault(chave, registro)
+        if titulo:
+            titulos_da_chave[chave].add(titulo)
+    chaves_do_titulo = defaultdict(set)
+    for chave, titulos in titulos_da_chave.items():
+        if len(titulos) == 1:
+            chaves_do_titulo[next(iter(titulos))].add(chave)
+    grupos = [sorted((menor[c] for c in chaves), key=_ordem_registro) for chaves in chaves_do_titulo.values() if len(chaves) > 1]
+    return sorted(grupos, key=lambda g: _ordem_registro(g[0])), sum(len(t) > 1 for t in titulos_da_chave.values())
+
+
 class _Registro:
     def __init__(self):
         self.por_id = {}
@@ -1076,31 +1106,46 @@ def construir(deputados: dict, bruto: Path) -> dict:
             seen_partido[pid] += 1
         return pid
 
-    # --- TSE: uma pessoa por nome civil + nascimento, em todas as eleições
-    for pasta in sorted(p for p in (bruto / "tse").glob("*") if p.is_dir() and p.name.isdigit()):
-        ano = int(pasta.name)
-        for arq in sorted(pasta.glob("[A-Z][A-Z].json")):
-            for e in ler(arq, []):
-                nome, nasc = e.get("nome"), e.get("nascimento")
-                p = reg.obter(*(("nn", f"{norm_nome(nome)}|{nasc}") if nome and nasc else ("tse", f"{ano}|{e['sequencial']}")))
-                _preencher(p, nome, nasc, e.get("genero"))
-                _guardar_nome(p, e.get("urna"))
-                par = partido(e.get("partido"))
-                p["tse"].append([ano, e["sequencial"], e["cargo"], par])
-                if e["cargo"] in FEDERAIS | SENADORES:
-                    _federal(p, e.get("uf"), ano, e["cargo"] if e.get("situacao") == "eleito" else None)
-                chaves[("tse", ano, e["sequencial"])] = p["id"]
-                indice.adicionar(p["id"], e)
-                if nome and nasc:
-                    indice.por_nome_nasc[(norm_nome(nome), nasc)] = p["id"]
-                if ano == 2024 and e["cargo"] == "VEREADOR" and e.get("municipio"):
-                    codigos_mun[(e["uf"], norm_municipio(e["municipio"]))] = str(e["unidadeEleitoral"])
-                    if e.get("situacao") == "eleito" and nome:
-                        eleitos_ver[(e["uf"], str(e["unidadeEleitoral"]))].append((p["id"], norm_nome(nome), norm_nome(e.get("urna"))))
-                fed = federacao_de(e.get("federacao"), desconhecidas)
-                if fed:
-                    federacoes.setdefault(fed, 0)
-                    federacoes[fed] += 1
+    # --- TSE: uma pessoa por nome civil + nascimento, em todas as eleições; nome ou nascimento que mudou é unido pelo título de
+    # eleitor (dados/tse/mesma_pessoa.json, gravado por coletar_titulos.py), com o id do registro mais antigo
+    anos = [(int(p.name), p) for p in sorted(p for p in (bruto / "tse").glob("*") if p.is_dir() and p.name.isdigit())]
+    registros_tse = [(ano, e) for ano, pasta in anos for arq in sorted(pasta.glob("[A-Z][A-Z].json")) for e in ler(arq, [])]
+    chave_do_registro = {f"{ano}:{e['sequencial']}": chave_pessoa(ano, e) for ano, e in registros_tse}
+    unidas = {}   # chave -> chave que dá o id
+    for grupo in (ler(bruto / "tse" / "mesma_pessoa.json", {}) or {}).get("grupos", []):
+        achadas = [chave_do_registro[r] for r in grupo if r in chave_do_registro]
+        for chave in achadas[1:]:
+            unidas[chave] = achadas[0]
+    destinos_unidos = set(unidas.values())
+    for ano, e in registros_tse:
+        nome, nasc = e.get("nome"), e.get("nascimento")
+        original = chave_pessoa(ano, e)
+        chave = unidas.get(original, original)
+        p = reg.obter(*chave)
+        if chave in destinos_unidos:   # o nome e o nascimento mostrados são os da eleição mais recente
+            p["nome"], p["nascimento"] = (nome or "").strip() or p["nome"], nasc or p["nascimento"]
+            _guardar_nome(p, nome)
+            if "tse" not in p["ligacao"] and original != chave:
+                p["ligacao"]["tse"] = ["titulo", "alta"]
+                resumo["tse"]["titulo"] += 1
+        _preencher(p, nome, nasc, e.get("genero"))
+        _guardar_nome(p, e.get("urna"))
+        par = partido(e.get("partido"))
+        p["tse"].append([ano, e["sequencial"], e["cargo"], par])
+        if e["cargo"] in FEDERAIS | SENADORES:
+            _federal(p, e.get("uf"), ano, e["cargo"] if e.get("situacao") == "eleito" else None)
+        chaves[("tse", ano, e["sequencial"])] = p["id"]
+        indice.adicionar(p["id"], e)
+        if nome and nasc:
+            indice.por_nome_nasc[(norm_nome(nome), nasc)] = p["id"]
+        if ano == 2024 and e["cargo"] == "VEREADOR" and e.get("municipio"):
+            codigos_mun[(e["uf"], norm_municipio(e["municipio"]))] = str(e["unidadeEleitoral"])
+            if e.get("situacao") == "eleito" and nome:
+                eleitos_ver[(e["uf"], str(e["unidadeEleitoral"]))].append((p["id"], norm_nome(nome), norm_nome(e.get("urna"))))
+        fed = federacao_de(e.get("federacao"), desconhecidas)
+        if fed:
+            federacoes.setdefault(fed, 0)
+            federacoes[fed] += 1
 
     def ligar(fonte, ident, uf, civis, urnas, cargos, nome, nascimento=None, ancora_propria=None, sequencial=None):   # ancora_propria: (fonte, id)
         """Acha (ou cria) a pessoa da fonte e anota o método da ligação. Devolve a pessoa."""

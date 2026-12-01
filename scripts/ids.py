@@ -16,7 +16,8 @@ Ficam fora, de propósito:
   - ids que a própria fonte publica e o projeto só repassa (id do deputado na Casa, do projeto, do CNPJ base em `for_<8 dígitos>`);
   - vocabulários fechados que o projeto mantém, com chave legível: `par_<sigla>` e `fed_<partidos>` (identidades.PARTIDOS).
   - `pes_` de quem só tem nome e nascimento (TSE e Câmara): a fonte de identidade é "nn" e o id original é "nome|nascimento" (nome sem
-    acento nem apelido). Se o TSE corrigir o nome, o id muda; é o que há enquanto o TSE não publicar CPF.
+    acento nem apelido). Quem mudou de nome ou nascimento entre eleições é unido pelo título (identidades.grupos_mesma_pessoa) e fica
+    com o id do registro mais antigo. Se o TSE corrigir o nome desse registro, o id muda; é o que há enquanto o TSE não publicar CPF.
   - `pes_` de quem só tem id de uma fonte (senador ou deputado estadual sem ligação) usa esse id; se a ligação com o TSE aparecer
     depois, o id passa a ser o de nome e nascimento.
 """

@@ -50,6 +50,7 @@ MUNICIPAIS = {"PREFEITO", "VICE-PREFEITO", "VEREADOR"}
 # (início, fim) do mandato por eleição e cargo. Presidente e governadores tomam posse em 5 e 6 de
 # janeiro desde a EC 111/2021 (a partir de 2027); o mandato acaba um dia antes da posse seguinte.
 MANDATOS = {
+    2014: {"SENADOR": ("2015-02-01", "2023-01-31")},
     2018: {"SENADOR": ("2019-02-01", "2027-01-31")},
     2022: {"PRESIDENTE": ("2023-01-01", "2027-01-04"), "VICE-PRESIDENTE": ("2023-01-01", "2027-01-04"),
            "GOVERNADOR": ("2023-01-01", "2027-01-05"), "VICE-GOVERNADOR": ("2023-01-01", "2027-01-05"),

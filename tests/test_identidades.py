@@ -397,3 +397,26 @@ def test_ligar_tribunais_nome_repetido_fica_ambiguo_e_nao_liga():
     (a,) = ambiguos
     assert a["fonte"] == "tribunal" and a["id"] == "STF|maria souza" and a["uf"] is None and len(a["candidatos"]) == 2
     assert all("tribunal" not in p["ligacao"] for p in reg.por_id.values())
+
+
+def test_grupos_pelo_titulo_trazem_o_registro_mais_antigo_de_cada_chave():
+    a, b = ("nn", "ana souza|1980-01-02"), ("nn", "ana souza lima|1980-01-02")
+    c, d = ("nn", "joao silva|1960-01-01"), ("nn", "joao silva neto|1960-01-01")
+    grupos, recusadas = ident.grupos_mesma_pessoa({
+        "2022:10": (b, "1"), "2014:7": (a, "1"), "2018:8": (a, None),
+        "2022:20": (c, "2"), "2024:21": (c, "3"), "2026:22": (d, "2")})
+    assert grupos == [["2014:7", "2022:10"]] and recusadas == 1
+
+
+def test_registros_unidos_viram_uma_pessoa_com_o_id_do_mais_antigo_e_o_nome_mais_recente(tmp_path):
+    montar(tmp_path)
+    gravar(tmp_path / "tse" / "2014" / "SP.json", [eleito("77", "Ana Maria Pereira", "Ana", "DEPUTADO FEDERAL", "SP", "1980-01-20")])
+    gravar(tmp_path / "tse" / "mesma_pessoa.json", {"grupos": [["2014:77", "2022:1"]]})
+    camara = {101: {"id": 101, "nome": "Ana Souza", "nomeCivil": "ANA MARIA SOUZA", "nascimento": "1980-01-02", "partido": "PT", "uf": "SP"}}
+    n = ident.construir(camara, tmp_path)
+    pid = ident.gerar_id("pes", "nn", "ana maria pereira|1980-01-20")
+    assert {n["chaves"][k] for k in (("tse", 2014, "77"), ("tse", 2022, "1"), ("tse", 2024, "9"), ("camara", "101"))} == {pid}
+    p = pessoa(n, pid)
+    assert ident.norm_nome(p["nome"]) == "ana maria souza" and p["nascimento"] == "1980-01-02"
+    assert p["ligacao"]["tse"] == ["titulo", "alta"] and "Ana Maria Pereira" in p["nomes"]
+

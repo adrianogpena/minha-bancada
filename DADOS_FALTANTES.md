@@ -7,6 +7,7 @@ Roteiro do que procurar: fontes que não conseguimos acessar e dados que temos e
 - Antes de escrever coletor de Assembleia, confira se usa SAPL (`https://sapl.al.<uf>.leg.br/api/parlamentares/legislatura/?page_size=1`); se usar, basta o host em `ASSEMBLEIAS`.
 - Para testar hosts de outra rede: workflow manual `.github/workflows/testar-hosts.yml` (Actions, saída nos EUA). De vários países, inclusive o Brasil: API do check-host.net (`check-http` com `node=br1.node.check-host.net`, `br2`, `pt1`, `us1`, `de1`; pede User-Agent de navegador). No navegador: Firefox com a aba Rede, procurando o CSV/JSON/API por trás da página.
 - Saída pelo Brasil (runner ou proxy em São Paulo): plano de teste em `docs/plano_saida_brasil.md`.
+- URL sem acesso que já tem alternativa em uso sai daqui e vai para `URLS_SEM_ACESSO.md`, no mesmo commit em que a alternativa entra.
 
 ## 1. Endpoints sem acesso
 
@@ -33,7 +34,6 @@ Roteiro do que procurar: fontes que não conseguimos acessar e dados que temos e
 
 | Host | Área | O que teria | Situação | Próximo passo |
 |---|---|---|---|---|
-| `sapl.cl.df.gov.br` | Câmara Legislativa DF | proposições e votações | o domínio não existe (DNS falha em todos os nós) | usar `ple.cl.df.gov.br` (200 daqui; API não levantada) e o CKAN `dados.cl.df.gov.br` (200) |
 | `api.queridodiario.org.br` | Diários municipais | salário de vereador | timeout daqui; 200 em todos os nós do check-host (2026-12-01) | decidido não fazer por ora |
 
 Responderam daqui em 2026-12-01 e saíram da lista: `www.almg.gov.br` e `dadosabertos.almg.gov.br` (MG), `servicodados.ibge.gov.br`, `dados.rs.gov.br` (diárias do RS), `dados.ba.gov.br`, Planalto (`ccivil_03/.../D11401.htm`).
@@ -44,12 +44,12 @@ Responderam daqui em 2026-12-01 e saíram da lista: `www.almg.gov.br` e `dadosab
 |---|---|---|---|---|
 | `transparencia.assembleia.pr.leg.br/api/dispensas` | Assembleia PR | dispensas de licitação | 404 em todos os nós (2026-12-01): a rota mudou | achar o caminho novo pela página |
 | Pautas do PR (listagem) | Assembleia PR | "na pauta desta semana" | 403 desde 2026-11-09, também no Actions | retestar; dados parados |
-| Tribunais superiores e TCU | Tribunais superiores e TCU | lista oficial de ministros | 2026-12-01: STJ (`/sites/portalp/Institucional/Composicao`) e STM (`/institucional/conheca-o-superior-tribunal-militar/composicao-da-corte`) dão 200 com os nomes no HTML; STF (`verTexto.asp?servico=sobreStfComposicao...`) dá 200 sem os nomes no HTML; TCU (`/institucional/ministros/`) é página montada por JavaScript; TST: desafio do AWS WAF em todo nó; `www.tse.jus.br`: 403 daqui, irregular nos nós | ler STJ e STM direto; para todos, Wikidata SPARQL (`query.wikidata.org`, 200 com User-Agent próprio; o 429 era o UA genérico) em vez da Wikipédia |
+| Tribunais superiores e TCU | Tribunais superiores e TCU | lista oficial de ministros | 2026-12-01: STF (`verTexto.asp?servico=sobreStfComposicao...`) dá 200 sem os nomes no HTML; TCU (`/institucional/ministros/`) é página montada por JavaScript; TST: desafio do AWS WAF em todo nó; `www.tse.jus.br`: 403 daqui, irregular nos nós | seguem pela Wikipédia; o Wikidata foi testado e descartado (ver `URLS_SEM_ACESSO.md`) |
 | `www.in.gov.br` (busca, `leiturajornal`, base de dados) | DOU | nomeação e exoneração de ministros, atos assinados, ministros anteriores | "Request Rejected" daqui (2026-12-01); 200 em `br1`, `br2` e `pt1` sem conferir o corpo | testar pela saída no Brasil; senão INLABS (cadastro do usuário) |
 | `divulgacandcontas.tse.jus.br` | TSE | só link | 403 a cliente automatizado | nada (funciona no navegador) |
 | Câmaras de Cuiabá, São Luís e Vitória | Câmaras das capitais | projetos do prefeito | "Request Rejected" ou 403 (Cloudflare), também com Firefox automatizado | retestar pela saída no Brasil; senão pedir à Casa |
 
-Alternativa achada (2026-12-01): ObrasGov tem API nova sem Cloudflare, `https://api-publica.obrasgov.gestao.gov.br/obras/` (OpenAPI em `/obras/openapi.json`; rotas `projeto-investimento`, `geometria?sg_uf=`, `empenho`, `contrato`, `execucao-fisica`, `historico-situacao-cancelada-paralisada`, `estudo-viabilidade`; paginação `pagina` e `tamanho_da_pagina`; AP: 2.541 itens em `geometria`). A API antiga (`api.obrasgov.gestao.gov.br`) dá 403 ou 503.
+URLs que já têm alternativa em uso (DF, STJ, STM, e-Agendas, ObrasGov): `URLS_SEM_ACESSO.md`.
 
 ### 1.4 Captcha, login ou token
 
@@ -62,7 +62,6 @@ Alternativa achada (2026-12-01): ObrasGov tem API nova sem Cloudflare, `https://
 | Curitiba (SPL II), Campo Grande, Florianópolis | Câmaras das capitais | projetos do prefeito | CAPTCHA no login ou desafio reCAPTCHA | pedir à Casa |
 | Teresina (`protocolo.cmteresina.pi.gov.br`) | Câmara da capital | projetos do prefeito | pede número do processo e senha; transparência 404 | — |
 | INLABS (`inlabs.in.gov.br`) | DOU | atos de ministros | cadastro do usuário | depende do usuário |
-| e-Agendas (`eagendas.cgu.gov.br/api/v2`) | CGU | agenda dos ministros | token gerado após login | alternativa sem token: ZIP mensal da CGU `https://dadosabertos-download.cgu.gov.br/dados_e-agendas/dados_e-agendas.zip` (CSVs desde 10/2022, 210 MB, 200 em 2026-12-01; dicionário em gov.br/cgu, "Agenda de Autoridades") |
 | `dados.gov.br` (CKAN) | catálogo federal | descoberta de bases | 401 (token) | só serve para descobrir bases |
 | `docigp.alerj.rj.gov.br/transparencia` | Assembleia RJ | verba de gabinete por deputado | aplicação com login e consulta, não explorada | explorar no Firefox; senão LAI |
 
@@ -100,28 +99,28 @@ Alternativa achada (2026-12-01): ObrasGov tem API nova sem Cloudflare, `https://
 
 ## 2. Assembleias: dados por tipo e UFs onde faltam
 
-Base: arquivos presentes em `dados/estaduais/<UF>/` em 2026-11-30. SAPL = AC, AL, AM, PB, PI, RO, TO (coletor comum). AP e MA não têm coletor; DF também não, mas tem fonte aberta (ver 3).
+Base: arquivos presentes em `dados/estaduais/<UF>/` em 2026-11-30. SAPL = AC, AL, AM, PB, PI, RO, TO (coletor comum). AP e MA não têm coletor. DF tem (`coletar_estadual_df.py`, desde 2026-12-01: deputados, proposições, verba, gabinete, contratos e licitações).
 
 | Dado (arquivo) | UFs que têm | UFs onde falta | Motivo conhecido onde falta |
 |---|---|---|---|
-| Deputados da Casa (`deputados`) | 24 UFs com coletor | AP, DF, MA | sem coletor; deputados só pelo TSE |
-| Proposições (`materias_<ano>`) | SAPL, BA, CE, GO, MG, PE, PR, RJ, RN, SC, SP | AP, DF, ES, MA, MS, MT, PA, RR, RS, SE | DF: `ple.cl.df.gov.br` não levantado (CKAN para em 2020); ES, RS, SE, MT: site só responde a IP brasileiro (1.1); MS: captcha; PA: pager DevExpress não resolvido; RR: SAPL só do Brasil (1.1); GO só requerimentos com etapa |
-| Votações nominais (`votacoes`) | AC, AM, PB, PI, RO, CE, GO, PA, PR (só 2026), RN | AL, AP, BA, DF, ES, MA, MG, MS, MT, PE, RJ, RR, RS, SC, SE, SP, TO | AL, TO: o SAPL não registra votos; BA: NoPaper só do Brasil (1.1); MG: não está na API (testar `plenario/reunioes/detalhes`); PE: só com login; SC: só votação simbólica nas sessões amostradas; SP: só PDF por sessão; RJ: não achada em fonte aberta; MS: captcha; ES, RS, SE, MT, RR: só do Brasil (1.1); PR 2023-2025: ZIPs disponíveis, não coletados |
+| Deputados da Casa (`deputados`) | 25 UFs com coletor (DF: lista do TSE) | AP, MA | sem coletor; deputados só pelo TSE |
+| Proposições (`materias_<ano>`) | SAPL, BA, CE, DF, GO, MG, PE, PR, RJ, RN, SC, SP | AP, ES, MA, MS, MT, PA, RR, RS, SE | ES, RS, SE, MT: site só responde a IP brasileiro (1.1); MS: captcha; PA: pager DevExpress não resolvido; RR: SAPL só do Brasil (1.1); GO só requerimentos com etapa |
+| Votações nominais (`votacoes`) | AC, AM, PB, PI, RO, CE, GO, PA, PR (só 2026), RN | AL, AP, BA, DF, ES, MA, MG, MS, MT, PE, RJ, RR, RS, SC, SE, SP, TO | DF: o PLE não foi levantado para votações; AL, TO: o SAPL não registra votos; BA: NoPaper só do Brasil (1.1); MG: não está na API (testar `plenario/reunioes/detalhes`); PE: só com login; SC: só votação simbólica nas sessões amostradas; SP: só PDF por sessão; RJ: não achada em fonte aberta; MS: captcha; ES, RS, SE, MT, RR: só do Brasil (1.1); PR 2023-2025: ZIPs disponíveis, não coletados |
 | Presença (`presenca`) | BA (até 18/06/2025), PA, PR, RJ, RN, SC, SP | SAPL, AP, CE, DF, ES, GO, MA, MG, MS, MT, PE, RR, RS, SE | CE: não existe no portal; PE: só com login; MG: não está na API; BA depois de jun/2025: NoPaper só do Brasil (1.1); SAPL: não levantado |
-| Verba indenizatória / cota (`verbas`) | BA, CE, ES (sem fornecedor), GO, MG, MS, PA, PE, RR (de set/2025), SC, SE, SP | SAPL, AP, DF, MA, MT, PR, RJ, RN, RS | PR: reCAPTCHA; RN: token; MT: API vazia; RJ: DOCIGP sem fonte aberta; RS: só do Brasil (1.1); DF: CKAN `verbas-indenizatorias` disponível; SAPL: não levantado |
-| Fornecedor com CNPJ na verba | CE, MG, MS, PE, SP | BA, ES, GO, PA, RR, SC, SE e as UFs sem verba | BA: CNPJ só na página de cada lançamento (~14 mil requisições); SC: favorecido sem CNPJ; ES, GO, PA, RR, SE: a fonte não traz fornecedor |
-| Remuneração (`remuneracao`) | CE, GO, MS, MT, PA, PR, SC, SE, SP | SAPL, AP, BA, DF, ES, MA, MG, PE, RJ, RN, RR, RS | BA: só PDF; MG: só subsídio fixo e PDFs agregados; PE: só por cargo; RJ: só PDF; RN: token; RR: sem planilha por deputado; DF: CKAN `tabelas-de-remuneracao` disponível |
+| Verba indenizatória / cota (`verbas`) | BA, CE, DF (2023 em diante), ES (sem fornecedor), GO, MG, MS, PA, PE, RR (de set/2025), SC, SE, SP | SAPL, AP, MA, MT, PR, RJ, RN, RS | PR: reCAPTCHA; RN: token; MT: API vazia; RJ: DOCIGP sem fonte aberta; RS: só do Brasil (1.1); SAPL: não levantado |
+| Fornecedor com CNPJ na verba | CE, DF, MG, MS, PE, SP | BA, ES, GO, PA, RR, SC, SE e as UFs sem verba | BA: CNPJ só na página de cada lançamento (~14 mil requisições); SC: favorecido sem CNPJ; ES, GO, PA, RR, SE: a fonte não traz fornecedor |
+| Remuneração (`remuneracao`) | CE, GO, MS, MT, PA, PR, SC, SE, SP | SAPL, AP, BA, DF, ES, MA, MG, PE, RJ, RN, RR, RS | BA: só PDF; MG: só subsídio fixo e PDFs agregados; PE: só por cargo; RJ: só PDF; RN: token; RR: sem planilha por deputado; DF: CKAN `tabelas-de-remuneracao` só por cargo, não por pessoa |
 | Diárias (`diarias`) | CE, ES, GO, MT, PA, PR, RR, RS, SC | SAPL, AP, BA, DF, MA, MG, MS, PE, RJ, RN, SE, SP | BA: diárias não listam deputado; MS: 2021-2026 sem despesa; RJ: só PDF; SE: 2023-2024 fora, resto em PDF; MG: não aparece na transparência; SP: sem fonte |
-| Gabinete / servidores (`gabinete`) | CE, MT, PA, PE, PR, RR, SC, SE | SAPL, AP, BA, DF, ES, GO, MA, MG, MS, RJ, RN, RS, SP | RN: token; SP: parado em 2023; MG: não aparece; RJ: folha só em PDF; DF: CKAN `relacao-nominal-de-deputados-e-servidores` disponível |
-| Emendas ao orçamento (`emendas`) | BA, RJ | todas as outras | CE: só quadro consolidado da LOA; PA: portal do Estado, não coletado; RR: link vazio; SE: Power BI; MT: API vazia; GO: não existe; SP: sem fonte; DF: CKAN lista emendas, não conferido |
+| Gabinete / servidores (`gabinete`) | CE, DF, MT, PA, PE, PR, RR, SC, SE | SAPL, AP, BA, ES, GO, MA, MG, MS, RJ, RN, RS, SP | RN: token; SP: parado em 2023; MG: não aparece; RJ: folha só em PDF |
+| Emendas ao orçamento (`emendas`) | BA, RJ | todas as outras | CE: só quadro consolidado da LOA; PA: portal do Estado, não coletado; RR: link vazio; SE: Power BI; MT: API vazia; GO: não existe; SP: sem fonte; DF: o CKAN lista emendas em CSV sem coluna de autor |
 | Normas e leis com autoria (`normas`, `leis`) | PR, RJ (2023-2024 parcial), RN, SP | demais | PA: só o catálogo de leis 2025-2026, sem autoria; MG: pesquisa de legislação sem autoria; resto não levantado |
 | Pautas e atas (`pautas`) | MS, PA, PR (parado em 2026-11-09), RJ, RN, SP | demais | MG: API de plenário traz `uriPauta`/`uriResultado`, não lido |
-| Contratos do órgão (`orgao`) | BA, CE, GO, MS, MT, PA, PE, PR, RJ, RN, RR, SC, SE, SP | SAPL, AP, DF, ES, MA, MG, RS | MG: `prestacao_contas/contratos/indexados` (só vigentes) não coletado; ES: só pagamentos no CKAN do Estado; DF: CKAN lista contratos, não conferido. Com CNPJ: CE, GO, MT, PE, RJ, RN, SC, SP e, pelo PNCP, SE e RR; sem CNPJ: BA, PA e PR (fornecedor só pelo nome), MS (só título e link); PA sem valor |
-| Licitações (`licitacoes`) | PA, RR | demais | PR: `/api/licitacoes` exige `tipo`; DF: CKAN lista licitações |
+| Contratos do órgão (`orgao`) | BA, CE, DF, GO, MS, MT, PA, PE, PR, RJ, RN, RR, SC, SE, SP | SAPL, AP, ES, MA, MG, RS | MG: `prestacao_contas/contratos/indexados` (só vigentes) não coletado; ES: só pagamentos no CKAN do Estado. Com CNPJ: CE, GO, MT, PE, RJ, RN, SC, SP e, pelo PNCP, SE e RR; sem CNPJ: BA, PA e PR (fornecedor só pelo nome), MS (só título e link); PA sem valor |
+| Licitações (`licitacoes`) | DF, PA, RR | demais | PR: `/api/licitacoes` exige `tipo` |
 | Atas de registro de preço | RJ, RR (via PNCP) | demais | BA: fora; MG: HTML com links ao PNCP |
 | Regras da verba (`regras_ressarcimento`) | BA, CE, GO, MS, MT, PR, SC, SP | demais | MG: Deliberação da Mesa 2.446/2009 pela API de legislação |
-| Projetos do governador (`governo`) | AC, AM, PB, RO, CE, SC | AL, PI, TO (arquivo vazio), AP, BA, DF, ES, GO, MA, MG, MS, MT, PA, PE, PR, RJ, RN, RR, RS, SE, SP | depende de a fonte de proposições registrar o Executivo como autor; RJ: a busca é por deputado; não levantado nas outras UFs |
-| Trâmites (`movimentos`) das proposições | SAPL, BA, CE, MG, RN, SC | GO, PE, PR, RJ, SP (e as UFs sem proposições) | PR: `tramites` vazio; GO: só requerimentos, rota de tramitação não testada; PE: a API só dá a ementa; RJ e SP: não levantado |
+| Projetos do governador (`governo`) | AC, AM, PB, RO, CE, SC | AL, PI, TO (arquivo vazio), AP, BA, DF (não levantado), ES, GO, MA, MG, MS, MT, PA, PE, PR, RJ, RN, RR, RS, SE, SP | depende de a fonte de proposições registrar o Executivo como autor; RJ: a busca é por deputado; não levantado nas outras UFs |
+| Trâmites (`movimentos`) das proposições | SAPL, BA, CE, MG, RN, SC | DF, GO, PE, PR, RJ, SP (e as UFs sem proposições) | DF: o PLE só dá a etapa; PR: `tramites` vazio; GO: só requerimentos, rota de tramitação não testada; PE: a API só dá a ementa; RJ e SP: não levantado |
 | Etapa padrão da proposição | MG, GO, SC, BA, CE | demais | PE, RJ, RN e SP não publicam situação; SAPL e PR só "em tramitação"/"fora de tramitação" |
 | Requerimentos, indicações e moções | GO (requerimentos até 2023), MG (RQC, RQN), PE | BA, CE, RJ, RN, SP e demais | só tipos de projeto entram por decisão; SP tem ~79 mil documentos desde 2023 |
 | Partido do deputado pela Assembleia | demais | AC, AL, AM, PB, PI, RO, TO | a lista do SAPL não traz partido (vem do TSE); ler a ficha do SAPL |
@@ -133,7 +132,7 @@ Ligação com o TSE incompleta (nome sem par): ES 26 de 30 favorecidos da cota (
 
 Coletado em parte do período: PR relê só 2026 (2023-2025 ficam como estão; votações e normas só de 2026); ES só 2026 (cada CSV anual leva ~23 min); RR verba de set/2025 e diárias de out/2025 em diante; SE remuneração de 2025 em diante; GO remuneração de 2026 e requerimentos até 2023; BA proposições até 2025 (a fonte não tem 2026); RJ presença só 2026; PA leis e pautas de 2025 em diante.
 
-Base mínima (deputados com partido e foto, projetos com autoria, votações nominais, presença, verba ou cota e remuneração): nenhuma UF atinge; falta 1 item a CE e GO (presença), PA (projetos), PR (verba) e SP (votações nominais). Itens que faltam por UF: `DADOS_POR_ESTADO.md`, "Base mínima".
+Base mínima (deputados com partido e foto, projetos com autoria, votações nominais, presença, verba ou cota e remuneração): nenhuma UF atinge; falta 1 item a CE e GO (presença), PA (projetos), PR (verba) e SP (votações nominais); ao DF faltam 4 (foto, votações nominais, presença, remuneração). Itens que faltam por UF: `DADOS_POR_ESTADO.md`, "Base mínima".
 
 ## 3. Assembleias: o que falta por UF
 
@@ -146,7 +145,7 @@ Base mínima (deputados com partido e foto, projetos com autoria, votações nom
 | AP | não | tudo (só do Brasil) | — | ver 1.1; hoje só TSE e SICONFI |
 | BA | sim | votações e presença depois de jun/2025 (NoPaper, só do Brasil), diárias, gabinete, normas com autoria | remuneração (PDF), fornecedor e CNPJ da verba por lançamento, ficha do deputado, requerimentos e indicações, liquidações das emendas, detalhe dos contratos, pautas até 06/2025 (PDF) | ver 1.1 e 1.5 |
 | CE | sim | presença, atas, leis com autoria, emendas (só quadro) | indicações e requerimentos, comissões, frentes, ordem do dia, empenhos | — |
-| DF | não | `sapl.cl.df.gov.br` | **tudo pelo CKAN** `https://dados.cl.df.gov.br/api/3/action/package_list`: `verbas-indenizatorias` (CPF e CNPJ), `relacao-nominal-de-deputados-e-servidores`, `tabelas-de-remuneracao`, contratos, licitações, emendas; proposições em `ple.cl.df.gov.br` | os dois hosts respondem daqui (2026-12-01): falta o coletor |
+| DF | sim (CKAN e PLE) | votações, remuneração por pessoa (`tabelas-de-remuneracao` só por cargo), emendas por autor (CSV sem coluna de autor) | presença, diárias, pautas, normas, trâmites (o PLE só dá a etapa) | os dois hosts respondem daqui (2026-12-01) |
 | ES | parcial (cota e diárias do Estado) | site da Assembleia (proposições, votações, presença, folha, gabinete, contratos, foto, e-mail) | cota e diárias de 2023-2025 no CKAN do Estado (~23 min por ano) | ver 1.1; Observatório da ALES |
 | GO | sim | emendas; projetos de lei pela busca (vazia ou 500) | presença (só datas e pauta), gabinete, histórico de trâmites | ver 1.1 (alegodigital) |
 | MA | não | tudo (só do Brasil) | — | ver 1.1; hoje só TSE e SICONFI |
@@ -194,13 +193,13 @@ Base mínima (deputados com partido e foto, projetos com autoria, votações nom
 ### Ministros de Estado e ministérios
 
 - Data de nomeação e exoneração, atos assinados, ministros anteriores: DOU (WAF daqui; testar pela saída no Brasil; INLABS pede cadastro).
-- Agenda: ZIP mensal aberto da CGU (`dados_e-agendas.zip`, sem token; ver 1.4); não coletado.
+- Agenda: coletada pelo ZIP mensal aberto da CGU (últimos 12 meses, só ministros); faltam os participantes e os anos anteriores (ver `URLS_SEM_ACESSO.md`).
 - Salário, cargos, jetons, servidores, convênios, dotação autorizada: Portal da Transparência (chave já existe; rotas a conferir).
 - Posse do ministro do Empreendedorismo; `vinculados` de 28 pastas (o Planalto voltou a responder em 2026-12-01; alternativa estruturada: API do SIORG, `estruturaorganizacional.dados.gov.br/doc/estrutura-organizacional/resumida?codigoPoder=1&codigoEsfera=1`, 200, 33 MB); votos em conselhos (fonte não medida).
 
 ### Tribunais superiores
 
-- Lista oficial de ministros (hoje Wikipédia; STJ e STM leem-se direto, os demais pelo Wikidata, ver 1.3), ministros anteriores, substitutos do TCU.
+- Lista oficial de ministros: STJ e STM já vêm dos sites oficiais; STF, TST, TSE e TCU seguem pela Wikipédia (ver 1.3), assim como os ministros anteriores; substitutos do TCU.
 - Votos e decisões: só contagem de relatorias do TCU e do STJ é coletada. O STJ tem mais dados abertos (`dadosabertos.web.stj.jus.br`: atas de distribuição, pautas; voto por ministro não conferido); STF, TST, TSE e STM sem fonte aberta que responda.
 
 ### Emendas parlamentares federais

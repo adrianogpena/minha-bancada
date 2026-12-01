@@ -202,12 +202,8 @@ esforço, risco) em `docs/levantamento_estaduais/<UF>.md`. BA CE GO MS MT PA PE 
 
 - A primeira coleta de autores é limitada a 6.000 projetos por execução (`AUTORES_POR_EXECUCAO`),
   então proposições antigas ficam sem `principal` por alguns dias.
-- Assembleias de AP, DF e MA ainda sem coletor (README e `DADOS_FALTANTES.md`, seção 1). Se responderem, criar
-  `scripts/coletar_estadual_<uf>.py` (ou, se usar SAPL, só o host em `ASSEMBLEIAS`).
-  - **DF: disponível** (2026-11-30). CKAN aberto em `https://dados.cl.df.gov.br/api/3/action/package_list`: `verbas-indenizatorias`
-    (CSV de out/2026 baixado, com CPF do parlamentar e CNPJ do prestador), `relacao-nominal-de-deputados-e-servidores` (CSV mensal até
-    2026-10), `tabelas-de-remuneracao` (2026-04); também lista contratos, licitações e emendas, não conferidos. `proposicoes` no CKAN
-    para em 2020; o sistema atual `https://ple.cl.df.gov.br` responde, API não levantada. `sapl.cl.df.gov.br` não responde.
+- Assembleias de AP e MA ainda sem coletor (README e `DADOS_FALTANTES.md`, seção 1). Se responderem, criar
+  `scripts/coletar_estadual_<uf>.py` (ou, se usar SAPL, só o host em `ASSEMBLEIAS`). O DF já tem coletor (2026-12-01).
     No Actions, testar o host novo (o resultado de 2026-11-13 foi com `www.cl.df.gov.br`, que daqui também respondeu em 2026-11-30).
   - AP (bloqueado, timeout em 2026-11-30): `http://www.al.ap.leg.br`, `https://sapl.al.ap.leg.br/` (cópia no Wayback de 06/12/2024).
   - MA (bloqueado, timeout em 2026-11-30): `https://sistemas.al.ma.leg.br/transparencia/index.html`, `https://www.al.ma.leg.br/sitealema/`.

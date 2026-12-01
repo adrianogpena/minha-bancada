@@ -170,7 +170,7 @@ O destino da emenda tem município e UF, então cada estado vê as emendas que r
 
 ### Finanças do estado (SICONFI)
 
-Dado da instituição, não do político: inclui AP, DF, ES e MA, cujas Assembleias não têm coletor próprio completo.
+Dado da instituição, não do político: inclui AP, ES e MA, cujas Assembleias não têm coletor próprio completo.
 
 | Dado | Fonte | Status |
 |---|---|---|
@@ -511,7 +511,7 @@ sem coletor para Fortaleza: SAPL de Fortaleza não registra o autor nas matéria
 
 ### Assembleia Legislativa (Câmara Legislativa do DF)
 
-sem coletor. `www.cl.df.gov.br` deu timeout desta rede em 2026-10-22 e do Actions em 2026-11-13, mas respondeu em 2026-11-30; `sapl.cl.df.gov.br` não resolve. Fonte aberta achada em 2026-11-30, ainda não coletada: CKAN `https://dados.cl.df.gov.br/api/3/action/package_list` (verbas indenizatórias com CPF do parlamentar e CNPJ do prestador, relação nominal de deputados e servidores, tabelas de remuneração, contratos, licitações, emendas); proposições no sistema `https://ple.cl.df.gov.br` (API não levantada; o CKAN para em 2020). Deputados distritais: só o TSE. Despesa com pessoal da Câmara Legislativa: SICONFI (ver "Finanças do estado"). Detalhes: `DADOS_FALTANTES.md`.
+coletor `scripts/coletar_estadual_df.py` (desde 2026-12-01; histórico das URLs trocadas: `URLS_SEM_ACESSO.md`). Deputados distritais: eleitos de 2022 do TSE. Pelo CKAN `https://dados.cl.df.gov.br` (sem chave): verbas indenizatórias de 2023 em diante (`verbas_<ano>.json`, com fornecedor e CNPJ; o CPF do deputado não é gravado), gabinete (`gabinete.json`, relação nominal de servidores lotados no gabinete do deputado, sem remuneração), contratos e atas do órgão (`orgao_<ano>.json`, com o link do PDF) e licitações (`licitacoes_<ano>.json`). Pelo PLE `https://ple.cl.df.gov.br/pleservico/api/public`: proposições de 2023 em diante (`materias_<ano>.json`: PL, PLC, PELO, PDL e PR com deputado distrital na autoria; `situacao` é a fase, sem resultado; link do documento principal). Fora: votações, presença, diárias, emendas por autor (CSV sem coluna de autor), remuneração por pessoa (`tabelas-de-remuneracao` só por cargo), foto e partido da Casa (vêm do TSE). Despesa com pessoal da Câmara Legislativa: SICONFI (ver "Finanças do estado"). Detalhes: `DADOS_FALTANTES.md`.
 
 ### Governo do estado
 
@@ -1607,7 +1607,7 @@ Legenda: ✅ coletado e mostrado no site; ○ disponível na fonte e não coleta
 | AP | ✖ | ✖ | ✖ | ✖ | ✖ | ✖ | ✖ | ✖ | ✖ | ✖ | ✖ | ✖ | ✖ | ✖ | ✖ |
 | BA | ✅ | ✅ | ✅ | ✅ | ✖ | ✅ | ✅ | ○ | ○ | ✖ | ✅ | ✖ | ✅ | ○ | ✖ |
 | CE | ✅ | ✅ | ✅ | ✅ | ✅ | ✖ | ✅ | ✅ | ✅ | ✅ | ○ | ✅ | ✅ | ✖ | ✖ |
-| DF | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ |
+| DF | ✅ | ✅ | ✖ | ✅ | ○ | ○ | ✅ | ✅ | ✖ | ○ | ✖ | ✅ | ✅ | ○ | ○ |
 | ES | ✅ | ✅ | ✖ | ✖ | ✖ | ✖ | ✅ | ✖ | ✖ | ✅ | ✖ | ✖ | ✖ | ✖ | ✖ |
 | GO | ✅ | ✅ | ✅ | ✅ | ✅ | ○ | ✅ | ✖ | ✅ | ✅ | ✖ | ○ | ✅ | ○ | ○ |
 | MA | ✖ | ✖ | ✖ | ✖ | ✖ | ✖ | ✖ | ✖ | ✖ | ✖ | ✖ | ✖ | ✖ | ✖ | ✖ |
@@ -1646,7 +1646,7 @@ Legenda: ✅ coletado e mostrado no site; ○ disponível na fonte e não coleta
 | Votos secretos (só o placar) | RN | demais UFs só têm voto nominal |
 | Remuneração com 13º em linha própria (`folha`) | MT | demais UFs não separam a folha |
 | Emendas por deputado | BA, RJ | BA: despesas por deputado e ano do CKAN, com pagamentos de 2026; RJ: emendas impositivas 2025-2026 |
-| Dados em UF sem Assembleia coletada (só TSE e SICONFI) | AP, DF, MA | AP e MA sem resposta; DF com CKAN aberto ainda não coletado |
+| Dados em UF sem Assembleia coletada (só TSE e SICONFI) | AP, MA | AP e MA sem resposta (só do Brasil) |
 
 ### Base mínima
 
@@ -1662,7 +1662,7 @@ Estados que já atingem a base mínima: nenhum. Perto: CE, GO, PA, PR e SP (falt
 | AP | Deputados, Partido, Foto, Projetos (autoria), Votações nominais, Presença, Verba/cota, Remuneração | 8 |
 | BA | Votações nominais, Remuneração (presença só até 06/2025) | 2 |
 | CE | Presença | 1 |
-| DF | Deputados, Partido, Foto, Projetos (autoria), Votações nominais, Presença, Verba/cota, Remuneração (verba, remuneração e deputados disponíveis no CKAN) | 8 |
+| DF | Foto, Votações nominais, Presença, Remuneração (só por cargo) | 4 |
 | ES | Foto, Projetos (autoria), Votações nominais, Presença, Remuneração | 5 |
 | GO | Presença | 1 |
 | MA | Deputados, Partido, Foto, Projetos (autoria), Votações nominais, Presença, Verba/cota, Remuneração | 8 |

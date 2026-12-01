@@ -127,3 +127,16 @@ def test_fichas_do_tse_trazem_o_que_o_local_tem_em_comum_uma_vez_so(site):
     for seq in ("500", "501"):
         assert not {"disputa", "partidoVotos", "alianca"} & set(arq[seq])           # nada repetido em cada ficha
     assert comuns["partidos"]["VEREADOR|71072"]["partidos"]["PT"] == [100, 300, "PT/PC do B/PV"]
+
+
+def test_agenda_do_ministro_so_com_campos_da_lista_e_a_data_do_zip(tmp_path):
+    import gerar_ministros
+    from gerar_politicos import salvar
+    salvar(tmp_path / "agendas_ministros" / "2026.json", {"coletadoEm": "2026-12-01", "modificadoEm": "Sun, 01 Nov 2026 17:27:10 GMT", "fonte": "https://x/z.zip", "itens": {
+        "1": {"nome": "ANA", "cargo": "MINISTRA", "orgao": "Ministério da Saúde", "tipo": "Reunião", "data": "2026-10-05", "horaInicio": "09:30", "assunto": "A"},
+        "2": {"nome": "ANA", "cargo": "MINISTRA", "orgao": "Ministério da Saúde", "tipo": "Evento", "data": "2026-10-06", "assunto": "B", "local": "DF"}}})
+    itens, origem = gerar_ministros.agendas_coletadas(tmp_path)
+    assert origem == {"coletadoEm": "2026-12-01", "fonte": "https://x/z.zip", "arquivoEm": "2026-11-01"} and sorted(itens) == ["1", "2"]
+    ag = gerar_ministros.agenda_da_pessoa("pes_a", [{**x, "pasta": "saude"} for x in itens.values()], origem, ["nome+cargo", "média"])
+    assert [i["id"] for i in ag["itens"]] == ["2", "1"] and ag["ligacao"] == ["nome+cargo", "média"] and ag["arquivoEm"] == "2026-11-01"
+    assert not {"nome", "cargo", "orgao"} & set(ag["itens"][0])

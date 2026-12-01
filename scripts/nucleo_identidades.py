@@ -763,6 +763,30 @@ def ligar_viagens_ministros(viagens: list[dict], ministros: list[dict]) -> dict:
     return saida
 
 
+def ligar_agendas_ministros(agendas: dict[str, dict], ministros: list[dict]) -> dict:
+    """{id do compromisso: [pessoa, pasta, método, confiança]}: "nome+cargo" (média) ou "manual" (alta). O compromisso (dados/agendas_ministros,
+    só cargo de ministro) é do ministro com o mesmo nome completo cuja pasta é a do órgão da agenda (`regras_ministerios.pasta_do_orgao`) e
+    cujo período no cargo contém a data; quando o início é só o dia em que a coleta viu o nome na lista do Planalto, o cargo da agenda
+    (de ministro) já vale desde antes, e só o fim limita. O nome vale igual ao do Planalto ou, quando difere do civil, ao civil que vem de
+    `MANUAIS["viagens"]` ou `MANUAIS["agendas"]` (pela pasta e pelo nome do Planalto; ligação "manual"). Mais de uma pessoa possível não liga."""
+    manuais = {**MANUAIS.get("viagens", {}), **MANUAIS.get("agendas", {})}
+    por_nome = defaultdict(list)
+    for m in ministros:
+        civil = manuais.get(f"{m['pasta']}|{norm_nome(m['nome'])}")
+        por_nome[(norm_nome(m["nome"]), m["pasta"])].append({**m, "ligacao": ["nome+cargo", "média"]})
+        if civil:
+            por_nome[(norm_nome(civil), m["pasta"])].append({**m, "ligacao": ["manual", "alta"]})
+    saida = {}
+    for aid, a in agendas.items():
+        pasta = regras_ministerios.pasta_do_orgao(a.get("orgao"))
+        cargos = [m for m in por_nome.get((norm_nome(a["nome"]), pasta), [])
+                  if (m["inicio"] <= a["data"] or m.get("inicioFonte") == "planalto") and a["data"] <= (m.get("fim") or "9999")]
+        if len({m["pessoa"] for m in cargos}) == 1:
+            m = max(cargos, key=lambda m: m["inicio"])
+            saida[aid] = [m["pessoa"], m["pasta"], *m["ligacao"]]
+    return saida
+
+
 def id_ministro_tribunal(sigla: str, m: dict) -> str:
     """Id do ministro de tribunal superior: página dele na Wikipédia ou, sem ela, tribunal|nome (o `nomeWiki`, quando a composição
     vem do site oficial e o nome da Wikipédia é o que deu o id antes). Quem só está no site oficial do STJ usa a matrícula."""

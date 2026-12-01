@@ -140,7 +140,9 @@ jobs:
         run: touch "$RUNNER_TEMP/inicio"
 
       - name: Coletar eleitos do TSE (só baixa de novo o que mudou)
-        run: python scripts/coletar_tse.py
+        run: |
+          python scripts/coletar_tse.py
+          python scripts/coletar_titulos.py
 
       - name: Empacotar o resultado
         if: always()

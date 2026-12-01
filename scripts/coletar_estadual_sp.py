@@ -32,8 +32,8 @@ from datetime import date, timedelta
 from functools import partial
 from urllib.parse import quote
 
-import estaduais_comum as comum
-import identidades
+import coleta_comum as comum
+import nucleo_identidades
 
 UF = "SP"
 SITE = "https://www.al.sp.gov.br"
@@ -92,8 +92,8 @@ def fotos(parlamentares: list[dict]) -> dict:
     return {str(p["nuMatricula"]): "https://www3.al.sp.gov.br/legis/" + p["txFoto"].lstrip("/") for p in parlamentares if p.get("txFoto")}
 
 
-ligar_civis = partial(identidades.ligar_civis, uf=UF)
-ligar_civis_pelo_tse = partial(identidades.ligar_civis_pelo_tse, uf=UF)
+ligar_civis = partial(nucleo_identidades.ligar_civis, uf=UF)
+ligar_civis_pelo_tse = partial(nucleo_identidades.ligar_civis_pelo_tse, uf=UF)
 
 
 # ---------------------------------------------------------------- proposituras
@@ -129,7 +129,7 @@ def materias_por_ano(proposituras: dict, autores: dict, deputados: list[dict]) -
     """{ano: {id: matéria}}, só com autores que são deputados em exercício (pelo IdAutor ou, sem ele, pelo nome)."""
     por_autor = {d["idAutor"]: d["id"] for d in deputados if d.get("idAutor")}
     nomes = {n for v in autores.values() for i, n in v if i not in por_autor}
-    por_nome = identidades.ligar_nomes(nomes, deputados, UF)
+    por_nome = nucleo_identidades.ligar_nomes(nomes, deputados, UF)
     anos: dict = defaultdict(dict)
     for doc, p in proposituras.items():
         ids = sorted({por_autor.get(i) or por_nome.get(n) for i, n in autores.get(doc, ()) if por_autor.get(i) or por_nome.get(n)})

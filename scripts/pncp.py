@@ -13,7 +13,7 @@ import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
-import estaduais_comum as comum
+import coleta_comum as comum
 
 API = "https://pncp.gov.br/api/consulta/v1"
 SITE = "https://pncp.gov.br/app"

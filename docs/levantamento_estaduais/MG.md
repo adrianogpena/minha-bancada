@@ -6,7 +6,7 @@
 - Limite da fonte (documentado): 2 requisições simultâneas, 1 s entre elas, bloqueio sem aviso (já respeitado por `PAUSA = 1.0`).
 
 ## O que o coletor MG já tem
-`scripts/coletar_estadual_mg.py` + `dados/estaduais/MG/`: deputados (`em_exercicio` + `lista_telefonica`), verba indenizatória 2025-2026 (API `prestacao_contas/verbas_indenizatorias`, por nota), proposições 2023-2026 (`proposicoes/pesquisa/direcionada`, incremental `ord=3`), ligações (`identidades.ligar_nomes`). Foto = None.
+`scripts/coletar_estadual_mg.py` + `dados/estaduais/MG/`: deputados (`em_exercicio` + `lista_telefonica`), verba indenizatória 2025-2026 (API `prestacao_contas/verbas_indenizatorias`, por nota), proposições 2023-2026 (`proposicoes/pesquisa/direcionada`, incremental `ord=3`), ligações (`nucleo_identidades.ligar_nomes`). Foto = None.
 
 ## Tabela por item do PR
 
@@ -79,7 +79,7 @@
 - Contratos: ENCONTRADO, API JSON.
   - `GET /api/v2/prestacao_contas/contratos/indexados?formato=json` (todos os contratos/convênios, agrupados por inicial do fornecedor), `.../contratos/{id}` (registro), `.../contratos/pesquisa/direcionada` (v1.1), `.../contratos/fornecedores/...`. Doc de 2025 diz ainda "NOVA API para dados de contratações" na v2.0 (nome do endpoint não confirmado).
   - Campos: `seqDocumentoContrato, codigoFornecedor, nomeFornecedor, numCNPJ, tipoDocumentoContrato, codDocumentoContrato, anoDocumentoContrato, descObjetoDocumento, valorInicialContrato (string "6399,8"), tipoValor, dataAssinaturaContrato, dataInicioVigencia, dataTerminoVigencia, dataPublicacaoContrato, descModalidadePedido, numProcessoLicitatorio, codDotacaoOrcamentaria`. Página do portal: 418 contratos (snapshot), detalhe em `/transparencia/licitacoes-e-contratos/contratos-e-convenios/contrato/?contrato=<seq>&fornecedor=<cod>`.
-  - Id estável: `seqDocumentoContrato` (fonte) -> `ids.gerar_id("ctr_", "mg", seq)`. CNPJ: `fornecedores.documento`. Valor: `valor_br`. Datas já ISO.
+  - Id estável: `seqDocumentoContrato` (fonte) -> `ids.gerar_id("ctr_", "mg", seq)`. CNPJ: `nucleo_fornecedores.documento`. Valor: `valor_br`. Datas já ISO.
   - Esforço: baixo. Lista inteira em 1 GET, sem paginação (confirmar tamanho). Só vigentes ("ativos"): histórico se perde, então gravar acumulando por seq (como `vistas`).
 - Atas de registro de preço: ENCONTRADO como página HTML (sem API achada).
   - `https://www.almg.gov.br/transparencia/contratos/ARP/` (22 atas no snapshot), filtros objeto/ano (2021-2026)/situação/ordenação; cada ata com link `https://pncp.gov.br/app/atas/17516113000147/{ano}/{seq}/1` (CNPJ da ALMG 17.516.113/0001-47), vigência e objeto.

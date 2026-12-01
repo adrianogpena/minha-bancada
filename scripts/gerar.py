@@ -14,15 +14,15 @@ import unicodedata
 from collections import Counter, defaultdict
 from pathlib import Path
 
-import categorias
+import regras_categorias_despesa
 import gerar_estaduais
-import doadores
-import fuso
-import empresas
-import fornecedores as nucleo_fornecedores
-import candidaturas
-import identidades
-import mandatos
+import gerar_doadores
+import regras_fuso_horario
+import gerar_empresas
+import nucleo_fornecedores
+import nucleo_candidaturas
+import nucleo_identidades
+import nucleo_mandatos
 import gerar_prefeituras
 import gerar_politicos
 import gerar_proposicoes
@@ -379,7 +379,7 @@ def resumir_despesas(ano: int, itens: list) -> dict:
         fornecedores[i["fornecedor"] or "Não informado"] += i["valor"]
     return {
         "ano": ano, "total": round(sum(por_tipo.values()), 2),
-        "porCategoria": categorias.agrupar(por_tipo),
+        "porCategoria": regras_categorias_despesa.agrupar(por_tipo),
         "porMes": sorted(([k, round(v, 2)] for k, v in por_mes.items())),
         "fornecedores": [[k, round(v, 2)] for k, v in fornecedores.most_common(10)],
         "recentes": itens[:30],
@@ -470,7 +470,7 @@ def gerar_senadores(ministro_de: dict | None = None, emendas: dict | None = None
         # votação em que ninguém tem voto com direção só pode ser secreta, mesmo em dados salvos antes do campo existir
         secreta = bool(v.get("secreta")) or (contagem["secreto"] > 0 and not any(contagem[k] for k in ("sim", "nao", "abstencao", "obstrucao")))
         item = {
-            "id": v["id"], "data": v["data"], "hora": v.get("hora"), "dataHora": fuso.iso(f"{v['data']}T{v['hora']}") if v.get("hora") else None,
+            "id": v["id"], "data": v["data"], "hora": v.get("hora"), "dataHora": regras_fuso_horario.iso(f"{v['data']}T{v['hora']}") if v.get("hora") else None,
             "descricao": v["descricao"],
             "proposicao": v.get("proposicao"), "propId": v.get("propId"), "ementa": v.get("ementa"),
             "aprovada": v.get("aprovada"), "resultadoTexto": v.get("resultadoTexto"),
@@ -577,14 +577,14 @@ def copiar_status_apis():
 def main():
     ids = ler(BRUTO / "deputados.json", [])
     if not ids:
-        raise SystemExit("Nada em dados/. Rode antes: python scripts/coletar.py")
+        raise SystemExit("Nada em dados/. Rode antes: python scripts/coletar_congresso.py")
 
     deputados = {}
     for did in ids:
         d = ler(BRUTO / "deputados" / f"{did}.json")
         if d:
             deputados[did] = d
-    nucleo = identidades.construir(deputados, BRUTO)
+    nucleo = nucleo_identidades.construir(deputados, BRUTO)
     emendas_pessoa = gerar_emendas.totais(nucleo["emendas"])
     ministros_atuais = {m["pessoa"] for m in nucleo["ministros"] if not m.get("fim")}
     ministro_de = {(casa, str(p["fontes"][casa])): p["id"] for p in nucleo["pessoas"] if p["id"] in ministros_atuais
@@ -643,7 +643,7 @@ def main():
                 "voto": tipo_voto(t),
             })
         resumo = {
-            "id": v["id"], "data": v["data"], "hora": v.get("hora"), "dataHora": fuso.iso(f"{v['data']}T{v['hora']}") if v.get("hora") else None,
+            "id": v["id"], "data": v["data"], "hora": v.get("hora"), "dataHora": regras_fuso_horario.iso(f"{v['data']}T{v['hora']}") if v.get("hora") else None,
             "descricao": v["descricao"], "proposicao": v.get("proposicao"),
             "propId": v.get("propId"), "ementa": v.get("ementa"),
             "aprovada": v.get("aprovada"), "placar": dict(placar),
@@ -706,7 +706,7 @@ def main():
             "totalVotacoes": total_nominais, "eleicao": eleicoes_deps.get(did), "condicao": d.get("condicaoEleitoral"),
             "despesas": {
                 "ano": d["despesas"]["ano"], "total": total_gasto,
-                "porCategoria": categorias.agrupar(por_tipo),
+                "porCategoria": regras_categorias_despesa.agrupar(por_tipo),
                 "porMes": sorted(([k, round(v, 2)] for k, v in por_mes.items())),
                 "fornecedores": [[k, round(v, 2)] for k, v in fornecedores.most_common(10)],
                 "recentes": itens[:30],
@@ -741,10 +741,10 @@ def main():
                                     {mid: r for arq in sorted((BRUTO / "senado_processos").glob("[0-9]*.json")) for mid, r in (ler(arq, {}) or {}).items()})
     print(f"Gerado: {total} proposições para a busca")
     forn = nucleo_fornecedores.construir(deputados, BRUTO, nucleo)
-    cruzamento = doadores.construir(BRUTO, nucleo, forn)
+    cruzamento = gerar_doadores.construir(BRUTO, nucleo, forn)
     nucleo["ligacoes"]["doadores"] = cruzamento["ligacoes"]   # a tabela de ligações é uma só: o cruzamento entra antes de salvá-la
     ministros = gerar_ministros.construir(BRUTO, nucleo, ler(BRUTO / "senado.json", []) or [], deputados)   # antes de salvar: grava em ligacoes["ministros"]
-    identidades.salvar_nucleo(nucleo, SAIDA / "nucleo")
+    nucleo_identidades.salvar_nucleo(nucleo, SAIDA / "nucleo")
     gerar_ministros.salvar_ministros(ministros, SAIDA)
     gerar_tribunais.salvar_tribunais(gerar_tribunais.construir(BRUTO, nucleo["tribunais"], {p["id"]: p.get("fontes", {}) for p in nucleo["pessoas"]}), SAIDA)
     salvar(SAIDA / "aposentados_senado.json", {a["pessoa"]: {k: a[k] for k in ("tipo", "inicio", "valor") if a.get(k) is not None} for a in nucleo["aposentados"]})
@@ -753,14 +753,14 @@ def main():
         por_pessoa[i["pessoa"]].append({k: v for k, v in i.items() if k != "pessoa"})
     salvar(SAIDA / "inabilitados_tcu.json", dict(por_pessoa))
     print(f"Emendas parlamentares: {gerar_emendas.salvar(nucleo['emendas'], SAIDA)} políticos")
-    candidaturas.salvar_candidaturas(candidaturas.construir(BRUTO, nucleo), SAIDA)
-    res_mandatos = mandatos.construir(deputados, BRUTO, nucleo)
-    mandatos.salvar_mandatos(res_mandatos, SAIDA)
-    camaras = mandatos.camaras_sapl(res_mandatos["mandatos"])
+    nucleo_candidaturas.salvar_candidaturas(nucleo_candidaturas.construir(BRUTO, nucleo), SAIDA)
+    res_mandatos = nucleo_mandatos.construir(deputados, BRUTO, nucleo)
+    nucleo_mandatos.salvar_mandatos(res_mandatos, SAIDA)
+    camaras = nucleo_mandatos.camaras_sapl(res_mandatos["mandatos"])
     nucleo_fornecedores.salvar_fornecedores(forn, SAIDA)
-    doadores.salvar_doadores(cruzamento, SAIDA)
+    gerar_doadores.salvar_doadores(cruzamento, SAIDA)
     exibidos = {f["id"] for f in forn["ranking"]["fornecedores"]} | {c["fornecedor"] for c in cruzamento["cruzamentos"]}
-    empresas.salvar_empresas(empresas.construir(BRUTO, exibidos, forn["datas"]), SAIDA)
+    gerar_empresas.salvar_empresas(gerar_empresas.construir(BRUTO, exibidos, forn["datas"]), SAIDA)
     gerar_politicos.gerar(deputados, gerar_estaduais.gerar(), nucleo["chaves"], camaras)
     gerar_prefeituras.gerar()
     gerar_eleitorado()
@@ -774,9 +774,9 @@ def main():
     meta["ano"] = next(iter(deputados.values()))["despesas"]["ano"] if deputados else None
     meta["periodoVotacoes"] = [votacoes[-1]["data"], votacoes[0]["data"]] if votacoes else None
     salvar(SAIDA / "meta.json", meta)
-    if categorias.DESCONHECIDAS:
-        print(f"AVISO: {len(categorias.DESCONHECIDAS)} categorias de despesa sem regra em categorias.py (entraram em 'outros'): "
-              + "; ".join(sorted(categorias.DESCONHECIDAS)[:20]))
+    if regras_categorias_despesa.DESCONHECIDAS:
+        print(f"AVISO: {len(regras_categorias_despesa.DESCONHECIDAS)} categorias de despesa sem regra em regras_categorias_despesa.py (entraram em 'outros'): "
+              + "; ".join(sorted(regras_categorias_despesa.DESCONHECIDAS)[:20]))
     print(f"Gerado: {len(resumo_deps)} deputados, {len(lista_votacoes)} votações nominais -> {SAIDA}")
 
 

@@ -22,7 +22,7 @@ from pathlib import Path
 
 import certifi
 
-import estaduais_comum as comum
+import coleta_comum as comum
 from coletar_estaduais import RENOVAR_ANO_ANTIGO_DIAS, avisar, ler, salvar, sessao
 from coletar_estaduais import DADOS as DADOS_ESTADUAIS
 

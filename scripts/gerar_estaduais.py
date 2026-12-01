@@ -21,9 +21,9 @@ from datetime import date, timedelta
 from functools import partial
 from pathlib import Path
 
-import categorias
-import fornecedores
-from estaduais_comum import data_plausivel, sem_acento
+import regras_categorias_despesa
+import nucleo_fornecedores
+from coleta_comum import data_plausivel, sem_acento
 
 RAIZ = Path(__file__).resolve().parent.parent
 BRUTO = RAIZ / "dados" / "estaduais"
@@ -113,7 +113,7 @@ def resumo_verba(itens: list, fonte, lancamentos: bool = False) -> dict:
         extra = {"lancamentos": lancamentos_verba([x for x in itens if x[0] == ano])} if lancamentos and (ano or 0) >= ANO_LANCAMENTOS else {}
         out.append({**extra, "ano": ano, "total": round(a["total"], 2),
                     "meses": [{"mes": m, "total": round(t, 2)} for m, t in sorted(a["meses"].items(), key=lambda kv: str(kv[0]))],
-                    "categorias": categorias.agrupar(a["categorias"]),
+                    "categorias": regras_categorias_despesa.agrupar(a["categorias"]),
                     "fornecedores": [{"fornecedor": f, "cnpj": c, "total": round(t, 2)} for (f, c), t in forn]})
     return {"fonte": fonte, "anos": out, **arquivos_na_fonte(itens)}
 
@@ -253,7 +253,7 @@ PALAVRAS_COMUNS = {"ltda", "eireli", "comercio", "servicos", "industria", "empre
 
 
 def palavras_do_nome(texto) -> set:
-    return {p for p in fornecedores.nome_chave(texto or "").lower().split() if len(p) > 2 and p not in PALAVRAS_COMUNS}
+    return {p for p in nucleo_fornecedores.nome_chave(texto or "").lower().split() if len(p) > 2 and p not in PALAVRAS_COMUNS}
 
 
 def mesmo_contrato(uf: str, portal: dict, registro: dict) -> bool:

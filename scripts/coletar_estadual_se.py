@@ -33,8 +33,8 @@ from functools import partial
 from html import unescape
 from io import BytesIO
 
-import estaduais_comum as comum
-import identidades
+import coleta_comum as comum
+import nucleo_identidades
 import ids
 import pncp
 
@@ -56,7 +56,7 @@ PRIMEIRO_ANO_FOLHA = 2025   # a folha de 2023 e 2024 usa outro layout de PDF (ma
 MESES_RECENTES = 2
 RENOVAR_COMPLETA_DIAS = 14
 PAUSA = 1.0
-ligar = partial(identidades.ligar_nomes, uf=UF)
+ligar = partial(nucleo_identidades.ligar_nomes, uf=UF)
 NUM = r"\d{1,3}(?:\.\d{3})*,\d\d"
 
 
@@ -80,7 +80,7 @@ def deputados_da_pagina(html: str) -> list[dict]:
 def completar_com_tse(deputados: list[dict], eleitos: list[dict]) -> None:
     """Preenche `nomeCivil` com o nome do TSE quando um só eleito de 2022 casa com o nome da Alese (a Alese não publica o nome civil)."""
     for d in deputados:
-        achado = identidades.eleito_do_tse(UF, d["nome"], eleitos)
+        achado = nucleo_identidades.eleito_do_tse(UF, d["nome"], eleitos)
         if achado:
             d["nomeCivil"] = achado["nome"]
 

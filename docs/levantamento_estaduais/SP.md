@@ -21,7 +21,7 @@ Já coleta (coletar_estadual_sp.py): deputados (deputados.xml + foto API), propo
 
 ## 4. Gabinete (servidores lotados) — ENCONTRADO, com ressalva (esforço médio)
 - `GET https://www.al.sp.gov.br/repositorioDados/administracao/funcionarios_lotacoes.xml` (16,5 MB) e `funcionarios_cargos.xml` (13,6 MB). `uas.xml` (97 KB, atualizado diariamente) mapeia unidades.
-- Campos lotação: `IdUA, NomeUA ("Gabinete do Deputado FULANO"), NomeFuncionario, DataInicio, DataFim`. Cargos: `NomeFuncionario, NomeCargo (AUXILIAR PARLAMENTAR, ASSESSOR ESPECIAL I...), NomeRegime, DataInicio, DataFim`. Liga ao deputado só pelo texto "Gabinete do Deputado <nome>" (30 mil linhas), ligar via identidades.ligar_nomes (estratégia nova em ESTRATEGIAS); funcionário só por nome (sem id; homônimos).
+- Campos lotação: `IdUA, NomeUA ("Gabinete do Deputado FULANO"), NomeFuncionario, DataInicio, DataFim`. Cargos: `NomeFuncionario, NomeCargo (AUXILIAR PARLAMENTAR, ASSESSOR ESPECIAL I...), NomeRegime, DataInicio, DataFim`. Liga ao deputado só pelo texto "Gabinete do Deputado <nome>" (30 mil linhas), ligar via nucleo_identidades.ligar_nomes (estratégia nova em ESTRATEGIAS); funcionário só por nome (sem id; homônimos).
 - RESSALVA: Last-Modified 2023-05-12 e a maior DataInicio é 2023-07: arquivo parado, sem lotações recentes. Útil só como histórico até meados de 2023. Para dados atuais não há equivalente (a folha de pagamento de servidores não foi localizada).
 - Risco: dados pessoais de servidores (nome); o PR faz o mesmo, mas confirme a política antes.
 
@@ -34,7 +34,7 @@ Já coleta (coletar_estadual_sp.py): deputados (deputados.xml + foto API), propo
 
 ## 6. Contratos e atas de registro de preço do órgão — ENCONTRADO (esforço médio, HTML)
 - `GET https://www.al.sp.gov.br/alesp/contratos/` (HTML único de 4 MB, 5.540 contratos, 2012 a 2026; blocos: Contratos Vigentes/Encerrados, Atas para Registro de Preço, Dispensa Art. 24 I e II, Convênios e Outros). Cada item: "Processo Digital N / AAAA", modalidade (Pregão, Inexigibilidade...), objeto, link PDF (`/repositorio/contratos/<arquivo>.pdf`) e link de detalhe.
-- Detalhe: `GET /alesp/contratos/detalhe/?detContrato=<hash md5>` (HTML 48 KB): CONTRATANTE, CONTRATADA com CNPJ (ex.: "MADARP NEGÓCIOS E SOLUÇÕES LTDA. - 54.456.948/0001-85"), OBJETO, MODALIDADE, VIGÊNCIA, VALOR TOTAL, No. DO EMPENHO, ASSINATURA, e tabela "Informações Financeiras" (data, empenho, NF, fornecedor, descrição, valor). Dá para ligar a fornecedores por CNPJ (`fornecedores.documento`).
+- Detalhe: `GET /alesp/contratos/detalhe/?detContrato=<hash md5>` (HTML 48 KB): CONTRATANTE, CONTRATADA com CNPJ (ex.: "MADARP NEGÓCIOS E SOLUÇÕES LTDA. - 54.456.948/0001-85"), OBJETO, MODALIDADE, VIGÊNCIA, VALOR TOTAL, No. DO EMPENHO, ASSINATURA, e tabela "Informações Financeiras" (data, empenho, NF, fornecedor, descrição, valor). Dá para ligar a fornecedores por CNPJ (`nucleo_fornecedores.documento`).
 - Lista de licitações abertas: `https://www.al.sp.gov.br/SistemaContratos/exibe-licitacoes-pregao-eletronico` (não testado a fundo).
 - Não é a API de processos tipo "Contrato" (`/processo?listaIdTipoProcesso=134`, 2.923 itens): esses são ofícios do TCE sobre contratos do Executivo, não contratos da Alesp. Não usar.
 - Incremental: ordem decrescente por processo/ano; 1 detalhe por contrato (só os novos e os vigentes). Pausa entre requisições: 5.540 detalhes na primeira carga é muito; limitar a vigentes + ano corrente e anterior.

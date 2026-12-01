@@ -41,9 +41,9 @@ from urllib.parse import quote_plus
 
 import requests
 
-import estaduais_comum as comum
-import fornecedores
-import identidades
+import coleta_comum as comum
+import nucleo_fornecedores
+import nucleo_identidades
 import ids
 
 UF = "RJ"
@@ -66,7 +66,7 @@ FONTE_ID = "alerj_rj"
 CONTRATOS_URL = f"{TRANSPARENCIA}/section/report/118"
 ATAS_REGISTRO_URL = f"{TRANSPARENCIA}/section/report/51"
 INSTITUCIONAL = re.compile(r"^(comiss|mesa|poder|governador|tribunal|defensoria|ministerio|procurador|bancada|bloco|frente|executivo)")
-TITULOS = identidades.TITULOS_UF[UF]
+TITULOS = nucleo_identidades.TITULOS_UF[UF]
 
 # tipo -> sigla, descrição, visão de busca, página da lista (só para a fonte) e disposição das colunas
 NORMAS = {
@@ -126,7 +126,7 @@ def texto(resposta) -> str:
 
 # ---------------------------------------------------------------- deputados
 
-ligar = partial(identidades.ligar_nomes, uf=UF)
+ligar = partial(nucleo_identidades.ligar_nomes, uf=UF)
 
 
 # ---------------------------------------------------------------- presença (Ordem do Dia)
@@ -597,7 +597,7 @@ def contratos_do_relatorio(linhas: list[dict], url: str, ano: int) -> dict:
     """{id: item} das linhas com CNPJ válido (as outras ficam só no PDF). Id original: número do contrato e CNPJ."""
     itens = {}
     for l in linhas:
-        doc = fornecedores.documento(l["documento"])
+        doc = nucleo_fornecedores.documento(l["documento"])
         if len(l["documento"]) != 14 or not doc or doc[0] != "cnpj":
             comum.avisar(f"RJ: contrato {l['numero']} do relatório de {ano} sem CNPJ válido, fica só no PDF")
             continue

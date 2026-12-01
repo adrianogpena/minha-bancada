@@ -6,7 +6,7 @@ import pytest
 import conferir_dados
 import dados_minimos
 import gerar_politicos
-import ministerios
+import regras_ministerios
 
 
 @pytest.fixture
@@ -88,7 +88,7 @@ def montar_resto(bruto):
         {"idParlamentar": 2, "nome": "Zeca Suplente", "municipio": "São Paulo", "ingresso": "2025-03-01"}]}}})
     gravar(bruto / "ministros" / "planalto.json", {"atuais": [
         {"cargo": "Ministra de Estado da Saúde", "nome": "Nina Ministra", "vistoDesde": "2026-01-01"}]})
-    saude = ministerios.ORGAO_SUPERIOR["saude"]
+    saude = regras_ministerios.ORGAO_SUPERIOR["saude"]
     gravar(bruto / "viagens_ministros" / "2026.json", {"itens": [
         {"id": "v1", "nome": "NINA MINISTRA", "orgao": saude, "inicio": "2026-02-01", "fim": "2026-02-02", "destinos": "Recife/PE",
          "motivo": "Agenda", "situacao": "Realizada", "urgente": False, "diarias": 10.0, "passagens": 20.0, "outros": 0.0, "devolucao": 1.0}]})

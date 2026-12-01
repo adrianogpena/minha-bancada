@@ -23,8 +23,8 @@ import re
 from datetime import date
 from functools import partial
 
-import estaduais_comum as comum
-import identidades
+import coleta_comum as comum
+import nucleo_identidades
 import ids
 
 UF = "MT"
@@ -42,7 +42,7 @@ CONTRATOS_POR_PAGINA = 200
 RENOVAR_COMPLETA_DIAS = 14
 LOTACAO_DEPUTADO = re.compile(r"^\s*GAB(INETE)?\.?\s+DEP", re.I)
 TIPO_ATO = {"contrato": 1, "ata_registro": 2}
-ligar = partial(identidades.ligar_nomes, uf=UF)
+ligar = partial(nucleo_identidades.ligar_nomes, uf=UF)
 
 
 def cabecalhos(ano: int) -> dict:
@@ -75,7 +75,7 @@ def deputados_do_tse() -> list[dict]:
 
 def montar_deputados(servidores: list[dict], eleitos: list[dict]) -> list[dict]:
     tse = [{"id": e["sequencial"], "nome": e.get("urna") or e["nome"], "nomeCivil": e["nome"], "e": e} for e in eleitos]
-    ligados = identidades.ligar_nomes([s["nome"] for s in servidores], tse, UF, registrar=False)
+    ligados = nucleo_identidades.ligar_nomes([s["nome"] for s in servidores], tse, UF, registrar=False)
     por_id = {t["id"]: t["e"] for t in tse}
     lista = []
     for s in servidores:
@@ -101,7 +101,7 @@ def itens_remuneracao(detalhe: dict, id_deputado: str, ano: int) -> list[dict]:
 
 
 def itens_diarias(registros: list[dict], deputados: list[dict]) -> list[dict]:
-    ligados = identidades.ligar_nomes({r["nome"] for r in registros if r.get("nome")}, deputados, UF)
+    ligados = nucleo_identidades.ligar_nomes({r["nome"] for r in registros if r.get("nome")}, deputados, UF)
     itens = []
     for r in registros:
         if r.get("nome") not in ligados:

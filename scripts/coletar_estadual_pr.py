@@ -40,9 +40,9 @@ from zoneinfo import ZoneInfo
 
 import requests
 
-import estaduais_comum as comum
-import fornecedores
-import identidades
+import coleta_comum as comum
+import nucleo_fornecedores
+import nucleo_identidades
 import ids
 
 UF = "PR"
@@ -88,7 +88,7 @@ def get_json(s, url: str, **params):
     return r.json()
 
 
-ligar = partial(identidades.ligar_nomes, uf=UF)
+ligar = partial(nucleo_identidades.ligar_nomes, uf=UF)
 
 
 # ---------------------------------------------------------------- deputados
@@ -351,7 +351,7 @@ def fornecedor_do_orgao(texto) -> tuple[str, str | None]:
     """("nome", CNPJ ou None): a ata de adesão traz "NOME - 00.000.000/0001-00" no mesmo campo; o contrato só o nome."""
     nome = " ".join(str(texto or "").split())
     m = re.match(r"^(.*?)\s+-\s+([\d./-]{11,18})$", nome)
-    if m and (doc := fornecedores.documento(m.group(2))) and doc[0] == "cnpj":
+    if m and (doc := nucleo_fornecedores.documento(m.group(2))) and doc[0] == "cnpj":
         return m.group(1).strip(), doc[1]
     return nome, None
 
@@ -375,7 +375,7 @@ def itens_do_orgao(tipo: str, linhas: list[dict]) -> dict:
         arquivos = [{"nome": a.get("nome_documento") or a.get("descricao"), "url": a.get("url") or a.get("arquivo")} for a in (lin.get("anexos") or lin.get("arquivos") or [])]
         itens[ids.gerar_id("ctr", f"{FONTE_ID}_{tipo}", lin["id"])] = {
             "tipo": tipo, "idFonte": lin["id"], "numero": lin.get("contrato"), "protocolo": lin.get("protocolo"), "fornecedor": nome,
-            "nomeChave": fornecedores.nome_chave(nome), "cnpj": cnpj, "objeto": " ".join(str(lin.get("objeto") or "").split()),
+            "nomeChave": nucleo_fornecedores.nome_chave(nome), "cnpj": cnpj, "objeto": " ".join(str(lin.get("objeto") or "").split()),
             "diretoria": lin.get("diretoria"), "modalidade": lin.get("mod"), "numeroModalidade": lin.get("numero_mod"), "situacao": lin.get("status"),
             "inicio": dia_iso(lin.get("inicio_vigencia")), "fim": dia_iso(lin.get("fim_vigencia")),
             "valor": comum.valor_br(lin.get("valor")) if isinstance(lin.get("valor"), str) else lin.get("valor"),
@@ -527,7 +527,7 @@ def votacoes_do_zip(conteudo: bytes, sessao: str, data: str, pdfs: dict, url_zip
             if v:
                 lidas.append((m.group(1) if m else nome, v))
     ligacao = ligar({n for _, v in lidas for n, _ in v["votos"]}, [{**d, "nome": d["nomeCivil"] or d["nome"]} for d in deputados], sem_nome=True)
-    sem_par = {n for _, v in lidas for n, _ in v["votos"] if ligacao.get(n) == identidades.SEM_NOME}
+    sem_par = {n for _, v in lidas for n, _ in v["votos"] if ligacao.get(n) == nucleo_identidades.SEM_NOME}
     votacoes, materias_votadas = {}, {}
     for chave, v in sorted(lidas, key=lambda x: x[0]):
         vid = ids.gerar_id("vot", FONTE_ID, f"{sessao}|{chave}")

@@ -43,10 +43,10 @@ from datetime import date, datetime
 from pathlib import Path
 
 import feeds
-import fuso
-import identidades
-import ministerios
-import ministros_mudancas
+import regras_fuso_horario
+import nucleo_identidades
+import regras_ministerios
+import historico_ministros
 import nomes_legados
 import cadastro_proposicoes
 import resumo_email as r
@@ -104,7 +104,7 @@ def listar(rev: str, prefixo: str) -> list[str]:
 
 def dia_da_coleta(timestamp: int) -> str:
     """Dia (AAAA-MM-DD, Brasília) em que a coleta rodou: é o dia do histórico, e as novidades vão da coleta anterior a ela."""
-    return datetime.fromtimestamp(timestamp, fuso.BRASILIA).date().isoformat()
+    return datetime.fromtimestamp(timestamp, regras_fuso_horario.BRASILIA).date().isoformat()
 
 
 def dia_do_commit(rev: str, *caminhos: str) -> str | None:
@@ -115,7 +115,7 @@ def dia_do_commit(rev: str, *caminhos: str) -> str | None:
 def momento_do_commit(rev: str) -> str | None:
     """Instante (ISO, Brasília) do último commit de dados alcançável a partir de `rev`; None se não houver."""
     ts = r.git("log", "-1", "--grep=^Dados atualizados em", "--format=%ct", rev).strip()
-    return datetime.fromtimestamp(int(ts), fuso.BRASILIA).isoformat(timespec="seconds") if ts else None
+    return datetime.fromtimestamp(int(ts), regras_fuso_horario.BRASILIA).isoformat(timespec="seconds") if ts else None
 
 
 def coleta_anterior(data: str, antes: str, pasta: Path) -> str | None:
@@ -162,7 +162,7 @@ class Contexto:
         self.capitais = {}
         self.cargos_ministros = {}   # pasta -> cargo do ministro atual ("Ministro(a) da Saúde")
         self.senadores = {}  # id do Senado -> nome
-        self.lista_senadores = []   # dados/senado.json, para ligar o texto de autoria (identidades.ligar_autoria_senado)
+        self.lista_senadores = []   # dados/senado.json, para ligar o texto de autoria (nucleo_identidades.ligar_autoria_senado)
         for arq in sorted((SITE_DADOS / "indice").glob("*.json")) if (SITE_DADOS / "indice").is_dir() else []:
             if not arq.stem.isalpha():
                 continue
@@ -210,13 +210,13 @@ class Contexto:
 
     def senadores_por_nome(self, autoria: str) -> list:
         """[(id, nome)] dos senadores citados no texto de autoria de um requerimento do Senado."""
-        achados = identidades.ligar_autoria_senado([autoria], self.lista_senadores).get(autoria, [])
+        achados = nucleo_identidades.ligar_autoria_senado([autoria], self.lista_senadores).get(autoria, [])
         return [(a[0], self.senadores.get(a[0])) for a in achados]
 
     def ministro(self, pasta: str) -> dict:
         """O ministro atual da pasta como "político" do evento (código min:<pasta>, o mesmo do feed); sem ele no índice, o nome da pasta."""
         nome, pagina = self.codigos.get(f"min:{pasta}", (None, None))
-        return {"codigo": f"min:{pasta}", "nome": nome or ministerios.PASTAS[pasta][0], "pagina": pagina, "cargo": self.cargos_ministros.get(pasta) or f"Ministério: {ministerios.PASTAS[pasta][0]}"}
+        return {"codigo": f"min:{pasta}", "nome": nome or regras_ministerios.PASTAS[pasta][0], "pagina": pagina, "cargo": self.cargos_ministros.get(pasta) or f"Ministério: {regras_ministerios.PASTAS[pasta][0]}"}
 
     def nome_local(self, codigo: str) -> str:
         if codigo == "BR":
@@ -306,12 +306,12 @@ def _politico_senador(ctx: Contexto, sid: str, nome: str | None) -> dict:
 
 
 def ministros_planalto(ctx: Contexto, antes: str, depois: str) -> list:
-    """Troca de ministro (ministros_mudancas.trocas): o ministro do cargo aparece como político do evento."""
+    """Troca de ministro (historico_ministros.trocas): o ministro do cargo aparece como político do evento."""
     a = ler_lote(antes, ["dados/ministros/planalto.json"]).get("dados/ministros/planalto.json")
     b = ler_lote(depois, ["dados/ministros/planalto.json"]).get("dados/ministros/planalto.json")
     fontes_ = [("Ministros e Ministras (Planalto)", PLANALTO_MINISTROS)]
     return [evento("BR", "ministro", m["titulo"], politicos=[ctx.ministro(m["pasta"])] if m["pasta"] else None, mudanca=m["mudanca"], resumo=m["resumo"],
-                   fontes=fontes_, relevancia=m["relevancia"]) for m in ministros_mudancas.trocas(a, b)]
+                   fontes=fontes_, relevancia=m["relevancia"]) for m in historico_ministros.trocas(a, b)]
 
 
 def _evento_pedido(m: dict, ctx: Contexto, autores: list, fontes: list, uf=None) -> dict:
@@ -321,12 +321,12 @@ def _evento_pedido(m: dict, ctx: Contexto, autores: list, fontes: list, uf=None)
 
 
 def ministros_camara(ctx: Contexto, antes: str, depois: str, hoje: str, ontem: str) -> list:
-    """Requerimentos a ministros na Câmara (ministros_mudancas.pedidos_camara): autores e ministro da pasta aparecem como políticos."""
+    """Requerimentos a ministros na Câmara (historico_ministros.pedidos_camara): autores e ministro da pasta aparecem como políticos."""
     arquivos_ = [f for f in r.arquivos(antes, depois, "dados/ministros") if re.fullmatch(r"dados/ministros/camara_\d{4}\.json", f)]
     a, b = ler_lote(antes, arquivos_), ler_lote(depois, arquivos_)
     saida = []
     for f in arquivos_:
-        for m in ministros_mudancas.pedidos_camara((a.get(f) or {}).get("itens", {}), (b.get(f) or {}).get("itens", {}), hoje, ontem):
+        for m in historico_ministros.pedidos_camara((a.get(f) or {}).get("itens", {}), (b.get(f) or {}).get("itens", {}), hoje, ontem):
             y = m["item"]
             autores = [ctx.deputado(int(i)) for i, _ in y.get("autores", [])]
             saida.append(_evento_pedido(m, ctx, autores, fontes_camara(m["id"], y.get("inteiroTeor")), next((p["uf"] for p in autores if p.get("uf")), None)))
@@ -334,12 +334,12 @@ def ministros_camara(ctx: Contexto, antes: str, depois: str, hoje: str, ontem: s
 
 
 def ministros_senado(ctx: Contexto, antes: str, depois: str) -> list:
-    """Requerimentos do Senado a ministros (ministros_mudancas.pedidos_senado)."""
+    """Requerimentos do Senado a ministros (historico_ministros.pedidos_senado)."""
     arquivos_ = [f for f in r.arquivos(antes, depois, "dados/ministros") if re.fullmatch(r"dados/ministros/senado_\d{4}\.json", f)]
     a, b = ler_lote(antes, arquivos_), ler_lote(depois, arquivos_)
     saida = []
     for f in arquivos_:
-        for m in ministros_mudancas.pedidos_senado((a.get(f) or {}).get("itens", {}), (b.get(f) or {}).get("itens", {})):
+        for m in historico_ministros.pedidos_senado((a.get(f) or {}).get("itens", {}), (b.get(f) or {}).get("itens", {})):
             y = m["item"]
             autores = [_politico_senador(ctx, sid, nome) for sid, nome in ctx.senadores_por_nome(y.get("autoria") or "")]
             saida.append(_evento_pedido(m, ctx, autores, [("Documento (Senado)", y.get("documento"))]))
@@ -665,7 +665,7 @@ def ultima_coleta(depois: str, prefixo: str) -> str | None:
     arquivos = [f for f in listar(depois, prefixo) if f.endswith(".json")]
     anos = {m.group(1) for f in arquivos if (m := re.search(r"_(\d{4})\.json$", f))}
     recentes = [f for f in arquivos if not re.search(r"_\d{4}\.json$", f) or f.endswith(f"_{max(anos)}.json")]
-    datas = [fuso.dia(x["coletadoEm"]) or str(x["coletadoEm"])[:10] for x in ler_lote(depois, recentes).values() if isinstance(x, dict) and x.get("coletadoEm")]
+    datas = [regras_fuso_horario.dia(x["coletadoEm"]) or str(x["coletadoEm"])[:10] for x in ler_lote(depois, recentes).values() if isinstance(x, dict) and x.get("coletadoEm")]
     return max(datas) if datas else None
 
 

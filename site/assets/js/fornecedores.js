@@ -41,7 +41,7 @@ export async function paginaFornecedores() {
 
 const LIGACAO = { cnpj: "mesmo CNPJ nas duas fontes", nome: "mesmo nome (a prestação de contas coletada não trazia o CNPJ)" };
 
-/* Empresas que doaram a campanhas e foram pagas pela cota (scripts/doadores.py). Some se o arquivo não existe. */
+/* Empresas que doaram a campanhas e foram pagas pela cota (scripts/gerar_doadores.py). Some se o arquivo não existe. */
 async function doadoresEFornecedores(casas, empresa, inidonea) {
   let cruz, forn, pessoas;
   try {
@@ -88,7 +88,7 @@ async function blocoInidoneo() {
 
 const cnae = (c) => (c && c.length === 7 ? `${c.slice(0, 4)}-${c.slice(4, 5)}/${c.slice(5)}` : c);
 
-/* Dados cadastrais da empresa pela Receita (nucleo/empresas.json, scripts/empresas.py). Devolve uma função id -> HTML; vazia se não há o arquivo. */
+/* Dados cadastrais da empresa pela Receita (nucleo/empresas.json, scripts/gerar_empresas.py). Devolve uma função id -> HTML; vazia se não há o arquivo. */
 async function blocoEmpresa() {
   let j;
   try { j = await carregar("dados/nucleo/empresas.json"); } catch { return () => ""; }

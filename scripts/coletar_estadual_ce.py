@@ -1,5 +1,5 @@
 """
-Deputados estaduais do Ceará (Alece), fora do SAPL. Grava em dados/estaduais/CE/ (contrato em estaduais_comum.py).
+Deputados estaduais do Ceará (Alece), fora do SAPL. Grava em dados/estaduais/CE/ (contrato em coleta_comum.py).
 
 Fontes lidas aqui:
   - deputados (HTML estático): https://www.al.ce.gov.br/deputados e a ficha de cada um (nome completo, e-mail);
@@ -27,8 +27,8 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime
 from functools import partial
 
-import estaduais_comum as comum
-import identidades
+import coleta_comum as comum
+import nucleo_identidades
 
 UF = "CE"
 PASTA = comum.DADOS / UF
@@ -63,7 +63,7 @@ TABELAS = {  # tabela em numero.php -> (sigla, descrição)
     "projeto_indi": ("IND", "Projeto de Indicação"),
 }
 TABELAS_GOVERNO = {"projeto_mens": ("MSG", "Mensagem do Poder Executivo")}   # autor "PODER EXECUTIVO": vai para governo_<ano>.json
-ligar = partial(identidades.ligar_nomes, uf=UF)
+ligar = partial(nucleo_identidades.ligar_nomes, uf=UF)
 
 
 def decodificar(conteudo: bytes, codificacao: str | None = None) -> str:
@@ -354,7 +354,7 @@ def coletar_votacoes(s, deputados: list[dict]) -> None:
         if not dados:
             continue
         ligacao = ligar({n for n, _, _ in dados["votos"]}, deputados, sem_nome=True)
-        sem_par |= {n for n, _, _ in dados["votos"] if ligacao.get(n) == identidades.SEM_NOME}
+        sem_par |= {n for n, _, _ in dados["votos"] if ligacao.get(n) == nucleo_identidades.SEM_NOME}
         votos = [[ligacao[n], voto] for n, _, voto in dados["votos"] if n in ligacao]
         contagem = {k: int(dados["apuracao"][k]) if str(dados["apuracao"].get(k) or "").isdigit() else sum(1 for _, _, x in dados["votos"] if x == nome)
                     for k, nome in (("sim", "sim"), ("nao", "não"), ("abstencao", "abstenção"))}

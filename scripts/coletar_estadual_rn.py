@@ -1,5 +1,5 @@
 """
-Deputados estaduais do Rio Grande do Norte (ALRN). Grava em dados/estaduais/RN/ (contrato em estaduais_comum.py).
+Deputados estaduais do Rio Grande do Norte (ALRN). Grava em dados/estaduais/RN/ (contrato em coleta_comum.py).
 
 Fonte: API aberta, sem login, do portal Transparência Legislativa (a mesma que o site usa; o CPF que ela devolve não é gravado):
   https://api-transparencialegislativa.al.rn.leg.br/elegis-api-transp-legislativa/
@@ -38,7 +38,7 @@ import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
-import estaduais_comum as comum
+import coleta_comum as comum
 import pncp
 
 UF = "RN"

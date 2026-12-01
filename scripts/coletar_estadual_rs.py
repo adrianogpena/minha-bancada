@@ -18,8 +18,8 @@ import zipfile
 from datetime import date
 from io import BytesIO, StringIO
 
-import estaduais_comum as comum
-import identidades
+import coleta_comum as comum
+import nucleo_identidades
 
 UF = "RS"
 TSE_ARQUIVO = comum.arquivo_tse(UF)
@@ -50,7 +50,7 @@ def linhas_da_assembleia(texto_csv: str) -> list[dict]:
 
 
 def itens_diarias(linhas: list[dict], deputados: list[dict]) -> list[dict]:
-    ligados = identidades.ligar_nomes({linha["Favorecido"] for linha in linhas}, deputados, UF)
+    ligados = nucleo_identidades.ligar_nomes({linha["Favorecido"] for linha in linhas}, deputados, UF)
     itens = []
     for linha in linhas:
         if linha["Favorecido"] not in ligados:

@@ -24,30 +24,30 @@ Por candidato eleito (e quem foi ao 2º turno em 2026). Anos: 2018 (só senadore
 
 | Tipo | Dado | Campo | Fonte | Status |
 |---|---|---|---|---|
-| Eleição | identificação | `nome`, `urna`, `nomeSocial`, `numero`, `sequencial` | TSE, Candidatos e Bens de candidatos (`coletar_tse.py`, `dados/tse/<ano>/<UF>.json`) | mostrado no site |
-| Eleição | cargo e resultado | `cargo`, `situacao` (eleito ou 2turno), `resultado`, `eleicao` | TSE, Candidatos e Bens de candidatos (`coletar_tse.py`, `dados/tse/<ano>/<UF>.json`) | mostrado no site |
-| Eleição | local | `uf`, `unidadeEleitoral`, `municipio` | TSE, Candidatos e Bens de candidatos (`coletar_tse.py`, `dados/tse/<ano>/<UF>.json`) | mostrado no site |
-| Eleição | partido e legenda | `partido`, `federacao`, `coligacao`, `composicaoColigacao` | TSE, Candidatos e Bens de candidatos (`coletar_tse.py`, `dados/tse/<ano>/<UF>.json`) | mostrado no site |
-| Eleição | votos | `votos` (`turno`, `data`, `votos`, `percentual`) | TSE, Candidatos e Bens de candidatos (`coletar_tse.py`, `dados/tse/<ano>/<UF>.json`) | mostrado no site |
-| Eleição | dados pessoais declarados | `nascimento`, `genero`, `ufNascimento`, `estadoCivil`, `corRaca`, `instrucao`, `ocupacao`, `email` | TSE, Candidatos e Bens de candidatos (`coletar_tse.py`, `dados/tse/<ano>/<UF>.json`) | mostrado no site |
-| Eleição | bens declarados | `bens` (tipo, descrição, valor) e `totalBens`; evolução do patrimônio entre eleições (calculada em `gerar_politicos.py`) | TSE, Candidatos e Bens de candidatos (`coletar_tse.py`, `dados/tse/<ano>/<UF>.json`) | mostrado no site |
-| Eleição | redes e foto | `redes`, `foto` | TSE, Candidatos e Bens de candidatos (`coletar_tse.py`, `dados/tse/<ano>/<UF>.json`) | mostrado no site |
-| Eleição | chapa | `sequencialChapa`, `titular` (ligam o vice ao titular para contas e votos) | TSE, Candidatos e Bens de candidatos (`coletar_tse.py`, `dados/tse/<ano>/<UF>.json`) | mostrado no site |
+| Eleição | identificação | `nome`, `urna`, `nomeSocial`, `numero`, `sequencial` | TSE, Candidatos e Bens de candidatos (`coletar_tse_eleitos.py`, `dados/tse/<ano>/<UF>.json`) | mostrado no site |
+| Eleição | cargo e resultado | `cargo`, `situacao` (eleito ou 2turno), `resultado`, `eleicao` | TSE, Candidatos e Bens de candidatos (`coletar_tse_eleitos.py`, `dados/tse/<ano>/<UF>.json`) | mostrado no site |
+| Eleição | local | `uf`, `unidadeEleitoral`, `municipio` | TSE, Candidatos e Bens de candidatos (`coletar_tse_eleitos.py`, `dados/tse/<ano>/<UF>.json`) | mostrado no site |
+| Eleição | partido e legenda | `partido`, `federacao`, `coligacao`, `composicaoColigacao` | TSE, Candidatos e Bens de candidatos (`coletar_tse_eleitos.py`, `dados/tse/<ano>/<UF>.json`) | mostrado no site |
+| Eleição | votos | `votos` (`turno`, `data`, `votos`, `percentual`) | TSE, Candidatos e Bens de candidatos (`coletar_tse_eleitos.py`, `dados/tse/<ano>/<UF>.json`) | mostrado no site |
+| Eleição | dados pessoais declarados | `nascimento`, `genero`, `ufNascimento`, `estadoCivil`, `corRaca`, `instrucao`, `ocupacao`, `email` | TSE, Candidatos e Bens de candidatos (`coletar_tse_eleitos.py`, `dados/tse/<ano>/<UF>.json`) | mostrado no site |
+| Eleição | bens declarados | `bens` (tipo, descrição, valor) e `totalBens`; evolução do patrimônio entre eleições (calculada em `gerar_politicos.py`) | TSE, Candidatos e Bens de candidatos (`coletar_tse_eleitos.py`, `dados/tse/<ano>/<UF>.json`) | mostrado no site |
+| Eleição | redes e foto | `redes`, `foto` | TSE, Candidatos e Bens de candidatos (`coletar_tse_eleitos.py`, `dados/tse/<ano>/<UF>.json`) | mostrado no site |
+| Eleição | chapa | `sequencialChapa`, `titular` (ligam o vice ao titular para contas e votos) | TSE, Candidatos e Bens de candidatos (`coletar_tse_eleitos.py`, `dados/tse/<ano>/<UF>.json`) | mostrado no site |
 | Eleição | candidatos não eleitos e suplentes | toda a lista de candidaturas (consulta_cand) | TSE, Candidatos e Bens de candidatos | disponível na fonte, não coletado |
-| Contas de campanha | receitas e despesas | `receitas`, `despesasContratadas`, `despesasPagas` | TSE, Prestação de contas (`coletar_contas.py`, `dados/tse/contas/<ano>/<UF>.json`) | mostrado no site |
-| Contas de campanha | origem do dinheiro | `origensReceita`, `principaisDoadores` (nome, origem, valor), `doadoresOriginarios` | TSE, Prestação de contas (`coletar_contas.py`, `dados/tse/contas/<ano>/<UF>.json`) | mostrado no site |
-| Contas de campanha | gastos | `gastosPorCategoria`; custo por voto e mediana (calculados em `gerar_politicos.py`) | TSE, Prestação de contas (`coletar_contas.py`, `dados/tse/contas/<ano>/<UF>.json`) | mostrado no site |
+| Contas de campanha | receitas e despesas | `receitas`, `despesasContratadas`, `despesasPagas` | TSE, Prestação de contas (`coletar_tse_contas.py`, `dados/tse/contas/<ano>/<UF>.json`) | mostrado no site |
+| Contas de campanha | origem do dinheiro | `origensReceita`, `principaisDoadores` (nome, origem, valor), `doadoresOriginarios` | TSE, Prestação de contas (`coletar_tse_contas.py`, `dados/tse/contas/<ano>/<UF>.json`) | mostrado no site |
+| Contas de campanha | gastos | `gastosPorCategoria`; custo por voto e mediana (calculados em `gerar_politicos.py`) | TSE, Prestação de contas (`coletar_tse_contas.py`, `dados/tse/contas/<ano>/<UF>.json`) | mostrado no site |
 | Contas de campanha | CPF/CNPJ de doadores e fornecedores de campanha | colunas do ZIP; o coletor guarda só o nome do doador, não guarda fornecedor individual | TSE, Prestação de contas | disponível na fonte, não coletado |
-| Votação por seção | totais | `totalVotos`, `turno` | TSE, Votação por seção e locais de votação (`coletar_secoes.py`, `dados/tse/secoes/<ano>/<UF>.json`) | mostrado no site |
-| Votação por seção | locais de votação | `locaisDeVotacao` (nome, latitude, longitude, votos) | TSE, Votação por seção e locais de votação (`coletar_secoes.py`, `dados/tse/secoes/<ano>/<UF>.json`) | mostrado no site |
-| Votação por seção | municípios | `municipios` (principais), `votosPorMunicipio` (mapa) | TSE, Votação por seção e locais de votação (`coletar_secoes.py`, `dados/tse/secoes/<ano>/<UF>.json`) | mostrado no site |
+| Votação por seção | totais | `totalVotos`, `turno` | TSE, Votação por seção e locais de votação (`coletar_tse_secoes.py`, `dados/tse/secoes/<ano>/<UF>.json`) | mostrado no site |
+| Votação por seção | locais de votação | `locaisDeVotacao` (nome, latitude, longitude, votos) | TSE, Votação por seção e locais de votação (`coletar_tse_secoes.py`, `dados/tse/secoes/<ano>/<UF>.json`) | mostrado no site |
+| Votação por seção | municípios | `municipios` (principais), `votosPorMunicipio` (mapa) | TSE, Votação por seção e locais de votação (`coletar_tse_secoes.py`, `dados/tse/secoes/<ano>/<UF>.json`) | mostrado no site |
 | Votação por seção | endereço das escolas e votos seção a seção | colunas do ZIP; o coletor resume e não guarda o endereço | TSE, Votação por seção e locais de votação | disponível na fonte, não coletado |
-| Disputa | comparecimento | `aptos`, `comparecimento`, `abstencoes`, `brancos`, `nulos`, `validos` | TSE, Detalhe da votação por município e zona e Vagas (`coletar_disputa.py`, `dados/tse/disputa/<ano>/<UF>.json`) | mostrado no site |
-| Disputa | vagas | `vagas` por cargo e local | TSE, Detalhe da votação por município e zona e Vagas (`coletar_disputa.py`, `dados/tse/disputa/<ano>/<UF>.json`) | mostrado no site |
-| Partidos | votos por partido | `totalVotos`, por sigla: votos de legenda, nominais e federação (só cargos proporcionais) | TSE, Votação por partido por município e zona (`coletar_partidos.py`, `dados/tse/partidos/<ano>/<UF>.json`) | mostrado no site |
-| Coligações | legendas do cargo | `coligacoes` (tipo C/F/I, nome, composição, situação) e `coligacaoDoPartido` (só o partido de quem foi eleito) | TSE, Consulta de coligações (`coletar_coligacoes.py`, `dados/tse/coligacoes/<ano>/<UF>.json`) | mostrado no site |
-| Eleitorado | perfil por município e UF | `total`, `porGenero`, `porFaixaEtaria`, `porEscolaridade` | TSE, Perfil do eleitorado (`coletar_eleitorado.py`, `dados/tse/eleitorado/<ano>/<UF>.json`) | mostrado no site |
-| Eleitorado | eleitorado do exterior (ZZ) | `dados/tse/eleitorado/2022/ZZ.json`, `dados/tse/disputa/2022/ZZ.json` | TSE, Perfil do eleitorado (`coletar_eleitorado.py`, `dados/tse/eleitorado/<ano>/<UF>.json`) | coletado, não usado no site |
+| Disputa | comparecimento | `aptos`, `comparecimento`, `abstencoes`, `brancos`, `nulos`, `validos` | TSE, Detalhe da votação por município e zona e Vagas (`coletar_tse_disputa.py`, `dados/tse/disputa/<ano>/<UF>.json`) | mostrado no site |
+| Disputa | vagas | `vagas` por cargo e local | TSE, Detalhe da votação por município e zona e Vagas (`coletar_tse_disputa.py`, `dados/tse/disputa/<ano>/<UF>.json`) | mostrado no site |
+| Partidos | votos por partido | `totalVotos`, por sigla: votos de legenda, nominais e federação (só cargos proporcionais) | TSE, Votação por partido por município e zona (`coletar_tse_partidos.py`, `dados/tse/partidos/<ano>/<UF>.json`) | mostrado no site |
+| Coligações | legendas do cargo | `coligacoes` (tipo C/F/I, nome, composição, situação) e `coligacaoDoPartido` (só o partido de quem foi eleito) | TSE, Consulta de coligações (`coletar_tse_coligacoes.py`, `dados/tse/coligacoes/<ano>/<UF>.json`) | mostrado no site |
+| Eleitorado | perfil por município e UF | `total`, `porGenero`, `porFaixaEtaria`, `porEscolaridade` | TSE, Perfil do eleitorado (`coletar_tse_eleitorado.py`, `dados/tse/eleitorado/<ano>/<UF>.json`) | mostrado no site |
+| Eleitorado | eleitorado do exterior (ZZ) | `dados/tse/eleitorado/2022/ZZ.json`, `dados/tse/disputa/2022/ZZ.json` | TSE, Perfil do eleitorado (`coletar_tse_eleitorado.py`, `dados/tse/eleitorado/<ano>/<UF>.json`) | coletado, não usado no site |
 | Eleitorado | demais colunas do perfil (ex.: estado civil, deficiência) | colunas do ZIP `perfil_eleitorado`, não conferidas coluna a coluna neste inventário | TSE, Perfil do eleitorado | disponível na fonte, não coletado |
 | Cassação | motivo de cassação (indeferimento de candidatura) | ZIPs `dados/tse_bruto/motivo_cassacao/` de 2022 e 2024 (baixados por `baixar_tse.py`, fora do git, sem coletor) | TSE, Motivo de cassação | coletado, não usado no site |
 
@@ -57,30 +57,30 @@ Nacional: a bancada de cada estado é o filtro por `uf` dos 513 deputados em exe
 
 | Dado | Fonte | Status |
 |---|---|---|
-| Ficha: `nome`, `nomeCivil`, `partido`, `uf`, `foto`, `email`, `situacao`, `condicaoEleitoral` | API de Dados Abertos da Câmara (`coletar.py`), `/deputados/<id>` | mostrado no site |
-| Ficha: `gabinete` (prédio, sala, andar, telefone, email) | API de Dados Abertos da Câmara (`coletar.py`) | mostrado no site |
-| Ficha: `nascimento`, `municipioNascimento`, `ufNascimento`, `escolaridade`, `redesSociais` | API de Dados Abertos da Câmara (`coletar.py`) | mostrado no site |
-| Ficha: `coletadoEm` (data da coleta) | API de Dados Abertos da Câmara (`coletar.py`) | coletado, não usado no site |
-| Ficha: profissões, ocupações anteriores (título, entidade, UF, ano de início e fim), mandatos externos, histórico de partido e de status da 57ª legislatura | API de Dados Abertos da Câmara (`coletar.py`, `coletar_complementos`), `dados/deputados/<id>.json` (relido a cada 1 a 7 dias por deputado) | mostrado no site (bloco Trajetória) |
+| Ficha: `nome`, `nomeCivil`, `partido`, `uf`, `foto`, `email`, `situacao`, `condicaoEleitoral` | API de Dados Abertos da Câmara (`coletar_congresso.py`), `/deputados/<id>` | mostrado no site |
+| Ficha: `gabinete` (prédio, sala, andar, telefone, email) | API de Dados Abertos da Câmara (`coletar_congresso.py`) | mostrado no site |
+| Ficha: `nascimento`, `municipioNascimento`, `ufNascimento`, `escolaridade`, `redesSociais` | API de Dados Abertos da Câmara (`coletar_congresso.py`) | mostrado no site |
+| Ficha: `coletadoEm` (data da coleta) | API de Dados Abertos da Câmara (`coletar_congresso.py`) | coletado, não usado no site |
+| Ficha: profissões, ocupações anteriores (título, entidade, UF, ano de início e fim), mandatos externos, histórico de partido e de status da 57ª legislatura | API de Dados Abertos da Câmara (`coletar_congresso.py`, `coletar_complementos`), `dados/deputados/<id>.json` (relido a cada 1 a 7 dias por deputado) | mostrado no site (bloco Trajetória) |
 | Discursos (total, por ano, por tipo, palavras mais frequentes) e eventos (total, por ano, os 5 mais recentes) | API da Câmara, `/deputados/<id>/discursos` e `/eventos` (`coletar_complementos`) | mostrado no site (bloco Trajetória) |
 | Coautoria (parceiros mais frequentes; partido × partido) e "Em que áreas atua" (projetos no tema das comissões de que participa) | derivados em `gerar_coautoria.py` e `gerar.py` (tabela `scripts/comissoes_temas.json`, art. 32 do RICD) | mostrado no site |
-| Proposições: `proposicoes` (`id`, `tipo`, `numero`, `ano`, `ementa`) | API de Dados Abertos da Câmara (`coletar.py`), `dados/proposicoes/<id>.json` | mostrado no site |
-| Proposições: situação: `situacao`, `codSituacao`, `tramitacao`, `despacho`, `orgao`, `dataSituacao`, `regime`, `palavrasChave`, `dataApresentacao`, `inteiroTeor` | API de Dados Abertos da Câmara (`coletar.py`), `dados/proposicoes_detalhe.json` | mostrado no site |
+| Proposições: `proposicoes` (`id`, `tipo`, `numero`, `ano`, `ementa`) | API de Dados Abertos da Câmara (`coletar_congresso.py`), `dados/proposicoes/<id>.json` | mostrado no site |
+| Proposições: situação: `situacao`, `codSituacao`, `tramitacao`, `despacho`, `orgao`, `dataSituacao`, `regime`, `palavrasChave`, `dataApresentacao`, `inteiroTeor` | API de Dados Abertos da Câmara (`coletar_congresso.py`), `dados/proposicoes_detalhe.json` | mostrado no site |
 | Proposições: tramitações e leis citadas | API da Câmara (`/proposicoes/{id}/tramitacoes`) e LexML (`coletar_leis.py`); `dados/proposicoes_tramitacoes.json` e `dados/leis.json`, no git | mostrado no site (ficha da proposição) |
-| Proposições: `ementaDetalhada` | API de Dados Abertos da Câmara (`coletar.py`), `dados/proposicoes_detalhe.json` | mostrado no site (quando difere da ementa) |
-| Proposições: `finalizada`, `consultadoEm` (controle do cache) | API de Dados Abertos da Câmara (`coletar.py`), `dados/proposicoes_detalhe.json` | coletado, não usado no site |
+| Proposições: `ementaDetalhada` | API de Dados Abertos da Câmara (`coletar_congresso.py`), `dados/proposicoes_detalhe.json` | mostrado no site (quando difere da ementa) |
+| Proposições: `finalizada`, `consultadoEm` (controle do cache) | API de Dados Abertos da Câmara (`coletar_congresso.py`), `dados/proposicoes_detalhe.json` | coletado, não usado no site |
 | Proposições: autores e coautores, temas, votações do projeto | `dados/proposicoes_autores.json`, `proposicoes_temas.json`, `proposicoes_votacoes.json` | mostrado no site |
 | Proposições: emendas, pareceres e requerimentos (só projetos entram) | `/proposicoes` | disponível na fonte, não coletado |
-| Votações nominais: `id`, `data`, `hora`, `descricao`, `proposicao`, `propId`, `ementa`, `aprovada`, `votos` (deputado, voto) | API de Dados Abertos da Câmara (`coletar.py`), `dados/votacoes/<ano>.json` | mostrado no site |
-| Votações nominais: `orgao` da votação (hoje só PLEN) | API de Dados Abertos da Câmara (`coletar.py`), `dados/votacoes/<ano>.json` | mostrado no site |
+| Votações nominais: `id`, `data`, `hora`, `descricao`, `proposicao`, `propId`, `ementa`, `aprovada`, `votos` (deputado, voto) | API de Dados Abertos da Câmara (`coletar_congresso.py`), `dados/votacoes/<ano>.json` | mostrado no site |
+| Votações nominais: `orgao` da votação (hoje só PLEN) | API de Dados Abertos da Câmara (`coletar_congresso.py`), `dados/votacoes/<ano>.json` | mostrado no site |
 | Votações nominais: orientação das bancadas e blocos; fidelidade ao partido com o bloco vigente na data | `dados/orientacoes.json`, `dados/blocos.json`, `dados/blocos_historico.json` (histórico desde 2026-11-28) | mostrado no site |
 | Presença: sessões deliberativas, sessões, comissões e outros eventos por deputado, por ano (2023 a 2026) | `dados/presenca_eventos.json` | mostrado no site |
 | Presença: ausências em plenário e frequência nas reuniões de comissão por ano (titular, suplente, justificada) | portal da Câmara, `/deputados/<id>/presenca-plenario/<ano>` e `/presenca-comissoes/<ano>` (HTML), em `dados/camara_recursos.json` | mostrado no site |
-| Órgãos e frentes: `frentes` da 57ª legislatura (`id`, `titulo`); órgãos (`sigla`, `nome`, `cargo`, `inicio`, `fim`) | API de Dados Abertos da Câmara (`coletar.py`), `dados/orgaos_deputados.json` | mostrado no site |
+| Órgãos e frentes: `frentes` da 57ª legislatura (`id`, `titulo`); órgãos (`sigla`, `nome`, `cargo`, `inicio`, `fim`) | API de Dados Abertos da Câmara (`coletar_congresso.py`), `dados/orgaos_deputados.json` | mostrado no site |
 | Cota parlamentar: `mes`, `tipo`, `valor`, `fornecedor`, `cnpj`, `data`, `documento` | Câmara, CSV `cotas/Ano-<ano>.csv.zip` | mostrado no site |
 | Cota parlamentar: `despesas.porMes` (soma por mês, gerada em `gerar.py`) | derivado da cota | coletado, não usado no site |
 | Cota parlamentar: limite mensal da UF e média da bancada do estado | calculado em `gerar.py` | mostrado no site |
-| Executivo federal: o que o Presidente enviou ao Congresso: `tipo`, `numero`, `ano`, `ementa`, `dataApresentacao`, `situacao`, `dataSituacao`, `inteiroTeor` | API de Dados Abertos da Câmara (`coletar.py`), `dados/executivo.json` | mostrado no site |
+| Executivo federal: o que o Presidente enviou ao Congresso: `tipo`, `numero`, `ano`, `ementa`, `dataApresentacao`, `situacao`, `dataSituacao`, `inteiroTeor` | API de Dados Abertos da Câmara (`coletar_congresso.py`), `dados/executivo.json` | mostrado no site |
 | Recursos: pessoal de gabinete por grupo funcional, imóvel funcional, auxílio-moradia, viagens em missão oficial, passaporte diplomático; verba de gabinete do ano (gasto, não utilizado, por mês, limite) e dos anos anteriores | portal da Câmara, `/deputados/<id>`, `/verba-gabinete?ano=` e `/pessoal-gabinete` (HTML), em `dados/camara_recursos.json` | mostrado no site (Recursos e benefícios) |
 | Gastos e pessoal: nomes e salários do pessoal de gabinete, remuneração do deputado, detalhe das viagens em missão | portal da transparência da Câmara | disponível na fonte, não coletado |
 
@@ -90,14 +90,14 @@ Nacional: 3 senadores por estado em `dados/senado.json`, filtrados por `uf`.
 
 | Dado | Fonte | Status |
 |---|---|---|
-| Ficha: `id`, `nome`, `nomeCivil`, `partido`, `uf`, `foto`, `pagina`, `email`, `genero`, `participacao`, `titular`, `exercicioDesde`, `fimMandato` | API de Dados Abertos do Senado (`coletar.py`) | mostrado no site |
-| Votações nominais: `id`, `data`, `hora`, `descricao`, `proposicao`, `propId`, `ementa`, `aprovada`, `resultadoTexto`, `secreta`, `totais`, `sessao`, `votos` (senador, voto, rótulo) | API de Dados Abertos do Senado (`coletar.py`), `dados/senado_votacoes/<ano>.json` | mostrado no site |
-| Votações nominais: `processo` (id do processo da votação) | API de Dados Abertos do Senado (`coletar.py`), `dados/senado_votacoes/<ano>.json` | coletado, não usado no site |
-| Autorias: matérias de autoria (`id`, `tipo`, `numero`, `ano`, `ementa`, `principal`, `dataApresentacao`, `situacao`, `dataSituacao`) | API de Dados Abertos do Senado (`coletar.py`), `dados/senado_autorias.json` (fora do git) | mostrado no site |
-| Autorias: `dados/senado_materias.json` (situação dos projetos, com `processo`): só alimenta o resumo diário da página Histórico | API de Dados Abertos do Senado (`coletar.py`) | coletado, não usado no site |
+| Ficha: `id`, `nome`, `nomeCivil`, `partido`, `uf`, `foto`, `pagina`, `email`, `genero`, `participacao`, `titular`, `exercicioDesde`, `fimMandato` | API de Dados Abertos do Senado (`coletar_congresso.py`) | mostrado no site |
+| Votações nominais: `id`, `data`, `hora`, `descricao`, `proposicao`, `propId`, `ementa`, `aprovada`, `resultadoTexto`, `secreta`, `totais`, `sessao`, `votos` (senador, voto, rótulo) | API de Dados Abertos do Senado (`coletar_congresso.py`), `dados/senado_votacoes/<ano>.json` | mostrado no site |
+| Votações nominais: `processo` (id do processo da votação) | API de Dados Abertos do Senado (`coletar_congresso.py`), `dados/senado_votacoes/<ano>.json` | coletado, não usado no site |
+| Autorias: matérias de autoria (`id`, `tipo`, `numero`, `ano`, `ementa`, `principal`, `dataApresentacao`, `situacao`, `dataSituacao`) | API de Dados Abertos do Senado (`coletar_congresso.py`), `dados/senado_autorias.json` (fora do git) | mostrado no site |
+| Autorias: `dados/senado_materias.json` (situação dos projetos, com `processo`): só alimenta o resumo diário da página Histórico | API de Dados Abertos do Senado (`coletar_congresso.py`) | coletado, não usado no site |
 | Cota (CEAPS): `mes`, `tipo`, `valor`, `fornecedor`, `data` | Senado, despesas_ceaps (`dados/senado_ceaps.json`, fora do git) | mostrado no site |
-| Outros recursos: `foraCota`, `totalForaCota`, `beneficios`, `pessoal`, `escritorios` (nome, endereço) | API de Dados Abertos do Senado (`coletar.py`), `dados/senado_recursos.json` | mostrado no site |
-| Comissões e mandatos: comissões de que participa (atuais e do mandato corrente) e histórico de mandatos com as filiações | API do Senado, `/senador/{codigo}/comissoes` e `/mandatos` (`coletar.py`, `coletar_ficha_senado`), `dados/senado_ficha.json` (fora do git) | mostrado no site |
+| Outros recursos: `foraCota`, `totalForaCota`, `beneficios`, `pessoal`, `escritorios` (nome, endereço) | API de Dados Abertos do Senado (`coletar_congresso.py`), `dados/senado_recursos.json` | mostrado no site |
+| Comissões e mandatos: comissões de que participa (atuais e do mandato corrente) e histórico de mandatos com as filiações | API do Senado, `/senador/{codigo}/comissoes` e `/mandatos` (`coletar_congresso.py`, `coletar_ficha_senado`), `dados/senado_ficha.json` (fora do git) | mostrado no site |
 | Atividade desde 2023: relatorias, discursos e apartes (com assuntos indexados), cargos, licenças, lideranças | API do Senado, `/processo/relatoria?codigoParlamentar=`, `/senador/{id}/discursos`, `/apartes`, `/cargos`, `/licencas`, `/composicao/lideranca` (`dados/senado_atividade.json`, fora do git) | mostrado no site |
 | Coautoria (com quem mais assina) e presença nas votações nominais por ano, com a mediana | derivados da autoria e das votações já coletadas | mostrado no site |
 | Matérias dos senadores: detalhe (apelido, situações, documentos, despachos, deliberação, norma gerada, número na outra Casa), relatores, emendas e orientação das lideranças em cada votação | API do Senado, `/processo/{id}`, `/processo/relatoria`, `/processo/emenda`, `/plenario/votacao/orientacaoBancada/{data}` (`dados/senado_processos/<ano>.json`, no git) | mostrado no site (ficha da proposição) |
@@ -106,7 +106,7 @@ Nacional: 3 senadores por estado em `dados/senado.json`, filtrados por `uf`.
 
 ### Assembleia Legislativa
 
-As Assembleias com SAPL (AC, AL, AM, PB, PI, RO, TO) usam o coletor comum (`coletar_estaduais.py`, pasta `dados/estaduais/<UF>/`); outras 17 UFs (BA, CE, ES, GO, MG, MS, MT, PA, PE, PR, RJ, RN, RR, RS, SC, SE, SP) têm `coletar_estadual_<uf>.py` próprio, com o que cada fonte aberta dá (tópicos por estado). Sem coletor: AP, DF e MA. Os nomes de autor, favorecido, servidor e votante ligam ao deputado só por `identidades.ligar_nomes`; o voto de nome sem par vai para a pessoa "Sem Nome" (GO, CE, PA, PR). Lacunas: `DADOS_FALTANTES.md`.
+As Assembleias com SAPL (AC, AL, AM, PB, PI, RO, TO) usam o coletor comum (`coletar_estaduais.py`, pasta `dados/estaduais/<UF>/`); outras 17 UFs (BA, CE, ES, GO, MG, MS, MT, PA, PE, PR, RJ, RN, RR, RS, SC, SE, SP) têm `coletar_estadual_<uf>.py` próprio, com o que cada fonte aberta dá (tópicos por estado). Sem coletor: AP, DF e MA. Os nomes de autor, favorecido, servidor e votante ligam ao deputado só por `nucleo_identidades.ligar_nomes`; o voto de nome sem par vai para a pessoa "Sem Nome" (GO, CE, PA, PR). Lacunas: `DADOS_FALTANTES.md`.
 
 | Dado | Fonte | Status |
 |---|---|---|
@@ -146,7 +146,7 @@ O governador consta como autor de matérias no SAPL; `coletar_governadores.py` g
 
 ### Câmaras Municipais (vereadores)
 
-Vereadores eleitos em 2024 vêm do TSE (Eleições). Quem está no cargo hoje vem de duas fontes, ligadas ao eleito por `identidades.ligar_vereadores` (nome civil, alta; nome de urna, média; sem par vira suplente com mandato próprio).
+Vereadores eleitos em 2024 vêm do TSE (Eleições). Quem está no cargo hoje vem de duas fontes, ligadas ao eleito por `nucleo_identidades.ligar_vereadores` (nome civil, alta; nome de urna, média; sem par vira suplente com mandato próprio).
 
 | Dado | Fonte | Status |
 |---|---|---|

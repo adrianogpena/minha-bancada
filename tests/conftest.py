@@ -10,7 +10,7 @@ import pytest
 
 @pytest.fixture(autouse=True)
 def _log_de_ligacoes_isolado():
-    import identidades
-    identidades._LOG.clear()
+    import nucleo_identidades
+    nucleo_identidades._LOG.clear()
     yield
-    identidades._LOG.clear()
+    nucleo_identidades._LOG.clear()

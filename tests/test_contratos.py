@@ -206,33 +206,33 @@ PRECISAM_DE_DADOS = {
 
 
 def test_colunas_do_tse_que_o_coletor_le_existem_no_csv_real():
-    import coletar_tse
+    import coletar_tse_eleitos
     cand = fixture("tse_consulta_cand")["colunas"]
-    assert [col for col in coletar_tse.COLUNAS if col not in cand] == []
-    assert "ST_REELEICAO" not in coletar_tse.COLUNAS   # coluna que o TSE parou de publicar
+    assert [col for col in coletar_tse_eleitos.COLUNAS if col not in cand] == []
+    assert "ST_REELEICAO" not in coletar_tse_eleitos.COLUNAS   # coluna que o TSE parou de publicar
 
 
 # ---------------------------------------------------------------- Câmara com respostas reais
 
 def test_coletar_deputado_com_resposta_real(monkeypatch, tmp_path):
-    import coletar
-    monkeypatch.setattr(coletar, "DADOS", tmp_path)
-    monkeypatch.setattr(coletar, "coletar_proposicoes", lambda dep: [])
+    import coletar_congresso
+    monkeypatch.setattr(coletar_congresso, "DADOS", tmp_path)
+    monkeypatch.setattr(coletar_congresso, "coletar_proposicoes", lambda dep: [])
     det, desp = amostra("camara_deputado"), amostra("camara_despesas")
     did = det["dados"]["id"]
-    monkeypatch.setattr(coletar, "get", lambda caminho, **p: det if caminho == f"/deputados/{did}" else desp)
-    monkeypatch.setattr(coletar, "get_todos", lambda caminho, **p: desp["dados"])
-    d = coletar.coletar_deputado({"id": did, "nome": "x"}, 2026)
+    monkeypatch.setattr(coletar_congresso, "get", lambda caminho, **p: det if caminho == f"/deputados/{did}" else desp)
+    monkeypatch.setattr(coletar_congresso, "get_todos", lambda caminho, **p: desp["dados"])
+    d = coletar_congresso.coletar_deputado({"id": did, "nome": "x"}, 2026)
     assert d["nome"] and d["partido"] and len(d["uf"]) == 2 and d["foto"].startswith("https://")
     assert d["nomeCivil"] and d["situacao"]
     assert set(d["gabinete"]) <= {"predio", "sala", "andar", "telefone", "email"}
 
 
 def test_coletar_votos_com_resposta_real(monkeypatch):
-    import coletar
+    import coletar_congresso
     votos, det = amostra("camara_votos"), amostra("camara_votacao")
-    monkeypatch.setattr(coletar, "get", lambda caminho, **p: votos if caminho.endswith("/votos") else det)
-    v = coletar.coletar_votos({"id": "1", "data": "2026-10-14", "dataHoraRegistro": "2026-10-14T20:52:43", "siglaOrgao": "PLEN"})
+    monkeypatch.setattr(coletar_congresso, "get", lambda caminho, **p: votos if caminho.endswith("/votos") else det)
+    v = coletar_congresso.coletar_votos({"id": "1", "data": "2026-10-14", "dataHoraRegistro": "2026-10-14T20:52:43", "siglaOrgao": "PLEN"})
     assert v["votos"] and all(isinstance(i, int) and t for i, t in v["votos"])
     assert {t for _, t in v["votos"]} <= set(__import__("gerar").VOTOS_NORMAIS) | {"Não", "Sim", "Abstenção", "Obstrução", "Artigo 17"}
 
@@ -244,12 +244,12 @@ def test_votos_reais_sao_classificados_pelo_gerar():
 
 
 def test_detalhe_da_proposicao_real_gera_os_campos_curtos(monkeypatch, tmp_path):
-    import coletar
-    monkeypatch.setattr(coletar, "DADOS", tmp_path)
+    import coletar_congresso
+    monkeypatch.setattr(coletar_congresso, "DADOS", tmp_path)
     prop = amostra("camara_proposicao")
-    coletar.salvar(tmp_path / "proposicoes" / "1.json", {"itens": [{"id": prop["dados"]["id"], "siglaTipo": "PL"}]})
-    monkeypatch.setattr(coletar, "get", lambda caminho, **p: prop)
-    coletar.coletar_detalhes_proposicoes()
+    coletar_congresso.salvar(tmp_path / "proposicoes" / "1.json", {"itens": [{"id": prop["dados"]["id"], "siglaTipo": "PL"}]})
+    monkeypatch.setattr(coletar_congresso, "get", lambda caminho, **p: prop)
+    coletar_congresso.coletar_detalhes_proposicoes()
     info = json.loads((tmp_path / "proposicoes_detalhe.json").read_text())[str(prop["dados"]["id"])]
     # proposição recém-apresentada ainda não tem situação (descricaoSituacao nula): o coletor tem de aceitar isso
     assert info["dataApresentacao"] and info["dataSituacao"] and info["orgao"] and "situacao" in info and info["finalizada"] is False
@@ -267,11 +267,11 @@ def test_executivo_com_respostas_reais(monkeypatch):
 # ---------------------------------------------------------------- Senado com respostas reais
 
 def test_votacoes_reais_do_senado_sao_normalizadas():
-    import coletar
+    import coletar_congresso
     lista = amostra("senado_votacoes")
     assert lista
     for bruto in lista:
-        n = coletar.normalizar_votacao_senado(bruto)
+        n = coletar_congresso.normalizar_votacao_senado(bruto)
         assert n, "votação nominal real descartada"
         assert n["id"] and n["data"].count("-") == 2 and n["proposicao"] and n["votos"] and n["propId"]
         assert n["aprovada"] in (0, 1, None)
@@ -283,15 +283,15 @@ def test_votacoes_reais_do_senado_sao_normalizadas():
 
 
 def test_nenhum_rotulo_real_de_nao_voto_vira_voto_contra():
-    import coletar
+    import coletar_congresso
     for bruto in amostra("senado_votacoes"):
         for x in bruto["votos"]:
-            if x["siglaVotoParlamentar"] in coletar.SEM_VOTO_SENADO:
-                assert coletar.tipo_voto_senado(x["siglaVotoParlamentar"], x["descricaoVotoParlamentar"]) == "ausente"
+            if x["siglaVotoParlamentar"] in coletar_congresso.SEM_VOTO_SENADO:
+                assert coletar_congresso.tipo_voto_senado(x["siglaVotoParlamentar"], x["descricaoVotoParlamentar"]) == "ausente"
 
 
 def test_lista_real_de_senadores(monkeypatch, tmp_path):
-    import coletar
+    import coletar_congresso
 
     class R:
         ok, status_code = True, 200
@@ -301,25 +301,25 @@ def test_lista_real_de_senadores(monkeypatch, tmp_path):
         def json(self):
             return amostra("senado_lista")
 
-    monkeypatch.setattr(coletar, "DADOS", tmp_path)
-    monkeypatch.setattr(coletar.S, "get", lambda *a, **k: R())
-    coletar.coletar_senado()
+    monkeypatch.setattr(coletar_congresso, "DADOS", tmp_path)
+    monkeypatch.setattr(coletar_congresso.S, "get", lambda *a, **k: R())
+    coletar_congresso.coletar_senado()
     s = json.loads((tmp_path / "senado.json").read_text())
     assert s and all(x["id"] and x["nome"] and x["partido"] and len(x["uf"]) == 2 and x["fimMandato"] for x in s)
 
 
 def test_processos_reais_do_senado_viram_autorias(monkeypatch, tmp_path):
-    import coletar
-    monkeypatch.setattr(coletar, "DADOS", tmp_path)
-    coletar.salvar(tmp_path / "senado.json", [{"id": "5672", "nome": "Alan Rick"}])
-    monkeypatch.setattr(coletar, "get_senado", lambda caminho, **p: amostra("senado_processos"))
-    coletar.coletar_autorias_senado()
+    import coletar_congresso
+    monkeypatch.setattr(coletar_congresso, "DADOS", tmp_path)
+    coletar_congresso.salvar(tmp_path / "senado.json", [{"id": "5672", "nome": "Alan Rick"}])
+    monkeypatch.setattr(coletar_congresso, "get_senado", lambda caminho, **p: amostra("senado_processos"))
+    coletar_congresso.coletar_autorias_senado()
     aut = json.loads((tmp_path / "senado_autorias.json").read_text())["5672"]
     assert aut and all(a["id"] and a["processo"] and a["tipo"] and a["numero"].isdigit() and a["ano"] >= 2019 and a["situacao"] and a["dataApresentacao"] for a in aut)
 
 
 def test_ceaps_real(monkeypatch, tmp_path):
-    import coletar
+    import coletar_congresso
 
     class R:
         ok = True
@@ -329,15 +329,15 @@ def test_ceaps_real(monkeypatch, tmp_path):
         def json(self):
             return amostra("senado_ceaps")
 
-    monkeypatch.setattr(coletar, "DADOS", tmp_path)
-    monkeypatch.setattr(coletar.S, "get", lambda *a, **k: R())
-    coletar.coletar_ceaps_senado()
+    monkeypatch.setattr(coletar_congresso, "DADOS", tmp_path)
+    monkeypatch.setattr(coletar_congresso.S, "get", lambda *a, **k: R())
+    coletar_congresso.coletar_ceaps_senado()
     itens = json.loads((tmp_path / "senado_ceaps.json").read_text())["itens"]
     assert itens and all(i["tipo"] and i["data"] for lista in itens.values() for i in lista)
 
 
 def test_recursos_senado_real(monkeypatch, tmp_path):
-    import coletar
+    import coletar_congresso
 
     class R:
         ok = True
@@ -351,9 +351,9 @@ def test_recursos_senado_real(monkeypatch, tmp_path):
             self.url = url
 
     (tmp_path / "senado.json").write_text(json.dumps([{"id": "1", "nome": "Alan Rick", "uf": "AC"}]), encoding="utf-8")
-    monkeypatch.setattr(coletar, "DADOS", tmp_path)
-    monkeypatch.setattr(coletar.S, "get", lambda url, **k: R(url))
-    coletar.coletar_recursos_senado()
+    monkeypatch.setattr(coletar_congresso, "DADOS", tmp_path)
+    monkeypatch.setattr(coletar_congresso.S, "get", lambda url, **k: R(url))
+    coletar_congresso.coletar_recursos_senado()
     r = json.loads((tmp_path / "senado_recursos.json").read_text(encoding="utf-8"))
     assert r["recursos"]["1"]["beneficios"] and r["recursos"]["1"]["pessoal"] and r["recursos"]["1"]["totalForaCota"] > 0
 
@@ -400,34 +400,34 @@ def test_projetos_e_resumo_reais_de_sp(monkeypatch):
 
 
 def test_pessoal_gabinete_real_conta_por_grupo():
-    import coletar
-    r = coletar.ler_pessoal_gabinete(amostra("camara_portal_pessoal")["html"])
+    import coletar_congresso
+    r = coletar_congresso.ler_pessoal_gabinete(amostra("camara_portal_pessoal")["html"])
     assert r["total"] > 0 and r["total"] == sum(n for _, n in r["porGrupo"])
 
 
 def test_verba_e_presenca_reais_do_portal():
-    import coletar
-    meses = coletar.ler_verba_ano(amostra("camara_portal_verba_ano")["html"])
+    import coletar_congresso
+    meses = coletar_congresso.ler_verba_ano(amostra("camara_portal_verba_ano")["html"])
     assert meses and all(len(m) == 3 and 1 <= m[0] <= 12 for m in meses)
-    p = coletar.ler_presenca_plenario(amostra("camara_portal_presenca")["html"])
+    p = coletar_congresso.ler_presenca_plenario(amostra("camara_portal_presenca")["html"])
     assert p["sessoesOD"] > 0 and p["dias"] >= p["presentes"]
 
 
 def test_recursos_camara_real_le_beneficios_e_verba():
-    import coletar
-    r = coletar.ler_recursos_camara(amostra("camara_portal_recursos")["html"])
+    import coletar_congresso
+    r = coletar_congresso.ler_recursos_camara(amostra("camara_portal_recursos")["html"])
     assert r["beneficios"] and all(len(b) == 2 and b[1] for b in r["beneficios"])
     assert not any(b[0].lower().startswith("salário") for b in r["beneficios"])
     assert r["verba"]["gasto"] > 0 and r["verba"]["porMes"] and r["atualizadoEm"]
 
 
 def test_presenca_em_comissoes_real_soma_por_vinculo():
-    import coletar
+    import coletar_congresso
     pagina = fixture("camara_portal_comissoes")["amostra"]["html"]
-    r = coletar.ler_presenca_comissoes(pagina)
+    r = coletar_congresso.ler_presenca_comissoes(pagina)
     assert r["titular"] == r["presentes"] + r["justificadas"] + r["naoJustificadas"] + r["escusas"] > 0
     assert r["titular"] + r["outras"] == pagina.count("evento-legislativo")
     cabecalho = pagina[:pagina.index("</thead>") + 8]
-    assert coletar.ler_presenca_comissoes(cabecalho + "</table>") == {}
-    assert coletar.ler_presenca_comissoes(cabecalho + "<tr><td>01/01/2025</td></tr></table>") is None
-    assert coletar.ler_presenca_comissoes("<html></html>") is None
+    assert coletar_congresso.ler_presenca_comissoes(cabecalho + "</table>") == {}
+    assert coletar_congresso.ler_presenca_comissoes(cabecalho + "<tr><td>01/01/2025</td></tr></table>") is None
+    assert coletar_congresso.ler_presenca_comissoes("<html></html>") is None

@@ -28,8 +28,8 @@ from datetime import date, timedelta
 from html import unescape
 from functools import partial
 
-import estaduais_comum as comum
-import identidades
+import coleta_comum as comum
+import nucleo_identidades
 
 UF = "SC"
 TRANSPARENCIA = "https://transparencia.alesc.sc.gov.br"
@@ -55,7 +55,7 @@ ANOS_REMUNERACAO = 2
 MESES_RECENTES = 2
 RENOVAR_MOVIMENTOS_DIAS = 14   # movimentos do ano corrente: releitura escalonada de 14 a 27 dias por proposição
 MAX_MOVIMENTOS = 400   # leituras de página por execução; a primeira carga termina em alguns dias
-ligar = partial(identidades.ligar_nomes, uf=UF)
+ligar = partial(nucleo_identidades.ligar_nomes, uf=UF)
 
 
 def mes_anterior(ano: int, mes: int) -> tuple[int, int]:
@@ -77,7 +77,7 @@ def deputados_com_tse(lista: list[dict]) -> list[dict]:
     eleitos = comum.eleitos_tse(TSE_ARQUIVO)
     saida = []
     for d in lista:
-        e = identidades.eleito_do_tse(UF, d["nomeCivil"], eleitos)
+        e = nucleo_identidades.eleito_do_tse(UF, d["nomeCivil"], eleitos)
         saida.append({"id": d["idContracheque"], "nome": e["urna"] if e and e.get("urna") else d["nomeCivil"].title(),
                       "nomeCivil": e["nome"] if e else d["nomeCivil"].title(), "nomeFonte": d["nomeCivil"].title(), "foto": None,
                       "email": comum.email(e.get("email")) if e else None, "titular": True, "partido": comum.sigla_partido(e.get("partido")) if e else None, "fonte": DEPUTADOS_URL})

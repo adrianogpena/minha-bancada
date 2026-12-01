@@ -19,8 +19,8 @@ import re
 import time
 from datetime import date, timedelta
 
-import estaduais_comum as comum
-import identidades
+import coleta_comum as comum
+import nucleo_identidades
 
 UF = "MG"
 API = "https://dadosabertos.almg.gov.br/api/v2"
@@ -140,7 +140,7 @@ def movimentos(item: dict) -> list[dict]:
 
 
 def materias(itens: list[dict], deputados: list[dict]) -> dict:
-    ids = identidades.ligar_nomes({a for i in itens for a in autores_deputados(i.get("autor"))}, deputados, UF)
+    ids = nucleo_identidades.ligar_nomes({a for i in itens for a in autores_deputados(i.get("autor"))}, deputados, UF)
     achadas = {}
     for i in itens:
         autores = sorted({ids[a] for a in autores_deputados(i.get("autor")) if a in ids})

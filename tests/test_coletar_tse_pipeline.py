@@ -4,7 +4,7 @@ import zipfile
 
 import pytest
 
-import coletar_tse as t
+import coletar_tse_eleitos as t
 
 CAND = t.COLUNAS
 

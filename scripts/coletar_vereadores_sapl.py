@@ -12,7 +12,7 @@ Grava em `dados/municipais/<UF>/`: `camaras_sapl.json` (descoberta, relida a cad
 entrada por Câmara; cada uma só é relida depois de REVISITA_DIAS, escalonada por crc32 da URL, e as sem SAPL em uso a cada
 REVISITA_VAZIA_DIAS). Uma Câmara que falha não derruba as outras: guarda o erro e mantém os itens anteriores.
 Uso: `python scripts/coletar_vereadores_sapl.py [UF ...]` (sem argumento: MG e PR).
-Ligação com a pessoa (TSE) e partido: identidades.py, não aqui.
+Ligação com a pessoa (TSE) e partido: nucleo_identidades.py, não aqui.
 """
 
 import re
@@ -22,7 +22,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta
 from urllib.parse import urlsplit
 
-import estaduais_comum as comum
+import coleta_comum as comum
 from coletar_vereadores import DADOS, INICIO_LEGISLATURA, iso, municipio_da_camara
 
 INTERLEGIS = "https://www12.senado.leg.br/interlegis/orgaosatendidos"

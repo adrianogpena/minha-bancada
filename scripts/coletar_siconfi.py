@@ -27,7 +27,7 @@ import datetime as dt
 import sys
 from urllib.parse import urlencode
 
-import estaduais_comum as comum
+import coleta_comum as comum
 
 BASE = "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rgf"
 BASE_DCA = "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/dca"

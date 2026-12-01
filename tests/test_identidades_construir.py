@@ -1,6 +1,6 @@
 import json
 
-import identidades as ident
+import nucleo_identidades as ident
 
 
 def gravar(caminho, obj):
@@ -47,7 +47,7 @@ def test_construir_liga_ministros_e_tribunais_e_deixa_vazio_sem_arquivos(tmp_pat
     ana = next(p for p in n["pessoas"] if p["nome"] == "Ana Maria Souza")
     bia = next(p for p in n["pessoas"] if p["nome"] == "Bia Lima")
     assert [(m["pasta"], m["nome"], m["pessoa"], m["inicio"], m["inicioFonte"]) for m in n["ministros"]][0] == \
-        (ident.ministerios.pasta_do_cargo("Ministro da Saúde"), "Ana Maria Souza", ana["id"], "2026-01-01", "planalto")
+        (ident.regras_ministerios.pasta_do_cargo("Ministro da Saúde"), "Ana Maria Souza", ana["id"], "2026-01-01", "planalto")
     assert len(n["ministros"]) == 2 and ana["ligacao"]["planalto"] == ["nome", "média"] and ana["fontes"]["planalto"]
     assert n["chaves"][("planalto", n["ministros"][0]["pasta"], "ana maria souza")] == ana["id"]
     assert n["ligacoes"]["semLigacao"]["planalto"] == 1

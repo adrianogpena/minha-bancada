@@ -1,5 +1,5 @@
 """
-Deputados estaduais da Bahia (ALBA), fora do SAPL. Grava em dados/estaduais/BA/ (contrato em estaduais_comum.py).
+Deputados estaduais da Bahia (ALBA), fora do SAPL. Grava em dados/estaduais/BA/ (contrato em coleta_comum.py).
 
 Fontes lidas aqui:
   - deputados (HTML estático): https://www.al.ba.gov.br/deputados/deputados-estaduais e a ficha de cada um (nome completo, e-mail);
@@ -34,8 +34,8 @@ from urllib.parse import quote
 import certifi
 import requests
 
-import estaduais_comum as comum
-import identidades
+import coleta_comum as comum
+import nucleo_identidades
 
 UF = "BA"
 PASTA = comum.DADOS / UF
@@ -176,7 +176,7 @@ def itens_verba(linhas: list[dict], deputados: list[dict], ano: int) -> tuple[li
     col = {v: k for k, v in cab.items()}
     dados = linhas[linhas.index(cab) + 1:]
     nomes = {sem_espacos(linha.get(col["DEPUTADO (A)"], "")) for linha in dados}
-    ligacao = identidades.ligar_nomes(nomes, deputados, UF)
+    ligacao = nucleo_identidades.ligar_nomes(nomes, deputados, UF)
     itens, sem_par = [], set()
     for linha in dados:
         nome = sem_espacos(linha.get(col["DEPUTADO (A)"], ""))
@@ -315,7 +315,7 @@ def coletar_proposicoes(s, deputados: list[dict]) -> None:
 
     with ThreadPoolExecutor(EM_PARALELO) as ex:
         detalhes = dict(ex.map(detalhe, sem_cache.items()))
-    ligacao = identidades.ligar_nomes({a for d in detalhes.values() if d for a in autores(d["autor"])}, deputados, UF)
+    ligacao = nucleo_identidades.ligar_nomes({a for d in detalhes.values() if d for a in autores(d["autor"])}, deputados, UF)
     por_ano: dict[int, dict] = {}
     vistas_ano: dict[int, dict] = {}
     sem_par = set()
@@ -362,7 +362,7 @@ def itens_emendas(texto: str, deputados: list[dict]) -> tuple[dict, set]:
     def campo(linha, nome):
         return linha.get(next((orig for sem, orig in cab.items() if sem.startswith(nome)), ""), "")
 
-    ligacao = identidades.ligar_nomes({sem_espacos(campo(linha, "nome do deputado")) for linha in linhas}, deputados, UF)
+    ligacao = nucleo_identidades.ligar_nomes({sem_espacos(campo(linha, "nome do deputado")) for linha in linhas}, deputados, UF)
     por_ano: dict[int, list] = {}
     sem_par = set()
     for linha in linhas:
@@ -505,7 +505,7 @@ def coletar_presenca(s, deputados: list[dict]) -> None:
         for inicio in range(0, len(pendentes), 40):
             with ThreadPoolExecutor(EM_PARALELO) as ex:
                 lidos = list(ex.map(ler_sessao, pendentes[inicio: inicio + 40]))
-            ligacao = identidades.ligar_nomes({n for _, f in lidos if f for n in f["presencas"]}, deputados, UF)
+            ligacao = nucleo_identidades.ligar_nomes({n for _, f in lidos if f for n in f["presencas"]}, deputados, UF)
             for x, f in lidos:
                 if not f or f["data"] != x["data"]:
                     continue

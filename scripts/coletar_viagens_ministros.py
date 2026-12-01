@@ -7,7 +7,7 @@ data da geração (2026_20261129_Viagens.zip), com <ano>_Viagem.csv (cp1252, `;`
 não serve: pagina de 15 em 15 por órgão e por mês, sem filtro de cargo.
 
 Só ficam as linhas de função CNE-0001 ("Cargo de Natureza Especial"), a de ministro, que também é a de secretário-executivo e de outros
-cargos: o coletor grava o nome como veio e quem é ministro é decidido por identidades.ligar_viagens_ministros. O CPF não é gravado.
+cargos: o coletor grava o nome como veio e quem é ministro é decidido por nucleo_identidades.ligar_viagens_ministros. O CPF não é gravado.
 
 Grava dados/viagens_ministros/<ano>.json: {coletadoEm, fonte, arquivo, itens:[{id, nome, orgao, orgaoNome, inicio, fim, destinos, motivo,
 situacao, urgente?, diarias, passagens, outros, devolucao}]}. `id` é o identificador do processo de viagem, `orgao` o código do órgão
@@ -28,7 +28,7 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-import estaduais_comum as comum
+import coleta_comum as comum
 
 DADOS = comum.RAIZ / "dados" / "viagens_ministros"
 URL = "https://portaldatransparencia.gov.br/download-de-dados/viagens"

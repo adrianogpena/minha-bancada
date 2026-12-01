@@ -9,7 +9,7 @@ import pytest
 import requests
 
 import coletar_estadual_ba as ba
-import estaduais_comum as comum
+import coleta_comum as comum
 from conftest import RAIZ
 
 FIX = RAIZ / "tests" / "fixtures" / "contratos"

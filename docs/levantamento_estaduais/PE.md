@@ -26,7 +26,7 @@ Já coleta (`coletar_estadual_pe.py`): deputados (lista da legislatura + `parlam
   ```
   {"NOME":"ABRAAO SANTOS SILVA","CODIGO_LOTACAO":"256","NOME_LOTACAO":"GAB.DEP. WANDERSON FLORENCIO","CARGO_EFETIVO":"Assessor Especial","VINCULO":"Comissionado","DATA_ADMISSAO":{"date":"2026-05-05 ..."}}
   ```
-- Liga ao deputado só pelo nome dentro de `NOME_LOTACAO` (sem id): usar `identidades.ligar_nomes` com entrada em `ESTRATEGIAS` (tira o prefixo "GAB.DEP."; nomes parlamentares podem vir abreviados). Há também lotações de liderança ("Oposição / Vice-Líder / ...") que não são gabinete.
+- Liga ao deputado só pelo nome dentro de `NOME_LOTACAO` (sem id): usar `nucleo_identidades.ligar_nomes` com entrada em `ESTRATEGIAS` (tira o prefixo "GAB.DEP."; nomes parlamentares podem vir abreviados). Há também lotações de liderança ("Oposição / Vice-Líder / ...") que não são gabinete.
 - Sem salário por servidor. `GET /api/v1/remuneracao/` (7 KB) é tabela por cargo (`cargo, remuneracao, tipoCargo, mesCompetencia, anoCompetencia`), serve para estimar. `GET /api/v1/lotacoes/` só dá totais; `/cargos/?vinculo=comissionado|efetivo` lista cargos.
 - Sem filtro de data de leitura; arquivo pequeno, baixar inteiro por ano é barato. Risco: sem id de servidor (homônimos), usar id = hash de nome|lotação|admissão (id estável sem posição).
 
@@ -35,7 +35,7 @@ Já coleta (`coletar_estadual_pe.py`): deputados (lista da legislatura + `parlam
   ```
   {"modalidade":"Pregão Eletrônico","contratada":"A S DE LIMA COMERCIO LTDA.","cpfCnpj":"22553731000105.00","objeto":"5.000 OUTROS","valor":"143360.00","numeroLicitacao":"18.00","ano":"2026.00","vigenciaInicio":{"date":"2026-08-19 ..."},"vigenciaFim":{...},"numeroContrato":"22553731000105.00","anoLicitacao":"2026.00"}
   ```
-  Números vêm como string com ".00"; `numeroContrato` repete o CNPJ (campo defeituoso), `cpfCnpj` perde o zero à esquerda (restaurar e validar via `fornecedores.documento`). `objeto` às vezes só "5.000 OUTROS". Id estável: `ctr_` sobre `cpfCnpj|numeroLicitacao|anoLicitacao|vigenciaInicio` (sem número de contrato confiável).
+  Números vêm como string com ".00"; `numeroContrato` repete o CNPJ (campo defeituoso), `cpfCnpj` perde o zero à esquerda (restaurar e validar via `nucleo_fornecedores.documento`). `objeto` às vezes só "5.000 OUTROS". Id estável: `ctr_` sobre `cpfCnpj|numeroLicitacao|anoLicitacao|vigenciaInicio` (sem número de contrato confiável).
 - `GET /api/v1/licitacoes/?formato=json`: 200, 258 KB (processo, modalidade, objeto, situação, total adjudicado). Complementa com o objeto real. Também `https://www.alepe.pe.gov.br/licitacoes/list.php?v=2&` (JSON `{"data":[...]}`, campos `NUMEROPROCESSO, ANOPROCESSO, NOMEMODALIDADE, OBJETOCONFORMEEDITAL, SITUACAOLICITACAO, QTD_EMPRESAS, TOTAL_ADJUDICADO`) e `licitacoes/list.php?ID=<n>` (detalhe).
 - Outras URLs do portal vistas no bundle: `https://www.alepe.pe.gov.br/contratos/list.php?pagina=` e `?ID=`, `contratos/aditivos/list.php?anocontrato=`. `contratos/export.php` retorna HTTP 500 (CSV quebrado hoje).
 - Atas de registro de preço: tela `/financas/atas-registro-preco` na SPA; o endpoint não apareceu como string no bundle (provavelmente `licitacoes/list.php` com filtro de modalidade). Não confirmado: precisa abrir a tela no navegador e ver a rede. Esforço médio.

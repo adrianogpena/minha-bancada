@@ -4,10 +4,10 @@ Pessoas inabilitadas pelo TCU para exercer cargo ou função pública (sanção 
 Fonte: API aberta do TCU, sem chave (https://contas.tcu.gov.br/ords/condenacao/consulta/inabilitados), paginada por
 `limit` (máx. 500) e `offset`. Cada item traz nome, CPF, processo, deliberação, datas do acórdão, do trânsito em julgado e
 do fim da sanção, e a UF e o município do caso. O CPF não é guardado (regra do projeto); o nome e a UF ligam à pessoa em
-identidades.py. Grava dados/tcu/inabilitados.json (fora do git): {coletadoEm, itens: [...]}.
+nucleo_identidades.py. Grava dados/tcu/inabilitados.json (fora do git): {coletadoEm, itens: [...]}.
 
 Também coleta os inidôneos (proibidos de licitar com a administração federal, art. 46), em .../consulta/inidoneos, mesmo formato com
-`cpf_cnpj`. Só o CNPJ válido é guardado (empresa); CPF de pessoa física é descartado. Liga a fornecedor por CNPJ em fornecedores.py.
+`cpf_cnpj`. Só o CNPJ válido é guardado (empresa); CPF de pessoa física é descartado. Liga a fornecedor por CNPJ em nucleo_fornecedores.py.
 Grava dados/tcu/inidoneos.json.
 
 Uso:
@@ -18,8 +18,8 @@ import datetime as dt
 import re
 from pathlib import Path
 
-import estaduais_comum as comum
-import fornecedores
+import coleta_comum as comum
+import nucleo_fornecedores
 
 DADOS = Path(__file__).resolve().parent.parent / "dados" / "tcu"
 URL = "https://contas.tcu.gov.br/ords/condenacao/consulta/inabilitados"
@@ -46,7 +46,7 @@ def compactar(i: dict) -> dict | None:
 
 
 def compactar_inidoneo(i: dict) -> dict | None:
-    doc = fornecedores.documento(i.get("cpf_cnpj"))
+    doc = nucleo_fornecedores.documento(i.get("cpf_cnpj"))
     base = compactar({**i, "nome": i.get("nome")})
     if not base or not doc or doc[0] != "cnpj":
         return None

@@ -12,7 +12,7 @@ Fontes abertas e lidas aqui (levantamento em docs/levantamento_vereadores_tce.md
 
 Grava em `dados/municipais/<UF>/`: PE `vereadores.json`; PB `vereadores_<ano>.json` (anos encerrados não são baixados de novo).
 O nome e o cargo ficam como a fonte publica (cargo normalizado para VEREADOR); o CPF só entra mascarado (`***.ddd.ddd-**`).
-Ligação com a pessoa (TSE) e partido: identidades.py, não aqui.
+Ligação com a pessoa (TSE) e partido: nucleo_identidades.py, não aqui.
 """
 
 import csv
@@ -24,7 +24,7 @@ from calendar import monthrange
 from datetime import date
 from io import BytesIO, StringIO
 
-import estaduais_comum as comum
+import coleta_comum as comum
 
 DADOS = comum.RAIZ / "dados" / "municipais"
 PE_URL = "https://sistemas.tce.pe.gov.br/DadosAbertos/ListaServidores!json?NomeCargo=VEREADOR"

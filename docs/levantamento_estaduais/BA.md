@@ -25,7 +25,7 @@ Deputados (HTML), verba indenizatória (Excel anual), proposições (lista por t
 ## Presença em plenário - ENCONTRADO (esforço baixo/médio)
 - Lista de sessões: `GET https://www.al.ba.gov.br/atividade-legislativa/sessoes-plenarias?dataInicio=2023-01-01&dataFim=2025-12-31&page=<0..>`; HTML, 20 por página fixo (`size` ignorado), ~25 páginas para 2023-2025, ordem decrescente; paginação por links `?...&page=N&size=20`. Filtros: `dataInicio`, `dataFim` (ISO), `numero`, `tipo`.
 - Cada linha: nº da sessão, tipo (Ordinária/Extraordinária/...), data, link do PDF do texto (`/fserver/:imagensAlbanet:PDFsSessao:splena_18062025_52a_Ord%20.pdf`), vídeos por orador, e link `/atividade-legislativa/frequencia-sessao/<idSessao>` (ex.: 6420 = 52ª ordinária de 18/06/2025).
-- `GET /atividade-legislativa/frequencia-sessao/6420`: HTML com cabeçalho "52ª Sessão Ordinária - 18/06/2025 às 14:07" e tabela DEPUTADO | PRESENÇA (Sim/Não), 63 linhas, nome parlamentar (sem id; ligar via `identidades.ligar_nomes`). Exemplo: `Adolfo Menezes | Não`, `Alan Sanches | Sim`.
+- `GET /atividade-legislativa/frequencia-sessao/6420`: HTML com cabeçalho "52ª Sessão Ordinária - 18/06/2025 às 14:07" e tabela DEPUTADO | PRESENÇA (Sim/Não), 63 linhas, nome parlamentar (sem id; ligar via `nucleo_identidades.ligar_nomes`). Exemplo: `Adolfo Menezes | Não`, `Alan Sanches | Sim`.
 - Cobertura: sessões de 2021 até 18/06/2025. A página avisa que após 01/08/2025 o conteúdo migrou ao NoPaper (403). Ou seja, não há presença de 07/2025 em diante (2025 parcial, 2026 inexistente).
 - Incremental: filtro `dataInicio`; sessão com id já lido não é relida. Volume: ~500 sessões x 1 GET (pausa 1 s) na primeira carga.
 - Riscos: dado congelado em 06/2025; id da frequência não é sequencial garantido (id 4000 deu 302), usar só os ids dos links.
@@ -41,7 +41,7 @@ Deputados (HTML), verba indenizatória (Excel anual), proposições (lista por t
 - Linha: nº/ano (037/2026), data, empresa (razão social, sem CNPJ), modalidade (Pregão Eletrônico, Dispensa, "Adesão a Registro de Preço - ..."), situação, valor (R$ 37.859,49), aditivos, anexo (link, geralmente "--"). Link do detalhe `/transparencia/contratos-convenios/detalhar/110100012600000433` (id do contrato; HTML com objeto e vigência `01/11/2026 à 31/10/2027`).
 - Excel oficial: form GET para `https://apiportalscd.al.ba.gov.br/scd/contratos-convenios/portal/excel` -> de fora do navegador ficou pendurado (timeout 90 s); não usar. HTML basta.
 - Outros: `/transparencia/contratos-convenios/fiscais-contratos` (fiscais), `/pagamento-cronologico` (por exercício 2018-2026 e unidade orçamentária 1101/1201, form + Excel/PDF), `/transparencia/credor-empenho-despesa` e `/transparencia/contrato-sintetico` (despesa por credor, exercício 2018-2026, não explorados a fundo).
-- Risco: fornecedor só por nome (usar `fornecedores.nome_chave`); sem CNPJ na lista. Verificar no detalhe se há CNPJ (o exemplo não tem). Contrato é do órgão, não do deputado.
+- Risco: fornecedor só por nome (usar `nucleo_fornecedores.nome_chave`); sem CNPJ na lista. Verificar no detalhe se há CNPJ (o exemplo não tem). Contrato é do órgão, não do deputado.
 - Incremental: `dataInicio` = último dia lido; ou reler tudo (1 GET).
 
 ## Atas de registro de preço / licitações - PARCIAL (baixo)

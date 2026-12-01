@@ -2,7 +2,7 @@ import datetime as dt
 
 import coletar_orcamento_ministerios as oc
 import gerar_ministros
-import ministerios
+import regras_ministerios
 
 LINHA = {"ano": 2025, "orgao": "Fundo Nacional", "codigoOrgao": "26298", "orgaoSuperior": "Ministério da Educação",
          "codigoOrgaoSuperior": "26000", "empenhado": "108.009.379.079,09", "liquidado": "89.827.582.494,87", "pago": "89.780.195.466,00"}
@@ -23,8 +23,8 @@ def servidor(respostas):
 
 
 def test_orgaos_superiores_sem_repeticao_e_pastas_conhecidas():
-    codigos = list(ministerios.ORGAO_SUPERIOR.values())
-    assert len(codigos) == len(set(codigos)) and set(ministerios.ORGAO_SUPERIOR) <= set(ministerios.PASTAS)
+    codigos = list(regras_ministerios.ORGAO_SUPERIOR.values())
+    assert len(codigos) == len(set(codigos)) and set(regras_ministerios.ORGAO_SUPERIOR) <= set(regras_ministerios.PASTAS)
 
 
 def test_coletar_orgao_superior_junta_paginas_e_ordena_por_pago(monkeypatch):
@@ -42,7 +42,7 @@ def test_coletar_orgao_superior_sem_dados_devolve_none(monkeypatch):
 
 def test_coletar_grava_ano_e_mantem_o_anterior_quando_um_orgao_falha(monkeypatch, tmp_path):
     monkeypatch.setattr(oc, "DADOS", tmp_path)
-    monkeypatch.setattr(ministerios, "ORGAO_SUPERIOR", {"educacao": "26000", "saude": "36000"})
+    monkeypatch.setattr(regras_ministerios, "ORGAO_SUPERIOR", {"educacao": "26000", "saude": "36000"})
     oc.comum.salvar(tmp_path / "2026.json", {"itens": {"36000": {"nome": "Saúde", "orgaos": [{"codigo": "1", "pago": 1.0}]}}})
 
     def get(s, url, params=None, **kw):
@@ -62,7 +62,7 @@ def test_coletar_nao_baixa_ano_encerrado(monkeypatch, tmp_path):
     monkeypatch.setattr(oc.comum, "sessao", lambda n: None)
     monkeypatch.setattr(oc.comum, "get", lambda *a, **k: (_ for _ in ()).throw(AssertionError("baixou")))
     monkeypatch.setattr(oc, "ANO_INICIAL", 2023)
-    monkeypatch.setattr(ministerios, "ORGAO_SUPERIOR", {})
+    monkeypatch.setattr(regras_ministerios, "ORGAO_SUPERIOR", {})
     oc.coletar("k", None, hoje=dt.date(2026, 11, 28), pausa=0)
 
 

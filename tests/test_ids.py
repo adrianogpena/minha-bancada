@@ -4,8 +4,8 @@ from pathlib import Path
 
 import pytest
 
-import identidades
-import mandatos
+import nucleo_identidades
+import nucleo_mandatos
 from ids import gerar_id
 
 SCRIPTS = Path(__file__).resolve().parent.parent / "scripts"
@@ -29,7 +29,7 @@ def test_gerar_id_recusa_fonte_ou_id_vazio(fonte, original):
 
 def test_id_de_pessoa_segue_o_formato_de_antes_da_regra():
     """Os ids de pessoa já eram sha1 de "fonte|id"; passar por gerar_id não os muda."""
-    reg = identidades._Registro()
+    reg = nucleo_identidades._Registro()
     assert reg.obter("nn", "ana souza|1980-01-02")["id"] == "pes_" + sha("nn|ana souza|1980-01-02")
     assert reg.obter("tse", "2022|7")["id"] == "pes_" + sha("tse|2022|7")
     assert reg.obter("estadual", "SP|12")["id"] == "pes_" + sha("estadual|SP|12")
@@ -46,8 +46,8 @@ def test_mandato_do_tse_repetido_fica_com_o_id_do_menor_sequencial_em_qualquer_o
         arq.parent.mkdir(parents=True)
         arq.write_text(json.dumps(eleitos), encoding="utf-8")
         bruto = arq.parent.parent.parent
-        nucleo = identidades.construir({}, bruto)
-        return mandatos.construir({}, bruto, nucleo, hoje="2026-01-01")["mandatos"]
+        nucleo = nucleo_identidades.construir({}, bruto)
+        return nucleo_mandatos.construir({}, bruto, nucleo, hoje="2026-01-01")["mandatos"]
 
     um, outro = montar(["20", "10"]), montar(["10", "20"])
     assert len(um) == len(outro) == 1

@@ -50,7 +50,7 @@ ENCONTRADO (PDF mensal).
 - Esforço: médio (pdfplumber/pdftotext -layout com regex de matrícula de 6 dígitos). Riscos: PDF grande (2,5 MB x meses), publicação com atraso; incremental por mês (anos encerrados não baixar de novo).
 
 ### gabinete (servidores lotados no gabinete)
-ENCONTRADO, no mesmo PDF de remuneração: coluna `Lotação` = `GABINETE DO DEPUTADO <NOME>` (ex. `GABINETE DO DEPUTADO NETO BATALHA`, cargo `COM - AUXILIAR DE GABINETE PARLAMENTAR`, remuneração e admissão). Mesma fonte/URL da remuneração; uma só leitura serve aos dois itens. Ligação do gabinete ao deputado por nome no texto da lotação (usar `identidades.ligar_nomes`, UF com regra própria: lotação tem prefixo e às vezes apelido/sobrenome). Esforço: médio (adicional pequeno sobre remuneração). Servidor nominal exposto no PDF (nome completo, sem CPF); mesmo critério do PR.
+ENCONTRADO, no mesmo PDF de remuneração: coluna `Lotação` = `GABINETE DO DEPUTADO <NOME>` (ex. `GABINETE DO DEPUTADO NETO BATALHA`, cargo `COM - AUXILIAR DE GABINETE PARLAMENTAR`, remuneração e admissão). Mesma fonte/URL da remuneração; uma só leitura serve aos dois itens. Ligação do gabinete ao deputado por nome no texto da lotação (usar `nucleo_identidades.ligar_nomes`, UF com regra própria: lotação tem prefixo e às vezes apelido/sobrenome). Esforço: médio (adicional pequeno sobre remuneração). Servidor nominal exposto no PDF (nome completo, sem CPF); mesmo critério do PR.
 - Complemento: tabela salarial `https://al.se.leg.br/portal-da-transparencia/recursos-humanos/tabela-salarial/` (2 PDFs: Comissionados e Deputados; Efetivos), útil só para teto de cargos.
 
 ### contratos e atas de registro de preço
@@ -73,7 +73,7 @@ Deputado: Adailton Martins
  3  Art. 4º VI - Locação de veículos automotores                   R$ 13.000,00
                                                     Total:  R$ 44.384,63
 ```
-- Campos: mês de pagamento, competência, deputado (nome parlamentar, liga por nome), inciso do art. 4º (rótulo da fonte para `categorias.py`, precisa de regras novas em REGRAS: assessoria/consultoria, combustíveis, locação de veículos, locação de imóvel/escritório etc.), valor, total. Não há fornecedor, CNPJ, data de nota nem documento: só total por categoria e mês (nível de detalhe menor que a Câmara).
+- Campos: mês de pagamento, competência, deputado (nome parlamentar, liga por nome), inciso do art. 4º (rótulo da fonte para `regras_categorias_despesa.py`, precisa de regras novas em REGRAS: assessoria/consultoria, combustíveis, locação de veículos, locação de imóvel/escritório etc.), valor, total. Não há fornecedor, CNPJ, data de nota nem documento: só total por categoria e mês (nível de detalhe menor que a Câmara).
 - Regras da verba: "Art. 4º" aponta para ato normativo da Alese; texto do ato não localizado (provavelmente em Alese Legis, bloqueado).
 - Esforço: baixo/médio. Incremental: reler só meses recentes (competência atrasa 1 mês; anos encerrados cacheados).
 

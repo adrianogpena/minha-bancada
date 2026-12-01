@@ -34,8 +34,8 @@ from datetime import date, timedelta
 from functools import cache
 from pathlib import Path
 
-import candidaturas
-import fornecedores
+import nucleo_candidaturas
+import nucleo_fornecedores
 import gerar
 import gerar_coautoria
 import gerar_emendas
@@ -44,11 +44,11 @@ import gerar_ministros
 import gerar_politicos
 import gerar_proposicoes
 import gerar_tribunais
-import identidades
+import nucleo_identidades
 import ids
-import ministerios
+import regras_ministerios
 from coletar_prefeituras import TODAS
-from estaduais_comum import data_plausivel
+from coleta_comum import data_plausivel
 
 RAIZ = Path(__file__).resolve().parent.parent
 TOLERANCIA = 0.02   # em reais: os totais do site são arredondados em centavos
@@ -70,13 +70,13 @@ def ler_uma_vez(caminho: Path):
 
 # o mesmo nome, sigla ou tipo se repete em centenas de milhares de registros
 chave_nome = cache(gerar_politicos.chave_nome)
-partido_id = cache(identidades.partido_id)
+partido_id = cache(nucleo_identidades.partido_id)
 
 
 @cache
 def emenda_coletiva(tipo: str | None) -> bool:
-    texto = identidades.sem_acento(tipo).lower()
-    return any(t in texto for t in identidades.EMENDAS_COLETIVAS)
+    texto = nucleo_identidades.sem_acento(tipo).lower()
+    return any(t in texto for t in nucleo_identidades.EMENDAS_COLETIVAS)
 
 
 def numero(x) -> float:
@@ -298,7 +298,7 @@ def conferir_emendas(r: Relatorio, bruto: Path, site: Path) -> dict:
             r.excluir("emendas: autor coletivo (bancada, comissão, relator)", numero(i.get("empenhado")))
             continue
         individuais[assinatura(i)] += 1
-        por_autor[(identidades.norm_nome(i["autor"]), str(i.get("codigo") or "")[4:8])].append(assinatura(i))
+        por_autor[(nucleo_identidades.norm_nome(i["autor"]), str(i.get("codigo") or "")[4:8])].append(assinatura(i))
     r.contar("emendas: itens do site vindos da fonte", sum(no_site.values()))
     for item, n in (no_site - individuais).items():
         r.problema("emendas: itens do site vindos da fonte", "inventado", f"{sorted(donos[item])}: {item} (x{n})")
@@ -810,7 +810,7 @@ def conferir_candidaturas(r: Relatorio, bruto: Path, site: Path):
         for chave in sorted(set(disputa) | set(partidos) | set(aliancas), key=lambda c: (c.startswith("VICE-"), c)):
             cargo, local = chave.split("|")
             base = cargo.replace("VICE-", "")
-            did = candidaturas.id_disputa(ano, base, local)
+            did = nucleo_candidaturas.id_disputa(ano, base, local)
             if cargo != base and did in disputas[ano]:
                 continue
             chave = f"{base}|{local}"
@@ -820,8 +820,8 @@ def conferir_candidaturas(r: Relatorio, bruto: Path, site: Path):
             if chave in partidos:
                 somas = {}
                 for sigla, (legenda, nominais, federacao) in partidos[chave]["partidos"].items():
-                    fed = identidades.federacao_de(federacao)
-                    s = somas.setdefault(partido_id(sigla) or sigla, [0, 0, *([identidades.federacao_id(fed)] if fed else [])])
+                    fed = nucleo_identidades.federacao_de(federacao)
+                    s = somas.setdefault(partido_id(sigla) or sigla, [0, 0, *([nucleo_identidades.federacao_id(fed)] if fed else [])])
                     s[0] += legenda
                     s[1] += nominais
                 d.update(totalVotosPartidos=partidos[chave]["totalVotos"], partidos=somas)
@@ -835,18 +835,18 @@ def conferir_candidaturas(r: Relatorio, bruto: Path, site: Path):
             seq = str(e["sequencial"])
             vice = e["cargo"].startswith("VICE-")
             c = None if vice else resumo("contas", ano, uf).get(e.get("sequencialChapa") or e["sequencial"])
-            fed = identidades.federacao_de(e.get("federacao"))
+            fed = nucleo_identidades.federacao_de(e.get("federacao"))
             x = {"eleicao": ano, "pessoa": pessoas.get((ano, seq)), "cargo": e["cargo"], "uf": uf_do_tse(e),
                  "local": e["unidadeEleitoral"] if e["unidadeEleitoral"] != e["uf"] else None,
                  "partido": partido_id(e.get("partido")),
-                 "federacao": identidades.federacao_id(fed) if fed else None, "numero": e.get("numero"), "resultado": e.get("resultado"),
+                 "federacao": nucleo_identidades.federacao_id(fed) if fed else None, "numero": e.get("numero"), "resultado": e.get("resultado"),
                  "situacao": e.get("situacao") if e.get("situacao") != "eleito" else None, "votos": votos_somados(e) or None,
                  "percentual": e["votos"][-1].get("percentual") if e.get("votos") else None, "bens": e.get("totalBens") or None,
                  "chapa": ids.gerar_id("can", f"tse:{ano}", e["sequencialChapa"]) if vice and e.get("sequencialChapa") else None,
                  "receitas": None, "despesas": None, "origens": None, "custoVoto": None}
             if c:
                 x.update(receitas=c["receitas"], despesas=c.get("despesasPagas"),
-                         origens={candidaturas.ORIGENS.get(o) or re.sub(r"[^a-z0-9]+", "_", identidades.sem_acento(o).lower()).strip("_"): v
+                         origens={nucleo_candidaturas.ORIGENS.get(o) or re.sub(r"[^a-z0-9]+", "_", nucleo_identidades.sem_acento(o).lower()).strip("_"): v
                                   for o, v in c["origensReceita"]} or None,
                          custoVoto=round(c["receitas"] / votos_somados(e), 2) if c["receitas"] and votos_somados(e) > 0 else None)
             if (ano, seq) in esperadas:
@@ -964,7 +964,7 @@ def conferir_vereadores(r: Relatorio, bruto: Path, site: Path, mandatos: list, h
     sem_codigo = {(uf, m) for uf, lista in ligacoes.get("municipiosSemCodigo", {}).items() for m in lista}
     inicio = gerar_politicos.MANDATOS[2024]["VEREADOR"][0]
     brutos = {}                                    # (fonte, "unidade|matrícula|ingresso") -> (UF, item)
-    for uf, fonte, lista in identidades.itens_vereadores(bruto):
+    for uf, fonte, lista in nucleo_identidades.itens_vereadores(bruto):
         for it in lista:
             brutos[(fonte, f"{it['unidade']}|{it['matricula']}|{it['ingresso'] or ''}")] = (uf, it)
     citadas = {(f, c): m for m in mandatos for f, c in m.get("fontes", {}).items() if f.startswith("vereador_")}
@@ -978,7 +978,7 @@ def conferir_vereadores(r: Relatorio, bruto: Path, site: Path, mandatos: list, h
         if not m.get("eleicao"):
             igual(r, "vereadores: mandatos vêm da folha do TCE ou do SAPL", f"{chave} inicio", max(it["ingresso"] or inicio, inicio), m["inicio"])
     def quem(fonte, uf, it):
-        return {(fonte, uf, it["municipio"], identidades.norm_nome(n)) for n in (it["nome"], it.get("urna")) if n}
+        return {(fonte, uf, it["municipio"], nucleo_identidades.norm_nome(n)) for n in (it["nome"], it.get("urna")) if n}
 
     # outra matrícula ou outro período de quem já tem a folha citada num mandato do município
     cobertos = set().union(*(quem(f, *brutos[(f, c)]) for f, c in citadas if (f, c) in brutos))
@@ -990,7 +990,7 @@ def conferir_vereadores(r: Relatorio, bruto: Path, site: Path, mandatos: list, h
             r.excluir("vereadores: outro registro ou período da mesma pessoa no mesmo mandato")
         elif (uf, it["municipio"]) in sem_codigo:
             r.excluir("vereadores: município sem código no TSE")
-        elif (fonte, uf, identidades.norm_nome(it["nome"])) in ambiguos:
+        elif (fonte, uf, nucleo_identidades.norm_nome(it["nome"])) in ambiguos:
             r.excluir("vereadores: nome ambíguo no município")
         elif it.get("afastamento") and it["afastamento"] < hoje:
             r.excluir("vereadores: eleito já afastado (o mandato do TSE não cita a folha)")
@@ -1021,7 +1021,7 @@ def conferir_ministros(r: Relatorio, bruto: Path, site: Path):
     for casa in ("camara", "senado"):
         for arq in sorted((bruto / "ministros").glob(f"{casa}_*.json")):
             for rid, it in (ler(arq, {}) or {}).get("itens", {}).items():
-                citadas = ministerios.pastas_do_texto(it["ementa"])
+                citadas = regras_ministerios.pastas_do_texto(it["ementa"])
                 if casa == "camara":
                     nomes_autores.update({str(a[0]): a[1] for a in it.get("autores", [])})
                 if not citadas:
@@ -1062,8 +1062,8 @@ def conferir_ministros(r: Relatorio, bruto: Path, site: Path):
     planalto = ler(bruto / "ministros" / "planalto.json", {}) or {}
     cargos = {}
     for x in [*planalto.get("atuais", []), *planalto.get("anteriores", [])]:
-        pasta = ministerios.pasta_do_cargo(x["cargo"])
-        if pasta and identidades.norm_nome(x["nome"]):
+        pasta = regras_ministerios.pasta_do_cargo(x["cargo"])
+        if pasta and nucleo_identidades.norm_nome(x["nome"]):
             cargos[(pasta, x["nome"].strip())] = {"cargo": x["cargo"], "fim": x.get("vistoAte"), "atual": not x.get("vistoAte")}
         else:
             r.excluir("ministros: cargo da lista do Planalto sem pasta")
@@ -1118,7 +1118,7 @@ def conferir_orcamento(r: Relatorio, bruto: Path, pastas: dict):
     orcamento = {}
     for arq in sorted((bruto / "orcamento_ministerios").glob("[0-9]*.json")):
         itens = (ler(arq, {}) or {}).get("itens") or {}
-        for pasta, codigo in ministerios.ORGAO_SUPERIOR.items():
+        for pasta, codigo in regras_ministerios.ORGAO_SUPERIOR.items():
             if (itens.get(codigo) or {}).get("orgaos"):
                 if pasta in pastas:
                     orcamento[(pasta, arq.stem)] = itens[codigo]["orgaos"]
@@ -1150,7 +1150,7 @@ def conferir_tribunais(r: Relatorio, bruto: Path, site: Path):
         return dict(sorted(anos.items(), reverse=True)[:gerar_tribunais.ANOS_MOSTRADOS])
 
     def palavras(nome):
-        return {p for p in re.split(r"[^a-z]+", identidades.sem_acento(nome).lower()) if p} - {"de", "da", "do", "das", "dos", "e"}
+        return {p for p in re.split(r"[^a-z]+", nucleo_identidades.sem_acento(nome).lower()) if p} - {"de", "da", "do", "das", "dos", "e"}
 
     for sigla, t in tribunais.items():
         s = no_site.get(sigla)
@@ -1212,7 +1212,7 @@ def despesas_do_ano(bruto: Path, ano: int):
 
 def fornecedores_do_bruto(bruto: Path, ano: int) -> dict:
     """{id do fornecedor: {total, notas, politicos: {(casa, UF, id): valor}, nomes, datas}}."""
-    linhas = [(x, fornecedores.documento(x[5]), fornecedores.nome_chave(x[4])) for x in despesas_do_ano(bruto, ano)]
+    linhas = [(x, nucleo_fornecedores.documento(x[5]), nucleo_fornecedores.nome_chave(x[4])) for x in despesas_do_ano(bruto, ano)]
 
     def raiz(doc):
         return (doc[0], doc[1][:8] if doc[0] == "cnpj" else doc[1])
@@ -1252,13 +1252,13 @@ def conferir_cadastro_de_fornecedores(r: Relatorio, ranking: dict, do_bruto: dic
         r.valor("fornecedores: cada um do ranking", f"{f['id']} total", x["total"], f["total"])
         igual(r, "fornecedores: cada um do ranking", f"{f['id']} notas", x["notas"], f["notas"])
         igual(r, "fornecedores: cada um do ranking", f"{f['id']} politicos", len(x["politicos"]), f["politicos"])
-        maiores = sorted(x["politicos"].values(), reverse=True)[:fornecedores.POLITICOS_POR_FORNECEDOR]
+        maiores = sorted(x["politicos"].values(), reverse=True)[:nucleo_fornecedores.POLITICOS_POR_FORNECEDOR]
         igual(r, "fornecedores: cada um do ranking", f"{f['id']} maiores políticos", [round(v, 2) for v in maiores],
               [m["valor"] for m in f["maioresPoliticos"]])
         r.cortar("fornecedores: políticos além dos maiores de cada um", len(x["politicos"]) - len(f["maioresPoliticos"]))
     for fid, e in entidades.items():
         if fid in do_bruto:
-            outras = {n for n in do_bruto[fid]["nomes"] if n and fornecedores.nome_chave(n) != fornecedores.nome_chave(e.get("nome"))}
+            outras = {n for n in do_bruto[fid]["nomes"] if n and nucleo_fornecedores.nome_chave(n) != nucleo_fornecedores.nome_chave(e.get("nome"))}
             r.cortar("fornecedores: grafias do nome além das guardadas", len(outras) - len(e.get("nomes", [])))
 
 
@@ -1267,8 +1267,8 @@ def conferir_doadores(r: Relatorio, bruto: Path, site: Path, do_bruto: dict, ent
     empresas_pj = {i for i, e in entidades.items() if e.get("tipo") == "PJ"}
     for i in empresas_pj:
         for n in (entidades[i].get("nome"), *entidades[i].get("nomes", [])):
-            if fornecedores.nome_chave(n):
-                por_nome[fornecedores.nome_chave(n)].add(i)
+            if nucleo_fornecedores.nome_chave(n):
+                por_nome[nucleo_fornecedores.nome_chave(n)].add(i)
     esperadas, sem_ligacao = [], 0
     for arq in sorted((bruto / "tse" / "contas").glob("[0-9]*/[A-Z][A-Z].json")):
         ano = int(arq.parent.name)
@@ -1281,7 +1281,7 @@ def conferir_doadores(r: Relatorio, bruto: Path, site: Path, do_bruto: dict, ent
                          if not any(x in origem.lower() for x in ("partido", "outros candidatos", "próprios"))]
                 lista += [("repasse", None, nome, None, valor) for nome, valor in c.get("doadoresOriginarios", [])]
             for via, cnpj, nome, origem, valor in lista:
-                achados = {f"for_{cnpj[:8]}"} & empresas_pj if cnpj else por_nome.get(fornecedores.nome_chave(nome), set())
+                achados = {f"for_{cnpj[:8]}"} & empresas_pj if cnpj else por_nome.get(nucleo_fornecedores.nome_chave(nome), set())
                 if len(achados) == 1:
                     esperadas.append((next(iter(achados)), ano, str(sq), via, origem, valor))
                 else:

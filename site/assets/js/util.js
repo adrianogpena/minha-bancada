@@ -39,7 +39,7 @@ export async function carregar(caminho) {
   return r.json();
 }
 
-/* Malha do mapa: cópia local em geo/ (scripts/baixar_malhas.py); se faltar, cai na API do IBGE. */
+/* Malha do mapa: cópia local em geo/ (scripts/atualizar_malhas_mapa.py); se faltar, cai na API do IBGE. */
 export async function carregarMalha(local, remoto) {
   try { return await carregar(local); } catch { return carregar(remoto); }
 }

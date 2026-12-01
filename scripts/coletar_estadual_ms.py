@@ -1,5 +1,5 @@
 """
-Deputados estaduais de Mato Grosso do Sul (ALEMS). Grava em dados/estaduais/MS/ (contrato em estaduais_comum.py).
+Deputados estaduais de Mato Grosso do Sul (ALEMS). Grava em dados/estaduais/MS/ (contrato em coleta_comum.py).
 
 Fontes lidas aqui:
   - lista de deputados: eleitos de 2022 do TSE (dados/tse/2022/MS.json); al.ms.gov.br não publica a lista em formato aberto;
@@ -9,7 +9,7 @@ Fontes lidas aqui:
 
   - pautas (instantâneo do dia, o histórico é o que as coletas diárias guardam): https://al.ms.gov.br/Pauta (projetos com prazo de
     emendas) e https://al.ms.gov.br/Ordemdodia (sessão do dia), HTML sem captcha, com projeto, processo, autor e ementa
-    (pautas_<ano>.json, tipo "pauta" e "ordem-do-dia"); o autor deputado liga por identidades.ligar_nomes;
+    (pautas_<ano>.json, tipo "pauta" e "ordem-do-dia"); o autor deputado liga por nucleo_identidades.ligar_nomes;
   - atas das sessões, PDFs do portal antigo gerdocumento/2128 (ano > mês > PDF), só link (pautas_<ano>.json, tipo "atas");
   - remuneração: PDF mensal "Deputado Estadual" do portal antigo (https://www.transparencia.al.ms.gov.br/pages/index.php/gerdocumento/1201,
     ano > mês), lido com pypdf em modo layout; o deputado só é gravado se créditos, débitos e líquido do PDF fecharem (remuneracao_<ano>.json);
@@ -33,8 +33,8 @@ from functools import partial
 from html import unescape
 from io import BytesIO
 
-import estaduais_comum as comum
-import identidades
+import coleta_comum as comum
+import nucleo_identidades
 
 UF = "MS"
 PASTA = comum.DADOS / UF
@@ -77,7 +77,7 @@ def linhas_csv(texto: str, cabecalho_em: str) -> list[dict]:
     return [dict(zip(cab, linha, strict=False)) for linha in todas[inicio + 1:] if any(c.strip() for c in linha)]
 
 
-ligar = partial(identidades.ligar_nomes, uf=UF)
+ligar = partial(nucleo_identidades.ligar_nomes, uf=UF)
 
 
 def itens_ceap(linhas: list[dict], ligacao: dict, fonte: str) -> tuple[list[dict], set]:

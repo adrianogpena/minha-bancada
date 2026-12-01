@@ -19,7 +19,7 @@ Quem controla o repositório controla o workflow que tem a chave; tecnicamente p
 
 ## Configurar
 
-1. **Chaves** (no seu computador): `python scripts/gerar_chaves.py`. Faça commit de `site/chave_publica.json`. Copie a chave privada que sai na tela (aparece uma vez; não é salva).
+1. **Chaves** (no seu computador): `python scripts/criar_chaves_email.py`. Faça commit de `site/chave_publica.json`. Copie a chave privada que sai na tela (aparece uma vez; não é salva).
 2. **Planilha e script**: crie uma planilha no Google Sheets, abra **Extensões > Apps Script**, cole `assinaturas/apps_script.gs`. Em **Configurações do projeto > Propriedades do script**, crie `CHAVE` com uma senha longa. **Implantar > Nova implantação > App da Web**: executar como você, acesso qualquer pessoa. Copie a URL `/exec`.
 3. **Segredos do GitHub** (além dos `SMTP_*` já usados): `ASSINANTES_URL` (URL `/exec`), `ASSINANTES_CHAVE` (o valor de `CHAVE`) e `ASSINANTES_CHAVE_PRIVADA` (a chave privada inteira, com as linhas BEGIN/END).
 4. **Site**: preencha `URL_ASSINATURAS` (a mesma URL `/exec`) em `site/assets/app.js`. Com a constante vazia ou sem `site/chave_publica.json`, a seção de e-mail não aparece.

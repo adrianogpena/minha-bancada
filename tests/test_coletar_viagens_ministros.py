@@ -6,7 +6,7 @@ import zipfile
 
 import coletar_viagens_ministros as vm
 import gerar_ministros
-import identidades
+import nucleo_identidades
 
 
 def amostra():
@@ -77,19 +77,19 @@ def test_liga_por_nome_orgao_e_periodo():
     def v(i, nome, orgao, inicio):
         return {"id": i, "nome": nome, "orgao": orgao, "inicio": inicio}
 
-    ligadas = identidades.ligar_viagens_ministros([
+    ligadas = nucleo_identidades.ligar_viagens_ministros([
         v("1", "ANA SOUZA", "36000", "2025-03-10"), v("2", "ANA SOUZA", "36000", "2025-03-09"), v("3", "ANA SOUZA", "20000", "2025-05-01"),
         v("4", "BETO LIMA", "20000", "2026-04-01"), v("5", "BETO LIMA", "20000", "2026-04-02"), v("6", "OUTRA PESSOA", "36000", "2025-05-01")],
         MINISTROS)
     assert ligadas == {"1": ["pes_a", "saude", "nome+cargo", "média"], "4": ["pes_b", "casa_civil", "nome+cargo", "média"]}
     homonimos = [*MINISTROS, {**MINISTROS[0], "pessoa": "pes_c"}]
-    assert identidades.ligar_viagens_ministros([v("1", "ANA SOUZA", "36000", "2025-04-01")], homonimos) == {}
+    assert nucleo_identidades.ligar_viagens_ministros([v("1", "ANA SOUZA", "36000", "2025-04-01")], homonimos) == {}
 
 
 def test_nome_diferente_no_planalto_liga_pela_correcao_manual(monkeypatch):
-    monkeypatch.setitem(identidades.MANUAIS, "viagens", {"saude|ana souza": "Ana Maria Souza"})
+    monkeypatch.setitem(nucleo_identidades.MANUAIS, "viagens", {"saude|ana souza": "Ana Maria Souza"})
     viagens = [{"id": "1", "nome": "ANA MARIA SOUZA", "orgao": "36000", "inicio": "2025-04-01"}]
-    assert identidades.ligar_viagens_ministros(viagens, MINISTROS) == {"1": ["pes_a", "saude", "manual", "alta"]}
+    assert nucleo_identidades.ligar_viagens_ministros(viagens, MINISTROS) == {"1": ["pes_a", "saude", "manual", "alta"]}
 
 
 def test_resumo_soma_por_ano_e_desconta_devolucao():

@@ -4,7 +4,7 @@ Orçamento de cada ministério: empenhado, liquidado e pago por órgão superior
 
 Grava dados/orcamento_ministerios/<ano>.json (vai para o git):
   {coletadoEm, fonte, itens: {codigoOrgaoSuperior: {nome, orgaos: [{codigo, nome, empenhado, liquidado, pago}]}}}
-Só os órgãos superiores de `ministerios.ORGAO_SUPERIOR`. Anos encerrados não são baixados de novo; o ano passado e o corrente são relidos.
+Só os órgãos superiores de `regras_ministerios.ORGAO_SUPERIOR`. Anos encerrados não são baixados de novo; o ano passado e o corrente são relidos.
 A API não traz a dotação autorizada, só o que foi empenhado, liquidado e pago.
 
 Uso:
@@ -17,8 +17,8 @@ import sys
 import time
 from pathlib import Path
 
-import estaduais_comum as comum
-import ministerios
+import coleta_comum as comum
+import regras_ministerios
 from coletar_emendas import VARIAVEL, chave_do_ambiente
 
 DADOS = Path(__file__).resolve().parent.parent / "dados" / "orcamento_ministerios"
@@ -64,7 +64,7 @@ def coletar(chave: str, anos: list[int] | None = None, hoje: dt.date | None = No
             continue
         itens = dict((comum.ler(arquivo) or {}).get("itens", {}))
         lidos = 0
-        for codigo in sorted(set(ministerios.ORGAO_SUPERIOR.values())):
+        for codigo in sorted(set(regras_ministerios.ORGAO_SUPERIOR.values())):
             try:
                 novo = coletar_orgao_superior(ano, codigo, chave, s, pausa)
             except Exception as e:  # noqa: BLE001

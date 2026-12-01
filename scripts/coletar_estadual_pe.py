@@ -25,8 +25,8 @@ from functools import partial
 
 import requests
 
-import estaduais_comum as comum
-import identidades
+import coleta_comum as comum
+import nucleo_identidades
 
 UF = "PE"
 PORTAL = "https://www.alepe.pe.gov.br/servicos/transparencia"
@@ -64,7 +64,7 @@ def get_json_utf8(sessao, url: str, **params):
 
 # ---------------------------------------------------------------- deputados
 
-ligar = partial(identidades.ligar_nomes, uf=UF)
+ligar = partial(nucleo_identidades.ligar_nomes, uf=UF)
 
 
 def montar_deputados(lista: list[dict], parlamentares: list[dict]) -> list[dict]:
@@ -264,7 +264,7 @@ def inteiro(texto) -> str | None:
 
 def contratos_por_ano(linhas: list[dict]) -> dict[int, dict]:
     """{ano: {id: item}}. `numeroContrato` repete o CNPJ na maioria das linhas, então o id sai de CNPJ, licitação e início da
-    vigência; o CNPJ perde o zero à esquerda (restaurado por `fornecedores.documento`)."""
+    vigência; o CNPJ perde o zero à esquerda (restaurado por `nucleo_fornecedores.documento`)."""
     por_ano: dict[int, dict] = {}
     for l in linhas:
         ano = inteiro(l.get("ano"))

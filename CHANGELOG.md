@@ -5,6 +5,27 @@ Regra: toda fonte nova ou mudança de coleta ganha uma entrada aqui, no mesmo co
 Datas dos conjuntos que já existiam vêm do primeiro commit que os trouxe (`git log --diff-filter=A`).
 Todas as coletas rodam sozinhas no GitHub Actions (`.github/workflows/atualizar.yml`, todo dia às 05:00 de Brasília), salvo onde indicado.
 
+## Scripts renomeados (2026-12-01)
+
+Só os nomes mudaram; fontes e forma de coleta são as mesmas. As entradas anteriores usam os nomes antigos.
+
+| Antes | Agora |
+|---|---|
+| `coletar.py` | `coletar_congresso.py` |
+| `coletar_tse.py` | `coletar_tse_eleitos.py` |
+| `coletar_titulos.py`, `coletar_contas.py`, `coletar_disputa.py`, `coletar_secoes.py`, `coletar_eleitorado.py`, `coletar_partidos.py`, `coletar_coligacoes.py` | `coletar_tse_<mesmo final>.py` |
+| `identidades.py`, `candidaturas.py`, `mandatos.py`, `fornecedores.py` | `nucleo_<mesmo nome>.py` |
+| `doadores.py`, `empresas.py` | `gerar_<mesmo nome>.py` |
+| `gerar_municipios_ibge.py` | `atualizar_municipios_ibge.py` |
+| `baixar_malhas.py` | `atualizar_malhas_mapa.py` |
+| `simplificar_df.py` | `atualizar_mapa_df.py` |
+| `gerar_chaves.py` | `criar_chaves_email.py` |
+| `ministerios.py` | `regras_ministerios.py` |
+| `leis.py` | `regras_leis_citadas.py` |
+| `categorias.py` | `regras_categorias_despesa.py` |
+| `fuso.py` | `regras_fuso_horario.py` |
+| `estaduais_comum.py` | `coleta_comum.py` |
+| `ministros_mudancas.py` | `historico_ministros.py` |
 
 ## TSE: mesma pessoa unida pelo título de eleitor (2026-11-30)
 

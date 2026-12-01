@@ -12,7 +12,7 @@ Ressalva: o `curl` direto em `alerjln1.alerj.rj.gov.br` deu "Empty reply" sem Us
 - Lista HTML: colunas "Cadastro" (ex. 20260308467), "Data Publ.", "Autor(es)" (nome em maiúsculas, ou PODER EXECUTIVO), tags de comissão. Ordenação `&Count=15&ResortAscending=0`; paginação `&Start=N&Count=N` (padrão Domino). Mais novo primeiro (leitura incremental por parar na data conhecida).
 - Documento: `/scpro2327.nsf/18c1dd68f96be3e7832566ec0018d833/<unid>?OpenDocument`: tipo, número/ano, código, autor(es), ementa, entrada/despacho/publicação, regime (urgência), comissões. Votação e tramitação detalhada: vazias/não mostradas na amostra.
 - Alternativa por deputado: `/scpro2327.nsf/deputadosint?OpenForm&ExpandView` (lista de deputados com seus projetos; falhou com "socket hang up" por WebFetch, testar).
-- Liga ao deputado só por nome (usar `identidades.ligar_nomes`, ESTRATEGIAS["RJ"]). Autores múltiplos por vírgula nas leis.
+- Liga ao deputado só por nome (usar `nucleo_identidades.ligar_nomes`, ESTRATEGIAS["RJ"]). Autores múltiplos por vírgula nas leis.
 - Anos: legislaturas anteriores em scpro1923, scpro1519 (mesma estrutura). Sem filtro de data na URL; sem captcha/login observado.
 - Riscos: HTML com cp1252 corrompido; Domino lento; volume alto (milhares de PL por legislatura, um GET por documento para ementa completa; a lista já dá autor+número, o que talvez baste).
 

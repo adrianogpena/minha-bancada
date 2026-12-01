@@ -8,7 +8,10 @@ Ministros de Estado para o site, a partir de dados/ministros/ (coletar_ministros
   site/dados/indice/MIN.json            [{id: pasta, nome, cargo, pagina, codigoFeed: min:<pasta>}] o ministro atual de cada pasta, para o "Fique informado"
   site/dados/ministros_autores.json     {id do deputado: nome} dos autores que não estão em deputados.json (já saíram da Câmara)
   site/dados/ministro/<pessoa>.json     {pessoa, nome, cargos: [{pasta, nome, cargo, inicio, inicioFonte, nomeadoPor?, inicioUrl?, fim?, atual, requerimentos: [id]}],
-                                         parlamentar: {casa, id, inicio}|None}   os pedidos em si estão em ministerio/<pasta>.json
+                                         parlamentar: {casa, id, inicio}|None}   os pedidos em si estão em ministerio/<pasta>.json;
+                                         cada cargo leva `agenda: {n}` (só a contagem) quando há compromissos ligados
+  site/dados/agenda/<pessoa>.json       {pessoa, coletadoEm, arquivoEm (data do ZIP), fonte, ligacao: [método, confiança], itens: [{id, pasta, data, horaInicio?, tipo?,
+                                         assunto?, local?, forma?}]} agenda do ministro (e-Agendas, CGU; dados/agendas_ministros), do mais recente ao mais antigo
 
 Requerimento: {id, fonte: camara|senado, idFonte, tipo, natureza: informacao|convocacao|convite, numero, ano, ementa, data, situacao,
   autores: [id do deputado ou do senador], autoria? (texto do Senado, só quando algum autor não foi ligado), pastas? (outras pastas citadas),
@@ -18,6 +21,7 @@ Requerimento: {id, fonte: camara|senado, idFonte, tipo, natureza: informacao|con
 
 import re
 from collections import Counter, defaultdict
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 
 import nucleo_identidades
@@ -98,6 +102,28 @@ def viagens_coletadas(bruto: Path) -> dict[str, dict]:
             for v in (ler(arq, {}) or {}).get("itens", [])}
 
 
+CAMPOS_AGENDA = ("id", "pasta", "data", "horaInicio", "tipo", "assunto", "local", "forma")
+
+
+def agendas_coletadas(bruto: Path) -> tuple[dict[str, dict], dict]:
+    """({id do compromisso: item}, {coletadoEm, modificadoEm, fonte}) de dados/agendas_ministros; a data do ZIP é a mais recente entre os anos."""
+    itens, origem = {}, {}
+    for arq in sorted((bruto / "agendas_ministros").glob("[0-9]*.json")):
+        d = ler(arq, {}) or {}
+        itens.update({i: {**x, "id": i} for i, x in (d.get("itens") or {}).items()})
+        if d.get("coletadoEm", "") >= origem.get("coletadoEm", ""):
+            origem = {k: d[k] for k in ("coletadoEm", "fonte") if d.get(k)}
+            if d.get("modificadoEm"):
+                origem["arquivoEm"] = parsedate_to_datetime(d["modificadoEm"]).date().isoformat()   # `Last-Modified` do ZIP
+    return itens, origem
+
+
+def agenda_da_pessoa(pessoa: str, itens: list[dict], origem: dict, ligacao: list) -> dict:
+    """site/dados/agenda/<pessoa>.json: os compromissos do ministro, do mais recente para o mais antigo, com a origem e a ligação."""
+    return {"pessoa": pessoa, **origem, "ligacao": ligacao,
+            "itens": [{k: v[k] for k in CAMPOS_AGENDA if v.get(k)} for v in sorted(itens, key=lambda v: (v["data"], v.get("horaInicio", ""), v["id"]), reverse=True)]}
+
+
 def resumo_viagens(itens: list[dict]) -> dict:
     """{anos: [{ano, n, diarias, passagens, outros, devolucao, total}], itens: [...]}, do mais recente para o mais antigo.
     `total` é diárias + passagens + outros gastos - devolução."""
@@ -162,10 +188,17 @@ def construir(bruto: Path, nucleo: dict, senadores: list[dict], deputados: dict 
         if metodo == "manual":
             nome_manual[(pessoa, pasta)] = viagens[vid]["nome"]
 
+    agendas, origem_agenda = agendas_coletadas(bruto)
+    agendas_ligadas = nucleo_identidades.ligar_agendas_ministros(agendas, ministros)
+    agenda_de, metodo_agenda = defaultdict(list), {}
+    for aid, (pessoa, pasta, *como) in agendas_ligadas.items():
+        agenda_de[pessoa].append({**agendas[aid], "pasta": pasta})
+        metodo_agenda.setdefault(pessoa, set()).add(tuple(como))
+
     descricao = descricoes()
     orcamento = orcamento_por_pasta(bruto)
     pessoas = {p["id"]: p for p in nucleo["pessoas"]}
-    saida = {"ministerio": {}, "ministro": {}}
+    saida = {"ministerio": {}, "ministro": {}, "agenda": {}}
     resumo = []
     for pasta, (nome, _) in sorted(regras_ministerios.PASTAS.items(), key=lambda kv: kv[1][0]):
         lista = sorted(por_pasta.get(pasta, []), key=lambda r: (r["data"] or "", r["id"]), reverse=True)
@@ -180,12 +213,15 @@ def construir(bruto: Path, nucleo: dict, senadores: list[dict], deputados: dict 
                        "total": len(lista), "informacao": sum(r["natureza"] == "informacao" for r in lista),
                        "convocacao": sum(r["natureza"] != "informacao" for r in lista),
                        "respondidos": sum(1 for r in lista if r.get("resposta"))})
+    n_agendas = Counter((pessoa, v["pasta"]) for pessoa, lista in agenda_de.items() for v in lista)
     for pasta, titulares in cargos.items():
         for c in titulares:
             p = saida["ministro"].setdefault(c["pessoa"], {"pessoa": c["pessoa"], "nome": c["nome"], "cargos": [],
                                                            "parlamentar": None})
             lista = viagens_de.pop((c["pessoa"], pasta), None)   # pop: dois períodos na mesma pasta não repetem as viagens
+            n_agenda = n_agendas.pop((c["pessoa"], pasta), 0)   # só a contagem: os compromissos ficam em agenda/<pessoa>.json
             p["cargos"].append({**c, "pasta": pasta, "nomePasta": regras_ministerios.PASTAS[pasta][0],
+                                **({"agenda": {"n": n_agenda}} if n_agenda else {}),
                                 **({"viagens": {**resumo_viagens(lista), **({"nomeNaFonte": nome_manual[(c["pessoa"], pasta)]}
                                     if (c["pessoa"], pasta) in nome_manual else {})}} if lista else {})})
     for pid, ficha in saida["ministro"].items():
@@ -200,9 +236,16 @@ def construir(bruto: Path, nucleo: dict, senadores: list[dict], deputados: dict 
     for pid, _, *como in viagens_ligadas.values():
         if pid in pessoas:
             pessoas[pid].setdefault("ligacao", {})["viagens"] = como
+    for pid, lista in agenda_de.items():
+        como = list(max(metodo_agenda[pid]))   # a menos firme das ligações da pessoa: "nome+cargo" vale mais que "manual" na dúvida
+        if pid in pessoas:
+            pessoas[pid].setdefault("ligacao", {})["agendas"] = como
+        if pid in saida["ministro"]:
+            saida["agenda"][pid] = agenda_da_pessoa(pid, lista, origem_agenda, como)
 
     nucleo["ligacoes"]["ministros"] = {
         "viagens": dict(sorted(viagens_ligadas.items())),
+        "agendas": dict(sorted(agendas_ligadas.items())),
         "requerimentos": dict(sorted(ligados.items())),
         "autoriaSenado": {t: a for t, a in autoria.items() if a},
         "resumo": {"requerimentos": len(pedidos), "comPasta": len(pedidos) - len(sem_pasta), "semPasta": len(sem_pasta),
@@ -228,4 +271,6 @@ def salvar_ministros(res: dict, saida: Path) -> None:
         salvar(saida / "ministerio" / f"{pasta}.json", dados)
     for pessoa, dados in res["ministro"].items():
         salvar(saida / "ministro" / f"{pessoa}.json", dados)
+    for pessoa, dados in res["agenda"].items():
+        salvar(saida / "agenda" / f"{pessoa}.json", dados)
     print(f"Ministros: {len(res['ministro'])} pessoas, {len(res['ministerio'])} pastas, {res['total']} requerimentos")

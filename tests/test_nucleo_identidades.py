@@ -493,3 +493,35 @@ def test_correcao_manual_liga_deputado_com_nome_e_nascimento_diferentes_do_tse(t
     (p,) = [x for x in n["pessoas"] if not x.get("semNome")]
     assert p["id"] == ident.gerar_id("pes", "nn", "jose estephan barbary filho|1964-05-28") and p["nascimento"] == "1964-05-28"
     assert p["fontes"]["camara"] == 220592 and p["ligacao"]["camara"] == ["manual", "alta"]
+
+
+MINISTROS_AGENDA = [{"pasta": "saude", "nome": "Ana Souza", "pessoa": "pes_a", "inicio": "2025-03-10"},
+                    {"pasta": "casa_civil", "nome": "Beto Lima", "pessoa": "pes_b", "inicio": "2023-01-01", "fim": "2026-04-01"}]
+
+
+def test_liga_agenda_por_nome_pasta_do_orgao_e_periodo():
+    def a(nome, orgao, data):
+        return {"nome": nome, "orgao": orgao, "data": data}
+
+    ligadas = ident.ligar_agendas_ministros({
+        "1": a("ANA SOUZA", "Ministério da Saúde", "2025-03-10"), "2": a("ANA SOUZA", "Ministério da Saúde", "2025-03-09"),
+        "3": a("ANA SOUZA", "Ministério da Fazenda", "2025-05-01"), "4": a("BETO LIMA", "Casa Civil da Presidência da República", "2026-04-01"),
+        "5": a("BETO LIMA", "Casa Civil da Presidência da República", "2026-04-02"), "6": a("OUTRA PESSOA", "Ministério da Saúde", "2025-05-01")},
+        MINISTROS_AGENDA)
+    assert ligadas == {"1": ["pes_a", "saude", "nome+cargo", "média"], "4": ["pes_b", "casa_civil", "nome+cargo", "média"]}
+    homonimos = [*MINISTROS_AGENDA, {**MINISTROS_AGENDA[0], "pessoa": "pes_c"}]
+    assert ident.ligar_agendas_ministros({"1": a("ANA SOUZA", "Ministério da Saúde", "2025-04-01")}, homonimos) == {}
+
+
+def test_agenda_com_nome_civil_diferente_liga_pela_correcao_manual(monkeypatch):
+    monkeypatch.setitem(ident.MANUAIS, "agendas", {"saude|ana souza": "Ana Maria Souza"})
+    agenda = {"1": {"nome": "ANA MARIA SOUZA", "orgao": "Ministério da Saúde", "data": "2025-04-01"}}
+    assert ident.ligar_agendas_ministros(agenda, MINISTROS_AGENDA) == {"1": ["pes_a", "saude", "manual", "alta"]}
+
+
+def test_agenda_antes_do_inicio_aproximado_do_planalto_liga_e_o_fim_limita():
+    ministros = [{"pasta": "saude", "nome": "Ana Souza", "pessoa": "pes_a", "inicio": "2026-10-29", "inicioFonte": "planalto"},
+                 {"pasta": "cultura", "nome": "Beto Lima", "pessoa": "pes_b", "inicio": "2026-10-29", "inicioFonte": "planalto", "fim": "2026-11-10"}]
+    agenda = {"1": {"nome": "ANA SOUZA", "orgao": "Ministério da Saúde", "data": "2026-04-01"},
+              "2": {"nome": "BETO LIMA", "orgao": "Ministério da Cultura", "data": "2026-11-11"}}
+    assert ident.ligar_agendas_ministros(agenda, ministros) == {"1": ["pes_a", "saude", "nome+cargo", "média"]}

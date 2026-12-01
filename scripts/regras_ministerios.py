@@ -104,3 +104,52 @@ def pasta_do_cargo(cargo: str | None) -> str | None:
     if not achadas:
         return None
     return min(achadas, key=achadas.get)
+
+
+# Nome do órgão na agenda dos ministros (e-Agendas, CGU; `Órgão/Entidade`, texto sem código), sem acento e em minúsculas -> pasta.
+# Conferido em 2026-12-01 nos órgãos das linhas de ministro de 2023 em diante. Órgão fora da tabela (a Secretaria Extraordinária para a
+# reconstrução do Rio Grande do Sul, a Secretaria de Governo e as pastas de 2022) não liga.
+ORGAOS_AGENDA = {
+    "casa civil da presidencia da republica": "casa_civil",
+    "secretaria-geral da presidencia da republica": "secretaria_geral",
+    "secretaria de relacoes institucionais da presidencia da republica": "relacoes_institucionais",
+    "secretaria de comunicacao social da presidencia da republica": "comunicacao_social",
+    "gabinete de seguranca institucional da presidencia da republica": "gsi",
+    "controladoria-geral da uniao": "cgu",
+    "ministerio da agricultura e pecuaria": "agricultura",
+    "ministerio da ciencia, tecnologia e inovacao": "ciencia",
+    "ministerio da cultura": "cultura",
+    "ministerio da defesa": "defesa",
+    "ministerio da educacao": "educacao",
+    "ministerio da fazenda": "fazenda",
+    "ministerio da gestao e da inovacao em servicos publicos": "gestao",
+    "ministerio da igualdade racial": "igualdade_racial",
+    "ministerio da integracao e do desenvolvimento regional": "integracao",
+    "ministerio da justica e seguranca publica": "justica",
+    "ministerio da pesca e aquicultura": "pesca",
+    "ministerio da previdencia social": "previdencia",
+    "ministerio da saude": "saude",
+    "ministerio das cidades": "cidades",
+    "ministerio das comunicacoes": "comunicacoes",
+    "ministerio das mulheres": "mulheres",
+    "ministerio das relacoes exteriores": "relacoes_exteriores",
+    "ministerio de minas e energia": "minas_energia",
+    "ministerio de portos e aeroportos": "portos",
+    "ministerio do desenvolvimento agrario e agricultura familiar": "mda",
+    "ministerio do desenvolvimento e assistencia social, familia e combate a fome": "desenvolvimento_social",
+    "ministerio do desenvolvimento, industria, comercio e servicos": "mdic",
+    "ministerio do empreendedorismo, da microempresa e da empresa de pequeno porte": "empreendedorismo",
+    "ministerio do esporte": "esporte",
+    "ministerio do meio ambiente": "meio_ambiente",
+    "ministerio do planejamento e orcamento": "planejamento",
+    "ministerio do trabalho e emprego": "trabalho",
+    "ministerio do turismo": "turismo",
+    "ministerio dos direitos humanos e da cidadania": "direitos_humanos",
+    "ministerio dos povos indigenas": "povos_indigenas",
+    "ministerio dos transportes": "transportes",
+}
+
+
+def pasta_do_orgao(orgao: str | None) -> str | None:
+    """Pasta de um `Órgão/Entidade` da agenda dos ministros, pela tabela `ORGAOS_AGENDA` (igualdade do nome, não busca no texto)."""
+    return ORGAOS_AGENDA.get(sem_acento(orgao or ""))

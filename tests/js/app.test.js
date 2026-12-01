@@ -10,7 +10,7 @@ const { urlLegivel, fontes, temResultado, quorumCamara, movimentadoNoAno, desfec
 const { resumosEstadual } = js("estadual.js");
 const { linksRedes } = js("ficha.js");
 const { foto } = js("comum.js");
-const { blocoDescricao, assuntosDosPedidos, blocoOrcamento } = js("ministros.js");
+const { blocoDescricao, assuntosDosPedidos, blocoOrcamento, renderCompromisso, painelAgenda } = js("ministros.js");
 const { painelEmendas, ehPix } = js("emendas.js");
 const { painelCoautoria } = js("parlamentar.js");
 const { linkParlamentar } = js("apis.js");
@@ -357,4 +357,15 @@ test("celulaDaColuna marca como ativa só a coluna que explica a ordenação esc
   assert.match(celulaDaColuna(col, {}, "", "emendas"), /class="metrica ativa so-largo"/);
   assert.doesNotMatch(celulaDaColuna(col, {}, "", "nome"), /ativa/);
   assert.doesNotMatch(celulaDaColuna({ celula: () => metrica("1", "x") }, {}, "", "nome"), /ativa/);
+});
+
+test("agenda do ministro mostra data, hora, tipo, assunto e local escapados, a pasta só quando pedida, e a fonte da CGU", () => {
+  const v = { id: "1", pasta: "saude", data: "2026-10-05", horaInicio: "09:30", tipo: "Reunião", forma: "Presencial", assunto: "Visita <b>x</b>", local: "Brasília" };
+  const h = renderCompromisso(v);
+  assert.match(h, /09:30/);
+  assert.ok(h.includes("Reunião") && h.includes("Presencial") && h.includes("Local: Brasília") && h.includes("Visita &lt;b&gt;x&lt;/b&gt;"));
+  assert.ok(!h.includes("Saúde") && renderCompromisso(v, { saude: "Saúde" }).includes("Saúde"));
+  assert.ok(!renderCompromisso({ ...v, horaInicio: "00:00" }).includes("00:00"));
+  assert.ok(painelAgenda("Ana", 3).includes("dadosabertos-download.cgu.gov.br/dados_e-agendas/dados_e-agendas.zip") && painelAgenda("Ana", 3).includes('id="agenda"'));
+  assert.ok(painelAgenda("Ana", 0).includes("Nenhum compromisso") && !painelAgenda("Ana", 0).includes('id="agenda"'));
 });

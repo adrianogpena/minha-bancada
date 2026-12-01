@@ -116,6 +116,35 @@ export function blocoViagens(c) {
     ${fontes(v.anos.map((a) => [`Viagens de ${a.ano}, arquivo ZIP (Portal da Transparência)`, `${FONTE_VIAGENS}/${encodeURIComponent(a.ano)}`]))}`;
 }
 
+const FONTE_AGENDA = "https://dadosabertos-download.cgu.gov.br/dados_e-agendas/dados_e-agendas.zip";
+
+/* Um compromisso da agenda (dados/agenda/<pessoa>.json): quando, onde, como e o assunto; `nomes` traduz a pasta quando o ministro teve mais de uma. */
+export function renderCompromisso(v, nomes = null) {
+  const quando = [data(v.data), v.horaInicio && v.horaInicio !== "00:00" ? v.horaInicio : ""].filter(Boolean).join(" às ");
+  return `<li class="cartao-item">
+    <span class="quando"><b>${esc(quando)}</b>${v.tipo ? ` · ${esc(v.tipo)}` : ""}${v.forma ? ` · ${esc(v.forma)}` : ""}${nomes?.[v.pasta] ? ` · ${esc(nomes[v.pasta])}` : ""}</span>
+    <span class="texto">${esc(v.assunto || "Assunto não informado")}</span>
+    ${v.local ? `<span class="texto quando">Local: ${esc(v.local)}</span>` : ""}
+  </li>`;
+}
+
+/* Painel da aba Agenda: o texto da ligação e a fonte; a lista entra quando o JSON da agenda chega (`montarAgenda`). */
+export function painelAgenda(nome, n) {
+  return `<section class="painel"><div class="painel-titulo"><h2>Agenda</h2></div>
+    ${n ? `<p class="nota-lista">Compromissos que o e-Agendas (Controladoria-Geral da União) registra para ministro de Estado com o nome de ${esc(nome)}, no órgão da pasta e no período do cargo. A ligação é por nome completo, órgão e período (confiança média, salvo a anotada à mão). Só entram os últimos 12 meses; participantes e detalhes dos compromissos não são mostrados.</p>
+      <div id="agenda"><p class="vazio">Carregando a agenda…</p></div>`
+      : `<p class="vazio">Nenhum compromisso ligado a este ministro nos arquivos do e-Agendas. A agenda dos ministros que já deixaram o cargo não é ligada.</p>`}
+    ${fontes([["Agenda dos ministros, ZIP mensal aberto (e-Agendas, CGU)", FONTE_AGENDA]])}</section>`;
+}
+
+async function montarAgenda(alvo, id, nomes) {
+  let a;
+  try { a = await carregar(`dados/agenda/${id}.json`); } catch { alvo.innerHTML = `<p class="vazio">Não foi possível carregar a agenda.</p>`; return; }
+  const origem = a.arquivoEm ? `<p class="nota-lista">Arquivo da CGU de ${esc(data(a.arquivoEm, true))}, lido em ${esc(data(a.coletadoEm, true))}. O arquivo é mensal: compromissos mais recentes só aparecem na próxima atualização.</p>` : "";
+  listaPaginada(alvo, a.itens, (v) => renderCompromisso(v, nomes), 10, "Nenhum compromisso.");
+  alvo.insertAdjacentHTML("afterbegin", origem);
+}
+
 /* Números, filtros e lista de pedidos de uma pasta ou de um ministro. `ctx`: nomes de deputados e senadores, autores que já saíram, nome das pastas. */
 function montarPedidos(alvo, lista, ctx, aviso = "") {
   const infos = lista.filter((r) => r.natureza === "informacao" && r.fonte === "camara");
@@ -224,6 +253,9 @@ export async function paginaMinistro() {
       ${comViagens.map(blocoViagens).join("")}<h3>Cada viagem</h3><div id="viagens"></div>`
       : `<p class="vazio">Nenhuma viagem a serviço ligada a este ministro nos arquivos do Portal da Transparência.</p>${fontes([["Viagens a serviço (Portal da Transparência)", "https://portaldatransparencia.gov.br/viagens"]])}`}</section>`;
 
+  const nAgenda = m.cargos.reduce((n, c) => n + (c.agenda?.n || 0), 0);
+  const painelDaAgenda = painelAgenda(m.nome, nAgenda);
+
   alvo.innerHTML = `
     <section class="perfil">
       ${foto({ nome: m.nome }, true)}
@@ -235,13 +267,16 @@ export async function paginaMinistro() {
       ${abaEventos}
       <button type="button" role="tab" id="aba-contas" aria-controls="painel-contas" data-aba="contas">Prestação de contas <small>${numeroBr(m.cargos.reduce((n, c) => n + c.requerimentos.length, 0))}</small></button>
       <button type="button" role="tab" id="aba-viagens" aria-controls="painel-viagens" data-aba="viagens">Viagens <small>${numeroBr(nViagens)}</small></button>
+      <button type="button" role="tab" id="aba-agenda" aria-controls="painel-agenda" data-aba="agenda">Agenda <small>${numeroBr(nAgenda)}</small></button>
     </div>
     <div role="tabpanel" id="painel-perfil" aria-labelledby="aba-perfil">${painelPerfil}</div>
     <div role="tabpanel" id="painel-eleicao" aria-labelledby="aba-eleicao" hidden>${painelEleicao}</div>
     <div role="tabpanel" id="painel-contas" aria-labelledby="aba-contas" hidden>${painelContas}</div>
     <div role="tabpanel" id="painel-viagens" aria-labelledby="aba-viagens" hidden>${painelViagens}</div>
+    <div role="tabpanel" id="painel-agenda" aria-labelledby="aba-agenda" hidden>${painelDaAgenda}</div>
     ${painelEventos}`;
   ligarAbas(alvo);
+  if (nAgenda) montarAgenda($("#agenda", alvo), id, m.cargos.length > 1 ? Object.fromEntries(m.cargos.map((c) => [c.pasta, c.nomePasta])) : null);
   if (nViagens) listaPaginada($("#viagens", alvo), comViagens.flatMap((c) => c.viagens.itens).sort((a, b) => (b.inicio || "").localeCompare(a.inicio || "")), renderViagem, 10, "Nenhuma viagem.");
   montarEventos(alvo, [...m.cargos.filter((c) => c.atual).map((c) => `min:${c.pasta}`), `ministro.html?id=${id}`]);
   const lista = m.cargos.flatMap((c, i) => pedidosDe(c, i)).sort((a, b) => (b.data || "").localeCompare(a.data || ""));

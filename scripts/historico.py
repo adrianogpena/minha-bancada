@@ -47,7 +47,6 @@ import regras_fuso_horario
 import nucleo_identidades
 import regras_ministerios
 import historico_ministros
-import nomes_legados
 import cadastro_proposicoes
 import resumo_email as r
 
@@ -76,23 +75,8 @@ LIMITE_ELEICAO = 200   # por arquivo do TSE; acima disso é carga em lote (elei�
 # ---------------------------------------------------------------- leitura do git
 
 def ler_lote(rev: str, caminhos: list[str]) -> dict:
-    """{caminho: JSON} dos arquivos que existem em `rev`, com um único processo git."""
-    if not caminhos:
-        return {}
-    p = subprocess.run([r.GIT, "cat-file", "--batch"], cwd=r.RAIZ, check=True, capture_output=True,
-                       input="".join(f"{rev}:{c}\n" for c in caminhos).encode())
-    saida, buf, pos = {}, p.stdout, 0
-    for c in caminhos:
-        fim = buf.index(b"\n", pos)
-        cab = buf[pos:fim].split()
-        pos = fim + 1
-        if cab[-1] == b"missing":
-            continue
-        n = int(cab[2])
-        with contextlib.suppress(ValueError):
-            saida[c] = nomes_legados.atualizar(c, json.loads(buf[pos:pos + n]))
-        pos += n + 1
-    return saida
+    """{caminho: JSON} dos arquivos que existem em `rev` com JSON válido."""
+    return {c: x for c in caminhos if (x := r.carregar(rev, c)) is not None}
 
 
 def listar(rev: str, prefixo: str) -> list[str]:

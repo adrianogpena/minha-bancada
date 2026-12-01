@@ -361,10 +361,10 @@ def test_recursos_senado_real(monkeypatch, tmp_path):
 # ---------------------------------------------------------------- SAPL e SPLegis com respostas reais
 
 def test_materia_real_do_sapl_e_compactada():
-    import coletar_estaduais as est
+    import sapl
     tipos = {t["id"]: {"sigla": t["sigla"], "descricao": t["descricao"]} for t in amostra("sapl_tipomateria")["results"]}
     for m in amostra("sapl_materia")["results"]:
-        r = est.compactar_materia(m, {**tipos, m["tipo"]: tipos.get(m["tipo"], {"sigla": "?", "descricao": "?"})})
+        r = sapl.compactar_materia(m, {**tipos, m["tipo"]: tipos.get(m["tipo"], {"sigla": "?", "descricao": "?"})})
         assert r["numero"] == m["numero"] and r["ano"] == m["ano"] and r["situacao"] and isinstance(r["idsAutores"], list)
 
 
@@ -375,7 +375,7 @@ def test_resultados_e_votos_reais_do_sapl():
     for v in amostra("sapl_votoparlamentar")["results"]:
         assert isinstance(v["votacao"], int) and isinstance(v["parlamentar"], int) and v["voto"]
     r = amostra("sapl_registrovotacao")
-    assert est.data_curta(r["data_hora"]) and isinstance(r["numero_votos_sim"], int)
+    assert est.comum.data_iso(r["data_hora"]) and isinstance(r["numero_votos_sim"], int)
 
 
 def test_autor_do_prefeito_ou_governador_no_sapl_real():

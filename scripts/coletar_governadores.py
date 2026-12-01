@@ -13,8 +13,9 @@ import datetime as dt
 import re
 import sys
 
-from coletar_estaduais import (ASSEMBLEIAS, DADOS, RENOVAR_ANO_ANTIGO_DIAS, em_paralelo, compactar_materia,
-                               ler, paginar, salvar, sem_acento, tipos_materia)
+from coleta_comum import em_paralelo, ler, salvar, sem_acento
+from coletar_estaduais import ASSEMBLEIAS
+from sapl import DADOS, RENOVAR_ANO_ANTIGO_DIAS, compactar_materia, paginar, tipos_materia
 
 ANO_INICIAL = 2023  # mandato atual começa em 1º de janeiro de 2023
 # projetos, vetos e mensagens do governador; autógrafos, requerimentos e indicações ficam de fora

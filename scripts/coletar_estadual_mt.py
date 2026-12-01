@@ -34,7 +34,6 @@ TSE_ARQUIVO = comum.arquivo_tse(UF)
 TSE_FICHA = comum.ficha_tse(UF)
 PRIMEIRO_ANO = 2023
 PAGINA = 500
-PEQUENAS = {"de", "da", "do", "das", "dos", "e"}
 FONTE_ID = "almt_mt"
 CONTRATOS_PAGINA = f"{PORTAL}contratos"
 PUBLICACOES_PAGINA = f"{PORTAL}publicacoes"
@@ -49,9 +48,7 @@ def cabecalhos(ano: int) -> dict:
     return {"Accept": "application/json", "entidade": "1", "exercicio": str(ano)}
 
 
-def titulo(nome: str) -> str:
-    palavras = (nome or "").lower().split()
-    return " ".join(p if (i and p in PEQUENAS) else p.capitalize() for i, p in enumerate(palavras))
+titulo = comum.titulo_de_nome
 
 
 def nome_do_gabinete(lotacao: str) -> str | None:

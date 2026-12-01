@@ -29,12 +29,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
-          cache: pip
-
-      - run: pip install -r requirements.txt
+      - uses: ./.github/actions/preparar
 
       - name: Restaurar a ficha dos deputados da execução anterior
         # dados/deputados/ não vai para o git; sem isto todo dia relê tudo e o escalonamento de complementos (1 + id % 7 dias) não vale
@@ -97,12 +92,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
-          cache: pip
-
-      - run: pip install -r requirements.txt
+      - uses: ./.github/actions/preparar
 
       - name: Marcar o início (só o que for gravado depois disso vai no pacote)
         run: touch "$RUNNER_TEMP/inicio"
@@ -129,12 +119,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
-          cache: pip
-
-      - run: pip install -r requirements.txt
+      - uses: ./.github/actions/preparar
 
       - name: Marcar o início (só o que for gravado depois disso vai no pacote)
         run: touch "$RUNNER_TEMP/inicio"
@@ -163,12 +148,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
-          cache: pip
-
-      - run: pip install -r requirements.txt
+      - uses: ./.github/actions/preparar
 
       - name: Marcar o início (só o que for gravado depois disso vai no pacote)
         run: touch "$RUNNER_TEMP/inicio"
@@ -196,12 +176,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
-          cache: pip
-
-      - run: pip install -r requirements.txt
+      - uses: ./.github/actions/preparar
 
       - name: Marcar o início (só o que for gravado depois disso vai no pacote)
         run: touch "$RUNNER_TEMP/inicio"
@@ -264,12 +239,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
-          cache: pip
-
-      - run: pip install -r requirements.txt
+      - uses: ./.github/actions/preparar
 
       - name: Marcar o início (só o que for gravado depois disso vai no pacote)
         run: touch "$RUNNER_TEMP/inicio"
@@ -301,12 +271,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
-          cache: pip
-
-      - run: pip install -r requirements.txt
+      - uses: ./.github/actions/preparar
 
       - name: Marcar o início (só o que for gravado depois disso vai no pacote)
         run: touch "$RUNNER_TEMP/inicio"
@@ -335,12 +300,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
-          cache: pip
-
-      - run: pip install -r requirements.txt
+      - uses: ./.github/actions/preparar
 
       - name: Marcar o início (só o que for gravado depois disso vai no pacote)
         run: touch "$RUNNER_TEMP/inicio"
@@ -368,12 +328,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
-          cache: pip
-
-      - run: pip install -r requirements.txt
+      - uses: ./.github/actions/preparar
 
       - name: Marcar o início (só o que for gravado depois disso vai no pacote)
         run: touch "$RUNNER_TEMP/inicio"
@@ -424,12 +379,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
-          cache: pip
-
-      - run: pip install -r requirements.txt
+      - uses: ./.github/actions/preparar
 
       - name: Marcar o início (só o que for gravado depois disso vai no pacote)
         run: touch "$RUNNER_TEMP/inicio"
@@ -465,12 +415,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
-          cache: pip
-
-      - run: pip install -r requirements.txt
+      - uses: ./.github/actions/preparar
 
       - name: Marcar o início (só o que for gravado depois disso vai no pacote)
         run: touch "$RUNNER_TEMP/inicio"
@@ -499,12 +444,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
-          cache: pip
-
-      - run: pip install -r requirements.txt
+      - uses: ./.github/actions/preparar
 
       - name: Marcar o início (só o que for gravado depois disso vai no pacote)
         run: touch "$RUNNER_TEMP/inicio"
@@ -548,12 +488,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
-          cache: pip
-
-      - run: pip install -r requirements.txt
+      - uses: ./.github/actions/preparar
 
       - uses: actions/download-artifact@v8
         continue-on-error: true   # sem o pacote do Senado, só as leis citadas pela Câmara
@@ -594,12 +529,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
-          cache: pip
-
-      - run: pip install -r requirements.txt
+      - uses: ./.github/actions/preparar
 
       - name: Marcar o início (só o que for gravado depois disso vai no pacote)
         run: touch "$RUNNER_TEMP/inicio"
@@ -635,12 +565,7 @@ jobs:
         with:
           token: ${{ secrets.PUSH_TOKEN }}   # push como o administrador: a regra da master exige os testes e só o admin passa por cima (o GITHUB_TOKEN não entra na lista de exceções)
 
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
-          cache: pip
-
-      - run: pip install -r requirements.txt
+      - uses: ./.github/actions/preparar
 
       - uses: actions/download-artifact@v8
         with:
@@ -658,26 +583,13 @@ jobs:
       - name: Gerar arquivos do site
         run: python scripts/gerar.py
 
-      - name: Conferir se a geração perdeu, alterou ou inventou dados (só avisa)
-        # sem --estrito: os achados vão para o resumo da execução; o retrato das ligações é commitado no passo seguinte
-        continue-on-error: true   # falha na conferência não impede a publicação
-        run: python scripts/conferir_dados.py --retrato dados/conferencia/ligacoes.json --saida "$RUNNER_TEMP/conferencia.json"
-
-      - name: Guardar o relatório completo da conferência
-        uses: actions/upload-artifact@v7
-        continue-on-error: true
-        with:
-          name: conferencia
-          path: ${{ runner.temp }}/conferencia.json
-          if-no-files-found: ignore
-
       - name: Salvar histórico no repositório
         # votações, proposições e eleitos do TSE ficam no git (crescem aos poucos); o resto é baixado de novo a cada execução
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           # só adiciona o que existe; um caminho ausente (coleta que falhou) derrubaria o passo
-          for f in dados/votacoes dados/proposicoes dados/proposicoes_cadastro dados/proposicoes_detalhe.json dados/proposicoes_autores.json dados/proposicoes_temas.json dados/proposicoes_tramitacoes.json dados/leis.json dados/orgaos_deputados.json dados/orientacoes.json dados/blocos.json dados/blocos_historico.json dados/proposicoes_votacoes.json dados/presenca_eventos.json dados/senado_votacoes dados/senado_materias.json dados/senado_processos dados/executivo.json dados/ministros dados/tribunais dados/estaduais dados/emendas dados/transferegov dados/orcamento_ministerios dados/viagens_ministros dados/siconfi dados/siconfi_municipios dados/municipais dados/tse dados/status_apis.json dados/conferencia; do
+          for f in dados/votacoes dados/proposicoes dados/proposicoes_cadastro dados/proposicoes_detalhe.json dados/proposicoes_autores.json dados/proposicoes_temas.json dados/proposicoes_tramitacoes.json dados/leis.json dados/orgaos_deputados.json dados/orientacoes.json dados/blocos.json dados/blocos_historico.json dados/proposicoes_votacoes.json dados/presenca_eventos.json dados/senado_votacoes dados/senado_materias.json dados/senado_processos dados/executivo.json dados/ministros dados/tribunais dados/estaduais dados/emendas dados/transferegov dados/orcamento_ministerios dados/viagens_ministros dados/siconfi dados/siconfi_municipios dados/municipais dados/tse dados/status_apis.json; do
             if [ -e "$f" ]; then git add "$f"; fi
           done
           git diff --cached --quiet || git commit -m "Dados atualizados em $(TZ=America/Sao_Paulo date +%Y-%m-%d)"
@@ -696,6 +608,40 @@ jobs:
           python scripts/historico.py
           git add dados/historico
           git diff --cached --quiet || git commit -m "Histórico diário de $(TZ=America/Sao_Paulo date +%Y-%m-%d)"   # o dia do histórico é o dia da coleta
+          git pull --rebase -q origin master
+          git push
+
+      - name: Atualizar os feeds RSS do Fique informado (últimos 14 dias, a partir do histórico git)
+        continue-on-error: true   # sem feeds o site ainda publica
+        run: |
+          git fetch --shallow-since="20 days ago" -q origin master
+          python scripts/feeds.py --dias 14
+
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v5
+
+      - name: Conferir se a geração perdeu, alterou ou inventou dados (só avisa)
+        # depois do deploy, para não atrasar a publicação; sem --estrito: os achados vão para o resumo da execução; o retrato das ligações é commitado no passo seguinte
+        continue-on-error: true   # falha na conferência não impede a publicação
+        run: python scripts/conferir_dados.py --retrato dados/conferencia/ligacoes.json --saida "$RUNNER_TEMP/conferencia.json"
+
+      - name: Guardar o relatório completo da conferência
+        uses: actions/upload-artifact@v7
+        continue-on-error: true
+        with:
+          name: conferencia
+          path: ${{ runner.temp }}/conferencia.json
+          if-no-files-found: ignore
+
+      - name: Salvar o retrato das ligações
+        continue-on-error: true   # sem o retrato novo, a próxima conferência compara com o anterior
+        run: |
+          if [ -e dados/conferencia ]; then git add dados/conferencia; fi
+          git diff --cached --quiet || git commit -m "Retrato das ligações de $(TZ=America/Sao_Paulo date +%Y-%m-%d)"
           git pull --rebase -q origin master
           git push
 
@@ -729,19 +675,6 @@ jobs:
           aberta=$(gh issue list --state open --search "\"A develop não sincronizou com a master\" in:title" --json number --jq '.[0].number')
           if [ -n "$aberta" ]; then gh issue close "$aberta" --comment "Sincronização restabelecida." || true; fi
           git worktree remove --force "$RUNNER_TEMP/develop" 2> /dev/null || true
-
-      - name: Atualizar os feeds RSS do Fique informado (últimos 14 dias, a partir do histórico git)
-        continue-on-error: true   # sem feeds o site ainda publica
-        run: |
-          git fetch --shallow-since="20 days ago" -q origin master
-          python scripts/feeds.py --dias 14
-
-      - uses: actions/configure-pages@v6
-      - uses: actions/upload-pages-artifact@v5
-        with:
-          path: site
-      - id: deploy
-        uses: actions/deploy-pages@v5
 
       - name: Enviar resumo do que mudou por e-mail (com link para o histórico diário)
         # depois do deploy, para o link do histórico já estar no ar; só na execução agendada (pushes e execuções manuais não enviam); exige os segredos SMTP_* e EMAIL_PARA; falha aqui não derruba a publicação

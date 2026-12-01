@@ -46,7 +46,6 @@ AJAX = f"{TRANSP}/wp-admin/admin-ajax.php"
 FONTE_ID = "alerr_rr"
 CNPJ_ORGAO = "34808220000168"
 FONTE_PNCP = "alrr_pncp"   # contratos no PNCP (pncp.py)
-PEQUENAS = {"de", "da", "do", "das", "dos", "e"}
 MESES_REVISTOS = 2
 NS_ODF = {"t": "urn:oasis:names:tc:opendocument:xmlns:table:1.0"}
 
@@ -326,9 +325,7 @@ def itens_diarias(registros: list[dict], deputados: list[dict], arquivo: str) ->
 
 # ---------------------------------------------------------------- gabinete
 
-def titulo(nome: str) -> str:
-    palavras = (nome or "").lower().split()
-    return " ".join(p if (i and p in PEQUENAS) else p.capitalize() for i, p in enumerate(palavras))
+titulo = comum.titulo_de_nome
 
 
 def simbolo_do_cargo(cargo: str | None) -> tuple[str | None, str | None]:

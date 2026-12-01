@@ -47,7 +47,8 @@ import sys
 import time
 import unicodedata
 import zipfile
-from datetime import date, timedelta
+from concurrent.futures import ThreadPoolExecutor
+from datetime import date, datetime, timedelta
 from html import unescape
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -201,6 +202,50 @@ def principal(coletar) -> None:
 
 def avisar(msg: str) -> None:
     print(f"AVISO: {msg}", file=sys.stderr)
+
+
+UFS_EM_PARALELO = 4  # Assembleias e Câmaras são servidores diferentes, então dá para coletar várias ao mesmo tempo
+
+
+def em_paralelo(ufs: list[str], coletar, rotulo: str = "") -> None:
+    """Roda `coletar(uf)` para cada UF, várias ao mesmo tempo; a falha de uma UF vira aviso e não derruba as outras."""
+    def uma(uf):
+        try:
+            coletar(uf)
+        except Exception as e:
+            avisar(f"{uf}: {rotulo + ': ' if rotulo else ''}{e}")
+
+    with ThreadPoolExecutor(UFS_EM_PARALELO) as ex:
+        list(ex.map(uma, ufs))
+
+
+def dia_local(texto, fuso) -> str | None:
+    """Instante UTC ('2026-10-29T02:30:00.000Z') -> dia 'AAAA-MM-DD' no `fuso` da Casa."""
+    if not texto:
+        return None
+    try:
+        return datetime.fromisoformat(str(texto).replace("Z", "+00:00")).astimezone(fuso).date().isoformat()
+    except ValueError:
+        return data_iso(texto)
+
+
+PALAVRAS_PEQUENAS = {"de", "da", "do", "das", "dos", "e"}
+
+
+def titulo_de_nome(nome: str) -> str:
+    """'MARIA DA SILVA' -> 'Maria da Silva'."""
+    palavras = (nome or "").lower().split()
+    return " ".join(p if (i and p in PALAVRAS_PEQUENAS) else p.capitalize() for i, p in enumerate(palavras))
+
+
+def aprovada(resultado: str | None) -> bool | None:
+    """Resultado de votação como a Casa escreve -> aprovada, rejeitada ou None quando não dá para saber."""
+    r = sem_acento(resultado or "").upper()
+    if r.startswith(("NAO APROV", "REJEIT", "REPROV", "PREJUDIC", "DERROT")):
+        return False
+    if r.startswith("APROV"):
+        return True
+    return None
 
 
 def ler(caminho: Path, padrao=None):

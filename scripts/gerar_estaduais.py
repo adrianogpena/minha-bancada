@@ -24,6 +24,7 @@ from pathlib import Path
 import regras_categorias_despesa
 import nucleo_fornecedores
 from coleta_comum import data_plausivel, sem_acento
+from gerar_politicos import chave_nome, ler, salvar
 
 RAIZ = Path(__file__).resolve().parent.parent
 BRUTO = RAIZ / "dados" / "estaduais"
@@ -46,17 +47,6 @@ def etapa_estadual(uf: str, situacao) -> str | None:
         if re.search(padrao, texto):
             return etapa
     return None
-
-
-def ler(caminho: Path, padrao=None):
-    if caminho.exists():
-        return json.loads(caminho.read_text(encoding="utf-8"))
-    return padrao
-
-
-def salvar(caminho: Path, obj) -> None:
-    caminho.parent.mkdir(parents=True, exist_ok=True)
-    caminho.write_text(json.dumps(obj, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
 
 INICIO_LEGISLATURA = 2023
@@ -507,7 +497,6 @@ def gerar_assembleia(uf: str, pasta: Path, indice: dict | None = None) -> list[d
 
 def gerar() -> dict:
     """Devolve {(nome sem acento, UF): (UF, id)} para ligar com a ficha do TSE."""
-    from gerar_politicos import chave_nome
     ligacao = {}
     if not BRUTO.exists():
         return ligacao

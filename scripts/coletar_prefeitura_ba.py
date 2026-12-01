@@ -15,8 +15,9 @@ import html
 import re
 
 import coleta_comum as comum
-from coletar_estaduais import RENOVAR_ANO_ANTIGO_DIAS, avisar, ler, salvar, sessao
-from coletar_estaduais import DADOS as DADOS_ESTADUAIS
+from coleta_comum import avisar, ler, salvar
+from sapl import DADOS as DADOS_ESTADUAIS
+from sapl import RENOVAR_ANO_ANTIGO_DIAS, sessao
 
 DADOS = DADOS_ESTADUAIS.parent / "municipais"
 HOST = "cmsalvador.sys.inf.br/cl/prop_interna/"

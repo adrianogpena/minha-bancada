@@ -1,0 +1,13 @@
+name: Preparar o Python
+description: Instala o Python e as dependências. O job precisa fazer o checkout antes.
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v7
+      with:
+        python-version: "3.12"
+        cache: pip
+
+    - run: pip install -r requirements.txt
+      shell: bash

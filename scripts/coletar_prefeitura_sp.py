@@ -14,8 +14,9 @@ import datetime as dt
 from concurrent.futures import ThreadPoolExecutor
 
 import coleta_comum as comum
-from coletar_estaduais import RENOVAR_ANO_ANTIGO_DIAS, avisar, ler, salvar, sessao
-from coletar_estaduais import DADOS as DADOS_ESTADUAIS
+from coleta_comum import avisar, ler, salvar
+from sapl import DADOS as DADOS_ESTADUAIS
+from sapl import RENOVAR_ANO_ANTIGO_DIAS, sessao
 
 DADOS = DADOS_ESTADUAIS.parent / "municipais"
 WS = "https://splegisws.saopaulo.sp.leg.br/ws/ws2.asmx"

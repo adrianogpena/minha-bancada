@@ -89,9 +89,7 @@ def eleitos_do_tse() -> list[dict]:
     return comum.eleitos_tse(TSE_ARQUIVO)
 
 
-def titulo(nome: str) -> str:
-    pequenas = {"de", "da", "do", "das", "dos", "e"}
-    return " ".join(p if (i and p in pequenas) else p.capitalize() for i, p in enumerate((nome or "").lower().split()))
+titulo = comum.titulo_de_nome
 
 
 def chave_sem_espaco(nome: str) -> str:

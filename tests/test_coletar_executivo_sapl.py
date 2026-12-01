@@ -7,6 +7,7 @@ import pytest
 import coletar_estaduais as est
 import coletar_executivo as ex
 import coletar_prefeituras as pref
+import sapl as api
 
 
 # ================================================================ Executivo
@@ -155,7 +156,7 @@ def sapl(monkeypatch, tmp_path):
 
     def instalar(**colecoes):
         s = SaplFalso(**colecoes)
-        monkeypatch.setattr(est, "get", s.get)
+        monkeypatch.setattr(api, "get", s.get)
         return s
 
     return instalar
@@ -163,15 +164,12 @@ def sapl(monkeypatch, tmp_path):
 
 def test_paginar_percorre_todas_as_paginas(sapl):
     s = sapl(x=[{"i": n} for n in range(250)])
-    assert [r["i"] for r in est.paginar("h", "x")] == list(range(250))
+    assert [r["i"] for r in api.paginar("h", "x")] == list(range(250))
     assert [c[1]["page"] for c in s.chamadas] == [1, 2, 3]
 
 
 def test_helpers():
-    assert est.https("http://a/b") == "https://a/b" and est.https(None) is None
-    assert est.data_curta("2025-03-04T10:00:00") == "2025-03-04" and est.data_curta(None) is None
-    assert est.sem_acento("  São  JOSÉ ") == "sao jose"
-
+    assert api.https("http://a/b") == "https://a/b" and api.https(None) is None
 
 @pytest.mark.parametrize("m,esperado", [
     ({"em_tramitacao": True, "resultado": "Aprovado"}, "Em tramitação"),
@@ -180,15 +178,15 @@ def test_helpers():
     ({"em_tramitacao": False}, "Tramitação encerrada"),
 ])
 def test_situacao(m, esperado):
-    assert est.situacao(m) == esperado
+    assert api.situacao(m) == esperado
 
 
 def test_compactar_materia():
-    r = est.compactar_materia({"tipo": 1, "numero": 10, "ano": 2026, "data_apresentacao": "2026-02-01", "ementa": " e ", "em_tramitacao": True,
+    r = api.compactar_materia({"tipo": 1, "numero": 10, "ano": 2026, "data_apresentacao": "2026-02-01", "ementa": " e ", "em_tramitacao": True,
                                "texto_original": "http://pdf", "autores": [3]}, {1: {"sigla": "PL", "descricao": "Projeto de Lei"}})
     assert r == {"tipo": "PL", "tipoDescricao": "Projeto de Lei", "numero": 10, "ano": 2026, "dataApresentacao": "2026-02-01", "ementa": "e",
                  "situacao": "Em tramitação", "emTramitacao": True, "linkTexto": "https://pdf", "idsAutores": [3]}
-    desconhecido = est.compactar_materia({"tipo": 99, "numero": 1, "ano": 2026}, {})
+    desconhecido = api.compactar_materia({"tipo": 99, "numero": 1, "ano": 2026}, {})
     assert desconhecido["tipo"] == "?" and desconhecido["linkTexto"] is None and desconhecido["idsAutores"] == []
 
 
@@ -264,7 +262,7 @@ def test_coletar_materias_filtra_tipo_e_autoria(sapl, monkeypatch):
 def test_coletar_materias_ano_antigo_recente_vem_do_cache(sapl):
     ano = dt.date.today().year
     ontem = (dt.date.today() - dt.timedelta(days=1)).isoformat()
-    est.salvar(est.DADOS / "PB" / f"materias_{ano - 1}.json", {"coletadoEm": ontem, "materias": {}})
+    est.comum.salvar(est.DADOS / "PB" / f"materias_{ano - 1}.json", {"coletadoEm": ontem, "materias": {}})
     s = sapl(**{"materia/materialegislativa": [], "materia/statustramitacao": [], "materia/unidadetramitacao": []})
     est.coletar_materias("h", "PB", {"data_inicio": f"{ano - 1}-01-01"}, {}, {1: {"sigla": "PL", "descricao": "Projeto de Lei"}})
     anos = {c[1]["ano"] for c in s.chamadas if c[0] == "materia/materialegislativa"}
@@ -289,7 +287,7 @@ def test_coletar_votacoes_agrega_votos_e_resultado(sapl):
 
 
 def test_coletar_votacoes_incremental_comeca_14_dias_antes_da_ultima(sapl):
-    est.salvar(est.DADOS / "PB" / "votacoes.json", {"votacoes": {"1": {"data": "2026-05-20", "votos": []}}})
+    est.comum.salvar(est.DADOS / "PB" / "votacoes.json", {"votacoes": {"1": {"data": "2026-05-20", "votos": []}}})
     s = sapl(**{"sessao/tiporesultadovotacao": [], "sessao/votoparlamentar": []})
     est.coletar_votacoes("h", "PB", {"data_inicio": "2023-02-01"}, {})
     filtro = next(p for c, p in s.chamadas if c == "sessao/votoparlamentar")["data_hora__gte"]
@@ -298,8 +296,8 @@ def test_coletar_votacoes_incremental_comeca_14_dias_antes_da_ultima(sapl):
 
 
 def test_coletar_materias_votadas_so_busca_o_que_falta(sapl):
-    est.salvar(est.DADOS / "PB" / "votacoes.json", {"votacoes": {"a": {"idMateria": 1, "data": "x", "votos": []}, "b": {"idMateria": 2, "data": "x", "votos": []}, "c": {"idMateria": None, "data": "x", "votos": []}}})
-    est.salvar(est.DADOS / "PB" / "materias_votadas.json", {"1": {"tipo": "PL"}})
+    est.comum.salvar(est.DADOS / "PB" / "votacoes.json", {"votacoes": {"a": {"idMateria": 1, "data": "x", "votos": []}, "b": {"idMateria": 2, "data": "x", "votos": []}, "c": {"idMateria": None, "data": "x", "votos": []}}})
+    est.comum.salvar(est.DADOS / "PB" / "materias_votadas.json", {"1": {"tipo": "PL"}})
     s = sapl(**{"materia/materialegislativa/2": {"tipo": 1, "numero": 9, "ano": 2026, "ementa": "x", "em_tramitacao": False}})
     est.coletar_materias_votadas("h", "PB", {1: {"sigla": "PL", "descricao": "Projeto"}})
     assert [c[0] for c in s.chamadas] == ["materia/materialegislativa/2"]

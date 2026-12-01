@@ -13,6 +13,7 @@ Uso:
 import argparse
 import html
 import json
+import atexit
 import os
 import re
 import shutil
@@ -64,7 +65,38 @@ def juntar(*partes: str) -> str:
 
 
 def git(*args: str) -> str:
-    return subprocess.check_output([GIT, *args], cwd=RAIZ, text=True)
+    return subprocess.check_output([GIT, *args], cwd=RAIZ, text=True, encoding="utf-8")
+
+
+_leitor = None   # (RAIZ, processo `git cat-file --batch`): um só para todas as leituras, porque abrir um `git show` por arquivo custava quase todo o tempo
+
+
+def fechar_leitor() -> None:
+    global _leitor
+    if _leitor:
+        with _leitor[1] as p:   # fecha os canais e espera o processo
+            p.stdin.close()
+    _leitor = None
+
+
+atexit.register(fechar_leitor)
+
+
+def blob(rev: str, caminho: str) -> bytes | None:
+    """Conteúdo de `caminho` em `rev`; None se não existir. Levanta CalledProcessError se o git não conseguir ler."""
+    global _leitor
+    if not _leitor or _leitor[0] != RAIZ or _leitor[1].poll() is not None:
+        fechar_leitor()
+        _leitor = (RAIZ, subprocess.Popen([GIT, "cat-file", "--batch"], cwd=RAIZ, stdin=subprocess.PIPE, stdout=subprocess.PIPE))
+    p = _leitor[1]
+    p.stdin.write(f"{rev}:{caminho}\n".encode())
+    p.stdin.flush()
+    cab = p.stdout.readline().split()
+    if not cab:
+        raise subprocess.CalledProcessError(p.wait(), "git cat-file --batch")
+    if cab[-1] == b"missing":
+        return None
+    return p.stdout.read(int(cab[2]) + 1)[:-1]
 
 
 def dia_dos_fatos(timestamp: int) -> str:
@@ -86,7 +118,8 @@ def dia_da_coleta(rev: str) -> str | None:
 
 def carregar(rev: str, caminho: str):
     try:
-        return nomes_legados.atualizar(caminho, json.loads(git("show", f"{rev}:{caminho}")))
+        conteudo = blob(rev, caminho)
+        return None if conteudo is None else nomes_legados.atualizar(caminho, json.loads(conteudo))
     except (subprocess.CalledProcessError, ValueError):
         return None
 

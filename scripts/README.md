@@ -42,12 +42,15 @@ Cada linha é um job. Os jobs de coleta rodam em paralelo (só `regras_leis_cita
 Cada job de coleta empacota o que gravou com `empacotar.sh`. Depois, o job **publicar** junta os pacotes e roda:
 
 1. `gerar.py`
-2. `conferir_dados.py`
-3. commit dos dados
-4. `historico.py` e novo commit
-5. `feeds.py --dias 14`
-6. publicação do site
-7. `resumo_email.py` e `assinaturas.py` (só na execução agendada)
+2. commit dos dados
+3. `historico.py` e novo commit
+4. `feeds.py --dias 14`
+5. publicação do site
+6. `conferir_dados.py` (depois do site no ar) e commit do retrato das ligações
+7. sincronização da `develop`
+8. `resumo_email.py` e `assinaturas.py` (só na execução agendada)
+
+O preparo comum dos jobs (Python e dependências) está na ação `.github/actions/preparar`.
 
 ### 2.2 Outros workflows
 
@@ -108,7 +111,8 @@ Nas prefeituras, a capital nova com sistema próprio precisa entrar em `OUTRAS`.
 |---|---|
 | `coleta_comum.py` | Todos os `coletar_estadual_<uf>.py` e boa parte dos outros coletores (sessão HTTP, cache, datas, valores, avisos) |
 | `pncp.py` (contratos no PNCP) | `coletar_estadual_rn`, `_rr`, `_se` |
-| `coletar_estaduais.py` (funções do SAPL) | `coletar_governadores`, `coletar_prefeituras`, `coletar_prefeitura_ba`, `_go`, `_sp` |
+| `sapl.py` (API do SAPL e sua sessão) | `coletar_estaduais`, `coletar_governadores`, `coletar_prefeituras`, `coletar_prefeitura_ba`, `_go`, `_sp` |
+| `coletar_estaduais.py` (lista `ASSEMBLEIAS`) | `coletar_governadores` |
 | `coletar_congresso.py` | `coletar_executivo`, `coletar_ministros` |
 | `coletar_emendas.py` | `coletar_orcamento_ministerios` |
 | `coletar_siconfi.py` | `coletar_siconfi_municipios` |
@@ -158,7 +162,7 @@ conferir_dados.py ──▶ gerar.py e módulos de geração (reaproveita as reg
 assinaturas.py ──▶ feeds.py ──▶ resumo_email.py
 historico.py   ──▶ feeds.py, resumo_email.py, historico_ministros.py,
                    cadastro_proposicoes.py, nucleo_identidades.py, regras_ministerios.py,
-                   regras_fuso_horario.py, nomes_legados.py
+                   regras_fuso_horario.py
 resumo_email.py ──▶ historico_ministros.py, cadastro_proposicoes.py, regras_fuso_horario.py, nomes_legados.py
 ```
 
@@ -185,7 +189,7 @@ Os demais nomes (histórico, avisos, manutenção e bases) estão explicados na 
 | TSE | `coletar_tse_eleitos.py`, `coletar_tse_titulos.py`, `coletar_tse_contas.py`, `coletar_tse_disputa.py`, `coletar_tse_secoes.py`, `coletar_tse_eleitorado.py`, `coletar_tse_partidos.py`, `coletar_tse_coligacoes.py` |
 | Estadual | `coletar_estaduais.py`, `coletar_estadual_<uf>.py` (17), `coletar_governadores.py`, `coletar_siconfi.py` |
 | Municipal | `coletar_prefeituras.py`, `coletar_prefeitura_{ba,go,sp}.py`, `coletar_vereadores.py`, `coletar_vereadores_sapl.py`, `coletar_siconfi_municipios.py` |
-| Bases e downloads | `coleta_comum.py`, `pncp.py`, `baixar_tse.py`, `atualizar_malhas_mapa.py`, `atualizar_mapa_df.py` |
+| Bases e downloads | `coleta_comum.py`, `sapl.py`, `pncp.py`, `baixar_tse.py`, `atualizar_malhas_mapa.py`, `atualizar_mapa_df.py` |
 
 ### Geração (lê `dados/` e grava `site/dados/`, sem internet)
 
@@ -222,6 +226,7 @@ Em geral o nome diz o **assunto** do script. A maioria é uma caixa de ferrament
 | Script | O que faz |
 |---|---|
 | `coleta_comum.py` | Ferramentas comuns de coleta: conexão, cache, avisos, datas e valores. Também descreve o formato dos arquivos estaduais. |
+| `sapl.py` | Acesso à API do **SAPL**: sessão, paginação e formato das matérias. |
 | `pncp.py` | Busca contratos e atas no **PNCP** (Portal Nacional de Contratações Públicas), para as Assembleias de RN, RR e SE. |
 
 ### Histórico e avisos
@@ -231,7 +236,7 @@ Em geral o nome diz o **assunto** do script. A maioria é uma caixa de ferrament
 | `historico.py` | Registra **o que mudou em cada dia**, com a fonte. |
 | `historico_ministros.py` | Compara duas coletas e diz **o que mudou nos ministros** e nos pedidos feitos a eles. O histórico, o e-mail e o RSS o usam. |
 | `feeds.py` | Cria os **feeds RSS** do "Fique informado". |
-| `resumo_email.py` | Monta o **e-mail com as mudanças** entre duas versões dos dados. |
+| `resumo_email.py` | Monta o **e-mail com as mudanças** entre duas versões dos dados. Também é a leitura do git usada por histórico, RSS e avisos (`carregar`, com um só processo `git cat-file --batch`). |
 | `assinaturas.py` | Envia os **avisos aos assinantes**, com e-mails criptografados. |
 | `criar_chaves_email.py` | Cria o par de **chaves da criptografia** desses avisos. |
 | `nomes_legados.py` | Converte **nomes antigos de campos** dos arquivos JSON para os atuais, usado ao ler versões anteriores. |
@@ -249,7 +254,7 @@ Em geral o nome diz o **assunto** do script. A maioria é uma caixa de ferrament
 
 **A diferença está nas fontes.** Cada Casa publica os dados do seu jeito.
 
-- **Genérico:** várias Casas usam o mesmo sistema, o SAPL (Interlegis), com a mesma API. Basta um código e uma lista de UF e endereço. Casos: `coletar_estaduais.py`, `coletar_prefeituras.py`, `coletar_governadores.py` e `coletar_vereadores_sapl.py`. Outra Casa com SAPL e dados completos costuma exigir só uma linha na lista.
+- **Genérico:** várias Casas usam o mesmo sistema, o SAPL (Interlegis), com a mesma API (`sapl.py`). Basta um código e uma lista de UF e endereço. Casos: `coletar_estaduais.py`, `coletar_prefeituras.py`, `coletar_governadores.py` e `coletar_vereadores_sapl.py`. Outra Casa com SAPL e dados completos costuma exigir só uma linha na lista.
 - **Especializado:** a Casa tem sistema próprio, com outro formato (API própria, página HTML, planilha, CSV ou PDF), outra paginação, outro ritmo permitido e outra forma de saber o que mudou. Juntar tudo num script só criaria uma pilha de `if uf == ...`.
 
 O que a separação traz:
@@ -268,6 +273,7 @@ Para o especializado não virar cópia, o que é igual fica nas bases:
 | CNPJ, CPF e nome de fornecedor | `nucleo_fornecedores.py` |
 | Categorias de despesa | `regras_categorias_despesa.py` |
 | Contratos no PNCP | `pncp.py` |
+| API do SAPL | `sapl.py` |
 
 **Contrato de saída.** Os coletores estaduais gravam em `dados/estaduais/<UF>/` no formato descrito no início de `coleta_comum.py`. Por isso a **especialização fica na coleta**: um único `gerar_estaduais.py` monta o site para todas as UFs, sem precisar conhecer o formato original de cada fonte.
 

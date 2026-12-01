@@ -30,7 +30,7 @@ import re
 import time
 import zlib
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date, datetime, timedelta
+from datetime import date, timedelta
 from functools import partial
 from zoneinfo import ZoneInfo
 
@@ -376,14 +376,7 @@ def coletar_orgao(s, pasta, hoje: date) -> None:
 
 # ---------------------------------------------------------------- pautas e atas das sessões plenárias
 
-def dia_local(texto) -> str | None:
-    """'2026-10-29T02:30:00.000Z' (UTC) -> '2026-10-28' no horário do Rio Grande do Norte."""
-    if not texto:
-        return None
-    try:
-        return datetime.fromisoformat(str(texto).replace("Z", "+00:00")).astimezone(FUSO).date().isoformat()
-    except ValueError:
-        return comum.data_iso(texto)
+dia_local = partial(comum.dia_local, fuso=FUSO)
 
 
 def curta(texto, limite: int = LIMITE_EMENTA) -> str:

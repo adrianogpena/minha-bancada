@@ -258,8 +258,8 @@ def test_go_coletar_leitura_incompleta_levanta(saida, monkeypatch):
 
 def test_governo_autor(monkeypatch):
     s = SaplFalso(**{"base/autor": [{"id": 1, "nome": "Dep. X"}, {"id": 2, "nome": "Governador do Estado"}]})
-    import coletar_estaduais as est
-    monkeypatch.setattr(est, "get", s.get)
+    import sapl
+    monkeypatch.setattr(sapl, "get", s.get)
     assert gov.autor_governo("h") == 2
     s.colecoes["base/autor"] = [{"id": 1, "nome": "Dep. X"}]
     with pytest.raises(RuntimeError, match="governador"):
@@ -267,7 +267,7 @@ def test_governo_autor(monkeypatch):
 
 
 def test_governo_coletar(tmp_path, monkeypatch):
-    import coletar_estaduais as est
+    import sapl
     a = ano()
     monkeypatch.setattr(gov, "DADOS", tmp_path)
     monkeypatch.setattr(gov, "ANO_INICIAL", a)
@@ -277,7 +277,7 @@ def test_governo_coletar(tmp_path, monkeypatch):
     s = SaplFalso(**{"base/autor": [{"id": 2, "nome": "Governador"}],
                      "materia/tipomaterialegislativa": [{"id": 1, "sigla": "PL", "descricao": "Projeto de Lei"}, {"id": 2, "sigla": "IND", "descricao": "Indicação"}],
                      "materia/materialegislativa": mats})
-    monkeypatch.setattr(est, "get", s.get)
+    monkeypatch.setattr(sapl, "get", s.get)
     gov.coletar("PB", "h")
     r = json.loads((tmp_path / "PB" / f"governo_{a}.json").read_text(encoding="utf-8"))["materias"]
     assert list(r) == ["1"] and r["1"]["situacao"] == "Aprovado"

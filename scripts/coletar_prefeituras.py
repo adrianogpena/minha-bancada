@@ -14,9 +14,9 @@ import importlib
 import re
 import sys
 
-from coletar_estaduais import (RENOVAR_ANO_ANTIGO_DIAS, compactar_materia, em_paralelo, ler, paginar, salvar,
-                               sem_acento, tipos_materia)
-from coletar_estaduais import DADOS as DADOS_ESTADUAIS
+from coleta_comum import em_paralelo, ler, salvar, sem_acento
+from sapl import DADOS as DADOS_ESTADUAIS
+from sapl import RENOVAR_ANO_ANTIGO_DIAS, compactar_materia, paginar, tipos_materia
 
 DADOS = DADOS_ESTADUAIS.parent / "municipais"
 ANO_INICIAL = 2025  # mandato atual começa em 1º de janeiro de 2025

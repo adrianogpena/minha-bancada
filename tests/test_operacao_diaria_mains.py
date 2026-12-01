@@ -50,18 +50,37 @@ def test_resumo_dia_do_commit_passa_caminhos_ao_git(monkeypatch):
 
 def test_resumo_carregar_devolve_json_do_git(monkeypatch):
     chamadas = []
-    monkeypatch.setattr(r, "git", lambda *a: chamadas.append(a) or '{"a": 1}')
-    assert r.carregar("abc", "dados/x.json") == {"a": 1}
-    assert chamadas == [("show", "abc:dados/x.json")]
+    monkeypatch.setattr(r, "blob", lambda *a: chamadas.append(a) or '{"a": "ção"}'.encode())
+    assert r.carregar("abc", "dados/x.json") == {"a": "ção"}
+    assert chamadas == [("abc", "dados/x.json")]
 
 
 def test_resumo_carregar_ausente_ou_invalido_vira_none(monkeypatch):
-    def ausente(*a):
+    def erro(*a):
         raise subprocess.CalledProcessError(128, "git")
-    monkeypatch.setattr(r, "git", ausente)
+    monkeypatch.setattr(r, "blob", erro)
     assert r.carregar("abc", "dados/x.json") is None
-    monkeypatch.setattr(r, "git", lambda *a: "não é json")
-    assert r.carregar("abc", "dados/x.json") is None
+    for conteudo in (None, "não é json".encode()):
+        monkeypatch.setattr(r, "blob", lambda *a: conteudo)
+        assert r.carregar("abc", "dados/x.json") is None
+
+
+def test_resumo_blob_le_varios_do_repositorio_com_um_processo(monkeypatch, tmp_path):
+    def git(*a):
+        subprocess.run([r.GIT, "-c", "user.name=t", "-c", "user.email=t@t", *a], cwd=tmp_path, check=True, capture_output=True)
+    git("init", "-q")
+    (tmp_path / "a.json").write_bytes('{"a": "ção"}\n'.encode())
+    (tmp_path / "b.json").write_bytes(b"[]")
+    git("add", "-A")
+    git("commit", "-qm", "x")
+    monkeypatch.setattr(r, "RAIZ", tmp_path)
+    try:
+        assert r.blob("HEAD", "a.json") == '{"a": "ção"}\n'.encode()
+        processo = r._leitor[1]
+        assert r.blob("HEAD", "nao-existe.json") is None
+        assert r.blob("HEAD", "b.json") == b"[]" and r._leitor[1] is processo
+    finally:
+        r.fechar_leitor()
 
 
 def test_resumo_arquivos_lista_do_diff(monkeypatch):
@@ -255,26 +274,11 @@ def test_historico_listar_devolve_caminhos_ou_vazio_em_erro(monkeypatch):
     assert h.listar("HEAD", "dados/") == []
 
 
-def test_historico_ler_lote_le_existentes_e_pula_ausentes(monkeypatch):
-    corpo_a = b'{"a": 1}'
-    saida = b"sha1 blob " + str(len(corpo_a)).encode() + b"\n" + corpo_a + b"\n" + b"HEAD:dados/b.json missing\n"
-    chamadas = []
-
-    def run(cmd, **kw):
-        chamadas.append((cmd, kw["input"]))
-        return subprocess.CompletedProcess(cmd, 0, stdout=saida)
-    monkeypatch.setattr(h.subprocess, "run", run)
-    assert h.ler_lote("HEAD", ["dados/a.json", "dados/b.json"]) == {"dados/a.json": {"a": 1}}
-    assert chamadas[0][1] == b"HEAD:dados/a.json\nHEAD:dados/b.json\n"
+def test_historico_ler_lote_pula_ausentes_e_invalidos(monkeypatch):
+    conteudos = {"dados/a.json": b'{"a": 1}', "dados/c.json": b"nao json"}
+    monkeypatch.setattr(r, "blob", lambda rev, c: conteudos.get(c))
+    assert h.ler_lote("HEAD", ["dados/a.json", "dados/b.json", "dados/c.json"]) == {"dados/a.json": {"a": 1}}
     assert h.ler_lote("HEAD", []) == {}
-    assert len(chamadas) == 1
-
-
-def test_historico_ler_lote_ignora_json_invalido(monkeypatch):
-    corpo = b"nao json"
-    saida = b"sha blob " + str(len(corpo)).encode() + b"\n" + corpo + b"\n"
-    monkeypatch.setattr(h.subprocess, "run", lambda cmd, **kw: subprocess.CompletedProcess(cmd, 0, stdout=saida))
-    assert h.ler_lote("HEAD", ["dados/a.json"]) == {}
 
 
 def test_historico_coleta_anterior_usa_dia_gravado_antes(tmp_path, monkeypatch):

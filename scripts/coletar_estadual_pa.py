@@ -466,15 +466,6 @@ def parse_votacao(html: str) -> dict:
             "turno": campos.get("turno"), "resultado": campos.get("resultado"), "votos": votos, "quantidades": quantidades}
 
 
-def aprovada(resultado: str | None) -> bool | None:
-    r = comum.sem_acento(resultado or "").upper()
-    if r.startswith(("NAO APROV", "REJEIT", "REPROV", "PREJUDIC", "DERROT")):
-        return False
-    if r.startswith("APROV"):
-        return True
-    return None
-
-
 def materia_votada(projeto: str | None, turno: str | None) -> dict:
     """{tipo, tipoDescricao, numero, ano, ementa} do texto "PROJETO DE LEI COMPLEMENTAR N º 10/2026" e do turno."""
     texto = " ".join((projeto or "").split())
@@ -493,7 +484,7 @@ def votacao_gravada(lido: dict, item: dict, ligacao: dict) -> tuple[str, dict, d
     q = lido["quantidades"]
     contagem = {k: q.get(rotulo) if q.get(rotulo) is not None else len(lido["votos"].get(rotulo, []))
                 for k, rotulo in (("sim", "SIM"), ("nao", "NAO"), ("abstencoes", "ABSTENCAO"))}
-    votacao = {"data": lido["data"] or item["data"], "idMateria": vid, "aprovada": aprovada(lido["resultado"]), "resultado": lido["resultado"], **contagem,
+    votacao = {"data": lido["data"] or item["data"], "idMateria": vid, "aprovada": comum.aprovada(lido["resultado"]), "resultado": lido["resultado"], **contagem,
                "votos": sorted(votos, key=lambda v: str(v[0])), "fonte": VOTACAO_URL.format(item["idProposicao"], item["idVotacao"]),
                "idProposicao": item["idProposicao"], "idVotacao": item["idVotacao"], "turno": lido["turno"], "autor": lido["autor"],
                "sessao": " ".join(x for x in (lido["sessaoTipo"], lido["sessaoNumero"]) if x) or None}

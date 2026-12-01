@@ -33,7 +33,7 @@ import json
 import re
 import time
 import zipfile
-from datetime import date, datetime, timedelta
+from datetime import date, timedelta
 from functools import partial
 from urllib.parse import quote
 from zoneinfo import ZoneInfo
@@ -505,15 +505,6 @@ def voto_normalizado(texto: str) -> str:
     return {"sim": "sim", "nao": "não", "abster": "abstenção", "abstencao": "abstenção"}.get(comum.sem_acento(texto).lower(), texto.lower())
 
 
-def aprovada(resultado: str | None) -> bool | None:
-    r = comum.sem_acento(resultado or "").upper()
-    if r.startswith(("NAO APROV", "REJEIT", "REPROV", "PREJUDIC", "DERROT")):
-        return False
-    if r.startswith("APROV"):
-        return True
-    return None
-
-
 def votacoes_do_zip(conteudo: bytes, sessao: str, data: str, pdfs: dict, url_zip: str, deputados: list[dict]) -> tuple[dict, dict, set]:
     """(votações, matérias votadas, nomes sem deputado ligado) de um ZIP de sessão, uma planilha por item.
     Id da votação: `ids.gerar_id("vot", "alep_pr", "<sessão>|<id do item no nome do arquivo>")`; o voto de nome sem par não é gravado."""
@@ -536,7 +527,7 @@ def votacoes_do_zip(conteudo: bytes, sessao: str, data: str, pdfs: dict, url_zip
         pdf = pdfs.get(numero_item.group(0)) if numero_item else None
         contagem = {k: int(v["apuracao"][k]) if str(v["apuracao"].get(k) or "").isdigit() else sum(1 for _, x in v["votos"] if voto_normalizado(x) == nome)
                     for k, nome in (("sim", "sim"), ("nao", "não"), ("abstencao", "abstenção"))}
-        votacoes[vid] = {"data": data, "idMateria": vid, "aprovada": aprovada(v["resultado"]), "resultado": v["resultado"],
+        votacoes[vid] = {"data": data, "idMateria": vid, "aprovada": comum.aprovada(v["resultado"]), "resultado": v["resultado"],
                          "sim": contagem["sim"], "nao": contagem["nao"], "abstencoes": contagem["abstencao"], "votos": votos,
                          "fonte": pdf or url_zip, "fonteZip": url_zip, "sessao": sessao}
         t = re.match(r"(.*?)\s+(\d+)/(\d{4})$", " ".join(v["titulo"].split()))
@@ -619,14 +610,7 @@ CABECALHO_AJAX = {"Accept": "application/json", "X-Requested-With": "XMLHttpRequ
 FUSO = ZoneInfo("America/Sao_Paulo")
 
 
-def dia_local(texto) -> str | None:
-    """'2026-11-03T17:35:00.000000Z' (UTC) -> '2026-11-03' no horário de Brasília."""
-    if not texto:
-        return None
-    try:
-        return datetime.fromisoformat(str(texto).replace("Z", "+00:00")).astimezone(FUSO).date().isoformat()
-    except ValueError:
-        return comum.data_iso(texto)
+dia_local = partial(comum.dia_local, fuso=FUSO)
 
 
 def arquivos_da_pauta(item: dict) -> list[dict]:

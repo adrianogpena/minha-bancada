@@ -11,7 +11,7 @@ import re
 from pathlib import Path
 
 from coletar_prefeituras import TODAS
-from gerar_estaduais import ler, salvar
+from gerar_politicos import ler, salvar
 
 RAIZ = Path(__file__).resolve().parent.parent
 BRUTO = RAIZ / "dados" / "municipais"

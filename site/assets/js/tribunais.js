@@ -33,7 +33,8 @@ function celulaNome(m) {
 
 function linhaMinistro(m, comRelatorias) {
   const conf = comRelatorias ? (m.confirmado ? `<span class="resultado r-aprovada">Relatou no ano</span>` : `<span class="resultado r-sem">Sem relatoria recente</span>`) : "";
-  return `<tr><td>${celulaNome(m)}</td><td>${quandoPosse(m)}</td><td>${esc(m.nomeadoPor || "—")}</td><td>${esc(m.vaga || "—")}</td>
+  const nomeacao = m.nomeacao ? `<br><span class="quando">Nomeação: ${esc(data(m.nomeacao, true))}</span>` : "";
+  return `<tr><td>${celulaNome(m)}</td><td>${quandoPosse(m)}${nomeacao}</td><td>${esc(m.nomeadoPor || "—")}</td><td>${esc(m.vaga || "—")}</td>
     ${comRelatorias ? `<td>${textoRelatorias(m.relatorias) || "—"} ${conf}${recentes(m.recentes)}</td>` : ""}</tr>`;
 }
 
@@ -60,7 +61,8 @@ function blocoTribunal(t) {
   const oficial = comRelatorias ? [[t.relatorias.rotulo, t.relatorias.url]] : [];
   return `<section id="${esc(t.sigla)}"><h2>${esc(t.sigla)} · ${esc(t.nome)}</h2>
     <p class="contagem">${t.ministros.length} ministros${comRelatorias && t.relatorias.ate ? ` · relatorias até a sessão de ${esc(data(t.relatorias.ate, true))}` : ""}</p>${corpo}${saidas}${outros(t)}
-    ${fontes([[`Composição do ${t.sigla} (site oficial)`, t.fonte], ["Tabela da Wikipédia usada na coleta", t.wikipedia], ...oficial])}</section>`;
+    ${fontes([[`Composição do ${t.sigla} (site oficial)`, t.fonte],
+      [t.composicaoOficial ? "Tabela da Wikipédia (posse, quem nomeou e demais campos)" : "Tabela da Wikipédia usada na coleta", t.wikipedia], ...oficial])}</section>`;
 }
 
 export async function paginaTribunais() {
@@ -70,7 +72,8 @@ export async function paginaTribunais() {
   alvo.innerHTML = `
     <section class="abertura"><h1>Tribunais superiores</h1>
       <p>Os ministros em exercício do STF, STJ, TST, TSE, STM e TCU. O TSE inclui os substitutos. No TCU e no STJ, a fonte oficial de acórdãos confere a lista e conta quanto cada ministro relata.</p></section>
-    <p class="nota-lista">Os sites dos tribunais bloqueiam a coleta automática. A lista, a posse e quem nomeou vêm da tabela "Composição atual" da Wikipédia de cada tribunal, lida todo dia;
+    <p class="nota-lista">No STJ e no STM, quem compõe a Corte vem do site oficial do tribunal (no STM, a data de nomeação também); a posse, quem nomeou e os demais campos vêm da tabela
+      "Composição atual" da Wikipédia. Nos outros tribunais, cujos sites bloqueiam a coleta automática, a lista também vem dessa tabela, lida todo dia;
       confira no site oficial, linkado em cada tribunal. Onde há fonte oficial (relatorias do TCU e do STJ), ela aparece ao lado.
       Votos em julgamentos do STF, TST, TSE e STM, decisões monocráticas e pedidos de vista ainda não estão no site: essas fontes não respondem à coleta.</p>
     ${lista.map(blocoTribunal).join("")}`;

@@ -22,7 +22,7 @@ from coletar_relatorias import ordenar
 from coleta_comum import sem_acento
 from gerar_politicos import ler, salvar
 
-CAMPOS = ("wiki", "posse", "posseTexto", "nomeadoPor", "vaga", "estado", "nascimento", "limite", "categoria", "observacao", "vistoDesde")
+CAMPOS = ("wiki", "posse", "posseTexto", "nomeadoPor", "vaga", "estado", "nascimento", "limite", "categoria", "observacao", "nomeacao", "vistoDesde")
 PARTICULAS = {"de", "da", "do", "das", "dos", "e"}
 ANOS_MOSTRADOS = 3
 
@@ -119,7 +119,7 @@ def construir(bruto: Path, pessoas: dict | None = None, fontes: dict | None = No
     for sigla, t in arq.get("tribunais", {}).items():
         lista = [ministro(sigla, m, pessoas or {}, fontes or {}) for m in t["atuais"]]
         tribunal = {"sigla": sigla, "nome": t["nome"], "fonte": t["fonte"], "wikipedia": t["wikipedia"], "coletadoEm": coletado,
-                    "ministros": lista,
+                    "ministros": lista, **({"composicaoOficial": True} if t.get("composicaoOficial") else {}),
                     "saidas": [{"id": id_ministro(sigla, m), "nome": m["nome"], "vistoDesde": m.get("vistoDesde"), "vistoAte": m["vistoAte"]}
                                for m in t.get("anteriores", [])]}
         if sigla == "TCU" and tcu:

@@ -5,6 +5,10 @@ Regra: toda fonte nova ou mudança de coleta ganha uma entrada aqui, no mesmo co
 Datas dos conjuntos que já existiam vêm do primeiro commit que os trouxe (`git log --diff-filter=A`).
 Todas as coletas rodam sozinhas no GitHub Actions (`.github/workflows/atualizar.yml`, todo dia às 05:00 de Brasília), salvo onde indicado.
 
+## Composição do STJ e do STM pelos sites oficiais (2026-12-01)
+
+`scripts/coletar_tribunais.py`: a lista de quem compõe o STJ e o STM passa a vir do site oficial, sem chave, com o cliente padrão de `coleta_comum.sessao()` (os dois responderam 200). STJ: `https://www.stj.jus.br/web/verMinistrosSTJ?parametro=1` (ISO-8859-1; cada ministro em `span.clsMinistrosNome > a` com `cod_matriculamin`, 31 ministros, sem datas). STM: `https://www.stm.jus.br/institucional/conheca-o-superior-tribunal-militar/composicao-da-corte` (15 `a.box-composicao`; nome limpo no `alt` da foto; `Data de nomeação: dd.mm.aa` vira `nomeacao`, que não é a posse). A Wikipédia continua lida e só completa posse, quem nomeou, vaga, estado, nascimento, limite e observação, ligada por nome em `nucleo_identidades.casar_ministros_oficiais` (ambíguo não liga); os ids `mtr_` não mudam, e quem só está no site do STJ ganha id pela matrícula. Abaixo de 25 (STJ) ou 12 (STM) ministros, ou falha do site, a lista anterior fica com aviso; falha só da Wikipédia mantém os campos já gravados. URLs antigas (só link de fonte, sem acesso): `https://www.stj.jus.br/sites/portalp/Institucional/Ministros` e `https://www.stm.jus.br/o-stm-stm/composicao-da-corte`.
+
 ## Câmara Legislativa do Distrito Federal pelo CKAN (2026-12-01)
 
 Coletor novo `scripts/coletar_estadual_df.py` (job `df` da matriz `estaduais`). Fonte: CKAN `https://dados.cl.df.gov.br/api/3/action/package_show?id=<dataset>`, sem chave; a URL de cada recurso sai da lista do `package_show` e um recurso só é baixado de novo quando o `last_modified` muda. Deputados: eleitos de 2022 do TSE (cargo "DEPUTADO DISTRITAL", `coleta_comum.CARGOS_ESTADUAIS`). Datasets:

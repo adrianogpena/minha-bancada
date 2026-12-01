@@ -764,8 +764,41 @@ def ligar_viagens_ministros(viagens: list[dict], ministros: list[dict]) -> dict:
 
 
 def id_ministro_tribunal(sigla: str, m: dict) -> str:
-    """Id do ministro de tribunal superior: página dele na Wikipédia ou, sem ela, tribunal|nome."""
-    return gerar_id("mtr", "wikipedia", m.get("wiki") or f"{sigla}|{comum.sem_acento(m['nome']).lower()}")
+    """Id do ministro de tribunal superior: página dele na Wikipédia ou, sem ela, tribunal|nome (o `nomeWiki`, quando a composição
+    vem do site oficial e o nome da Wikipédia é o que deu o id antes). Quem só está no site oficial do STJ usa a matrícula."""
+    if m.get("matricula") and not m.get("wiki") and not m.get("nomeWiki"):
+        return gerar_id("mtr", "stj", m["matricula"])
+    return gerar_id("mtr", "wikipedia", m.get("wiki") or f"{sigla}|{comum.sem_acento(m.get('nomeWiki') or m['nome']).lower()}")
+
+
+_PARTICULAS_NOME = {"de", "da", "do", "das", "dos", "e"}
+
+
+def _palavras_nome(nome: str) -> frozenset:
+    return frozenset(p for p in norm_nome(nome).split() if p not in _PARTICULAS_NOME)
+
+
+def casar_ministros_oficiais(sigla: str, oficiais: list[dict], wikipedia: list[dict]) -> dict[int, int]:
+    """Liga cada linha da composição oficial à linha da Wikipédia do mesmo ministro: {posição na oficial: posição na Wikipédia}.
+    Nome normalizado igual; senão, todas as palavras de um contidas no outro com candidato único dos dois lados; ambíguo não liga.
+    Correção manual: `MANUAIS["tribunais"]["SIGLA|nome oficial normalizado"]` = nome na Wikipédia."""
+    manuais = MANUAIS.get("tribunais", {})
+    wnomes = [norm_nome(w["nome"]) for w in wikipedia]
+    wpal = [_palavras_nome(w["nome"]) for w in wikipedia]
+    ligados: dict[int, int] = {}
+    for i, o in enumerate(oficiais):
+        chave = norm_nome(o["nome"])
+        alvo = manuais.get(f"{sigla}|{chave}")
+        candidatos = [j for j, n in enumerate(wnomes) if n == norm_nome(alvo)] if alvo else [j for j, n in enumerate(wnomes) if n == chave]
+        if not candidatos:
+            pal = _palavras_nome(o["nome"])
+            candidatos = [j for j, p in enumerate(wpal) if pal and p and (pal <= p or p <= pal)]
+        if len(candidatos) == 1:
+            ligados[i] = candidatos[0]
+    donos = defaultdict(list)
+    for i, j in ligados.items():
+        donos[j].append(i)
+    return {i: j for i, j in ligados.items() if len(donos[j]) == 1}
 
 
 def ligar_tribunais(tribunais: dict, reg: "_Registro", ambiguos: list, resumo, sem_ligacao) -> dict:

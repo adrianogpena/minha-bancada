@@ -1,0 +1,44 @@
+#cloud-config
+# VPS de saída no Brasil (docs/plano_saida_brasil.md, opção A).
+# Antes de colar no campo "user data"/"cloud-init" do provedor, troque:
+#   __CHAVE_ADMIN__  pela sua chave pública (login de administração, usuário padrão da imagem)
+#   __CHAVE_TUNEL__  pela chave pública do túnel (a privada vai no segredo PROXY_BR_CHAVE)
+# Imagem: Ubuntu 24.04.
+
+package_update: true
+package_upgrade: true
+packages:
+  - unattended-upgrades
+  - fail2ban
+
+ssh_pwauth: false
+ssh_authorized_keys:
+  - __CHAVE_ADMIN__
+
+users:
+  - default
+  - name: tunel
+    shell: /usr/sbin/nologin
+    lock_passwd: true
+    ssh_authorized_keys:
+      - restrict,port-forwarding __CHAVE_TUNEL__
+
+write_files:
+  - path: /etc/ssh/sshd_config.d/10-proxy-br.conf
+    permissions: "0644"
+    content: |
+      PasswordAuthentication no
+      KbdInteractiveAuthentication no
+      PermitRootLogin no
+      Match User tunel
+        AllowTcpForwarding local
+        GatewayPorts no
+        PermitTunnel no
+        PermitTTY no
+        X11Forwarding no
+        AllowAgentForwarding no
+        ForceCommand /bin/false
+
+runcmd:
+  - systemctl enable --now fail2ban
+  - systemctl restart ssh

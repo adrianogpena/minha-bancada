@@ -1,5 +1,38 @@
 [
 {
+"id": 2660824,
+"tipo": "MPV",
+"numero": 1403,
+"ano": 2026,
+"ementa": "Abre crédito extraordinário em favor do Ministério de Minas e Energia, no valor de R$ 11.012.000.000,00, para os fins que especifica",
+"dataApresentacao": "2026-11-30",
+"situacao": null,
+"dataSituacao": "2026-12-01",
+"inteiroTeor": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3207522"
+},
+{
+"id": 2660823,
+"tipo": "MPV",
+"numero": 1402,
+"ano": 2026,
+"ementa": "Abre crédito extraordinário, em favor dos Ministérios do Meio Ambiente e Mudança do Clima, do Desenvolvimento e Assistência Social, Família e Combate à Fome e dos Povos Indígenas, no valor de R$ 24.628.340,00, para os fins que especifica.",
+"dataApresentacao": "2026-11-30",
+"situacao": null,
+"dataSituacao": "2026-12-01",
+"inteiroTeor": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3207521"
+},
+{
+"id": 2660822,
+"tipo": "MPV",
+"numero": 1401,
+"ano": 2026,
+"ementa": "Altera a Lei nº 8.745, de 9 de dezembro de 1993, para permitir a prorrogação de contratos por tempo determinado destinados ao combate a emergências ambientais.",
+"dataApresentacao": "2026-11-30",
+"situacao": null,
+"dataSituacao": "2026-11-30",
+"inteiroTeor": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3207520"
+},
+{
 "id": 2660568,
 "tipo": "PL",
 "numero": 6017,

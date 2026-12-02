@@ -5,6 +5,9 @@ Grava em dados/ministros/ (vai para o git; o histórico de quem passou pela past
   planalto.json  {coletadoEm, fonte, atualizadoEm, atuais:[{cargo, nome, vistoDesde}], anteriores:[{cargo, nome, vistoDesde, vistoAte}]}
       lista da página "Ministros e Ministras" do Planalto, que não tem datas: `vistoDesde`/`vistoAte` são os dias da coleta
       em que o par cargo+nome apareceu e sumiu (na primeira coleta, o próprio dia). `atualizadoEm` é o "Atualizado em" da página.
+  gabinete.json  {coletadoEm, fonte, itens:[{ministerio, pasta, nome, posse, saida?, interino?}]}
+      tabela "Lista de membros do gabinete de Lula (2023-presente)" da Wikipédia, com posse e saída de cada ministro (inclusive os
+      que já saíram, que o Planalto não lista). `saida` ausente = em exercício; `pasta` é a chave de regras_ministerios (None se não reconhecida).
   camara_<ano>.json  {coletadoEm, fonte, itens:{id:{tipo, numero, ano, ementa, dataApresentacao, inteiroTeor, situacao,
       tramitacao, dataStatus, orgao, autores:[[idDeputado, nome]], remessa?, prazoFim?, resposta?, lidoEm?, temas?}}}
       requerimentos de informação (RIC) a ministro e requerimentos de convocação/convite de ministro (REQ), do arquivo
@@ -32,11 +35,16 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import coleta_comum as comum
+import regras_ministerios
 from coletar_congresso import API, LEGISLATURA, S, avisar, get, get_todos
 
 RAIZ = Path(__file__).resolve().parent.parent
 PASTA = RAIZ / "dados" / "ministros"
 PLANALTO = "https://www.gov.br/planalto/pt-br/conheca-a-presidencia/ministros-e-ministras"
+GABINETE_PAGINA = "Lista de membros do gabinete de Lula (2023–presente)"
+GABINETE_URL = "https://pt.wikipedia.org/wiki/Lista_de_membros_do_gabinete_de_Lula_(2023%E2%80%93presente)"
+GABINETE_API = "https://pt.wikipedia.org/w/api.php"
+MINIMO_GABINETE = 40        # menos linhas que isso é mudança de layout da tabela
 ARQUIVOS = "https://dadosabertos.camara.leg.br/arquivos"
 SENADO = "https://legis.senado.leg.br/dadosabertos"
 ANO_INICIAL = 2023          # governo atual começa em 1º de janeiro de 2023
@@ -85,6 +93,60 @@ def coletar_planalto(hoje: str) -> None:
     novo = atualizar_planalto(comum.ler(arq), lidos, hoje)
     comum.salvar(arq, {"coletadoEm": hoje, "fonte": PLANALTO, "atualizadoEm": atualizado, **novo})
     print(f"Planalto: {len(novo['atuais'])} ministros")
+
+
+# ---------------------------------------------------------------- gabinete (Wikipédia)
+
+def _celula_wiki(c: str) -> str:
+    """Texto visível de uma célula de wikitexto: sem referências, ficheiros, modelos, tags nem colchetes de link."""
+    c = re.sub(r"<ref[^>]*?/>|<ref[^>]*>.*?</ref>|<!--.*?-->", "", c, flags=re.S)
+    c = re.sub(r"\[\[(?:Ficheiro|Arquivo|File):[^\]]*\]\]", "", c)
+    c = re.sub(r"\{\{[^{}]*\}\}", "", c)
+    c = re.sub(r"\[\[(?:[^\]|]*\|)?([^\]]*)\]\]", r"\1", c)
+    return comum.limpar(c.replace("'", ""))
+
+
+def _data_wiki(c: str) -> str | None:
+    """"1.º de janeiro de 2023" -> "2023-01-01"; "Em exercício" ou vazio -> None."""
+    m = re.search(r"(\d{1,2})\D{0,3}\s+de\s+([^\W\d_]+)\s+de\s+(\d{4})", _celula_wiki(c))
+    mes = comum.mes_numero(m.group(2)) if m else None
+    return f"{m.group(3)}-{mes:02d}-{int(m.group(1)):02d}" if m and mes else None
+
+
+def ler_gabinete(wikitexto: str) -> list[dict]:
+    """[{ministerio, pasta, nome, posse, saida?, interino?}] da primeira tabela do artigo. A linha tem ministério, foto, nome, partido,
+    posse, saída e, às vezes, referência; quando o ministério ocupa várias linhas (`rowspan`) as seguintes começam na foto."""
+    ini = wikitexto.find("{|")
+    tabela = wikitexto[ini:wikitexto.find("\n|}", ini)] if ini >= 0 else ""
+    itens, ministerio = [], None
+    for linha in tabela.split("\n|-")[1:]:
+        cel = [c[1:] for c in linha.strip().split("\n") if c.startswith("|") and not c.startswith("|}")]
+        if linha.lstrip().startswith("!") or len(cel) < 5:
+            continue
+        if not cel[0].lstrip().startswith(("[[Ficheiro", "[[Arquivo", "[[File")):
+            ministerio = _celula_wiki(re.sub(r'^\s*rowspan="?\d+"?\s*\|', "", cel[0]))
+            cel = cel[1:]
+        nome = _celula_wiki(cel[1])
+        posse = _data_wiki(cel[3])
+        if not (ministerio and nome and posse):
+            continue
+        item = {"ministerio": ministerio, "pasta": regras_ministerios.pasta_do_cargo(ministerio),
+                "nome": re.sub(r"\s*\(interin[ao]\)", "", nome).strip(), "posse": posse}
+        if saida := _data_wiki(cel[4]):
+            item["saida"] = saida
+        if "interin" in nome.lower():
+            item["interino"] = True
+        itens.append(item)
+    return itens
+
+
+def coletar_gabinete(hoje: str) -> None:
+    params = {"action": "parse", "page": GABINETE_PAGINA, "prop": "wikitext", "format": "json", "formatversion": 2, "redirects": 1}
+    itens = ler_gabinete(comum.get(comum.sessao(), GABINETE_API, timeout=60, params=params).json()["parse"]["wikitext"])
+    if len(itens) < MINIMO_GABINETE:
+        raise RuntimeError(f"só {len(itens)} linhas na tabela do gabinete; mantendo a lista anterior")
+    comum.salvar(PASTA / "gabinete.json", {"coletadoEm": hoje, "fonte": GABINETE_URL, "itens": itens})
+    print(f"Gabinete (Wikipédia): {len(itens)} linhas, {sum(1 for i in itens if not i['pasta'])} sem pasta reconhecida")
 
 
 # ---------------------------------------------------------------- Câmara
@@ -267,7 +329,7 @@ def coletar_licencas(hoje: str) -> None:
 def main() -> None:
     hoje = dt.date.today()
     dia, fim = hoje.isoformat(), time.monotonic() + PRAZO_SEG
-    etapas = [("Planalto", lambda: coletar_planalto(dia)), ("licenças", lambda: coletar_licencas(dia))]
+    etapas = [("Planalto", lambda: coletar_planalto(dia)), ("gabinete", lambda: coletar_gabinete(dia)),("licenças", lambda: coletar_licencas(dia))]
     for ano in range(hoje.year, ANO_INICIAL - 1, -1):   # do ano corrente para trás: o prazo corta os anos velhos primeiro
         etapas += [(f"Câmara {ano}", lambda a=ano: coletar_camara(a, dia, fim)), (f"Senado {ano}", lambda a=ano: coletar_senado(a, dia))]
     comum.rodar_etapas("ministros", etapas)

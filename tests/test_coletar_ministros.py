@@ -187,3 +187,47 @@ def test_licencas_camara_so_fora_de_exercicio_e_ministro(monkeypatch):
     monkeypatch.setattr(m, "get", lambda c, **p: {"dados": hist[int(c.split("/")[2])]})
     r = m.licencas_camara()
     assert list(r) == ["2"] and r["2"]["historico"][0]["data"] == "2025-03-10"
+
+
+WIKITEXTO_GABINETE = """texto
+{| class="wikitable sortable"
+|-
+!colspan="7"|Gabinete
+|-
+! Ministério
+! colspan="2"|Incumbente
+! Partido
+! Posse no dia
+! Saída no dia
+! Ref.
+|-
+| rowspan="2" | [[Ministério da Agricultura e Pecuária|Agricultura e Pecuária]]
+|[[Ficheiro:A.jpg|semmoldura]]
+|[[Carlos Fávaro]]
+|[[PSD]]/[[Mato Grosso|MT]]
+|1.º de janeiro de 2023
+|31 de março de 2026
+|-
+|[[Ficheiro:B.jpg|semmoldura]]
+|[[André de Paula]]
+|[[PSD]]
+|1.º de abril de 2026
+|{{N/A|''Em exercício''}}
+|<ref>{{Citar web|url=https://exemplo.com}}</ref>
+|-
+|[[Ministério das Cidades|Cidades]]
+|[[Ficheiro:C.jpg|semmoldura]]
+|Sônia Faustino<br><small>''(interina)''</small>
+|[[Sem partido]]
+|9 de abril de 2025
+|24 de abril de 2025
+|
+|}
+fim"""
+
+
+def test_ler_gabinete_wikitexto():
+    assert m.ler_gabinete(WIKITEXTO_GABINETE) == [
+        {"ministerio": "Agricultura e Pecuária", "pasta": "agricultura", "nome": "Carlos Fávaro", "posse": "2023-01-01", "saida": "2026-03-31"},
+        {"ministerio": "Agricultura e Pecuária", "pasta": "agricultura", "nome": "André de Paula", "posse": "2026-04-01"},
+        {"ministerio": "Cidades", "pasta": "cidades", "nome": "Sônia Faustino", "posse": "2025-04-09", "saida": "2025-04-24", "interino": True}]

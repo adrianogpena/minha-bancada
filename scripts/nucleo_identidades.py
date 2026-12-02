@@ -695,46 +695,63 @@ def _inicio_licenca(p: dict, licenciados: dict) -> str | None:
     return min(datas) if datas else None
 
 
-def ligar_ministros(planalto: dict, reg: "_Registro", licenciados: dict, chaves: dict, ambiguos: list, resumo, sem_ligacao) -> list[dict]:
+def ligar_ministros(planalto: dict, reg: "_Registro", licenciados: dict, chaves: dict, ambiguos: list, resumo, sem_ligacao,
+                    gabinete: dict | None = None) -> list[dict]:
     """Cada par cargo+nome da lista do Planalto vira {pasta, cargo, nome, pessoa, inicio, inicioFonte, fim?} e a pessoa ganha
     `ligacao["planalto"]`. O início é o da licença do parlamentar, quando houve; senão o dia em que a coleta viu o nome pela primeira
     vez (aproximado: o Planalto não publica datas). Quem está em `ministros_posse.json` (só ministros atuais) leva a data da posse e o
-    presidente que o nomeou, com a página da Wikipédia de onde saíram: `inicioFonte = "wikipedia"`, `nomeadoPor`, `inicioUrl`."""
+    presidente que o nomeou, com a página da Wikipédia de onde saíram: `inicioFonte = "wikipedia"`, `nomeadoPor`, `inicioUrl`.
+    `gabinete` (dados/ministros/gabinete.json, tabela da Wikipédia com posse e saída) traz os ministros que já saíram e que o Planalto
+    não lista: entram com `inicioFonte = "wikipedia"`, `inicio`, `fim` e `inicioUrl` da página; a pessoa é a de mesmo nome civil (única) ou
+    própria. Quando o Planalto também lista o ex-ministro, vale o par da Wikipédia (com as datas reais)."""
     por_nome = defaultdict(set)
     for pid, p in reg.por_id.items():
         if p["nome"]:
             por_nome[norm_nome(p["nome"])].add(pid)
+
+    def pessoa_de(pasta: str, nome: str, chave: str):
+        ids = por_nome.get(chave, set())
+        if len(ids) == 1:
+            p = reg.por_id[next(iter(ids))]
+            licenciado = _inicio_licenca(p, licenciados)
+            p["ligacao"]["planalto"] = ["nome", "alta" if licenciado else "média"]
+            resumo["planalto"]["nome"] += 1
+        else:
+            if ids:
+                ambiguos.append({"fonte": "planalto", "id": f"{pasta}|{chave}", "nome": nome, "uf": None, "candidatos": sorted(ids)})
+            sem_ligacao["planalto"] += 1
+            p = reg.obter("planalto", chave)
+            licenciado = None
+        _preencher(p, nome)
+        _guardar_nome(p, nome)
+        if pasta not in p["planalto"]:
+            p["planalto"].append(pasta)
+        chaves[("planalto", pasta, chave)] = p["id"]
+        return p, licenciado
+
+    passados = [x for x in (gabinete or {}).get("itens", []) if x.get("pasta") and x.get("saida") and norm_nome(x["nome"])]
+    ja_no_gabinete = {(x["pasta"], norm_nome(x["nome"])) for x in passados}
     saida = []
     for situacao in ("atuais", "anteriores"):
         for x in planalto.get(situacao, []):
             pasta = regras_ministerios.pasta_do_cargo(x["cargo"])
             nome = x["nome"].strip()
             chave = norm_nome(nome)
-            if not pasta or not chave:
+            if not pasta or not chave or (x.get("vistoAte") and (pasta, chave) in ja_no_gabinete):
                 continue
-            ids = por_nome.get(chave, set())
-            if len(ids) == 1:
-                p = reg.por_id[next(iter(ids))]
-                licenciado = _inicio_licenca(p, licenciados)
-                p["ligacao"]["planalto"] = ["nome", "alta" if licenciado else "média"]
-                resumo["planalto"]["nome"] += 1
-            else:
-                if ids:
-                    ambiguos.append({"fonte": "planalto", "id": f"{pasta}|{chave}", "nome": nome, "uf": None, "candidatos": sorted(ids)})
-                sem_ligacao["planalto"] += 1
-                p = reg.obter("planalto", chave)
-                licenciado = None
-            _preencher(p, nome)
-            _guardar_nome(p, nome)
-            if pasta not in p["planalto"]:
-                p["planalto"].append(pasta)
-            chaves[("planalto", pasta, chave)] = p["id"]
+            p, licenciado = pessoa_de(pasta, nome, chave)
             posse = None if x.get("vistoAte") else POSSES.get((pasta, nome))
             saida.append({"pasta": pasta, "cargo": x["cargo"], "nome": nome, "pessoa": p["id"],
                           "inicio": posse["posse"] if posse else licenciado or x["vistoDesde"],
                           "inicioFonte": "wikipedia" if posse else "licenca" if licenciado else "planalto",
                           **({"nomeadoPor": posse["nomeadoPor"], "inicioUrl": posse["fonte"]} if posse else {}),
                           **({"fim": x["vistoAte"]} if x.get("vistoAte") else {})})
+    for x in passados:
+        nome = x["nome"].strip()
+        p, _ = pessoa_de(x["pasta"], nome, norm_nome(nome))
+        saida.append({"pasta": x["pasta"], "cargo": x["ministerio"], "nome": nome, "pessoa": p["id"], "inicio": x["posse"],
+                      "inicioFonte": "wikipedia", "nomeadoPor": "Luiz Inácio Lula da Silva", "inicioUrl": gabinete["fonte"], "fim": x["saida"],
+                      **({"interino": True} if x.get("interino") else {})})
     return saida
 
 
@@ -1419,7 +1436,8 @@ def construir(deputados: dict, bruto: Path) -> dict:
 
     # --- Ministros de Estado (lista do Planalto): pessoa do núcleo pelo nome civil
     ministros = ligar_ministros(ler(bruto / "ministros" / "planalto.json", {}) or {}, reg,
-                                ler(bruto / "ministros" / "licencas.json", {}) or {}, chaves, ambiguos, resumo, sem_ligacao)
+                                ler(bruto / "ministros" / "licencas.json", {}) or {}, chaves, ambiguos, resumo, sem_ligacao,
+                                ler(bruto / "ministros" / "gabinete.json", {}) or None)
 
     tribunais = ligar_tribunais((ler(bruto / "tribunais" / "tribunais.json", {}) or {}).get("tribunais", {}), reg, ambiguos, resumo, sem_ligacao)
 

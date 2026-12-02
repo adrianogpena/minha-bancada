@@ -44,10 +44,10 @@ def _registro(*pessoas):
     return reg
 
 
-def _ligar(planalto, reg, licenciados=None):
+def _ligar(planalto, reg, licenciados=None, gabinete=None):
     chaves, ambiguos = {}, []
     resumo, sem = defaultdict(Counter), Counter()
-    ms = nucleo_identidades.ligar_ministros(planalto, reg, licenciados or {}, chaves, ambiguos, resumo, sem)
+    ms = nucleo_identidades.ligar_ministros(planalto, reg, licenciados or {}, chaves, ambiguos, resumo, sem, gabinete)
     return ms, chaves, ambiguos, resumo, sem
 
 
@@ -184,3 +184,25 @@ def test_indice_de_ministros_para_o_fique_informado(tmp_path):
                               "pagina": "ministro.html?id=pes_1", "codigoFeed": "min:saude"}]   # só o ministro atual de cada pasta
     gerar_ministros.salvar_ministros(res, tmp_path / "site")
     assert (tmp_path / "site" / "indice" / "MIN.json").is_file()
+
+
+def test_ex_ministro_do_gabinete_entra_com_datas_da_wikipedia_e_liga_ao_parlamentar(monkeypatch):
+    monkeypatch.setattr(nucleo_identidades, "POSSES", {})
+    reg = _registro(("camara", "1", "JADER FILHO BARBALHO", {"camara": 1}))
+    gabinete = {"fonte": "https://pt.wikipedia.org/wiki/Gabinete", "itens": [
+        {"ministerio": "Cidades", "pasta": "cidades", "nome": "Jader Filho Barbalho", "posse": "2023-01-01", "saida": "2026-04-01"},
+        {"ministerio": "Cidades", "pasta": "cidades", "nome": "Vladimir Lima", "posse": "2026-04-02"}]}
+    planalto = {"atuais": [{"cargo": "Ministro de Estado das Cidades", "nome": "Vladimir Lima", "vistoDesde": "2026-10-29"}]}
+    atual, passado = _ligar(planalto, reg, gabinete=gabinete)[0]
+    assert atual["nome"] == "Vladimir Lima" and "fim" not in atual
+    assert (passado["pasta"], passado["inicio"], passado["fim"], passado["inicioFonte"]) == ("cidades", "2023-01-01", "2026-04-01", "wikipedia")
+    assert passado["pessoa"] == next(iter(reg.por_id)) and passado["inicioUrl"] == gabinete["fonte"]
+
+
+def test_ex_ministro_do_planalto_cede_ao_par_do_gabinete(monkeypatch):
+    monkeypatch.setattr(nucleo_identidades, "POSSES", {})
+    reg = _registro()
+    gabinete = {"fonte": "u", "itens": [{"ministerio": "Cidades", "pasta": "cidades", "nome": "Ana Souza", "posse": "2023-01-01", "saida": "2026-04-01"}]}
+    planalto = {"anteriores": [{"cargo": "Ministra de Estado das Cidades", "nome": "Ana Souza", "vistoDesde": "2026-10-29", "vistoAte": "2026-11-05"}]}
+    ms = _ligar(planalto, reg, gabinete=gabinete)[0]
+    assert [(m["inicio"], m["fim"]) for m in ms] == [("2023-01-01", "2026-04-01")]

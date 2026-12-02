@@ -38,7 +38,7 @@ import regras_categorias_despesa
     ("INDENIZACAO DE TRANSPORTE", "locomocao"), ("Outros", "outros"), ("Anulação de empenho", "outros"),
     ("Apoio atividade Parlamentar", "imovel"), ("AtividadesParlamnetares", "outros"), ("CAESB", "imovel"),
     ("Divugação Parlamentar", "comunicacao"), ("Divulção parlamentar", "comunicacao"), ("Gerenciamnto GAB", "consultoria"),
-    ("LUZ", "imovel"), ("Monitoramento Digital", "comunicacao"), ("Serviços Online", "telecom"), ("Água", "imovel"),
+    ("LUZ", "imovel"), ("Monitoramento Digital", "comunicacao"), ("Serviços Online", "comunicacao"), ("Água", "imovel"),
     (None, "sem_detalhe"), ("  ", "sem_detalhe"),
 ])
 def test_categoria_id(rotulo, esperado):

@@ -36,6 +36,9 @@ import regras_categorias_despesa
     ("ALMOXARIFADO / Jornais e Revistas", "publicacoes"), ("INSCRIÇÃO / Cursos", "eventos"),
     ("Verba de gabinete (pessoal)", "pessoal"), ("Cota parlamentar (reembolso)", "sem_detalhe"), ("Verba indenizatória", "sem_detalhe"),
     ("INDENIZACAO DE TRANSPORTE", "locomocao"), ("Outros", "outros"), ("Anulação de empenho", "outros"),
+    ("Apoio atividade Parlamentar", "imovel"), ("AtividadesParlamnetares", "outros"), ("CAESB", "imovel"),
+    ("Divugação Parlamentar", "comunicacao"), ("Divulção parlamentar", "comunicacao"), ("Gerenciamnto GAB", "consultoria"),
+    ("LUZ", "imovel"), ("Monitoramento Digital", "comunicacao"), ("Serviços Online", "telecom"), ("Água", "imovel"),
     (None, "sem_detalhe"), ("  ", "sem_detalhe"),
 ])
 def test_categoria_id(rotulo, esperado):

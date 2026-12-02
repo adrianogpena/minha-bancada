@@ -134,14 +134,14 @@ function itemLicitacao(i) {
     ${fontes([["Página na fonte", i.fonte]])}</li>`;
 }
 
-function montarLicitacoes(alvo, o) {
+function montarLicitacoes(alvo, o, uf) {
   const itens = o.licitacoes || [];
   if (!itens.length) return;
   const sec = document.createElement("section");
   const varios = new Set(itens.map((i) => i.tipo)).size > 1;
   sec.innerHTML = `<h2>Licitações e contratações diretas</h2>
     <p class="nota-lista">Processos de compra, e não contratos assinados nem pagamentos: por isso ficam fora dos maiores fornecedores. Contratação direta é a feita sem disputa (dispensa ou inexigibilidade).</p>
-    ${fontes([["Licitações no portal da Assembleia", o.fonteLicitacoes]])}
+    ${fontes([[`Licitações no portal da ${casaLegislativa(uf).curta}`, o.fonteLicitacoes]])}
     <div class="filtros"><label class="campo">Objeto, empresa, número ou CNPJ<input id="busca-licitacoes" type="search" autocomplete="off"></label>
       ${varios ? `<label class="campo">Tipo<select id="tipo-licitacoes"><option value="">Todos</option><option value="licitacao">Licitações</option><option value="contratacao_direta">Contratações diretas</option></select></label>` : ""}</div>
     <p class="contagem" id="contagem-licitacoes" aria-live="polite"></p><div id="lista-licitacoes"></div>`;
@@ -200,13 +200,13 @@ function filtrarPautas(itens, busca, especie, ambito) {
       ...(i.projetos || []).map((p) => `${p.tipo || ""} ${p.numero || ""}/${p.ano || ""} ${p.autor || ""} ${p.ementa || ""}`)].filter(Boolean).join(" ")).includes(b)));
 }
 
-function montarPautas(alvo, p) {
+function montarPautas(alvo, p, uf) {
   if (!p || !p.itens || !p.itens.length) return;
   const sec = document.createElement("section");
   const varios = (campo) => new Set(p.itens.map((i) => i[campo])).size > 1;
   sec.innerHTML = `<h2>Pautas e atas</h2>
     <p class="nota-lista">A pauta é o que estava previsto para a reunião e a ata, o registro do que aconteceu. O conteúdo fica na fonte e cada Assembleia publica uma parte diferente.</p>
-    ${fontes([["Pautas e atas no portal da Assembleia", p.fonte]])}
+    ${fontes([[`Pautas e atas no portal da ${casaLegislativa(uf).curta}`, p.fonte]])}
     <div class="filtros"><label class="campo">Título, comissão ou assunto<input id="busca-pautas" type="search" autocomplete="off"></label>
       ${varios("especie") ? `<label class="campo">Documento<select id="especie-pautas"><option value="">Todos</option><option value="pauta">Pautas</option><option value="ata">Atas</option></select></label>` : ""}
       ${varios("ambito") ? `<label class="campo">Reunião<select id="ambito-pautas"><option value="">Todas</option><option value="plenario">Plenário</option><option value="comissao">Comissões</option></select></label>` : ""}</div>
@@ -295,7 +295,7 @@ export async function paginaAssembleia() {
     ${o.itens.length ? `<p class="nota-lista">Cada linha tem o link da página ou do PDF na fonte. Quando a ${casa.curta} publica só o PDF, o fornecedor e o valor ficam dentro dele e não são lidos.</p>${fontes([[`Contratos no portal da ${casa.curta}`, o.fonte]])}` : ""}
     ${blocoFornecedores(o.fornecedores)}${blocoRegras(o.regrasRessarcimento)}`;
   montarContratos(alvo, o);
-  montarLicitacoes(alvo, o);
-  montarPautas(alvo, pautas);
+  montarLicitacoes(alvo, o, uf);
+  montarPautas(alvo, pautas, uf);
   montarNormas(alvo, leis);
 }

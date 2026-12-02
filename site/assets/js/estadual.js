@@ -6,6 +6,7 @@ import { semFonte, blocoPatrimonioFontes } from "./ficha.js";
 import { fontes, UFS } from "./apis.js";
 import { montarParlamentar } from "./parlamentar.js";
 import { painelEleicaoDe } from "./eleicao.js";
+import { casaLegislativa } from "./assembleia.js";
 
 /* Resumos que o gerar_estaduais.py acrescenta ao JSON do deputado estadual quando a coleta da UF tem os arquivos (verba, remuneração, presença, diárias, emendas, gabinete). Cada bloco traz a fonte. */
 const MESES_CURTOS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
@@ -23,7 +24,8 @@ function ondeAchar(arquivos) {
 function secaoEstadual(titulo, texto, corpo, fonte, nomeFonte, arquivos) {
   return `<h2>${esc(titulo)}</h2><p>${texto}</p>${corpo}${fonte ? fontes([[nomeFonte, fonte]]) : semFonte()}${ondeAchar(arquivos)}`;
 }
-export function resumosEstadual(dep) {
+export function resumosEstadual(dep, uf) {
+  const casa = casaLegislativa(uf).curta;
   const tabela = (cab, linhas) => `<div class="rolagem"><table class="tabela"><thead><tr>${cab.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${linhas.map((l) => `<tr>${l.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
   let html = "";
   if (dep.verba?.anos?.length) {
@@ -33,30 +35,30 @@ export function resumosEstadual(dep) {
       ${tabela(["Categoria", "Total"], a.categorias.map((c) => [`<span title="${esc(c.originais.map(([r, v]) => `${r}: ${reais(v)}`).join("\n"))}">${marcarTermos(esc(c.categoria))}</span>`, reais(c.total)]))}
       ${a.fornecedores.length ? tabela(["Maiores fornecedores", "CNPJ", "Total"], a.fornecedores.map((f) => [esc(f.fornecedor), esc(f.cnpj || ""), reais(f.total)])) : ""}
       ${a.lancamentos?.length ? `<h3>Lançamentos de ${esc(a.ano)}</h3>${tabela(["Emissão ou mês", "Fornecedor", "Documento", "Empenho", "Descrição", "Valor", "Fonte"],
-        a.lancamentos.map((l) => [esc(dataBr(l.emissao) || rotuloMes(l.mes)), esc(l.fornecedor || ""), esc(l.documento || ""), marcarTermos(esc(l.empenho || "")), esc(l.descricao || l.categoria || ""), reaisCentavos(l.valor), linkFonte(l.fonte, "fonte") || semFonte()]))}` : ""}`).join(""), dep.verba.fonte, "Verba/cota (Assembleia)", dep.verba.arquivos);
+        a.lancamentos.map((l) => [esc(dataBr(l.emissao) || rotuloMes(l.mes)), esc(l.fornecedor || ""), esc(l.documento || ""), marcarTermos(esc(l.empenho || "")), esc(l.descricao || l.categoria || ""), reaisCentavos(l.valor), linkFonte(l.fonte, "fonte") || semFonte()]))}` : ""}`).join(""), dep.verba.fonte, `Verba/cota (${casa})`, dep.verba.arquivos);
   }
   if (dep.remuneracao) {
     const r = dep.remuneracao;
-    html += secaoEstadual("Remuneração", `Último mês publicado: <b>${esc(rotuloMes(r.mes))}${r.ano ? `/${esc(r.ano)}` : ""}</b>. Bruto <b>${reaisCentavos(r.bruto)}</b>, líquido <b>${reaisCentavos(r.liquido)}</b>.`, "", r.fonte, "Remuneração (Assembleia)");
+    html += secaoEstadual("Remuneração", `Último mês publicado: <b>${esc(rotuloMes(r.mes))}${r.ano ? `/${esc(r.ano)}` : ""}</b>. Bruto <b>${reaisCentavos(r.bruto)}</b>, líquido <b>${reaisCentavos(r.liquido)}</b>.`, "", r.fonte, `Remuneração (${casa})`);
   }
   if (dep.gabinete?.total) {
     const g = dep.gabinete;
     html += secaoEstadual("Gabinete", `${esc(g.total)} ${g.total === 1 ? "servidor lotado" : "servidores lotados"} no gabinete${g.coletadoEm ? ` em ${esc(dataBr(g.coletadoEm))}` : ""}, por símbolo do cargo. Sem valores: o salário de cada servidor está no portal.`,
       tabela(["Símbolo", "Servidores"], g.simbolos.map((s) => [esc(s.simbolo || "sem símbolo"), s.quantidade]))
-      + `<details><summary>Quem são</summary>${tabela(["Servidor", "Símbolo"], g.servidores.map((s) => [esc(s.nome), esc(s.simbolo || "")]))}</details>`, g.fonte, "Servidores comissionados (Assembleia)");
+      + `<details><summary>Quem são</summary>${tabela(["Servidor", "Símbolo"], g.servidores.map((s) => [esc(s.nome), esc(s.simbolo || "")]))}</details>`, g.fonte, `Servidores comissionados (${casa})`);
   }
   if (dep.presenca?.periodos?.length) {
-    html += secaoEstadual("Presença", "Presença em sessões da Assembleia.", tabela(["Período", "Presente", "Ausente", "Licença", "Total de sessões"],
-      dep.presenca.periodos.map((x) => [esc(x.periodo), x.presente ?? "", x.ausente ?? "", x.licenca ?? "", x.totalSessoes ?? ""])), dep.presenca.fonte, "Presença (Assembleia)");
+    html += secaoEstadual("Presença", `Presença em sessões da ${casaLegislativa(uf).longa}.`, tabela(["Período", "Presente", "Ausente", "Licença", "Total de sessões"],
+      dep.presenca.periodos.map((x) => [esc(x.periodo), x.presente ?? "", x.ausente ?? "", x.licenca ?? "", x.totalSessoes ?? ""])), dep.presenca.fonte, `Presença (${casa})`);
   }
   if (dep.diarias?.anos?.length) {
     html += secaoEstadual("Diárias", "Diárias pagas ao deputado, por ano.", tabela(["Ano", "Quantidade", "Total"],
-      dep.diarias.anos.map((a) => [esc(a.ano), a.quantidade, reais(a.total)])), dep.diarias.fonte, "Diárias (Assembleia)", dep.diarias.arquivos);
+      dep.diarias.anos.map((a) => [esc(a.ano), a.quantidade, reais(a.total)])), dep.diarias.fonte, `Diárias (${casa})`, dep.diarias.arquivos);
   }
   if (dep.emendas?.anos?.length) {
     html += secaoEstadual("Emendas", "Emendas ao orçamento indicadas pelo deputado, por ano.", tabela(["Ano", "Empenhado", "Pago"],
       dep.emendas.anos.map((a) => [esc(a.ano), reais(a.empenhado), reais(a.pago)])) + (dep.emendas.pagamentos?.length ? `<h3>Pagamentos das emendas</h3>${tabela(["Data", "Credor", "Objeto", "Valor", "Situação"],
-      dep.emendas.pagamentos.map((x) => [esc(dataBr(x.data)), esc(x.credor || ""), esc(x.objeto || ""), reaisCentavos(x.valor), x.efetivado === false ? "não efetivado" : x.efetivado ? "efetivado" : ""]))}` : ""), dep.emendas.fonte, "Emendas (Assembleia)");
+      dep.emendas.pagamentos.map((x) => [esc(dataBr(x.data)), esc(x.credor || ""), esc(x.objeto || ""), reaisCentavos(x.valor), x.efetivado === false ? "não efetivado" : x.efetivado ? "efetivado" : ""]))}` : ""), dep.emendas.fonte, `Emendas (${casa})`);
   }
   if (dep.normas?.length) {
     html += `<h2>Leis e normas de sua autoria</h2><p>Leis, decretos legislativos e resoluções que nasceram de projetos do deputado.</p>${tabela(["Norma", "Data", "Ementa", "Fonte"],
@@ -68,6 +70,7 @@ export function resumosEstadual(dep) {
 /* deputado estadual (Assembleias que usam o SAPL): mesmas abas do deputado federal. Devolve false se os dados ainda não existem. */
 export async function montarEstadual(alvo, p, nome, ficha, situacao) {
   const { uf, id } = p.estadual;
+  const casa = casaLegislativa(uf);
   let dep, lista;
   try { [dep, lista] = await Promise.all([carregar(`dados/estadual/${encodeURIComponent(uf)}/${encodeURIComponent(id)}.json`), carregar(`dados/votacoes_estadual_${encodeURIComponent(uf)}.json`)]); } catch { return false; }
   const meus = new Map(dep.votos.map((v) => [v.id, v.voto]));
@@ -87,20 +90,20 @@ export async function montarEstadual(alvo, p, nome, ficha, situacao) {
       <h2>Bens declarados em ${esc(p.ano)}</h2>
       <p>Total: <b>${reaisCentavos(p.totalBens)}</b>${bens.length ? `, em ${bens.length} ${bens.length === 1 ? "item" : "itens"}` : ""}. Valores informados pelo próprio candidato ao registrar a candidatura.</p>
       <div id="lista-bens"></div>
-      ${blocoPatrimonioFontes(p, [], [dep.host ? ["Assembleia Legislativa (SAPL)", `https://${dep.host}`] : dep.fonte ? ["Assembleia Legislativa", dep.fonte] : null])}
-      ${resumosEstadual(dep)}`,
+      ${blocoPatrimonioFontes(p, [], [dep.host ? [`${casa.longa} (SAPL)`, `https://${dep.host}`] : dep.fonte ? [casa.longa, dep.fonte] : null])}
+      ${resumosEstadual(dep, uf)}`,
     rotuloPerfil: "Perfil e bens",
     linhaDoTempo, proposicoes: dep.proposicoes, tipoProjeto: () => true,
     textoLegislatura: "como autor ou coautor nesta legislatura",
-    papel: (x) => x.coautores && x.coautores.length ? `<b>autor ou coautor</b>, junto com ${esc(x.coautores.join(", "))}${x.totalAutores > x.coautores.length + 1 ? ` (${x.totalAutores} autores no total, contando quem não é deputado)` : ""}.` : "<b>autor ou coautor</b>. A Assembleia não lista outros deputados nesta proposta.",
-    aviso: "Só entram projetos (de lei, resolução, decreto legislativo, emendas à Constituição e afins). A situação vem do sistema da Assembleia.",
+    papel: (x) => x.coautores && x.coautores.length ? `<b>autor ou coautor</b>, junto com ${esc(x.coautores.join(", "))}${x.totalAutores > x.coautores.length + 1 ? ` (${x.totalAutores} autores no total, contando quem não é deputado)` : ""}.` : `<b>autor ou coautor</b>. A ${casa.curta} não lista outros deputados nesta proposta.`,
+    aviso: `Só entram projetos (de lei, resolução, decreto legislativo, emendas à Constituição e afins). A situação vem do sistema da ${casa.curta}.`,
     rotuloSem: "tramitação encerrada, sem resultado informado",
-    semOutros: "Requerimentos, indicações e outros documentos da Assembleia não estão no site. Veja no sistema de tramitação da Assembleia.",
-    fonteTramitacao: "Tramitação (Assembleia)",
+    semOutros: `Requerimentos, indicações e outros documentos da ${casa.curta} não estão no site. Veja no sistema de tramitação da ${casa.curta}.`,
+    fonteTramitacao: `Tramitação (${casa.curta})`,
     linkTramitacao: (x) => x.fonte || (dep.host ? `https://${dep.host}/materia/${encodeURIComponent(x.id)}` : null),
     linkApi: (x) => (x.fonte || !api ? null : `${api}/materia/materialegislativa/${encodeURIComponent(x.id)}/`),
     hrefVotacao: null,
-    fontesVotacao: (v) => [v.fonte ? ["Dados da votação (Assembleia)", v.fonte] : api ? ["Dados da votação (API da Assembleia)", `${api}/sessao/registrovotacao/${encodeURIComponent(v.id)}/`] : null, ...(v.documentos || [])],
+    fontesVotacao: (v) => [v.fonte ? [`Dados da votação (${casa.curta})`, v.fonte] : api ? [`Dados da votação (API da ${casa.curta})`, `${api}/sessao/registrovotacao/${encodeURIComponent(v.id)}/`] : null, ...(v.documentos || [])],
   });
   listaPaginada($("#lista-bens"), bens, ([tipo, desc, valor]) => `<li>
       <span class="quando"><b>${esc(tipo)}</b></span><b>${reais(valor)}</b>

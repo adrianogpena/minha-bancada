@@ -11,7 +11,7 @@ Roteiro do que procurar: fontes que não conseguimos acessar e dados que temos e
 
 ## 1. Endpoints sem acesso
 
-"Rede" = desta rede (saída em Portugal: a CDN responde do ponto de Lisboa); "Actions" = `testar-hosts.yml` de 2026-11-13 (run 43412347819); "BR" = nós brasileiros do check-host.net em 2026-12-01. Datas diferentes vêm indicadas.
+"Rede" = desta rede (saída em Portugal: a CDN responde do ponto de Lisboa); "Actions" = `testar-hosts.yml` de 2026-11-13 (run 43412347819); "BR" = nós brasileiros do check-host.net em 2026-12-01 e, onde indicado, uma VM da Magalu Cloud em São Paulo (IP `201.23.76.48`, AS272432) em 2026-12-04, com `curl` de 20 s (ver `docs/plano_saida_brasil.md`). `sapl.al.ap.leg.br` e `sapl.cl.df.gov.br` não resolvem DNS nem do Brasil. Datas diferentes vêm indicadas.
 
 **Bloqueio geográfico (2026-12-01).** Quase todo "sem resposta" é bloqueio de IP estrangeiro: os mesmos hosts respondem 200 ou 302 dos dois nós do Brasil e dão timeout dos nós de Portugal, EUA e Alemanha. Os sites estão no ar; falta só coletar com saída no Brasil (ver `docs/plano_saida_brasil.md`). Enquanto isso, continuam como ✖ na matriz do `DADOS_POR_ESTADO.md`.
 
@@ -19,16 +19,16 @@ Roteiro do que procurar: fontes que não conseguimos acessar e dados que temos e
 
 | Host | Área | O que teria | BR | Fora do Brasil | Próximo passo |
 |---|---|---|---|---|---|
-| `www.al.ap.leg.br`, `www.al.ap.gov.br` | Assembleia AP | tudo (sem coletor) | 200 em `br1`, timeout em `br2` | timeout; `sapl.al.ap.leg.br` e `transparencia.al.ap.leg.br` não resolvem; Wayback 403 | levantar as rotas pela saída no Brasil |
-| `www.al.ma.leg.br`, `sistemas.al.ma.leg.br/transparencia/` | Assembleia MA | tudo (sem coletor) | 301 e 302 | timeout | levantar as rotas pela saída no Brasil |
-| `www.al.es.gov.br`, `www3.al.es.gov.br/observatorio/` | Assembleia ES | proposições, salário, viagens, presença (`/Transparencia`, `/DadosAbertos/Remuneracao`), Observatório | 200 | timeout | idem |
-| `www.al.rs.gov.br` (e `ww2.`) | Assembleia RS | proposições, votações, presença, verba, folha | 200 | timeout; `al.rs.gov.br` e `dados.al.rs.gov.br` não resolvem | idem |
-| `aleselegis.al.se.leg.br` | Assembleia SE | proposições, votações, presença | 200 | timeout | idem |
-| `www.al.mt.gov.br` | Assembleia MT | presença, votações, proposições | 200 | timeout, salvo um nó dos EUA (`us1`, por isso respondia no Actions) | idem; o Actions pode falhar conforme a máquina |
-| `alegodigital.al.go.leg.br/spl/`, `portal.al.go.leg.br/deputados` | Assembleia GO | projetos de lei, trâmites (`requerimentos/<id>/tramitacao`) | 200 e 302 | timeout (a falha de TLS no Actions era o mesmo bloqueio) | idem |
-| `camara.rio`, `www.cmbh.mg.gov.br`, `www.camarapoa.rs.gov.br` | Câmaras de RJ, BH e Porto Alegre | projetos do prefeito | 200 | timeout | idem |
-| `albalegis.nopapercloud.com.br` | Assembleia BA | votações, presença depois de 18/06/2025, API de dados abertos | 200 | Cloudflare 403 | o 403 é regra geográfica, não desafio a robô: do Brasil é acesso comum; idem |
-| `sapl.al.rr.leg.br` (`/api/parlamentares/...`) | Assembleia RR | proposições e votações | 200 em `br1`, 403 em `br2` | 403 | idem; ver se o 403 do `br2` é por IP de datacenter |
+| `www.al.ap.leg.br`, `www.al.ap.gov.br` | Assembleia AP | tudo (sem coletor) | 200 em `br1`, timeout em `br2`; VM Magalu (2026-12-04): 200 em `www.al.ap.gov.br` e `www.al.ap.leg.br` (0,6 a 0,8 s) | timeout; `sapl.al.ap.leg.br` e `transparencia.al.ap.leg.br` não resolvem; Wayback 403 | levantar as rotas pela saída no Brasil |
+| `www.al.ma.leg.br`, `sistemas.al.ma.leg.br/transparencia/` | Assembleia MA | tudo (sem coletor) | 301 e 302; VM Magalu: 200 nos dois hosts (0,8 a 1 s) | timeout | levantar as rotas pela saída no Brasil |
+| `www.al.es.gov.br`, `www3.al.es.gov.br/observatorio/` | Assembleia ES | proposições, salário, viagens, presença (`/Transparencia`, `/DadosAbertos/Remuneracao`), Observatório | 200; VM Magalu: 200 nos dois hosts (0,6 a 1,3 s) | timeout | idem |
+| `www.al.rs.gov.br` (e `ww2.`) | Assembleia RS | proposições, votações, presença, verba, folha | 200; VM Magalu: `www.al.rs.gov.br` dá 200 só com um redirecionamento (428 bytes) para o **portal novo `ww4.al.rs.gov.br`** (200, 185 KB, 1,7 s); `ww2.al.rs.gov.br` dá 403 (IIS) também do Brasil | timeout; `al.rs.gov.br` e `dados.al.rs.gov.br` não resolvem | idem |
+| `aleselegis.al.se.leg.br` | Assembleia SE | proposições, votações, presença | 200; VM Magalu: 200 (1,3 s) | timeout | idem |
+| `www.al.mt.gov.br` | Assembleia MT | presença, votações, proposições | 200; VM Magalu: 200 (5 s) | timeout, salvo um nó dos EUA (`us1`, por isso respondia no Actions) | idem; o Actions pode falhar conforme a máquina |
+| `alegodigital.al.go.leg.br/spl/`, `portal.al.go.leg.br/deputados` | Assembleia GO | projetos de lei, trâmites (`requerimentos/<id>/tramitacao`) | 200 e 302; VM Magalu: 200 nos dois hosts (0,3 a 1,4 s) | timeout (a falha de TLS no Actions era o mesmo bloqueio) | idem |
+| `camara.rio`, `www.cmbh.mg.gov.br`, `www.camarapoa.rs.gov.br` | Câmaras de RJ, BH e Porto Alegre | projetos do prefeito | 200; VM Magalu: BH e Porto Alegre 200 (0,1 e 0,6 s); `camara.rio` 200 pelo túnel, mas na VM o `curl` dá erro de certificado (cadeia incompleta, código 60) | timeout | idem |
+| `albalegis.nopapercloud.com.br` | Assembleia BA | votações, presença depois de 18/06/2025, API de dados abertos | 200; VM Magalu: 200 (0,2 s), pelo túnel 1,6 s | Cloudflare 403 | o 403 é regra geográfica, não desafio a robô: do Brasil é acesso comum; idem |
+| `sapl.al.rr.leg.br` (`/api/parlamentares/...`) | Assembleia RR | proposições e votações | 200 em `br1`, 403 em `br2`; VM Magalu: 200 na página e na API; 300 requisições seguidas a 1 s de pausa, 300 com 200 (o 403 do `br2` era a faixa dele, não regra geral de datacenter) | 403 | idem; ver se o 403 do `br2` é por IP de datacenter |
 
 ### 1.2 Sem resposta por outro motivo
 
@@ -45,7 +45,7 @@ Responderam daqui em 2026-12-01 e saíram da lista: `www.almg.gov.br` e `dadosab
 | `transparencia.assembleia.pr.leg.br/api/dispensas` | Assembleia PR | dispensas de licitação | 404 em todos os nós (2026-12-01): a rota mudou | achar o caminho novo pela página |
 | Pautas do PR (listagem) | Assembleia PR | "na pauta desta semana" | 403 desde 2026-11-09, também no Actions | retestar; dados parados |
 | Tribunais superiores e TCU | Tribunais superiores e TCU | lista oficial de ministros | 2026-12-01: STF (`verTexto.asp?servico=sobreStfComposicao...`) dá 200 sem os nomes no HTML; TCU (`/institucional/ministros/`) é página montada por JavaScript; TST: desafio do AWS WAF em todo nó; `www.tse.jus.br`: 403 daqui, irregular nos nós | seguem pela Wikipédia; o Wikidata foi testado e descartado (ver `URLS_SEM_ACESSO.md`) |
-| `www.in.gov.br` (busca, `leiturajornal`, base de dados) | DOU | nomeação e exoneração de ministros, atos assinados, ministros anteriores | "Request Rejected" daqui (2026-12-01); 200 em `br1`, `br2` e `pt1` sem conferir o corpo | testar pela saída no Brasil; senão INLABS (cadastro do usuário) |
+| `www.in.gov.br` (busca, `leiturajornal`, base de dados) | DOU | nomeação e exoneração de ministros, atos assinados, ministros anteriores | "Request Rejected" daqui (2026-12-01); 200 em `br1`, `br2` e `pt1` sem conferir o corpo; VM Magalu (2026-12-04): sem "Request Rejected", raiz 200, mas `/leiturajornal` e `/consulta/-/buscar/dou` dão 404 (rota) | achar a rota certa pela saída no Brasil; senão INLABS (cadastro do usuário) |
 | `divulgacandcontas.tse.jus.br` | TSE | só link | 403 a cliente automatizado | nada (funciona no navegador) |
 | Câmaras de Cuiabá, São Luís e Vitória | Câmaras das capitais | projetos do prefeito | "Request Rejected" ou 403 (Cloudflare), também com Firefox automatizado | retestar pela saída no Brasil; senão pedir à Casa |
 

@@ -1,5 +1,38 @@
 [
 {
+"id": 2662268,
+"tipo": "PL",
+"numero": 6120,
+"ano": 2026,
+"ementa": "Institui, no âmbito da administração pública, os procedimentos de classificação de pessoas naturais e jurídicas vinculadas a organização criminosa ultraviolenta, grupo paramilitar ou milícia privada e as medidas administrativas para prevenir e impedir a sua infiltração na administração pública e interromper os fluxos econômicos e patrimoniais relacionados à sua atuação, e altera a Lei nº 14.133, de 1º de abril de 2021.",
+"dataApresentacao": "2026-12-04",
+"situacao": null,
+"dataSituacao": "2026-12-04",
+"inteiroTeor": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3210462"
+},
+{
+"id": 2662264,
+"tipo": "MPV",
+"numero": 1405,
+"ano": 2026,
+"ementa": "Altera a Lei nº 14.600, de 19 de junho de 2023, para criar o Ministério da Segurança Pública e transformar o Ministério da Justiça e Segurança Pública em Ministério da Justiça; a Lei nº 9.883, de 7 de dezembro de 1999, para integrar a Agência Brasileira de Inteligência ao Ministério da Justiça; a Lei nº 7.560, de 19 de dezembro de 1986, para dispor sobre o Fundo Nacional Antidrogas; a Lei nº 11.343, de 23 de agosto de 2006, para dispor sobre o Sistema Nacional de Políticas Públicas sobre Drogas; a Lei nº 9.008, de 21 de março de 1995, para dispor sobre o Conselho Federal Gestor do Fundo de Defesa de Direitos Difusos; a Lei nº 13.756, de 12 de dezembro de 2018, para dispor sobre o Fundo Nacional de Segurança Pública; a Lei nº 11.473, de 10 de maio de 2007, para dispor sobre a cooperação federativa em segurança pública; a Lei Complementar nº 79, de 7 de janeiro de 1994, para dispor sobre o Fundo Penitenciário Nacional; e dá outras providências.",
+"dataApresentacao": "2026-12-04",
+"situacao": null,
+"dataSituacao": "2026-12-04",
+"inteiroTeor": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3210458"
+},
+{
+"id": 2662263,
+"tipo": "MPV",
+"numero": 1404,
+"ano": 2026,
+"ementa": "Autoriza a União a destinar recursos para disponibilizar linhas de financiamento reembolsável aos prestadores de serviços aéreos regulares e altera a Lei nº 11.371, de 28 de novembro de 2006, para dispor sobre a redução da alíquota do imposto sobre a renda retido na fonte - IRRF incidente sobre as operações que menciona.",
+"dataApresentacao": "2026-12-04",
+"situacao": null,
+"dataSituacao": "2026-12-04",
+"inteiroTeor": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3210457"
+},
+{
 "id": 2660824,
 "tipo": "MPV",
 "numero": 1403,
@@ -7,7 +40,7 @@
 "ementa": "Abre crédito extraordinário em favor do Ministério de Minas e Energia, no valor de R$ 11.012.000.000,00, para os fins que especifica",
 "dataApresentacao": "2026-11-30",
 "situacao": null,
-"dataSituacao": "2026-12-01",
+"dataSituacao": "2026-12-03",
 "inteiroTeor": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3207522"
 },
 {
@@ -18,7 +51,7 @@
 "ementa": "Abre crédito extraordinário, em favor dos Ministérios do Meio Ambiente e Mudança do Clima, do Desenvolvimento e Assistência Social, Família e Combate à Fome e dos Povos Indígenas, no valor de R$ 24.628.340,00, para os fins que especifica.",
 "dataApresentacao": "2026-11-30",
 "situacao": null,
-"dataSituacao": "2026-12-01",
+"dataSituacao": "2026-12-03",
 "inteiroTeor": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3207521"
 },
 {
@@ -83,8 +116,8 @@
 "ano": 2026,
 "ementa": "Dispõe sobre medidas tributárias e aduaneiras referentes à realização da Copa do Mundo Feminina da Fédération Internationale de Football Association – FIFA 2027 na República Federativa do Brasil.",
 "dataApresentacao": "2026-11-03",
-"situacao": "Aguardando Despacho do Presidente da Câmara dos Deputados",
-"dataSituacao": "2026-12-02",
+"situacao": null,
+"dataSituacao": "2026-12-04",
 "inteiroTeor": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3188506"
 },
 {
@@ -406,14 +439,22 @@
 "inteiroTeor": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3163739"
 },
 {
+"tramitacaoLida": true,
+"dataEdicao": "2026-07-03",
+"norma": "Lei Ordinária 15563/2026",
+"dataNorma": "2026-12-02",
+"veto": "parcial",
+"razoesVeto": "DOU 03/12/2026 PÁG 05 COL 01",
+"mensagemVeto": "922/2026",
+"remessa": "2026-11-10",
 "id": 2637101,
 "tipo": "MPV",
 "numero": 1375,
 "ano": 2026,
 "ementa": "Amplia o rol de Carreiras e Planos Especiais de Cargos cujos ocupantes fazem jus à indenização de que trata a Lei nº 12.855, de 2 de setembro de 2013, altera a Lei nº 15.367, de 30 de março de 2026, para admitir que as pessoas de que tratam o art. 6º da Emenda Constitucional nº 79, de 27 de maio de 2014, e o art. 6º da Emenda Constitucional nº 98, de 6 de dezembro de 2017, exerçam o direito de opção de que tratam os art. 52 a art. 54 da referida Lei, e transforma cargos efetivos vagos.",
 "dataApresentacao": "2026-07-03",
-"situacao": "Aguardando Apreciação pelo Senado Federal",
-"dataSituacao": "2026-11-11",
+"situacao": "Transformado em Norma Jurídica",
+"dataSituacao": "2026-12-02",
 "inteiroTeor": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3157732"
 },
 {
@@ -1355,8 +1396,8 @@
 "ano": 2025,
 "ementa": "Altera a Lei nº 12.529, de 30 de novembro de 2011, dispõe sobre os processos de designação de agentes econômicos de relevância sistêmica em mercados digitais e de determinação de obrigações especiais a agentes econômicos de relevância sistêmica e cria a Superintendência de Mercados Digitais no âmbito do Conselho Administrativo de Defesa Econômica",
 "dataApresentacao": "2025-09-18",
-"situacao": "Aguardando Deliberação",
-"dataSituacao": "2026-12-02",
+"situacao": "Aguardando Encaminhamento",
+"dataSituacao": "2026-12-03",
 "inteiroTeor": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3003060"
 },
 {
@@ -1727,14 +1768,18 @@
 "inteiroTeor": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=2897178"
 },
 {
+"tramitacaoLida": true,
+"norma": "Emenda Constitucional 142/2026",
+"dataNorma": "2026-12-03",
+"veto": null,
 "id": 2500080,
 "tipo": "PEC",
 "numero": 18,
 "ano": 2025,
 "ementa": "Altera os art. 21, art. 22, art. 23, art. 24 e art. 144 da Constituição, para dispor sobre competências da União, dos Estados, do Distrito Federal e dos Municípios relativas à segurança pública.",
 "dataApresentacao": "2025-04-24",
-"situacao": "Aguardando Apreciação pelo Senado Federal",
-"dataSituacao": "2026-03-10",
+"situacao": "Transformado em Norma Jurídica",
+"dataSituacao": "2026-12-03",
 "inteiroTeor": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=2891161"
 },
 {

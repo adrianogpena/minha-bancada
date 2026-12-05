@@ -15,7 +15,7 @@ escolhida em **Escolha:** antes de começar a fase que depende dela.
 | Site publicado | `site/dados` local: 622 MB em **20.704 arquivos** (Câmara local parcial: no CI é maior). Maiores pastas: `tramitacao/` 6.000, `tramitacao_senado/` 5.957, `p/` 5.625 (192 MB), `emendas/` 1.169, `estadual/` 1.012 (168 MB) |
 | Brutos fora do git | `dados/tse_bruto` 7 GB, `dados/receita_bruto` 7 GB (só locais) |
 | Documentação à mão | CHANGELOG 200 KB, DADOS_POR_ESTADO 116 KB, ENDPOINTS 68 KB, DADOS_FALTANTES 29 KB, `mapa-dados.html` 38 KB |
-| Saída no Brasil | A VM da Oracle não pôde ser criada (2026-12-04: "Out of capacity"). Uma VM na **Magalu Cloud** (`proxy-br-teste`, `br-se1-a`, IP `201.23.76.48`) foi criada, validada e **apagada** no mesmo dia, para não gerar custo até a fase 0 (D1, "Resultado da verificação"). `HOSTS_SO_BRASIL`, o túnel no workflow e os segredos ainda não foram feitos (`docs/plano_saida_brasil.md`) |
+| Saída no Brasil | A VM da Oracle não pôde ser criada (2026-12-04: "Out of capacity"). A VM de teste da **Magalu Cloud** foi apagada em 2026-12-04 e **recriada em 2026-12-05** como `proxy-br` (`br-se1-a`, IP `201.23.19.70`, recurso de IP próprio). Segredos `PROXY_BR_CHAVE` e `PROXY_BR_HOST_KEY`, `HOSTS_SO_BRASIL`, o túnel no `atualizar.yml` e `testar-hosts.yml` já estão na `develop`. **A VM fica ligada até você decidir retirá-la** (decidido em 2026-12-05). Falta a medição por volume (fase 0, passo 5) |
 
 Limites que já pesam: o GitHub Pages recomenda até 1 GB por site. O plano gratuito da Cloudflare (Pages e Workers) aceita
 **20.000 arquivos** por site, e o site atual já passa disso. Qualquer hospedagem nova exige reduzir a contagem de arquivos (fase 4).
@@ -209,7 +209,7 @@ prefere não reescrever nada, **A**.
 
 **Recomendação:** **B**.
 
-**Escolha:** **B. Execução em paralelo por 14 dias** (escolhida em 2026-12-04). Pendente: como agendar o pipeline novo, já que o cron do Actions só dispara na branch padrão.
+**Escolha:** **B. Execução em paralelo por 14 dias** (escolhida em 2026-12-04). Agendamento resolvido em 2026-12-05: um Cloudflare Worker com Cron Trigger chama `workflow_dispatch` na `reconstrucao` (ver "Pendências resolvidas").
 
 ## 3. Fases
 
@@ -219,7 +219,7 @@ Cada fase termina com testes verdes e um commit na `reconstrucao`. Nenhuma fase 
 
 Vem primeiro porque serve ao projeto atual e ao novo, e destrava dados hoje bloqueados.
 
-O teste 0 já foi feito em 2026-12-04 na Magalu Cloud (D1). A VM de teste (`proxy-br-teste`, IP `201.23.76.48`) foi apagada em seguida, com a reserva de IP, então o IP e a impressão digital do host abaixo não valem mais. O que falta, em ordem:
+O teste 0 foi feito em 2026-12-04 na Magalu Cloud (D1). A VM de teste foi apagada e a definitiva `proxy-br` (IP `201.23.19.70`) foi criada em 2026-12-05. Os passos 1 a 4 estão feitos na `develop` (commit `e2e29261`): VM com porta 3389 fechada e `aplicar_por_ssh.sh` aplicado, segredos gravados, `HOSTS_SO_BRASIL` e proxy em `coleta_comum.sessao()`, passo do túnel e `brasil: true` no `atualizar.yml`, colunas direto/proxy no `testar-hosts.yml`. O `testar-hosts.yml` confirmou que o túnel abre no runner. Ressalvas: a impressão digital do host não foi conferida com o log de boot do console, e o passo do túnel ainda não foi exercitado numa coleta real do `atualizar.yml`. O texto dos passos 1 a 4 abaixo fica como registro. O que falta, em ordem: passo 5 (medição por volume), 6, 8 e os hosts da lista abaixo.
 
 1. **Recriar e fechar a VM** (console da Magalu: Ubuntu 24.04, `BV1-1-10`, `br-se1`, IPv4 público, chave `id_ed25519.pub` sem comentário; depois `infra/proxy_br/aplicar_por_ssh.sh`):
    - Reservar o IPv4 público e associá-lo à VM (Rede > IPs Públicos). Sem reserva, o IP pode mudar ao desligar ou recriar, e o segredo `PROXY_BR_HOST_KEY` e o host do workflow quebram. Ao apagar a VM, apagar também a reserva (senão continua cobrando).
@@ -245,8 +245,9 @@ O teste 0 já foi feito em 2026-12-04 na Magalu Cloud (D1). A VM de teste (`prox
    coletor. Se algum host bloquear o IP da Magalu por volume, parar e decidir D1 de novo (opção E).
 6. Contra a perda do túnel: tarefa diária na própria VM (`testar_hosts.sh` por `cron`) e alerta se o túnel não abrir no job.
    Na Magalu não há recuperação por ociosidade como na Oracle, mas há o risco de cobrança nova de IP e tráfego.
-7. **Custo:** o crédito de R$ 50 vence em 31/12/2026. Depois, R$ 34,99/mês no cartão cadastrado. Conferir a tela de
-   Faturamento da Magalu no fim de janeiro de 2027 e, se começarem a cobrar IP ou tráfego, refazer a conta (D1).
+7. **Custo:** o crédito de R$ 50 vence em 31/12/2026. Depois, R$ 34,99/mês no cartão cadastrado. **Decisão (2026-12-05):
+   a VM fica ligada até você decidir retirá-la**; não há data para reavaliar. Conferir a tela de Faturamento da Magalu no
+   fim de janeiro de 2027 e, se começarem a cobrar IP ou tráfego, refazer a conta (D1).
 8. Atualizar `DADOS_FALTANTES.md` (coluna "BR" da seção 1.1 com o que foi medido), `plano_saida_brasil.md` (seção
    "Resultado da verificação Magalu Cloud (2026-12-04)"), `ENDPOINTS.md` (hosts novos, `ww4.al.rs.gov.br`) e `CHANGELOG.md`.
 
@@ -261,7 +262,7 @@ gravados.
 3. **Regra de convivência:** a `develop` segue recebendo correções e dados. Toda semana, `git merge develop` na `reconstrucao`.
    Mudança de coletor feita na `develop` entra numa lista `docs/reconstrucao_portar.md` para ser levada ao coletor novo.
    Recurso grande novo na `develop` fica congelado enquanto durar a reconstrução (combine isso).
-4. Criar o projeto na Cloudflare (D2) e o repositório de dados (D3), vazios.
+4. Criar o projeto na Cloudflare (D2). A branch órfã `dados` (D3 B) só nasce depois do `filter-repo` (D10); antes disso o pipeline novo escreve em `dados-paralelo`.
 
 ### Fase 2. Fundação
 
@@ -307,7 +308,7 @@ Ordem: TSE → Câmara → Senado → emendas, TCU, Siconfi, Transferegov, leis.
 
 1. SAPL primeiro: os 7 estados (AC, AL, AM, PB, PI, RO, TO) e a parte SAPL de RR viram só configuração no registro.
 2. Depois os estados com sistema conhecido (eloweb no MT, CKAN no ES, RS e BA, Scriptcase), e por fim os de site próprio
-   (PR, PA, SP, RJ, RN, BA, CE, MS, GO, SC, SE, PE, MG, DF), um por vez, com o teste do estado adaptado à base.
+   (PR, PA, SP, RJ, RN, CE, MS, GO, SC, SE, PE, MG, DF; a BA entra aqui só pela parte própria, o resto é CKAN), um por vez, com o teste do estado adaptado à base.
 3. Com a fase 0 pronta: novos coletores para AP e MA e as partes antes bloqueadas (ES, RS, SE, GO, MT, BA/NoPaper, RR).
 4. Cada estado mede a coleta do zero e com cache e anota no CHANGELOG, como hoje.
 
@@ -341,7 +342,7 @@ Ministros, ministérios (orçamento, agendas, viagens), tribunais, prefeituras e
    contagens por entidade, ids, ligações e valores.
 2. Critério de troca: 14 dias sem diferença sem explicação, os testes de CI verdes (pytest, JS, fumaça, celular) e as páginas
    principais conferidas no navegador, no desktop e no celular.
-3. Troca: congelar a `develop`; último `merge develop`; levar os dados finais ao repositório de dados; (D10) reescrever ou não
+3. Troca: congelar a `develop`; último `merge develop`; promover `dados-paralelo` a `dados`; (D10) reescrever ou não
    o histórico; `reconstrucao` vira `master`; recriar a `develop` a partir dela (exceção combinada à regra "nunca recrie a
    develop", só neste dia); apontar o domínio para a nova hospedagem; desligar o Pages antigo depois de 7 dias com o
    redirecionamento.
@@ -390,6 +391,7 @@ Na fase 9, o `CLAUDE.md` novo grava este fluxo no lugar das regras atuais de `de
 | A VM de saída fica fora do ar ou a Magalu muda a cobrança | Alerta no job do túnel; `cloud-init.yaml` e `aplicar_por_ssh.sh` recriam a VM em minutos; IP reservado; plano B (Oracle, AWS `sa-east-1` ou opção E) |
 | Cota grátis da Cloudflare dividida com o outro projeto | Medir o uso do R2 do outro projeto antes da fase 4; orçamento de tamanho testado no CI |
 | Dados perdidos na conversão | Testes de ida e volta na conversão; comparador da fase 10; linha de base da fase 1 |
+| A execução paralela lê a branch `dados-paralelo` e a `dados` só nasce na troca | Conferir na fase 10 que a promoção de `dados-paralelo` a `dados` preserva o histórico dos eventos |
 | Ids mudam sem querer | `tests/test_ids.py` e o retrato de ligações (`dados/conferencia/ligacoes.json`) passam a rodar também contra a linha de base |
 | Bloqueio por volume no IP brasileiro | Ritmo por host no registro; a execução paralela lê do repositório de dados em vez de coletar duas vezes |
 
@@ -402,6 +404,17 @@ Na fase 9, o `CLAUDE.md` novo grava este fluxo no lugar das regras atuais de `de
 - **Comparador:** regra em `docs/comparador.md`. Compara contagem, ids, ligações e valores; ignora datas de coleta e ordem; tolerância 0 em ids e valores.
 - **Domínio:** não há domínio próprio (o site está em `adrianogpena.github.io/minha-bancada/`). O novo site usa `*.pages.dev`; o Pages antigo ganha página de aviso com meta refresh; `feeds.py` passa a apontar para o endereço novo.
 - **Mapa de migração:** `docs/mapa_migracao.md` gerado por script na fase 2. Módulos `coleta/`, `nucleo/`, `gerar/`, `conferir/`; Python 3.12 (conferir o do CI).
+
+## Ainda em aberto (2026-12-05)
+
+1. **R2 da Cloudflare (D2):** conferir se o R2 já está ativo na conta (meio de pagamento) e quanto o outro projeto usa dos 10 GB. Antes da fase 4.
+2. **Congelar recursos grandes na `develop` (fase 1.3):** ainda não combinado.
+3. **Fase 0, passo 6:** `cron` do `testar_hosts.sh` na VM e alerta se o túnel não abrir.
+4. **Fase 0, verificação:** conferir a impressão digital do host (`PROXY_BR_HOST_KEY`) com o log de boot do console e exercitar o passo do túnel numa coleta real (`ssh -f` sobrevive entre passos? `PROXY_BR` chega ao coletor por `GITHUB_ENV`?).
+5. **Hosts sem rota certa:** `www.al.mt.gov.br` (timeout direto e pelo proxy), `www.in.gov.br/leiturajornal`, `dadosabertos.almg.gov.br/api/v2` (404), `camara.rio` (certificado: `verify=` com o intermediário, sem desligar a verificação) e a confirmação do `ww4.al.rs.gov.br`.
+6. **Versão do Python:** 3.12, conferir a do CI.
+7. **Custo da VM:** decidido em 2026-12-05 manter até você retirar; conferir o faturamento no fim de janeiro de 2027.
+8. Textos de D3 e D10 abaixo ainda recomendam "repositório separado" (opção C); valem as **Escolhas** de cada uma.
 
 ## Fontes consultadas (limites da Cloudflare)
 

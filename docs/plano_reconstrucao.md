@@ -347,6 +347,41 @@ Ministros, ministérios (orçamento, agendas, viagens), tribunais, prefeituras e
    redirecionamento.
 4. Remover o worktree.
 
+## Branches e coleta depois da troca (definido em 2026-12-05)
+
+Regra: o robô escreve só na `dados`; as pessoas escrevem só no código. Commits de dados e de código nunca disputam a mesma branch.
+
+**Branches**
+
+- `master`: código, protegida, só recebe PR. É a branch padrão, então o `schedule` funciona nela.
+- `develop`: integração do código, permanente (nunca apague nem recrie). Cada branch ganha prévia própria no Cloudflare Pages.
+- `dados`: órfã, só dados normalizados e eventos, e só o robô commita nela.
+- O `site/` gerado não é commitado em lugar nenhum: vai direto ao Cloudflare.
+
+**Coleta diária** (workflow na `master`, cron)
+
+1. Cada job da matriz faz checkout do código da `master` e da `dados` em `dados/`.
+2. Coleta de forma incremental e grava só nos caminhos da sua fonte (por exemplo `estaduais/MT/`): jobs diferentes nunca tocam o mesmo arquivo.
+3. Um job final junta os resultados e faz um commit na `dados`, com `git pull --rebase` e retry no push. `concurrency: dados` impede duas coletas ao mesmo tempo.
+4. O mesmo job gera os eventos do dia (D5), gera o site a partir da `dados` e faz o deploy no Cloudflare.
+
+**Subir alterações de código**
+
+- Commit na `develop`, `pytest`, e PR `develop` → `master` com auto merge. Use merge commit, não squash, para a `develop` não divergir da `master`.
+- O passo do `atualizar.yml` que sincroniza a `develop` com a `master` some: existia por causa dos commits de dados.
+- Mudança de código na `master` gera deploy novo, com a `dados` mais recente.
+
+**Dois pontos de atrito**
+
+1. Testar um coletor da `develop` sem sujar a `dados`: o `workflow_dispatch` ganha os inputs `ref` (código) e `destino` (branch de dados, padrão `dados-teste`, cópia descartável). Só a `master` escreve na `dados`.
+2. Mudança de formato dos dados: arquivo `versao_esquema` na `dados`. O pipeline roda a migração antes da coleta e recusa seguir se a versão não bater.
+
+**Durante a reconstrução (D11 B):** o pipeline antigo segue coletando na `master`, com `dados/` na própria branch. O novo roda na `reconstrucao`, disparado pelo Worker, lê uma cópia e escreve em `dados-paralelo`. Na troca, `dados-paralelo` vira a `dados`.
+
+Alternativa descartada: só `master`, com PRs curtos e sem `develop`. Funcionaria com a `dados` separada, mas o fluxo atual (sessões na `develop`, PR em lote) já está nas regras e a prévia por branch cobre o papel de staging.
+
+Na fase 9, o `CLAUDE.md` novo grava este fluxo no lugar das regras atuais de `develop` e commits de dados.
+
 ## 4. Riscos
 
 | Risco | Mitigação |

@@ -230,3 +230,17 @@ def test_email(texto, esperado):
 ])
 def test_sigla_partido(texto, esperado):
     assert ec.sigla_partido(texto) == esperado
+
+
+def test_host_so_brasil_usa_proxy_quando_definido(monkeypatch):
+    monkeypatch.setattr(ec, "PRAZO_FIM", None)
+    vistos = []
+    monkeypatch.setattr(ec.requests.Session, "request", lambda self, *a, **kw: vistos.append(kw.get("proxies")))
+    monkeypatch.setenv("PROXY_BR", "socks5h://127.0.0.1:1080")
+    s = ec.sessao()
+    s.get("https://alegodigital.al.go.leg.br/x")
+    s.get("https://exemplo.gov.br/x")
+    assert vistos == [{"http": "socks5h://127.0.0.1:1080", "https": "socks5h://127.0.0.1:1080"}, None]
+    monkeypatch.delenv("PROXY_BR")
+    s.get("https://alegodigital.al.go.leg.br/x")
+    assert vistos[-1] is None

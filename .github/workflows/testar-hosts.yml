@@ -12,6 +12,20 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
+      - name: Abrir o túnel para a VM no Brasil
+        env:
+          PROXY_BR_CHAVE: ${{ secrets.PROXY_BR_CHAVE }}
+          PROXY_BR_HOST_KEY: ${{ secrets.PROXY_BR_HOST_KEY }}
+        run: |
+          install -m 700 -d "$HOME/.ssh"
+          printf '%s\n' "$PROXY_BR_CHAVE" > "$HOME/.ssh/proxy_br"
+          printf '%s\n' "$PROXY_BR_HOST_KEY" > "$HOME/.ssh/proxy_br_hosts"
+          chmod 600 "$HOME/.ssh/proxy_br"
+          host=$(cut -d' ' -f1 "$HOME/.ssh/proxy_br_hosts" | head -n1)
+          ssh -f -N -D 127.0.0.1:1080 -o ExitOnForwardFailure=yes -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$HOME/.ssh/proxy_br_hosts" -o ServerAliveInterval=30 -o ConnectTimeout=20 \
+            -i "$HOME/.ssh/proxy_br" "tunel@$host"
+
       - name: Testar os hosts
         run: |
           {
@@ -19,14 +33,21 @@ jobs:
             echo
             echo "IP do runner: $(curl -s -m 10 https://ipinfo.io/ip) (país: $(curl -s -m 10 https://ipinfo.io/country))"
             echo
-            echo "| UF | URL | Resultado |"
-            echo "|---|---|---|"
+            echo "IP de saída pelo túnel (VM no Brasil): $(curl -s -m 15 --socks5-hostname 127.0.0.1:1080 https://ipinfo.io/ip)"
+            echo
+            echo "| UF | URL | Direto | Pelo proxy (Brasil) |"
+            echo "|---|---|---|---|"
           } >> "$GITHUB_STEP_SUMMARY"
+          medir() {
+            saida=$(curl -sL -m 20 --retry 1 -A "Mozilla/5.0" "$@" -o /dev/null -w "HTTP %{http_code}, %{size_download} bytes, %{time_total}s" 2>&1) || saida="falha: ${saida:-sem resposta} (curl $?)"
+            echo "$saida"
+          }
           testar() {
             uf="$1"; url="$2"
-            saida=$(curl -sL -m 20 --retry 1 -A "Mozilla/5.0" -o /dev/null -w "HTTP %{http_code}, %{size_download} bytes, %{time_total}s" "$url" 2>&1) || saida="falha: ${saida:-sem resposta} (curl $?)"
-            echo "$uf $url $saida"
-            echo "| $uf | $url | $saida |" >> "$GITHUB_STEP_SUMMARY"
+            direto=$(medir "$url")
+            proxy=$(medir --socks5-hostname 127.0.0.1:1080 "$url")
+            echo "$uf $url | direto: $direto | proxy: $proxy"
+            echo "| $uf | $url | $direto | $proxy |" >> "$GITHUB_STEP_SUMMARY"
           }
           testar AP http://www.al.ap.gov.br
           testar AP http://www.al.ap.leg.br

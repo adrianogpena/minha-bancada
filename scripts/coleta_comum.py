@@ -84,6 +84,21 @@ def checar_prazo() -> None:
         raise PrazoEsgotado("prazo de coleta esgotado")
 
 
+# Hosts que bloqueiam IP de fora do Brasil (ou de datacenter estrangeiro): passam pelo túnel SOCKS da VM brasileira quando o
+# ambiente define PROXY_BR (ex.: socks5h://127.0.0.1:1080, aberto pelo atualizar.yml). Sem PROXY_BR a conexão é direta.
+HOSTS_SO_BRASIL = frozenset({
+    "ww4.al.rs.gov.br", "www.al.rs.gov.br", "www.al.ap.gov.br", "www.al.ap.leg.br", "www.al.ma.leg.br", "sistemas.al.ma.leg.br",
+    "www.al.es.gov.br", "www3.al.es.gov.br", "aleselegis.al.se.leg.br", "alegodigital.al.go.leg.br", "portal.al.go.leg.br",
+    "www.al.mt.gov.br", "albalegis.nopapercloud.com.br", "sapl.al.rr.leg.br", "camara.rio", "www.cmbh.mg.gov.br",
+    "www.camarapoa.rs.gov.br", "www.in.gov.br",
+})
+
+
+def proxy_br() -> dict | None:
+    url = os.environ.get("PROXY_BR")
+    return {"http": url, "https": url} if url else None
+
+
 FALHAS_DE_CONEXAO_SEGUIDAS = 6   # erros de conexão seguidos (já depois das tentativas) que tiram o host da coleta
 
 
@@ -103,6 +118,8 @@ class _Sessao(requests.Session):
             raise requests.ConnectTimeout(f"{host} não aceitou conexão antes nesta coleta")
         t = kwargs.get("timeout", TIMEOUT_PADRAO)
         kwargs["timeout"] = (min(TIMEOUT_CONEXAO, t), t) if isinstance(t, (int, float)) else t
+        if host in HOSTS_SO_BRASIL and "proxies" not in kwargs and (proxies := proxy_br()):
+            kwargs["proxies"] = proxies
         try:
             r = super().request(method, url, *args, **kwargs)
         except requests.ConnectTimeout:

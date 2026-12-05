@@ -257,23 +257,24 @@ jobs:
         # cada Assembleia fora do SAPL tem site próprio e ritmo próprio: um job por UF, para uma lenta não segurar as outras
         include:
           - { id: sapl, ufs: "PB AM AL RO AC PI TO", rotulo: "PB, AM, AL, RO, AC, PI e TO (SAPL)" }   # Assembleias que usam o SAPL (API igual, coleta rápida)
-          - { id: ba, ufs: "BA", rotulo: "BA" }
+          # brasil: true = a Assembleia bloqueia IP de fora do Brasil; o job abre o túnel SOCKS da VM brasileira (hosts em coleta_comum.HOSTS_SO_BRASIL)
+          - { id: ba, ufs: "BA", rotulo: "BA", brasil: true }
           - { id: ce, ufs: "CE", rotulo: "CE" }
           - { id: df, ufs: "DF", rotulo: "DF" }
-          - { id: es, ufs: "ES", rotulo: "ES" }
-          - { id: go, ufs: "GO", rotulo: "GO" }
+          - { id: es, ufs: "ES", rotulo: "ES", brasil: true }
+          - { id: go, ufs: "GO", rotulo: "GO", brasil: true }
           - { id: mg, ufs: "MG", rotulo: "MG" }
           - { id: ms, ufs: "MS", rotulo: "MS" }
-          - { id: mt, ufs: "MT", rotulo: "MT" }
+          - { id: mt, ufs: "MT", rotulo: "MT", brasil: true }
           - { id: pa, ufs: "PA", rotulo: "PA" }
           - { id: pe, ufs: "PE", rotulo: "PE" }
           - { id: pr, ufs: "PR", rotulo: "PR" }
           - { id: rj, ufs: "RJ", rotulo: "RJ" }
           - { id: rn, ufs: "RN", rotulo: "RN" }
-          - { id: rr, ufs: "RR", rotulo: "RR" }
-          - { id: rs, ufs: "RS", rotulo: "RS" }
+          - { id: rr, ufs: "RR", rotulo: "RR", brasil: true }
+          - { id: rs, ufs: "RS", rotulo: "RS", brasil: true }
           - { id: sc, ufs: "SC", rotulo: "SC" }
-          - { id: se, ufs: "SE", rotulo: "SE" }
+          - { id: se, ufs: "SE", rotulo: "SE", brasil: true }
           - { id: sp, ufs: "SP", rotulo: "SP" }
     steps:
       - uses: actions/checkout@v7
@@ -282,6 +283,29 @@ jobs:
 
       - name: Marcar o início (só o que for gravado depois disso vai no pacote)
         run: touch "$RUNNER_TEMP/inicio"
+
+      - name: Abrir o túnel para a VM no Brasil
+        # Falha do túnel só avisa no resumo; a coleta segue sem proxy e as etapas bloqueadas viram aviso.
+        if: ${{ matrix.brasil }}
+        env:
+          PROXY_BR_CHAVE: ${{ secrets.PROXY_BR_CHAVE }}
+          PROXY_BR_HOST_KEY: ${{ secrets.PROXY_BR_HOST_KEY }}
+        run: |
+          install -m 700 -d "$HOME/.ssh"
+          printf '%s\n' "$PROXY_BR_CHAVE" > "$HOME/.ssh/proxy_br"
+          printf '%s\n' "$PROXY_BR_HOST_KEY" > "$HOME/.ssh/proxy_br_hosts"
+          chmod 600 "$HOME/.ssh/proxy_br"
+          host=$(cut -d' ' -f1 "$HOME/.ssh/proxy_br_hosts" | head -n1)
+          if ssh -f -N -D 127.0.0.1:1080 -o ExitOnForwardFailure=yes -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$HOME/.ssh/proxy_br_hosts" -o ServerAliveInterval=30 -o ConnectTimeout=20 \
+            -i "$HOME/.ssh/proxy_br" "tunel@$host" \
+             && curl -s -m 20 -o /dev/null --socks5-hostname 127.0.0.1:1080 https://ipinfo.io/ip; then
+            echo "PROXY_BR=socks5h://127.0.0.1:1080" >> "$GITHUB_ENV"
+            echo "Túnel para a VM no Brasil aberto."
+          else
+            echo "::warning::Túnel para a VM no Brasil não abriu; coletando sem proxy."
+            echo "### Túnel para a VM no Brasil não abriu (${{ matrix.rotulo }}): coleta sem proxy" >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       - name: Coletar Assembleias Legislativas (deputados estaduais, ${{ matrix.ufs }})
         # ESTADUAIS_PRAZO_MIN: depois de 25 min o coletor não faz novas requisições, guarda o que já leu e termina; o timeout do passo é só a rede de segurança

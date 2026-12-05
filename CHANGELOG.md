@@ -5,6 +5,10 @@ Regra: toda fonte nova ou mudança de coleta ganha uma entrada aqui, no mesmo co
 Datas dos conjuntos que já existiam vêm do primeiro commit que os trouxe (`git log --diff-filter=A`).
 Todas as coletas rodam sozinhas no GitHub Actions (`.github/workflows/atualizar.yml`, todo dia às 05:00 de Brasília), salvo onde indicado.
 
+## Coleta das Assembleias que bloqueiam IP de fora do Brasil, pela VM na Magalu Cloud (2026-12-05)
+
+VM `proxy-br` (Magalu Cloud, `br-se1-a`, BV1-1-10, Ubuntu 24.04, IPv4 público reservado) com túnel SSH SOCKS (usuário `tunel`, só encaminhamento de porta). O job `estaduais` do `atualizar.yml` abre o túnel quando a UF tem `brasil: true` (BA, ES, GO, MT, RR, RS, SE) e exporta `PROXY_BR=socks5h://127.0.0.1:1080`; `coleta_comum.sessao()` usa o proxy só para os hosts de `HOSTS_SO_BRASIL`. Se o túnel não abrir, o job avisa no resumo e coleta sem proxy. Segredos: `PROXY_BR_CHAVE` e `PROXY_BR_HOST_KEY`. Host novo na lista: `ww4.al.rs.gov.br` (portal novo do RS). `testar-hosts.yml` passou a mostrar as colunas direto e proxy.
+
 ## Ex-ministros pela tabela do gabinete da Wikipédia (2026-12-02)
 
 Etapa nova `gabinete` em `scripts/coletar_ministros.py` (grava `dados/ministros/gabinete.json`). Fonte: API MediaWiki `https://pt.wikipedia.org/w/api.php?action=parse&page=Lista de membros do gabinete de Lula (2023–presente)&prop=wikitext&format=json&formatversion=2&redirects=1`, sem chave (1 requisição por dia; a API devolve 429 sem User-Agent próprio, por isso usa `coleta_comum.sessao()`). A primeira tabela traz ministério, nome, posse e saída de cada ministro desde 2023-01-01 (79 linhas em 2026-12-02, 40 já encerradas, 39 ministérios), inclusive os que o Planalto não lista. Menos de 40 linhas é mudança de layout e a coleta mantém o arquivo anterior. `nucleo_identidades.ligar_ministros` usa as linhas encerradas como ministros que já saíram (com `inicio`, `fim` e o link da página), o que liga a agenda, as viagens e os requerimentos também a eles.

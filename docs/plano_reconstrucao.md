@@ -95,7 +95,7 @@ mesmo sem cobrar: confira no painel se já está ativo para o outro projeto.
 caso, a fase 4 reduz `site/` para bem menos de 20 mil arquivos, e o que é volumoso (tramitações, por político, estaduais)
 vai para o R2 ou para arquivos agregados.
 
-**Escolha:**
+**Escolha:** **B. Cloudflare Pages + R2** (escolhida em 2026-12-04).
 
 ### D3. Onde ficam os dados brutos e o estado da coleta
 
@@ -109,7 +109,7 @@ vai para o R2 ou para arquivos agregados.
 **Recomendação:** **C**. O ganho mais claro é a `develop` e a `master` deixarem de carregar dados. Também limita o estrago se
 um dia for preciso podar o histórico de dados.
 
-**Escolha:**
+**Escolha:** **B. Branch órfã `dados`** no mesmo repositório (escolhida em 2026-12-04). Consequência: o `.git` continua crescendo; na D10 o `filter-repo` roda só na `master` e na `develop`, ou a `dados` é criada depois.
 
 ### D4. Formato dos dados normalizados (dentro do pipeline)
 
@@ -123,7 +123,7 @@ um dia for preciso podar o histórico de dados.
 **Recomendação:** **D** para o que é versionado (o diff continua servindo de auditoria e o histórico sai dele), e SQLite
 apenas como produto da geração quando o site precisar de consulta (D6).
 
-**Escolha:**
+**Escolha:** **D. JSON Lines por entidade e ano**, ordenado por id (escolhida em 2026-12-04).
 
 ### D5. Histórico diário (eventos)
 
@@ -134,7 +134,7 @@ apenas como produto da geração quando o site precisar de consulta (D6).
 
 **Recomendação:** **B**, com a conversão dos dias já gravados.
 
-**Escolha:**
+**Escolha:** **B. Registro de eventos** em `eventos/AAAA-MM.jsonl` (escolhida em 2026-12-04).
 
 ### D6. Como o navegador lê os dados
 
@@ -147,7 +147,7 @@ apenas como produto da geração quando o site precisar de consulta (D6).
 
 **Recomendação:** **B** como base e **C** só para a busca e o explorador de fornecedores, se fizer falta.
 
-**Escolha:**
+**Escolha:** **B. JSON agregado em fatias** (escolhida em 2026-12-04).
 
 ### D7. Páginas por político
 
@@ -161,7 +161,7 @@ São dezenas de milhares de políticos com os vereadores, então gerar um HTML p
 
 **Recomendação:** **C** se D2 for Cloudflare. Senão, **B**.
 
-**Escolha:**
+**Escolha:** **C. Pages Functions** (escolhida em 2026-12-04).
 
 ### D8. Esquemas e validação (Python)
 
@@ -173,7 +173,7 @@ São dezenas de milhares de políticos com os vereadores, então gerar um HTML p
 
 **Recomendação:** **A**. O JSON Schema gerado alimenta os tipos do front (D9).
 
-**Escolha:**
+**Escolha:** **A. `pydantic` v2** (escolhida em 2026-12-04).
 
 ### D9. Front-end
 
@@ -185,7 +185,7 @@ São dezenas de milhares de políticos com os vereadores, então gerar um HTML p
 
 **Recomendação:** **B**.
 
-**Escolha:**
+**Escolha:** **B. `// @ts-check` + JSDoc e `tsc --noEmit` no CI** (escolhida em 2026-12-04).
 
 ### D10. Histórico do git na troca da `master`
 
@@ -198,7 +198,7 @@ São dezenas de milhares de políticos com os vereadores, então gerar um HTML p
 **Recomendação:** **B**, feito no dia da troca, depois que os dados já estiverem no repositório de dados (D3 C). Se você
 prefere não reescrever nada, **A**.
 
-**Escolha:**
+**Escolha:** **B. `git filter-repo`** tirando `dados/` do histórico (escolhida em 2026-12-04).
 
 ### D11. Como fazer a troca
 
@@ -209,7 +209,7 @@ prefere não reescrever nada, **A**.
 
 **Recomendação:** **B**.
 
-**Escolha:**
+**Escolha:** **B. Execução em paralelo por 14 dias** (escolhida em 2026-12-04). Pendente: como agendar o pipeline novo, já que o cron do Actions só dispara na branch padrão.
 
 ## 3. Fases
 
@@ -357,6 +357,16 @@ Ministros, ministérios (orçamento, agendas, viagens), tribunais, prefeituras e
 | Dados perdidos na conversão | Testes de ida e volta na conversão; comparador da fase 10; linha de base da fase 1 |
 | Ids mudam sem querer | `tests/test_ids.py` e o retrato de ligações (`dados/conferencia/ligacoes.json`) passam a rodar também contra a linha de base |
 | Bloqueio por volume no IP brasileiro | Ritmo por host no registro; a execução paralela lê do repositório de dados em vez de coletar duas vezes |
+
+## Pendências resolvidas (2026-12-05)
+
+- **Agendamento (D11 B):** o `schedule` do GitHub só dispara na branch padrão. Um Cloudflare Worker com Cron Trigger chama `workflow_dispatch` na branch `reconstrucao`.
+- **D3 B com D10 B:** `filter-repo` só na master e na develop; a branch órfã `dados` é criada depois. Um `git bundle` do repositório antigo fica no R2 como backup.
+- **Brutos (TSE e Receita, ~14 GB):** não são guardados. O CI não os baixa (fora do git em `.gitignore:18` e `:21`, download manual). Ficam só os derivados na `dados`, com URL e hash no registro de fontes.
+- **Linha de base (fase 1.2):** Release do GitHub com `.tar.zst` do `site/dados` e a saída do `conferir_dados.py` (artefato do Actions expira em 90 dias).
+- **Comparador:** regra em `docs/comparador.md`. Compara contagem, ids, ligações e valores; ignora datas de coleta e ordem; tolerância 0 em ids e valores.
+- **Domínio:** não há domínio próprio (o site está em `adrianogpena.github.io/minha-bancada/`). O novo site usa `*.pages.dev`; o Pages antigo ganha página de aviso com meta refresh; `feeds.py` passa a apontar para o endereço novo.
+- **Mapa de migração:** `docs/mapa_migracao.md` gerado por script na fase 2. Módulos `coleta/`, `nucleo/`, `gerar/`, `conferir/`; Python 3.12 (conferir o do CI).
 
 ## Fontes consultadas (limites da Cloudflare)
 

@@ -11,7 +11,7 @@ fontes:
   tipo: REST
   endpoints:
   - https://legis.senado.leg.br/dadosabertos/senador/lista/atual.json
-  entidades: []
+  entidades: [parlamentar]
   conexoes: 2
   pausa: 0.0
   situacao: ativa
@@ -22,7 +22,7 @@ fontes:
   tipo: REST
   endpoints:
   - https://legis.senado.leg.br/dadosabertos/senador/5012/comissoes.json
-  entidades: []
+  entidades: [ficha]
   conexoes: 2
   pausa: 0.0
   situacao: ativa
@@ -33,7 +33,7 @@ fontes:
   tipo: REST
   endpoints:
   - https://legis.senado.leg.br/dadosabertos/senador/5012/mandatos.json
-  entidades: []
+  entidades: [ficha]
   conexoes: 2
   pausa: 0.0
   situacao: ativa
@@ -44,7 +44,7 @@ fontes:
   tipo: REST
   endpoints:
   - https://legis.senado.leg.br/dadosabertos/votacao?dataInicio=2025-03-01&dataFim=2025-03-31
-  entidades: []
+  entidades: [votacao, voto]
   conexoes: 2
   pausa: 0.0
   situacao: ativa
@@ -55,7 +55,7 @@ fontes:
   tipo: REST
   endpoints:
   - https://legis.senado.leg.br/dadosabertos/processo?codigoParlamentarAutor=5012
-  entidades: []
+  entidades: [proposicao, autoria]
   conexoes: 2
   pausa: 0.0
   situacao: ativa
@@ -66,7 +66,7 @@ fontes:
   tipo: REST
   endpoints:
   - https://legis.senado.leg.br/dadosabertos/processo/9127383
-  entidades: []
+  entidades: [processo]
   conexoes: 2
   pausa: 0.0
   situacao: ativa
@@ -77,7 +77,7 @@ fontes:
   tipo: REST
   endpoints:
   - https://legis.senado.leg.br/dadosabertos/processo/relatoria?codigoMateria=176328
-  entidades: []
+  entidades: [processo]
   conexoes: 2
   pausa: 0.0
   situacao: ativa
@@ -88,7 +88,7 @@ fontes:
   tipo: REST
   endpoints:
   - https://legis.senado.leg.br/dadosabertos/processo/emenda?codigoMateria=176328
-  entidades: []
+  entidades: [processo]
   conexoes: 2
   pausa: 0.0
   situacao: ativa
@@ -99,7 +99,7 @@ fontes:
   tipo: REST
   endpoints:
   - https://legis.senado.leg.br/dadosabertos/plenario/votacao/orientacaoBancada/20261118
-  entidades: []
+  entidades: [votacao]
   conexoes: 2
   pausa: 0.0
   situacao: ativa
@@ -110,7 +110,7 @@ fontes:
   tipo: REST
   endpoints:
   - https://legis.senado.leg.br/dadosabertos/processo/relatoria?codigoParlamentar=5012
-  entidades: []
+  entidades: [atividade]
   conexoes: 2
   pausa: 0.0
   situacao: ativa
@@ -121,7 +121,7 @@ fontes:
   tipo: REST
   endpoints:
   - https://legis.senado.leg.br/dadosabertos/senador/5012/discursos.json?dataInicio=20260101&dataFim=20261030
-  entidades: []
+  entidades: [atividade]
   conexoes: 2
   pausa: 0.0
   situacao: ativa
@@ -132,7 +132,7 @@ fontes:
   tipo: REST
   endpoints:
   - https://legis.senado.leg.br/dadosabertos/senador/5012/apartes.json
-  entidades: []
+  entidades: [atividade]
   conexoes: 2
   pausa: 0.0
   situacao: ativa
@@ -143,7 +143,7 @@ fontes:
   tipo: REST
   endpoints:
   - https://legis.senado.leg.br/dadosabertos/senador/5012/cargos.json
-  entidades: []
+  entidades: [atividade]
   conexoes: 2
   pausa: 0.0
   situacao: ativa
@@ -154,7 +154,7 @@ fontes:
   tipo: REST
   endpoints:
   - https://legis.senado.leg.br/dadosabertos/senador/5012/licencas.json
-  entidades: []
+  entidades: [atividade]
   conexoes: 2
   pausa: 0.0
   situacao: ativa
@@ -165,7 +165,7 @@ fontes:
   tipo: REST
   endpoints:
   - https://legis.senado.leg.br/dadosabertos/composicao/lideranca
-  entidades: []
+  entidades: [atividade]
   conexoes: 2
   pausa: 0.0
   situacao: ativa
@@ -176,7 +176,7 @@ fontes:
   tipo: REST
   endpoints:
   - https://adm.senado.gov.br/adm-dadosabertos/api/v1/senadores/despesas_ceaps/2025
-  entidades: []
+  entidades: [despesa]
   conexoes: 2
   pausa: 0.0
   situacao: ativa
@@ -187,7 +187,7 @@ fontes:
   tipo: REST
   endpoints:
   - https://adm.senado.gov.br/adm-dadosabertos/api/v1/senadores/5012/recursos-utilizados?ano=2025
-  entidades: []
+  entidades: [recursos_senador]
   conexoes: 2
   pausa: 0.0
   situacao: ativa
@@ -198,7 +198,7 @@ fontes:
   tipo: REST
   endpoints:
   - https://adm.senado.gov.br/adm-dadosabertos/api/v1/senadores/escritorios-apoio
-  entidades: []
+  entidades: [recursos_senador]
   conexoes: 2
   pausa: 0.0
   situacao: ativa
@@ -209,7 +209,7 @@ fontes:
   tipo: REST
   endpoints:
   - https://dadosabertos.camara.leg.br/api/v2/deputados?idLegislatura=56&itens=100&pagina=1
-  entidades: []
+  entidades: [legislatura_parlamentar, legislaturas_meta]
   conexoes: 2
   pausa: 0.0
   situacao: ativa
@@ -220,7 +220,7 @@ fontes:
   tipo: HTML
   endpoints:
   - https://dadosabertos.camara.leg.br/arquivos/deputados/json/deputados.json
-  entidades: []
+  entidades: [legislatura_parlamentar]
   conexoes: 2
   pausa: 0.0
   situacao: ativa
@@ -231,7 +231,7 @@ fontes:
   tipo: REST
   endpoints:
   - https://legis.senado.leg.br/dadosabertos/senador/lista/legislatura/55/57?exercicio=S (nascimento em /dadosabertos/senador/5573)
-  entidades: []
+  entidades: [legislatura_parlamentar]
   conexoes: 2
   pausa: 0.0
   situacao: ativa
@@ -242,8 +242,19 @@ fontes:
   tipo: REST
   endpoints:
   - https://adm.senado.gov.br/adm-dadosabertos/api/v1/senadores/aposentados
-  entidades: []
+  entidades: [aposentado]
   conexoes: 2
   pausa: 0.0
   situacao: ativa
   detalhe: HTTP 200, application/json
+- id: senado.camara_proposicoes
+  nome: camara_proposicoes
+  host: dadosabertos.camara.leg.br
+  tipo: REST
+  endpoints:
+  - https://dadosabertos.camara.leg.br/api/v2/proposicoes?siglaTipo=PLP&numero=299&ano=2026
+  entidades: [processo]
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: id do projeto na Câmara, a partir do número que o Senado informa

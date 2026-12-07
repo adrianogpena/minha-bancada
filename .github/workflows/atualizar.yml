@@ -3,286 +3,87 @@ name: Atualizar dados e publicar site
 on:
   schedule:
     - cron: "47 7 * * *"   # todo dia às 07:47 UTC (04:47 em Brasília), fora da hora cheia
-  workflow_dispatch:        # coleta completa manual (ex.: coletor novo); mudanças de código sem coleta vão pelo republicar.yml
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Código a executar (branch ou tag; padrão, a branch escolhida para o dispatch)
+        required: false
+        default: ""
+      destino:
+        description: Branch de dados (dados, dados-paralelo ou dados-teste)
+        required: false
+        default: dados
+      chaves:
+        description: Chaves do registro a coletar, separadas por espaço (vazio, todas as diárias)
+        required: false
+        default: ""
 
 permissions:
-  contents: write   # salvar o cache de dados no repositório
-  issues: write   # abrir o aviso quando a develop não sincroniza com a master
-  pages: write
-  id-token: write
+  contents: write   # gravar a base na branch de dados
 
 env:
-  TZ: America/Sao_Paulo   # date.today() dos coletores segue o dia de Brasília, também em execução manual à noite
-  PYTHONUNBUFFERED: "1"   # print sai na hora, com o horário certo no log (com buffer, tudo aparecia junto no fim do passo)
+  TZ: America/Sao_Paulo   # date.today() dos coletores segue o dia de Brasília
+  PYTHONUNBUFFERED: "1"
+  DESTINO: ${{ inputs.destino || 'dados' }}
 
 concurrency:
-  group: atualizar
+  group: atualizar-${{ inputs.destino || 'dados' }}
   cancel-in-progress: false
 
 jobs:
-  # As coletas leem fontes diferentes e não dependem umas das outras: rodam ao mesmo tempo, cada uma num job.
-  # Cada job entrega um pacote (.tgz, guardado por 3 dias para o republicar.yml) com o que gravou; o job `publicar` junta tudo, gera o site e publica.
-  camara:
-    name: Coletar Câmara dos Deputados
+  matriz:
+    name: Montar a matriz de coletores
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 10
+    outputs:
+      matriz: ${{ steps.matriz.outputs.matriz }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref || github.ref }}
 
       - uses: ./.github/actions/preparar
 
-      - name: Restaurar a ficha dos deputados da execução anterior
-        # dados/deputados/ não vai para o git; sem isto todo dia relê tudo e o escalonamento de complementos (1 + id % 7 dias) não vale
-        uses: actions/cache/restore@v4
-        with:
-          path: dados/deputados
-          key: deputados-${{ github.run_id }}
-          restore-keys: deputados-
-
-      - name: Restaurar os recursos dos deputados da execução anterior
-        # fora do git; sem isto os anos encerrados (verba e presença, no portal da Câmara) são relidos todo dia
-        uses: actions/cache/restore@v4
-        with:
-          path: dados/camara_recursos.json
-          key: camara-recursos-${{ github.run_id }}
-          restore-keys: camara-recursos-
-
-      - name: Marcar o início (só o que for gravado depois disso vai no pacote)
-        run: touch "$RUNNER_TEMP/inicio"
-
-      - name: Coletar deputados da Câmara
-        run: python scripts/coletar_congresso.py --so deputados
-
-      - name: Coletar votações da Câmara
-        run: python scripts/coletar_congresso.py --so votacoes
-
-      - name: Coletar proposições da Câmara
-        run: python scripts/coletar_congresso.py --so proposicoes
-
-      - name: Guardar a ficha dos deputados (mesmo se a coleta falhar, para a próxima execução não recomeçar do zero)
-        if: always()
-        uses: actions/cache/save@v4
-        with:
-          path: dados/deputados
-          key: deputados-${{ github.run_id }}
-
-      - name: Guardar os recursos dos deputados
-        if: always()
-        uses: actions/cache/save@v4
-        with:
-          path: dados/camara_recursos.json
-          key: camara-recursos-${{ github.run_id }}
-
-      - name: Empacotar o resultado
-        if: always()
-        run: scripts/empacotar.sh "$RUNNER_TEMP/camara.tgz" "$RUNNER_TEMP/inicio" dados/deputados dados/deputados.json dados/proposicoes dados/proposicoes_cadastro dados/proposicoes_detalhe.json dados/proposicoes_autores.json dados/proposicoes_temas.json dados/proposicoes_tramitacoes.json dados/orgaos_deputados.json dados/orientacoes.json dados/blocos.json dados/blocos_historico.json dados/proposicoes_votacoes.json dados/presenca_eventos.json dados/camara_recursos.json dados/votacoes dados/meta.json
-
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: pacote-camara
-          path: ${{ runner.temp }}/camara.tgz
-          if-no-files-found: ignore
-          retention-days: 3
-
-  senado:
-    name: Coletar Senado
-    runs-on: ubuntu-24.04
-    timeout-minutes: 90
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: ./.github/actions/preparar
-
-      - name: Marcar o início (só o que for gravado depois disso vai no pacote)
-        run: touch "$RUNNER_TEMP/inicio"
-
-      - name: Coletar Senado (senadores, votações e orientações, autorias, detalhe das matérias, CEAPS, recursos, comissões e mandatos)
+      - name: Montar a matriz
+        id: matriz
+        env:
+          CHAVES: ${{ inputs.chaves }}
         run: |
-          python scripts/coletar_congresso.py --so senado
-          python scripts/coletar_legislaturas.py
+          python -m coleta --matriz > matriz.json
+          if [ -n "$CHAVES" ]; then
+            jq -c --arg c "$CHAVES" '{include: [.include[] | select(.chave as $k | ($c | split(" ") | index($k)))]}' matriz.json > filtrada.json
+            mv filtrada.json matriz.json
+          fi
+          echo "matriz=$(jq -c . matriz.json)" >> "$GITHUB_OUTPUT"
+          jq -r '.include[].chave' matriz.json | tr '\n' ' ' | sed 's/^/Chaves: /' >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Empacotar o resultado
-        if: always()
-        run: scripts/empacotar.sh "$RUNNER_TEMP/senado.tgz" "$RUNNER_TEMP/inicio" dados/senado.json dados/senado_votacoes dados/senado_materias.json dados/senado_processos dados/senado_autorias.json dados/senado_ceaps.json dados/senado_recursos.json dados/senado_aposentados.json dados/senado_ficha.json dados/senado_atividade.json dados/legislaturas.json
-
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: pacote-senado
-          path: ${{ runner.temp }}/senado.tgz
-          if-no-files-found: ignore
-          retention-days: 3
-
-  tse:
-    name: Coletar eleitos do TSE
-    runs-on: ubuntu-24.04
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: ./.github/actions/preparar
-
-      - name: Marcar o início (só o que for gravado depois disso vai no pacote)
-        run: touch "$RUNNER_TEMP/inicio"
-
-      - name: Coletar eleitos do TSE (só baixa de novo o que mudou)
-        run: |
-          python scripts/coletar_tse_eleitos.py
-          python scripts/coletar_tse_titulos.py
-
-      - name: Empacotar o resultado
-        if: always()
-        run: scripts/empacotar.sh "$RUNNER_TEMP/tse.tgz" "$RUNNER_TEMP/inicio" dados/tse site/fotos
-
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: pacote-tse
-          path: ${{ runner.temp }}/tse.tgz
-          if-no-files-found: ignore
-          retention-days: 3
-
-  executivo:
-    name: Coletar o que o Presidente enviou ao Congresso
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: ./.github/actions/preparar
-
-      - name: Marcar o início (só o que for gravado depois disso vai no pacote)
-        run: touch "$RUNNER_TEMP/inicio"
-
-      - name: Coletar o que o Presidente enviou ao Congresso
-        run: python scripts/coletar_executivo.py
-        continue-on-error: true
-
-      - name: Empacotar o resultado
-        if: always()
-        run: scripts/empacotar.sh "$RUNNER_TEMP/executivo.tgz" "$RUNNER_TEMP/inicio" dados/executivo.json
-
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: pacote-executivo
-          path: ${{ runner.temp }}/executivo.tgz
-          if-no-files-found: ignore
-          retention-days: 3
-
-  obras:
-    name: Coletar obras paralisadas e inacabadas (ObrasGov)
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: ./.github/actions/preparar
-
-      - name: Marcar o início (só o que for gravado depois disso vai no pacote)
-        run: touch "$RUNNER_TEMP/inicio"
-
-      - name: Coletar as obras por UF
-        run: python scripts/coletar_obras.py
-        env:
-          OBRAS_PRAZO_MIN: "20"
-        continue-on-error: true
-
-      - name: Empacotar o resultado
-        if: always()
-        run: scripts/empacotar.sh "$RUNNER_TEMP/obras.tgz" "$RUNNER_TEMP/inicio" dados/obras
-
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: pacote-obras
-          path: ${{ runner.temp }}/obras.tgz
-          if-no-files-found: ignore
-          retention-days: 3
-
-  ministros:
-    name: Coletar ministros de Estado
-    runs-on: ubuntu-24.04
-    timeout-minutes: 35
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: ./.github/actions/preparar
-
-      - name: Marcar o início (só o que for gravado depois disso vai no pacote)
-        run: touch "$RUNNER_TEMP/inicio"
-
-      - name: Coletar ministros, requerimentos a ministros e licenças de parlamentares
-        run: python scripts/coletar_ministros.py
-        env:
-          MINISTROS_PRAZO_MIN: "25"   # tramitações que não couberem ficam para o dia seguinte
-        continue-on-error: true
-
-      - name: Coletar a composição dos tribunais superiores
-        run: python scripts/coletar_tribunais.py
-        continue-on-error: true
-
-      - name: Coletar relatorias do TCU e do STJ (fontes oficiais)
-        run: python scripts/coletar_relatorias.py
-        env:
-          TRIBUNAIS_PRAZO_MIN: "20"
-        continue-on-error: true
-
-      - name: Coletar a agenda dos ministros (e-Agendas, ZIP aberto da CGU)
-        # HEAD primeiro: sem mudança no Last-Modified do ZIP (mensal), não baixa nada; senão baixa o ZIP inteiro (~210 MB) uma vez, sem Range
-        run: python scripts/coletar_agendas.py
-        timeout-minutes: 20
-        continue-on-error: true
-
-      - name: Empacotar o resultado
-        if: always()
-        run: scripts/empacotar.sh "$RUNNER_TEMP/ministros.tgz" "$RUNNER_TEMP/inicio" dados/ministros dados/tribunais dados/agendas_ministros
-
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: pacote-ministros
-          path: ${{ runner.temp }}/ministros.tgz
-          if-no-files-found: ignore
-          retention-days: 3
-
-  estaduais:
-    name: Coletar Assembleia ${{ matrix.rotulo }}
+  coletar:
+    name: Coletar ${{ matrix.chave }}
+    needs: matriz
+    if: ${{ fromJSON(needs.matriz.outputs.matriz).include[0] != null }}
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     strategy:
       fail-fast: false
-      matrix:
-        # cada Assembleia fora do SAPL tem site próprio e ritmo próprio: um job por UF, para uma lenta não segurar as outras
-        include:
-          - { id: sapl, ufs: "PB AM AL RO AC PI TO", rotulo: "PB, AM, AL, RO, AC, PI e TO (SAPL)" }   # Assembleias que usam o SAPL (API igual, coleta rápida)
-          # brasil: true = a Assembleia bloqueia IP de fora do Brasil; o job abre o túnel SOCKS da VM brasileira (hosts em coleta_comum.HOSTS_SO_BRASIL)
-          - { id: ba, ufs: "BA", rotulo: "BA", brasil: true }
-          - { id: ce, ufs: "CE", rotulo: "CE" }
-          - { id: df, ufs: "DF", rotulo: "DF" }
-          - { id: es, ufs: "ES", rotulo: "ES", brasil: true }
-          - { id: go, ufs: "GO", rotulo: "GO", brasil: true }
-          - { id: mg, ufs: "MG", rotulo: "MG" }
-          - { id: ms, ufs: "MS", rotulo: "MS" }
-          - { id: mt, ufs: "MT", rotulo: "MT", brasil: true }
-          - { id: pa, ufs: "PA", rotulo: "PA" }
-          - { id: pe, ufs: "PE", rotulo: "PE" }
-          - { id: pr, ufs: "PR", rotulo: "PR" }
-          - { id: rj, ufs: "RJ", rotulo: "RJ" }
-          - { id: rn, ufs: "RN", rotulo: "RN" }
-          - { id: rr, ufs: "RR", rotulo: "RR", brasil: true }
-          - { id: rs, ufs: "RS", rotulo: "RS", brasil: true }
-          - { id: sc, ufs: "SC", rotulo: "SC" }
-          - { id: se, ufs: "SE", rotulo: "SE", brasil: true }
-          - { id: sp, ufs: "SP", rotulo: "SP" }
+      matrix: ${{ fromJSON(needs.matriz.outputs.matriz) }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+
+      - name: Baixar a base da branch de dados (vazia se a branch não existir)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          url="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git ls-remote --exit-code --heads "$url" "$DESTINO" > /dev/null; then
+            git clone -q --depth 1 --branch "$DESTINO" "$url" base
+          else
+            echo "::notice::Branch $DESTINO não existe; coletando sobre uma base vazia."
+            mkdir base
+          fi
 
       - uses: ./.github/actions/preparar
-
-      - name: Marcar o início (só o que for gravado depois disso vai no pacote)
-        run: touch "$RUNNER_TEMP/inicio"
 
       - name: Abrir o túnel para a VM no Brasil
         # Falha do túnel só avisa no resumo; a coleta segue sem proxy e as etapas bloqueadas viram aviso.
@@ -304,444 +105,103 @@ jobs:
             echo "Túnel para a VM no Brasil aberto."
           else
             echo "::warning::Túnel para a VM no Brasil não abriu; coletando sem proxy."
-            echo "### Túnel para a VM no Brasil não abriu (${{ matrix.rotulo }}): coleta sem proxy" >> "$GITHUB_STEP_SUMMARY"
+            echo "### Túnel para a VM no Brasil não abriu (${{ matrix.chave }}): coleta sem proxy" >> "$GITHUB_STEP_SUMMARY"
           fi
 
-      - name: Coletar Assembleias Legislativas (deputados estaduais, ${{ matrix.ufs }})
-        # ESTADUAIS_PRAZO_MIN: depois de 25 min o coletor não faz novas requisições, guarda o que já leu e termina; o timeout do passo é só a rede de segurança
-        run: python scripts/coletar_estaduais.py ${{ matrix.ufs }}
+      - name: Coletar
+        run: python -m coleta ${{ matrix.chave }} --base base
         env:
-          ESTADUAIS_PRAZO_MIN: "25"
+          ESTADUAIS_PRAZO_MIN: ${{ matrix.prazo_min }}
         timeout-minutes: 30
-        continue-on-error: true
-
-      - name: Empacotar o resultado
-        if: always()
-        run: scripts/empacotar.sh "$RUNNER_TEMP/estaduais-${{ matrix.id }}.tgz" "$RUNNER_TEMP/inicio" dados/estaduais
 
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: pacote-estaduais-${{ matrix.id }}
-          path: ${{ runner.temp }}/estaduais-${{ matrix.id }}.tgz
-          if-no-files-found: ignore
-          retention-days: 3
-
-  governadores:
-    name: Coletar governadores (SAPL)
-    runs-on: ubuntu-24.04
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: ./.github/actions/preparar
-
-      - name: Marcar o início (só o que for gravado depois disso vai no pacote)
-        run: touch "$RUNNER_TEMP/inicio"
-
-      - name: Coletar o que os governadores enviaram às Assembleias (SAPL)
-        run: python scripts/coletar_governadores.py
-        timeout-minutes: 45
-        continue-on-error: true
-
-      - name: Empacotar o resultado
-        if: always()
-        run: scripts/empacotar.sh "$RUNNER_TEMP/governadores.tgz" "$RUNNER_TEMP/inicio" dados/estaduais
-
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: pacote-governadores
-          path: ${{ runner.temp }}/governadores.tgz
-          if-no-files-found: ignore
-          retention-days: 3
-
-  tcu:
-    name: Coletar inabilitados e inidôneos (TCU)
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: ./.github/actions/preparar
-
-      - name: Marcar o início (só o que for gravado depois disso vai no pacote)
-        run: touch "$RUNNER_TEMP/inicio"
-
-      - name: Coletar inabilitados e inidôneos pelo TCU
-        run: python scripts/coletar_tcu.py
-        continue-on-error: true
-
-      - name: Empacotar o resultado
-        if: always()
-        run: scripts/empacotar.sh "$RUNNER_TEMP/tcu.tgz" "$RUNNER_TEMP/inicio" dados/tcu
-
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: pacote-tcu
-          path: ${{ runner.temp }}/tcu.tgz
-          if-no-files-found: ignore
-          retention-days: 3
-
-  emendas:
-    name: Coletar emendas parlamentares (Portal da Transparência e Transferegov)
-    runs-on: ubuntu-24.04
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: ./.github/actions/preparar
-
-      - name: Marcar o início (só o que for gravado depois disso vai no pacote)
-        run: touch "$RUNNER_TEMP/inicio"
-
-      - name: Coletar emendas pelo Portal da Transparência
-        # anos encerrados vêm do git (dados/emendas); o ano passado e o corrente são relidos
-        run: python scripts/coletar_emendas.py
-        continue-on-error: true
-        env:
-          PORTAL_TRANSPARENCIA_CHAVE: ${{ secrets.PORTAL_TRANSPARENCIA_CHAVE }}
-          ESTADUAIS_PRAZO_MIN: "30"
-
-      - name: Coletar o orçamento dos ministérios pelo Portal da Transparência
-        # anos encerrados vêm do git (dados/orcamento_ministerios); o ano passado e o corrente são relidos
-        run: python scripts/coletar_orcamento_ministerios.py
-        continue-on-error: true
-        env:
-          PORTAL_TRANSPARENCIA_CHAVE: ${{ secrets.PORTAL_TRANSPARENCIA_CHAVE }}
-
-      - name: Coletar as viagens a serviço dos ministros pelo Portal da Transparência
-        # arquivo anual sem chave; anos encerrados vêm do git e os outros só são baixados quando o ZIP do Portal muda
-        run: python scripts/coletar_viagens_ministros.py
-        continue-on-error: true
-
-      - name: Coletar as Emendas Pix pelo Transferegov
-        # planos: só quando a API renovou a carga (dados/transferegov/atualizacao.json, vindo do git); pagamentos: a cada 14 dias (~10 min)
-        run: python scripts/coletar_transferegov_especiais.py
-        continue-on-error: true
-        env:
-          ESTADUAIS_PRAZO_MIN: "30"
-
-      - name: Empacotar o resultado
-        if: always()
-        run: scripts/empacotar.sh "$RUNNER_TEMP/emendas.tgz" "$RUNNER_TEMP/inicio" dados/emendas dados/transferegov dados/orcamento_ministerios dados/viagens_ministros
-
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: pacote-emendas
-          path: ${{ runner.temp }}/emendas.tgz
-          if-no-files-found: ignore
-          retention-days: 3
-
-  siconfi:
-    name: Coletar finanças dos estados (SICONFI)
-    runs-on: ubuntu-24.04
-    timeout-minutes: 65
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: ./.github/actions/preparar
-
-      - name: Marcar o início (só o que for gravado depois disso vai no pacote)
-        run: touch "$RUNNER_TEMP/inicio"
-
-      - name: Coletar despesa com pessoal e limites da LRF por Poder (RGF do SICONFI)
-        run: python scripts/coletar_siconfi.py
-        timeout-minutes: 25
-        continue-on-error: true
-
-      - name: Coletar despesa das Câmaras Municipais (DCA do SICONFI, incremental)
-        run: python scripts/coletar_siconfi_municipios.py
-        timeout-minutes: 30
-        continue-on-error: true
-        env:
-          ESTADUAIS_PRAZO_MIN: "25"
-
-      - name: Empacotar o resultado
-        if: always()
-        run: scripts/empacotar.sh "$RUNNER_TEMP/siconfi.tgz" "$RUNNER_TEMP/inicio" dados/siconfi dados/siconfi_municipios
-
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: pacote-siconfi
-          path: ${{ runner.temp }}/siconfi.tgz
-          if-no-files-found: ignore
-          retention-days: 3
-
-  prefeituras:
-    name: Coletar prefeitos das capitais (SAPL)
-    runs-on: ubuntu-24.04
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: ./.github/actions/preparar
-
-      - name: Marcar o início (só o que for gravado depois disso vai no pacote)
-        run: touch "$RUNNER_TEMP/inicio"
-
-      - name: Coletar o que os prefeitos das capitais enviaram às Câmaras (SAPL)
-        run: python scripts/coletar_prefeituras.py
-        timeout-minutes: 30
-        continue-on-error: true
-
-      - name: Empacotar o resultado
-        if: always()
-        run: scripts/empacotar.sh "$RUNNER_TEMP/prefeituras.tgz" "$RUNNER_TEMP/inicio" dados/municipais
-
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: pacote-prefeituras
-          path: ${{ runner.temp }}/prefeituras.tgz
-          if-no-files-found: ignore
-          retention-days: 3
-
-  vereadores:
-    name: Coletar vereadores em exercício (TCE-PE, TCE-PB e SAPL das Câmaras)
-    runs-on: ubuntu-24.04
-    timeout-minutes: 70
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: ./.github/actions/preparar
-
-      - name: Marcar o início (só o que for gravado depois disso vai no pacote)
-        run: touch "$RUNNER_TEMP/inicio"
-
-      - name: Coletar vereadores da folha dos Tribunais de Contas
-        # depois de 25 min o coletor não faz novas requisições e termina; o timeout do passo é só a rede de segurança
-        run: python scripts/coletar_vereadores.py
-        env:
-          ESTADUAIS_PRAZO_MIN: "25"
-        timeout-minutes: 30
-        continue-on-error: true
-
-      - name: Coletar vereadores pelo SAPL das Câmaras (26 UFs)
-        # Câmaras já lidas ficam em cache (dados/municipais/<UF>/vereadores_sapl.json); só as vencidas são relidas
-        run: python scripts/coletar_vereadores_sapl.py
-        env:
-          ESTADUAIS_PRAZO_MIN: "25"
-        timeout-minutes: 30
-        continue-on-error: true
-
-      - name: Empacotar o resultado
-        if: always()
-        run: scripts/empacotar.sh "$RUNNER_TEMP/vereadores.tgz" "$RUNNER_TEMP/inicio" dados/municipais
-
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: pacote-vereadores
-          path: ${{ runner.temp }}/vereadores.tgz
-          if-no-files-found: ignore
-          retention-days: 3
-
-  leis:
-    name: Coletar o resumo das leis citadas
-    # job próprio (antes era o último passo da Câmara, no caminho mais longo): lê as proposições da Câmara já no git
-    # (as do dia entram amanhã) e as matérias do Senado do pacote deste dia, que fica pronto em poucos minutos
-    needs: senado
-    if: ${{ !cancelled() }}
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: ./.github/actions/preparar
-
-      - uses: actions/download-artifact@v8
-        continue-on-error: true   # sem o pacote do Senado, só as leis citadas pela Câmara
-        with:
-          name: pacote-senado
-          path: ${{ runner.temp }}/senado
-
-      - name: Abrir o pacote do Senado
-        run: |
-          if [ -e "$RUNNER_TEMP/senado/senado.tgz" ]; then
-            tar xzf "$RUNNER_TEMP/senado/senado.tgz" dados/senado_autorias.json || echo "Pacote do Senado sem senado_autorias.json."
-          fi
-
-      - name: Marcar o início (só o que for gravado depois disso vai no pacote)
-        run: touch "$RUNNER_TEMP/inicio"
-
-      - name: Coletar o resumo das leis citadas nas proposições
-        run: python scripts/coletar_leis.py
-        continue-on-error: true
-
-      - name: Empacotar o resultado
-        if: always()
-        run: scripts/empacotar.sh "$RUNNER_TEMP/leis.tgz" "$RUNNER_TEMP/inicio" dados/leis.json
-
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: pacote-leis
-          path: ${{ runner.temp }}/leis.tgz
-          if-no-files-found: ignore
-          retention-days: 3
-
-  status_apis:
-    name: Testar as APIs e fontes
-    # não depende das coletas: roda junto com elas e tira 3 min do job que publica
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: ./.github/actions/preparar
-
-      - name: Marcar o início (só o que for gravado depois disso vai no pacote)
-        run: touch "$RUNNER_TEMP/inicio"
-
-      - name: Testar as APIs e fontes (alimenta a lista de status em "Sobre os dados")
-        continue-on-error: true   # sem o teste o site ainda publica, com o status do dia anterior
-        run: python scripts/testar_endpoints.py --sem-tabela || true
-
-      - name: Empacotar o resultado
-        if: always()
-        run: scripts/empacotar.sh "$RUNNER_TEMP/status-apis.tgz" "$RUNNER_TEMP/inicio" dados/status_apis.json
-
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: pacote-status-apis
-          path: ${{ runner.temp }}/status-apis.tgz
+          name: base-${{ matrix.chave }}
+          path: base/${{ matrix.chave }}/
           if-no-files-found: ignore
           retention-days: 3
 
   publicar:
-    name: Gerar o site e publicar
-    needs: [camara, senado, tse, executivo, obras, ministros, estaduais, governadores, tcu, emendas, siconfi, prefeituras, vereadores, leis, status_apis]
-    # Publica com o que deu certo (histórico, RSS e e-mail saem mesmo se uma coleta falhar); só não publica se todas falharam
-    if: ${{ !cancelled() && contains(needs.*.result, 'success') }}
+    name: Gerar, conferir e publicar
+    needs: [matriz, coletar]
+    if: always() && needs.matriz.result == 'success'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+    concurrency:
+      group: dados-${{ inputs.destino || 'dados' }}
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v7
         with:
-          token: ${{ secrets.PUSH_TOKEN }}   # push como o administrador: a regra da master exige os testes e só o admin passa por cima (o GITHUB_TOKEN não entra na lista de exceções)
+          ref: ${{ inputs.ref || github.ref }}
+
+      - name: Baixar a base da branch de dados (vazia se a branch não existir)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          url="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git ls-remote --exit-code --heads "$url" "$DESTINO" > /dev/null; then
+            git clone -q --depth 1 --branch "$DESTINO" "$url" base
+          else
+            echo "::notice::Branch $DESTINO não existe; será criada."
+            git init -q -b "$DESTINO" base
+            git -C base remote add origin "$url"
+          fi
 
       - uses: ./.github/actions/preparar
 
-      - uses: actions/download-artifact@v8
+      - name: Guardar a base anterior
+        run: cp -r base antes
+
+      - uses: actions/download-artifact@v7
         with:
-          pattern: pacote-*
-          path: ${{ runner.temp }}/pacotes
-          merge-multiple: true
+          pattern: base-*
+          path: artefatos
 
-      - name: Juntar o resultado das coletas
+      - name: Juntar os resultados da coleta sobre a base
         run: |
-          for pacote in "$RUNNER_TEMP"/pacotes/*.tgz; do
-            [ -e "$pacote" ] && tar xzf "$pacote"
+          shopt -s nullglob
+          for d in artefatos/base-*; do
+            chave="${d#artefatos/base-}"
+            rm -rf "base/$chave"
+            cp -r "$d" "base/$chave"
           done
-          true
 
-      - name: Gerar arquivos do site
-        run: python scripts/gerar.py
+      - name: Eventos (diferença entre a base anterior e a nova)
+        if: hashFiles('acompanhar/eventos.py') != ''
+        run: python -m acompanhar.eventos --antes antes --depois base
 
-      - name: Salvar histórico no repositório
-        # votações, proposições e eleitos do TSE ficam no git (crescem aos poucos); o resto é baixado de novo a cada execução
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          # só adiciona o que existe; um caminho ausente (coleta que falhou) derrubaria o passo
-          for f in dados/votacoes dados/proposicoes dados/proposicoes_cadastro dados/proposicoes_detalhe.json dados/proposicoes_autores.json dados/proposicoes_temas.json dados/proposicoes_tramitacoes.json dados/leis.json dados/orgaos_deputados.json dados/orientacoes.json dados/blocos.json dados/blocos_historico.json dados/proposicoes_votacoes.json dados/presenca_eventos.json dados/senado_votacoes dados/senado_materias.json dados/senado_processos dados/executivo.json dados/obras dados/ministros dados/tribunais dados/estaduais dados/emendas dados/transferegov dados/orcamento_ministerios dados/viagens_ministros dados/agendas_ministros dados/siconfi dados/siconfi_municipios dados/municipais dados/tse dados/status_apis.json dados/legislaturas.json; do
-            if [ -e "$f" ]; then git add "$f"; fi
-          done
-          git diff --cached --quiet || git commit -m "Dados atualizados em $(TZ=America/Sao_Paulo date +%Y-%m-%d)"
-          git pull --rebase -q origin master   # a coleta dura horas: um push de outra origem nesse meio tempo recusaria o nosso
-          git push
+      - name: Gerar os dados do site
+        if: hashFiles('gerar/__main__.py') != ''
+        run: python -m gerar --base base --saida site/dados
 
-      - name: Registrar o histórico diário (todos os detalhes do dia, com fontes, em dados/historico)
-        # compara os dados antes e depois do commit do dia; a página historico.html lê o resultado. Roda antes dos e-mails e do RSS, que apontam para ela
-        continue-on-error: true   # sem histórico o site ainda publica
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          git fetch --deepen=50 -q || true
-          # hora em que a execução começou de fato (o agendamento pode atrasar horas), não a do cron
-          if INICIO=$(gh run view "$GITHUB_RUN_ID" --json startedAt --jq .startedAt) && COLETA_INICIO=$(TZ=America/Sao_Paulo date -d "$INICIO" +%Y-%m-%dT%H:%M:%S%:z); then export COLETA_INICIO; fi
-          python scripts/historico.py
-          git add dados/historico
-          git diff --cached --quiet || git commit -m "Histórico diário de $(TZ=America/Sao_Paulo date +%Y-%m-%d)"   # o dia do histórico é o dia da coleta
-          git pull --rebase -q origin master
-          git push
-
-      - name: Atualizar os feeds RSS do Fique informado (últimos 14 dias, a partir do histórico git)
-        continue-on-error: true   # sem feeds o site ainda publica
-        run: |
-          git fetch --shallow-since="20 days ago" -q origin master
-          python scripts/feeds.py --dias 14
-
-      - uses: actions/configure-pages@v6
-      - uses: actions/upload-pages-artifact@v5
-        with:
-          path: site
-      - id: deploy
-        uses: actions/deploy-pages@v5
-
-      - name: Conferir se a geração perdeu, alterou ou inventou dados (só avisa)
-        # depois do deploy, para não atrasar a publicação; sem --estrito: os achados vão para o resumo da execução; o retrato das ligações é commitado no passo seguinte
-        continue-on-error: true   # falha na conferência não impede a publicação
-        run: python scripts/conferir_dados.py --retrato dados/conferencia/ligacoes.json --saida "$RUNNER_TEMP/conferencia.json"
-
-      - name: Guardar o relatório completo da conferência
-        uses: actions/upload-artifact@v7
+      - name: Conferir os dados gerados
+        if: hashFiles('conferir/__main__.py') != ''
         continue-on-error: true
-        with:
-          name: conferencia
-          path: ${{ runner.temp }}/conferencia.json
-          if-no-files-found: ignore
-
-      - name: Salvar o retrato das ligações
-        continue-on-error: true   # sem o retrato novo, a próxima conferência compara com o anterior
         run: |
-          if [ -e dados/conferencia ]; then git add dados/conferencia; fi
-          git diff --cached --quiet || git commit -m "Retrato das ligações de $(TZ=America/Sao_Paulo date +%Y-%m-%d)"
-          git pull --rebase -q origin master
-          git push
+          python -m conferir --base base --site site/dados --saida conferencia.txt
+          { echo "### Conferência dos dados"; echo '```'; head -c 60000 conferencia.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Sincronizar a develop com a master (dados do dia e commits de merge)
-        # a develop é a branch de integração das sessões; sem isso ela fica com dados velhos. Usa uma worktree à parte para não mexer no checkout dos passos seguintes
-        continue-on-error: true   # conflito ou falha aqui deixa a develop como estava e não impede a publicação
+      - name: Feeds
+        if: hashFiles('acompanhar/feeds.py') != ''
+        run: python -m acompanhar.feeds --base base --saida site/feeds --dias 14
+
+      - name: Publicar (Cloudflare Pages e R2)
+        if: hashFiles('infra/cloudflare/publicar.sh') != ''
         env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if ! git ls-remote --exit-code --heads origin develop > /dev/null; then echo "Sem develop no remoto; pulando."; exit 0; fi
-          sincronizar() {
-            git fetch -q --shallow-since="90 days ago" origin master develop || return 1
-            rm -rf "$RUNNER_TEMP/develop"
-            git worktree add -q -B develop "$RUNNER_TEMP/develop" origin/develop || return 1
-            git -C "$RUNNER_TEMP/develop" merge --no-edit -q -m "Sincroniza a develop com a master" origin/master || { git -C "$RUNNER_TEMP/develop" merge --abort 2> /dev/null; return 1; }
-            git -C "$RUNNER_TEMP/develop" push -q origin develop
-          }
-          # a primeira tentativa usa histórico raso; sem base comum nele, baixa o histórico inteiro e repete
-          avisar() {
-            echo "::warning::Não foi possível sincronizar a develop com a master (conflito?); resolva à mão."
-            titulo="A develop não sincronizou com a master"
-            corpo="O passo de sincronização do workflow não conseguiu juntar a master na develop (provável conflito). Execução: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID. Resolva à mão: git checkout develop && git merge origin/master && git push origin develop. A issue fecha sozinha quando a sincronização voltar a funcionar."
-            aberta=$(gh issue list --state open --search "\"$titulo\" in:title" --json number --jq '.[0].number')
-            if [ -n "$aberta" ]; then gh issue comment "$aberta" --body "$corpo" || true; else gh issue create --title "$titulo" --body "$corpo" || true; fi
-          }
-          if ! sincronizar; then
-            git worktree remove --force "$RUNNER_TEMP/develop" 2> /dev/null || true
-            git fetch -q --unshallow origin || true
-            sincronizar || { avisar; exit 1; }
-          fi
-          aberta=$(gh issue list --state open --search "\"A develop não sincronizou com a master\" in:title" --json number --jq '.[0].number')
-          if [ -n "$aberta" ]; then gh issue close "$aberta" --comment "Sincronização restabelecida." || true; fi
-          git worktree remove --force "$RUNNER_TEMP/develop" 2> /dev/null || true
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          MB_R2_BUCKET: minha-bancada-dados
+          MB_PAGES_PROJETO: minha-bancada
+          MB_PAGES_BRANCH: ${{ (inputs.destino || 'dados') == 'dados' && 'main' || 'reconstrucao' }}
+        run: bash infra/cloudflare/publicar.sh
 
-      - name: Enviar resumo do que mudou por e-mail (com link para o histórico diário)
-        # depois do deploy, para o link do histórico já estar no ar; só na execução agendada (pushes e execuções manuais não enviam); exige os segredos SMTP_* e EMAIL_PARA; falha aqui não derruba a publicação
-        if: github.event_name == 'schedule'
+      - name: Enviar resumo do que mudou por e-mail
+        # só na execução agendada; falha aqui não derruba a publicação
+        if: github.event_name == 'schedule' && hashFiles('acompanhar/email.py') != ''
         continue-on-error: true
         env:
           SMTP_HOST: ${{ secrets.SMTP_HOST }}
@@ -751,14 +211,11 @@ jobs:
           EMAIL_PARA: ${{ secrets.EMAIL_PARA }}
         run: |
           if [ -z "$SMTP_HOST" ]; then echo "Segredos de e-mail não configurados; pulando."; exit 0; fi
-          git fetch --deepen=50 -q || true
-          DEPOIS=$(git log -1 --grep='^Dados atualizados em' --format=%H)
-          # sem commit de hoje (nada mudou), não reenvia o de ontem
-          [ -n "$DEPOIS" ] && [ "$(TZ=America/Sao_Paulo git log -1 --format=%cd --date=format-local:%F "$DEPOIS")" = "$(TZ=America/Sao_Paulo date +%F)" ] && python scripts/resumo_email.py "$DEPOIS~1" "$DEPOIS" --enviar
+          python -m acompanhar.email
 
       - name: Enviar avisos aos assinantes de "Fique informado" (e-mails cifrados)
-        # só na execução agendada; a chave privada decifra os cadastros só na memória deste passo (assinaturas/LEIAME.md); falha aqui não derruba a publicação
-        if: github.event_name == 'schedule'
+        # só na execução agendada; a chave privada decifra os cadastros só na memória deste passo; falha aqui não derruba a publicação
+        if: github.event_name == 'schedule' && hashFiles('acompanhar/assinaturas.py') != ''
         continue-on-error: true
         env:
           SMTP_HOST: ${{ secrets.SMTP_HOST }}
@@ -770,7 +227,21 @@ jobs:
           ASSINANTES_CHAVE_PRIVADA: ${{ secrets.ASSINANTES_CHAVE_PRIVADA }}
         run: |
           if [ -z "$SMTP_HOST" ] || [ -z "$ASSINANTES_URL" ]; then echo "Segredos de assinantes não configurados; pulando."; exit 0; fi
-          git fetch --shallow-since="70 days ago" -q origin master || true   # o aviso mensal compara com o início do mês anterior
-          DEPOIS=$(git log -1 --grep='^Dados atualizados em' --format=%H)
-          # sem commit de hoje (nada mudou), não manda aviso; confirmações pendentes esperam o próximo dia com dados
-          [ -n "$DEPOIS" ] && [ "$(TZ=America/Sao_Paulo git log -1 --format=%cd --date=format-local:%F "$DEPOIS")" = "$(TZ=America/Sao_Paulo date +%F)" ] && python scripts/assinaturas.py "$DEPOIS~1" "$DEPOIS" --enviar
+          python -m acompanhar.assinaturas
+
+      - name: Gravar a base na branch de dados
+        run: |
+          cd base
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "Nada mudou na base."; exit 0; fi
+          git commit -q -m "Dados de $(date +%F)"
+          for tentativa in 1 2 3; do
+            if git ls-remote --exit-code --heads origin "$DESTINO" > /dev/null; then git pull -q --rebase origin "$DESTINO" || true; fi
+            if git push -q origin "HEAD:refs/heads/$DESTINO"; then exit 0; fi
+            echo "Push falhou (tentativa $tentativa); repetindo."
+            sleep $((tentativa * 5))
+          done
+          echo "::error::Não consegui gravar a base em $DESTINO."
+          exit 1

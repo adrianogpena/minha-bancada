@@ -7,10 +7,10 @@ prazo_min: 25
 fontes:
 - id: receita.receita_cnpj
   nome: receita_cnpj
-  host: yggdblfdninejx9:@arquivos.receitafederal.gov.br
+  host: arquivos.receitafederal.gov.br
   tipo: ZIP
   endpoints:
-  - https://YggdBLfdninEJX9:@arquivos.receitafederal.gov.br/public.php/webdav/2026-09/Cnaes.zip
+  - https://arquivos.receitafederal.gov.br/public.php/webdav/2026-09/Cnaes.zip
   entidades: []
   conexoes: 2
   pausa: 0.0

@@ -12,7 +12,8 @@ fontes:
   tipo: HTML
   endpoints:
   - https://www.al.ba.gov.br/deputados/deputados-estaduais
-  entidades: []
+  entidades:
+  - parlamentar
   conexoes: 2
   pausa: 0.0
   situacao: ativa
@@ -23,7 +24,10 @@ fontes:
   tipo: HTML
   endpoints:
   - https://dados.ba.gov.br/dataset/emendas-parlamentares
-  entidades: []
+  - https://dados.ba.gov.br/api/3/action/package_show?id=emendas-parlamentares
+  entidades:
+  - emenda
+  - transferencia
   conexoes: 2
   pausa: 0.0
   situacao: instavel
@@ -34,18 +38,34 @@ fontes:
   tipo: HTML
   endpoints:
   - https://www.al.ba.gov.br/atividade-legislativa/sessoes-plenarias?dataInicio=2025-06-01&dataFim=2025-06-30&page=0
-  entidades: []
+  entidades:
+  - sessao
   conexoes: 2
   pausa: 0.0
   situacao: ativa
   detalhe: Lista de sessões plenárias (HTML); cada linha traz o link `/atividade-legislativa/frequencia-sessao/<id>`
+- id: estaduais-ba.ba_proposicoes
+  nome: ba_proposicoes
+  host: www.al.ba.gov.br
+  tipo: HTML
+  endpoints:
+  - https://www.al.ba.gov.br/atividade-legislativa-nova/proposicoes
+  - https://www.al.ba.gov.br/atividade-legislativa-nova/proposicao/PL.-25662-2025
+  entidades:
+  - proposicao
+  - tramitacao
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: Lista por tipo (PL, PLC, PEC, PDL, PRS) com filtro de datas e a página de cada proposição (autor, ementa, tramitação)
 - id: estaduais-ba.ba_frequencia
   nome: ba_frequencia
   host: www.al.ba.gov.br
   tipo: HTML
   endpoints:
   - https://www.al.ba.gov.br/atividade-legislativa/frequencia-sessao/6420
-  entidades: []
+  entidades:
+  - presenca
   conexoes: 2
   pausa: 0.0
   situacao: ativa

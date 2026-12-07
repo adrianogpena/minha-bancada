@@ -11,7 +11,10 @@ fontes:
   tipo: ZIP
   endpoints:
   - https://cdn.tse.jus.br/estatistica/sead/odsele/consulta_cand/consulta_cand_2024.zip
-  entidades: []
+  entidades:
+  - eleito
+  - marca
+  - mesma_pessoa
   conexoes: 2
   pausa: 0.0
   situacao: ativa
@@ -22,7 +25,8 @@ fontes:
   tipo: ZIP
   endpoints:
   - https://cdn.tse.jus.br/estatistica/sead/odsele/bem_candidato/bem_candidato_2024.zip
-  entidades: []
+  entidades:
+  - eleito
   conexoes: 2
   pausa: 0.0
   situacao: ativa
@@ -33,7 +37,8 @@ fontes:
   tipo: ZIP
   endpoints:
   - https://cdn.tse.jus.br/estatistica/sead/odsele/votacao_candidato_munzona/votacao_candidato_munzona_2024.zip
-  entidades: []
+  entidades:
+  - eleito
   conexoes: 2
   pausa: 0.0
   situacao: ativa
@@ -44,7 +49,8 @@ fontes:
   tipo: ZIP
   endpoints:
   - https://cdn.tse.jus.br/estatistica/sead/odsele/consulta_cand/rede_social_candidato_2024.zip
-  entidades: []
+  entidades:
+  - eleito
   conexoes: 2
   pausa: 0.0
   situacao: ativa
@@ -55,7 +61,8 @@ fontes:
   tipo: ZIP
   endpoints:
   - https://cdn.tse.jus.br/estatistica/sead/odsele/consulta_cand/rede_social_candidato_2022_DF.zip
-  entidades: []
+  entidades:
+  - eleito
   conexoes: 2
   pausa: 0.0
   situacao: ativa
@@ -66,7 +73,8 @@ fontes:
   tipo: ZIP
   endpoints:
   - https://cdn.tse.jus.br/estatistica/sead/odsele/motivo_cassacao/motivo_cassacao_2024.zip
-  entidades: []
+  entidades:
+  - eleito
   conexoes: 2
   pausa: 0.0
   situacao: ativa
@@ -77,7 +85,8 @@ fontes:
   tipo: ZIP
   endpoints:
   - https://cdn.tse.jus.br/estatistica/sead/eleicoes/eleicoes2022/fotos/foto_cand2022_DF_div.zip
-  entidades: []
+  entidades:
+  - eleito
   conexoes: 2
   pausa: 0.0
   situacao: ativa
@@ -88,7 +97,8 @@ fontes:
   tipo: ZIP
   endpoints:
   - https://cdn.tse.jus.br/estatistica/sead/eleicoes/eleicoes2024/fotos/foto_cand2024_AC_div.zip
-  entidades: []
+  entidades:
+  - eleito
   conexoes: 2
   pausa: 0.0
   situacao: ativa

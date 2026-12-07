@@ -3,7 +3,7 @@ coletor: coleta.camara.deputados
 grupo: camara
 frequencia: diaria
 brasil: false
-prazo_min: 25
+prazo_min: 60
 fontes:
 - id: camara-deputados.camara_deputados
   nome: camara_deputados
@@ -11,7 +11,7 @@ fontes:
   tipo: REST
   endpoints:
   - https://dadosabertos.camara.leg.br/api/v2/deputados?itens=1
-  entidades: []
+  entidades: [parlamentar]
   conexoes: 10
   pausa: 0.0
   situacao: ativa
@@ -22,7 +22,7 @@ fontes:
   tipo: REST
   endpoints:
   - https://dadosabertos.camara.leg.br/api/v2/deputados/204379
-  entidades: []
+  entidades: [parlamentar]
   conexoes: 10
   pausa: 0.0
   situacao: ativa
@@ -33,7 +33,7 @@ fontes:
   tipo: REST
   endpoints:
   - https://dadosabertos.camara.leg.br/api/v2/deputados/204379/despesas?ano=2025&itens=1
-  entidades: []
+  entidades: [despesa]
   conexoes: 10
   pausa: 0.0
   situacao: ativa
@@ -44,7 +44,7 @@ fontes:
   tipo: ZIP
   endpoints:
   - https://www.camara.leg.br/cotas/Ano-2026.csv.zip
-  entidades: []
+  entidades: [despesa]
   conexoes: 10
   pausa: 0.0
   situacao: ativa
@@ -55,7 +55,7 @@ fontes:
   tipo: REST
   endpoints:
   - https://dadosabertos.camara.leg.br/api/v2/deputados/204379/frentes
-  entidades: []
+  entidades: [parlamentar]
   conexoes: 10
   pausa: 0.0
   situacao: ativa
@@ -66,7 +66,7 @@ fontes:
   tipo: REST
   endpoints:
   - https://dadosabertos.camara.leg.br/api/v2/deputados/204379/profissoes
-  entidades: []
+  entidades: [parlamentar]
   conexoes: 10
   pausa: 0.0
   situacao: ativa
@@ -77,7 +77,7 @@ fontes:
   tipo: REST
   endpoints:
   - https://dadosabertos.camara.leg.br/api/v2/deputados/204379/ocupacoes
-  entidades: []
+  entidades: [parlamentar]
   conexoes: 10
   pausa: 0.0
   situacao: ativa
@@ -88,7 +88,7 @@ fontes:
   tipo: REST
   endpoints:
   - https://dadosabertos.camara.leg.br/api/v2/deputados/204379/mandatosExternos
-  entidades: []
+  entidades: [parlamentar]
   conexoes: 10
   pausa: 0.0
   situacao: ativa
@@ -99,7 +99,7 @@ fontes:
   tipo: REST
   endpoints:
   - https://dadosabertos.camara.leg.br/api/v2/deputados/204379/historico
-  entidades: []
+  entidades: [parlamentar]
   conexoes: 10
   pausa: 0.0
   situacao: ativa
@@ -110,7 +110,7 @@ fontes:
   tipo: REST
   endpoints:
   - https://dadosabertos.camara.leg.br/api/v2/deputados/204379/discursos?itens=2&ordem=DESC&ordenarPor=dataHoraInicio&dataInicio=2023-02-01
-  entidades: []
+  entidades: [parlamentar]
   conexoes: 10
   pausa: 0.0
   situacao: ativa
@@ -121,7 +121,7 @@ fontes:
   tipo: REST
   endpoints:
   - https://dadosabertos.camara.leg.br/api/v2/deputados/204379/eventos?itens=2&ordem=DESC&ordenarPor=dataHoraInicio&dataInicio=2023-02-01
-  entidades: []
+  entidades: [parlamentar]
   conexoes: 10
   pausa: 0.0
   situacao: ativa
@@ -132,7 +132,7 @@ fontes:
   tipo: REST
   endpoints:
   - https://dadosabertos.camara.leg.br/arquivos/orgaosDeputados/json/orgaosDeputados-L57.json
-  entidades: []
+  entidades: [orgao_deputado]
   conexoes: 10
   pausa: 0.0
   situacao: ativa
@@ -143,7 +143,7 @@ fontes:
   tipo: REST
   endpoints:
   - https://dadosabertos.camara.leg.br/api/v2/blocos?idLegislatura=57&itens=100
-  entidades: []
+  entidades: [bloco, blocos_historico]
   conexoes: 10
   pausa: 0.0
   situacao: ativa
@@ -154,7 +154,7 @@ fontes:
   tipo: REST
   endpoints:
   - https://dadosabertos.camara.leg.br/arquivos/eventos/json/eventos-2026.json
-  entidades: []
+  entidades: [presenca]
   conexoes: 10
   pausa: 0.0
   situacao: ativa
@@ -165,7 +165,7 @@ fontes:
   tipo: REST
   endpoints:
   - https://dadosabertos.camara.leg.br/arquivos/eventosPresencaDeputados/json/eventosPresencaDeputados-2026.json
-  entidades: []
+  entidades: [presenca]
   conexoes: 10
   pausa: 0.0
   situacao: ativa
@@ -176,7 +176,7 @@ fontes:
   tipo: HTML
   endpoints:
   - https://www.camara.leg.br/deputados/204379/pessoal-gabinete
-  entidades: []
+  entidades: [recursos_deputado]
   conexoes: 10
   pausa: 0.0
   situacao: ativa
@@ -187,7 +187,7 @@ fontes:
   tipo: HTML
   endpoints:
   - https://www.camara.leg.br/deputados/204379/verba-gabinete?ano=2025
-  entidades: []
+  entidades: [recursos_deputado]
   conexoes: 10
   pausa: 0.0
   situacao: ativa
@@ -198,7 +198,7 @@ fontes:
   tipo: HTML
   endpoints:
   - https://www.camara.leg.br/deputados/204379/presenca-comissoes/2025
-  entidades: []
+  entidades: [recursos_deputado]
   conexoes: 10
   pausa: 0.0
   situacao: ativa
@@ -209,7 +209,7 @@ fontes:
   tipo: HTML
   endpoints:
   - https://www.camara.leg.br/deputados/204379/presenca-plenario/2025
-  entidades: []
+  entidades: [recursos_deputado]
   conexoes: 10
   pausa: 0.0
   situacao: ativa
@@ -220,7 +220,7 @@ fontes:
   tipo: HTML
   endpoints:
   - https://www.camara.leg.br/deputados/204379
-  entidades: []
+  entidades: [recursos_deputado]
   conexoes: 10
   pausa: 0.0
   situacao: ativa

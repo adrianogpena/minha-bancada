@@ -1,0 +1,40 @@
+chave: vereadores
+coletor: coleta.municipal.vereadores
+grupo: vereadores
+frequencia: diaria
+brasil: false
+prazo_min: 25
+fontes:
+- id: vereadores.tce_pe_vereadores
+  nome: tce_pe_vereadores
+  host: sistemas.tce.pe.gov.br
+  tipo: REST
+  endpoints:
+  - https://sistemas.tce.pe.gov.br/DadosAbertos/ListaServidores!json?NomeCargo=VEREADOR&UnidadeJurisdicionadaTCE=2
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: —
+- id: vereadores.tce_pb_servidores
+  nome: tce_pb_servidores
+  host: download.tce.pb.gov.br
+  tipo: HTML
+  endpoints:
+  - https://download.tce.pb.gov.br/dados-abertos/?list-type=2&delimiter=/&prefix=dados-por-municipio/&max-keys=1
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: —
+- id: vereadores.tce_pb_portal
+  nome: tce_pb_portal
+  host: dados-abertos.tce.pb.gov.br
+  tipo: HTML
+  endpoints:
+  - https://dados-abertos.tce.pb.gov.br/
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: —

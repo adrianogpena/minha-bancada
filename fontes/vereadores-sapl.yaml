@@ -1,0 +1,29 @@
+chave: vereadores-sapl
+coletor: coleta.municipal.vereadores_sapl
+grupo: vereadores
+frequencia: diaria
+brasil: false
+prazo_min: 25
+fontes:
+- id: vereadores-sapl.interlegis_sapl_cm
+  nome: interlegis_sapl_cm
+  host: www12.senado.leg.br
+  tipo: HTML
+  endpoints:
+  - https://www12.senado.leg.br/interlegis/orgaosatendidos?servico=SAPL&uf=MG&tipocasa=CM&p=1
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: —
+- id: vereadores-sapl.sapl_camara_vereadores
+  nome: sapl_camara_vereadores
+  host: sapl.alfenas.mg.leg.br
+  tipo: SAPL
+  endpoints:
+  - https://sapl.alfenas.mg.leg.br/api/parlamentares/legislatura/?page_size=1
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: —

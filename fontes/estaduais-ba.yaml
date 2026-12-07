@@ -1,0 +1,84 @@
+chave: estaduais-ba
+coletor: coleta.estaduais.ba
+uf: BA
+grupo: estaduais
+frequencia: diaria
+brasil: true
+prazo_min: 25
+fontes:
+- id: estaduais-ba.ba_deputados
+  nome: ba_deputados
+  host: www.al.ba.gov.br
+  tipo: HTML
+  endpoints:
+  - https://www.al.ba.gov.br/deputados/deputados-estaduais
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, text/html, 105 KB
+- id: estaduais-ba.ba_dados_emendas
+  nome: ba_dados_emendas
+  host: dados.ba.gov.br
+  tipo: HTML
+  endpoints:
+  - https://dados.ba.gov.br/dataset/emendas-parlamentares
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: instavel
+  detalhe: 'SSLError: HTTPSConnectionPool(host=''dados.ba.gov.br'', port=443): Max retries exceeded with url: /dataset/emend'
+- id: estaduais-ba.ba_sessoes
+  nome: ba_sessoes
+  host: www.al.ba.gov.br
+  tipo: HTML
+  endpoints:
+  - https://www.al.ba.gov.br/atividade-legislativa/sessoes-plenarias?dataInicio=2025-06-01&dataFim=2025-06-30&page=0
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: Lista de sessões plenárias (HTML); cada linha traz o link `/atividade-legislativa/frequencia-sessao/<id>`
+- id: estaduais-ba.ba_frequencia
+  nome: ba_frequencia
+  host: www.al.ba.gov.br
+  tipo: HTML
+  endpoints:
+  - https://www.al.ba.gov.br/atividade-legislativa/frequencia-sessao/6420
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: Presença (Sim/Não) por deputado em cada sessão, de 2021 a 18/06/2025; depois a ALBA migrou para o NoPaper (403)
+- id: estaduais-ba.ba_contratos
+  nome: ba_contratos
+  host: www.al.ba.gov.br
+  tipo: HTML
+  endpoints:
+  - https://www.al.ba.gov.br/transparencia/contratos-convenios?dataInicio=2023-01-01&dataFim=2026-12-31&page=0&size=200
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: 'Contratos do órgão (HTML, sem CNPJ: só nome da empresa); detalhe em `/detalhar/<id>`'
+- id: estaduais-ba.ba_verbas_regula
+  nome: ba_verbas_regula
+  host: www.al.ba.gov.br
+  tipo: HTML
+  endpoints:
+  - https://www.al.ba.gov.br/transparencia/verbas-regula
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: Normas da verba indenizatória em PDF (`/fserver/...pdf`), só como link
+- id: estaduais-ba.albalegis.nopapercloud.com.br
+  nome: albalegis.nopapercloud.com.br
+  host: albalegis.nopapercloud.com.br
+  tipo: HTML
+  endpoints: []
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: só responde a IP do Brasil (HOSTS_SO_BRASIL)

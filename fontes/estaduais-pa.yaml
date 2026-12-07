@@ -1,0 +1,140 @@
+chave: estaduais-pa
+coletor: coleta.estaduais.pa
+uf: PA
+grupo: estaduais
+frequencia: diaria
+brasil: false
+prazo_min: 25
+fontes:
+- id: estaduais-pa.pa_alepa
+  nome: pa_alepa
+  host: alepa.pa.gov.br
+  tipo: HTML
+  endpoints:
+  - https://alepa.pa.gov.br/Transparencia/FrequenciaSessoes
+  entidades: []
+  conexoes: 2
+  pausa: 1.0
+  situacao: ativa
+  detalhe: HTTP 200, text/html, 124 KB
+- id: estaduais-pa.pa_sigep
+  nome: pa_sigep
+  host: sigep.alepa.pa.gov.br
+  tipo: HTML
+  endpoints:
+  - https://sigep.alepa.pa.gov.br/transp/frame_verbagabinete.php
+  entidades: []
+  conexoes: 2
+  pausa: 1.0
+  situacao: ativa
+  detalhe: HTTP 200, text/html, 6 KB
+- id: estaduais-pa.pa_sigep_pessoal
+  nome: pa_sigep_pessoal
+  host: sigep.alepa.pa.gov.br
+  tipo: CSV
+  endpoints:
+  - https://sigep.alepa.pa.gov.br/transp/downloadcsvpessoal.php?nb=&cb=&lt=GAB.+DEP.+GUSTAVO+SEFER
+  entidades: []
+  conexoes: 2
+  pausa: 1.0
+  situacao: ativa
+  detalhe: HTTP 200, text/csv, 18 KB
+- id: estaduais-pa.pa_sigep_servidores
+  nome: pa_sigep_servidores
+  host: sigep.alepa.pa.gov.br
+  tipo: HTML
+  endpoints:
+  - https://sigep.alepa.pa.gov.br/transp/frame_servidores.php
+  entidades: []
+  conexoes: 2
+  pausa: 1.0
+  situacao: ativa
+  detalhe: HTTP 200, text/html, 10 KB
+- id: estaduais-pa.pa_quartertec
+  nome: pa_quartertec
+  host: alepa.quartertec.com.br
+  tipo: REST
+  endpoints:
+  - https://alepa.quartertec.com.br/api/dashboard/data?dashboardId=dashboard57&parameters=%5B%7B%22name%22%3A%22CPF_Deputados%22%2C%22value%22%3A%227BD68C11-DC21-4571-8EF6-AAB6E15355EF%22%2C%22type%22%3A%22System.String%22%2C%22allowMultiselect%22%3Atrue%2C%22selectAll%22%3Atrue%7D%5D&itemId=gridDashboardItem2&query=%7B%22Filter%22%3A%5B%7B%22dimensions%22%3A%5B%7B%22%40ItemType%22%3A%22Dimension%22%2C%22%40DataMember%22%3A%22Ano%22%2C%22%40DefaultId%22%3A%22DataItem0%22%2C%22NumericFormat%22%3A%7B%22%40FormatType%22%3A%22General%22%7D%2C%22%40SortOrder%22%3A%22Descending%22%7D%5D%2C%22values%22%3A%5B%5B2026%5D%5D%7D%5D%7D
+  entidades: []
+  conexoes: 2
+  pausa: 1.0
+  situacao: ativa
+  detalhe: HTTP 200, application/json, 45 KB
+- id: estaduais-pa.pa_votacoes_nominais
+  nome: pa_votacoes_nominais
+  host: alepa.pa.gov.br
+  tipo: HTML
+  endpoints:
+  - https://alepa.pa.gov.br/Legislativo/VotacoesNominais
+  entidades: []
+  conexoes: 2
+  pausa: 1.0
+  situacao: ativa
+  detalhe: HTTP 200, text/html
+- id: estaduais-pa.pa_votacao_nominal_detalhe
+  nome: pa_votacao_nominal_detalhe
+  host: alepa.pa.gov.br
+  tipo: HTML
+  endpoints:
+  - https://alepa.pa.gov.br/Legislativo/DetalhesVotacaoNominal?IdProposicao=16339&IdVotacao=8869
+  entidades: []
+  conexoes: 2
+  pausa: 1.0
+  situacao: ativa
+  detalhe: HTTP 200, text/html, 96 KB
+- id: estaduais-pa.pa_normas
+  nome: pa_normas
+  host: bancodeleis.alepa.pa.gov.br
+  tipo: REST
+  endpoints:
+  - https://bancodeleis.alepa.pa.gov.br/api/leis.php?ano=2026&tipo=4&numero=&q=
+  entidades: []
+  conexoes: 2
+  pausa: 1.0
+  situacao: ativa
+  detalhe: HTTP 200, application/json, 4 KB
+- id: estaduais-pa.pa_pautas
+  nome: pa_pautas
+  host: alepa.pa.gov.br
+  tipo: HTML
+  endpoints:
+  - https://alepa.pa.gov.br/Legislativo/Pautas
+  entidades: []
+  conexoes: 2
+  pausa: 1.0
+  situacao: ativa
+  detalhe: HTTP 200, text/html
+- id: estaduais-pa.pa_atas
+  nome: pa_atas
+  host: alepa.pa.gov.br
+  tipo: HTML
+  endpoints:
+  - https://alepa.pa.gov.br/Legislativo/Atas
+  entidades: []
+  conexoes: 2
+  pausa: 1.0
+  situacao: ativa
+  detalhe: HTTP 200, text/html
+- id: estaduais-pa.pa_contratos
+  nome: pa_contratos
+  host: alepa.quartertec.com.br
+  tipo: REST
+  endpoints:
+  - https://alepa.quartertec.com.br/api/dashboard/data?dashboardId=dashboard52&itemId=gridDashboardItem1&parameters=%5B%5D&query=%7B%7D
+  entidades: []
+  conexoes: 2
+  pausa: 1.0
+  situacao: ativa
+  detalhe: HTTP 200, application/json, 45 KB
+- id: estaduais-pa.pa_licitacoes
+  nome: pa_licitacoes
+  host: alepa.quartertec.com.br
+  tipo: REST
+  endpoints:
+  - https://alepa.quartertec.com.br/api/dashboard/data?dashboardId=dashboard59&itemId=gridDashboardItem2&parameters=%5B%5D&query=%7B%7D
+  entidades: []
+  conexoes: 2
+  pausa: 1.0
+  situacao: ativa
+  detalhe: HTTP 200, application/json, 45 KB

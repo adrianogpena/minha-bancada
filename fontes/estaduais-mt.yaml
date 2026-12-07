@@ -1,0 +1,41 @@
+chave: estaduais-mt
+coletor: coleta.estaduais.mt
+uf: MT
+grupo: estaduais
+frequencia: diaria
+brasil: true
+prazo_min: 25
+fontes:
+- id: estaduais-mt.mt_site
+  nome: mt_site
+  host: www.al.mt.gov.br
+  tipo: HTML
+  endpoints:
+  - https://www.al.mt.gov.br
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: instavel
+  detalhe: 'ConnectTimeout: HTTPSConnectionPool(host=''www.al.mt.gov.br'', port=443): Max retries exceeded with url: / (Caused by'
+- id: estaduais-mt.mt_eloweb
+  nome: mt_eloweb
+  host: almt.eloweb.net
+  tipo: eloweb
+  endpoints:
+  - https://almt.eloweb.net/portaltransparencia/1/
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, text/html
+- id: estaduais-mt.mt_eloweb_contratos
+  nome: mt_eloweb_contratos
+  host: almt.eloweb.net
+  tipo: eloweb
+  endpoints:
+  - https://almt.eloweb.net/portaltransparencia-api/api/contratos/ultimas-atualizacoes
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: 'API do portal (cabeçalhos `entidade: 1`, `exercicio`): /servidores?lotacao=GAB, /contratos, /contratos/arquivos, /files/arquivo/{id}, /publicacoes'

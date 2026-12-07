@@ -1,0 +1,29 @@
+chave: emendas
+coletor: coleta.federal.emendas
+grupo: emendas
+frequencia: diaria
+brasil: false
+prazo_min: 25
+fontes:
+- id: emendas.portal_transparencia_emendas
+  nome: portal_transparencia_emendas
+  host: api.portaldatransparencia.gov.br
+  tipo: REST
+  endpoints:
+  - https://api.portaldatransparencia.gov.br/api-de-dados/emendas?ano=2024&pagina=1 (exige chave)
+  entidades: []
+  conexoes: 2
+  pausa: 0.7
+  situacao: ativa
+  detalhe: —
+- id: emendas.portal_transparencia_emendas_consulta
+  nome: portal_transparencia_emendas_consulta
+  host: portaldatransparencia.gov.br
+  tipo: HTML
+  endpoints:
+  - https://portaldatransparencia.gov.br/emendas/consulta
+  entidades: []
+  conexoes: 2
+  pausa: 0.7
+  situacao: ativa
+  detalhe: —

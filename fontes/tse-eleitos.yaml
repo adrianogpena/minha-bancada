@@ -1,0 +1,95 @@
+chave: tse-eleitos
+coletor: coleta.tse.eleitos
+grupo: tse
+frequencia: diaria
+brasil: false
+prazo_min: 25
+fontes:
+- id: tse-eleitos.tse_consulta_cand
+  nome: tse_consulta_cand
+  host: cdn.tse.jus.br
+  tipo: ZIP
+  endpoints:
+  - https://cdn.tse.jus.br/estatistica/sead/odsele/consulta_cand/consulta_cand_2024.zip
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/zip, 63.9 MB
+- id: tse-eleitos.tse_bem_candidato
+  nome: tse_bem_candidato
+  host: cdn.tse.jus.br
+  tipo: ZIP
+  endpoints:
+  - https://cdn.tse.jus.br/estatistica/sead/odsele/bem_candidato/bem_candidato_2024.zip
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/zip, 44.2 MB
+- id: tse-eleitos.tse_votacao_candidato_munzona
+  nome: tse_votacao_candidato_munzona
+  host: cdn.tse.jus.br
+  tipo: ZIP
+  endpoints:
+  - https://cdn.tse.jus.br/estatistica/sead/odsele/votacao_candidato_munzona/votacao_candidato_munzona_2024.zip
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/zip, 48.2 MB
+- id: tse-eleitos.tse_rede_social_candidato
+  nome: tse_rede_social_candidato
+  host: cdn.tse.jus.br
+  tipo: ZIP
+  endpoints:
+  - https://cdn.tse.jus.br/estatistica/sead/odsele/consulta_cand/rede_social_candidato_2024.zip
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/zip, 20.0 MB
+- id: tse-eleitos.tse_rede_social_candidato_2022_UF
+  nome: tse_rede_social_candidato_2022_UF
+  host: cdn.tse.jus.br
+  tipo: ZIP
+  endpoints:
+  - https://cdn.tse.jus.br/estatistica/sead/odsele/consulta_cand/rede_social_candidato_2022_DF.zip
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/zip, 188 KB
+- id: tse-eleitos.tse_motivo_cassacao
+  nome: tse_motivo_cassacao
+  host: cdn.tse.jus.br
+  tipo: ZIP
+  endpoints:
+  - https://cdn.tse.jus.br/estatistica/sead/odsele/motivo_cassacao/motivo_cassacao_2024.zip
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/zip, 588 KB
+- id: tse-eleitos.tse_fotos
+  nome: tse_fotos
+  host: cdn.tse.jus.br
+  tipo: ZIP
+  endpoints:
+  - https://cdn.tse.jus.br/estatistica/sead/eleicoes/eleicoes2022/fotos/foto_cand2022_DF_div.zip
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/zip, 25.4 MB
+- id: tse-eleitos.tse_fotos_2024
+  nome: tse_fotos_2024
+  host: cdn.tse.jus.br
+  tipo: ZIP
+  endpoints:
+  - https://cdn.tse.jus.br/estatistica/sead/eleicoes/eleicoes2024/fotos/foto_cand2024_AC_div.zip
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/zip, 68.3 MB

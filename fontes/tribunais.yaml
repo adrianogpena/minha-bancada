@@ -1,0 +1,84 @@
+chave: tribunais
+coletor: coleta.executivo.tribunais
+grupo: executivo
+frequencia: diaria
+brasil: false
+prazo_min: 25
+fontes:
+- id: tribunais.wikipedia_tribunais_api
+  nome: wikipedia_tribunais_api
+  host: pt.wikipedia.org
+  tipo: REST
+  endpoints:
+  - https://pt.wikipedia.org/w/api.php?action=parse&prop=text&format=json&formatversion=2&redirects=1&page=Supremo_Tribunal_Federal
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: —
+- id: tribunais.stf_composicao
+  nome: stf_composicao
+  host: portal.stf.jus.br
+  tipo: HTML
+  endpoints:
+  - https://portal.stf.jus.br/ostf/ministros/
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: —
+- id: tribunais.stj_composicao
+  nome: stj_composicao
+  host: www.stj.jus.br
+  tipo: HTML
+  endpoints:
+  - https://www.stj.jus.br/web/verMinistrosSTJ?parametro=1
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: —
+- id: tribunais.tst_composicao
+  nome: tst_composicao
+  host: www.tst.jus.br
+  tipo: HTML
+  endpoints:
+  - https://www.tst.jus.br/ministros
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: —
+- id: tribunais.tse_composicao
+  nome: tse_composicao
+  host: www.tse.jus.br
+  tipo: HTML
+  endpoints:
+  - https://www.tse.jus.br/institucional/composicao-do-tse
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: —
+- id: tribunais.stm_composicao
+  nome: stm_composicao
+  host: www.stm.jus.br
+  tipo: HTML
+  endpoints:
+  - https://www.stm.jus.br/institucional/conheca-o-superior-tribunal-militar/composicao-da-corte
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: —
+- id: tribunais.tcu_composicao
+  nome: tcu_composicao
+  host: portal.tcu.gov.br
+  tipo: HTML
+  endpoints:
+  - https://portal.tcu.gov.br/ministros-e-ministros-substitutos
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: —

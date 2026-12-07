@@ -1,0 +1,30 @@
+chave: estaduais-mg
+coletor: coleta.estaduais.mg
+uf: MG
+grupo: estaduais
+frequencia: diaria
+brasil: false
+prazo_min: 25
+fontes:
+- id: estaduais-mg.mg_site
+  nome: mg_site
+  host: www.almg.gov.br
+  tipo: HTML
+  endpoints:
+  - https://www.almg.gov.br/transparencia/prestacao-de-contas/deputados/verba-indenizatoria/
+  entidades: []
+  conexoes: 2
+  pausa: 1.0
+  situacao: instavel
+  detalhe: 'ConnectTimeout: HTTPSConnectionPool(host=''www.almg.gov.br'', port=443): Max retries exceeded with url: /transparencia'
+- id: estaduais-mg.mg_dadosabertos
+  nome: mg_dadosabertos
+  host: dadosabertos.almg.gov.br
+  tipo: REST
+  endpoints:
+  - https://dadosabertos.almg.gov.br/api/v2
+  entidades: []
+  conexoes: 2
+  pausa: 1.0
+  situacao: instavel
+  detalhe: 'ConnectTimeout: HTTPSConnectionPool(host=''dadosabertos.almg.gov.br'', port=443): Max retries exceeded with url: /api/'

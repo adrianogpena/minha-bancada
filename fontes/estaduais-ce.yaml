@@ -1,0 +1,41 @@
+chave: estaduais-ce
+coletor: coleta.estaduais.ce
+uf: CE
+grupo: estaduais
+frequencia: diaria
+brasil: false
+prazo_min: 25
+fontes:
+- id: estaduais-ce.ce_deputados
+  nome: ce_deputados
+  host: www.al.ce.gov.br
+  tipo: HTML
+  endpoints:
+  - https://www.al.ce.gov.br/deputados
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, text/html, 20 KB
+- id: estaduais-ce.ce_proposicoes
+  nome: ce_proposicoes
+  host: www2.al.ce.gov.br
+  tipo: HTML
+  endpoints:
+  - https://www2.al.ce.gov.br/legislativo/proposicoes/numero.php
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, text/html, 0 KB
+- id: estaduais-ce.ce_transparencia
+  nome: ce_transparencia
+  host: transparencia.al.ce.gov.br
+  tipo: HTML
+  endpoints:
+  - https://transparencia.al.ce.gov.br
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, text/html

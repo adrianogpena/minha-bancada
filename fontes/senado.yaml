@@ -1,0 +1,249 @@
+chave: senado
+coletor: coleta.senado
+grupo: senado
+frequencia: diaria
+brasil: false
+prazo_min: 25
+fontes:
+- id: senado.senado_lista
+  nome: senado_lista
+  host: legis.senado.leg.br
+  tipo: REST
+  endpoints:
+  - https://legis.senado.leg.br/dadosabertos/senador/lista/atual.json
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/json, 11 KB
+- id: senado.senado_comissoes
+  nome: senado_comissoes
+  host: legis.senado.leg.br
+  tipo: REST
+  endpoints:
+  - https://legis.senado.leg.br/dadosabertos/senador/5012/comissoes.json
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/json, 5 KB
+- id: senado.senado_mandatos
+  nome: senado_mandatos
+  host: legis.senado.leg.br
+  tipo: REST
+  endpoints:
+  - https://legis.senado.leg.br/dadosabertos/senador/5012/mandatos.json
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/json, 0 KB
+- id: senado.senado_votacoes
+  nome: senado_votacoes
+  host: legis.senado.leg.br
+  tipo: REST
+  endpoints:
+  - https://legis.senado.leg.br/dadosabertos/votacao?dataInicio=2025-03-01&dataFim=2025-03-31
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/json, 5 KB
+- id: senado.senado_processos
+  nome: senado_processos
+  host: legis.senado.leg.br
+  tipo: REST
+  endpoints:
+  - https://legis.senado.leg.br/dadosabertos/processo?codigoParlamentarAutor=5012
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/json
+- id: senado.senado_processo_detalhe
+  nome: senado_processo_detalhe
+  host: legis.senado.leg.br
+  tipo: REST
+  endpoints:
+  - https://legis.senado.leg.br/dadosabertos/processo/9127383
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/json, 15 KB
+- id: senado.senado_relatoria_materia
+  nome: senado_relatoria_materia
+  host: legis.senado.leg.br
+  tipo: REST
+  endpoints:
+  - https://legis.senado.leg.br/dadosabertos/processo/relatoria?codigoMateria=176328
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/json
+- id: senado.senado_emendas
+  nome: senado_emendas
+  host: legis.senado.leg.br
+  tipo: REST
+  endpoints:
+  - https://legis.senado.leg.br/dadosabertos/processo/emenda?codigoMateria=176328
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/json
+- id: senado.senado_orientacoes
+  nome: senado_orientacoes
+  host: legis.senado.leg.br
+  tipo: REST
+  endpoints:
+  - https://legis.senado.leg.br/dadosabertos/plenario/votacao/orientacaoBancada/20261118
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/xml, 3 KB
+- id: senado.senado_relatorias
+  nome: senado_relatorias
+  host: legis.senado.leg.br
+  tipo: REST
+  endpoints:
+  - https://legis.senado.leg.br/dadosabertos/processo/relatoria?codigoParlamentar=5012
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: —
+- id: senado.senado_discursos
+  nome: senado_discursos
+  host: legis.senado.leg.br
+  tipo: REST
+  endpoints:
+  - https://legis.senado.leg.br/dadosabertos/senador/5012/discursos.json?dataInicio=20260101&dataFim=20261030
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: —
+- id: senado.senado_apartes
+  nome: senado_apartes
+  host: legis.senado.leg.br
+  tipo: REST
+  endpoints:
+  - https://legis.senado.leg.br/dadosabertos/senador/5012/apartes.json
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: —
+- id: senado.senado_cargos
+  nome: senado_cargos
+  host: legis.senado.leg.br
+  tipo: REST
+  endpoints:
+  - https://legis.senado.leg.br/dadosabertos/senador/5012/cargos.json
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: —
+- id: senado.senado_licencas
+  nome: senado_licencas
+  host: legis.senado.leg.br
+  tipo: REST
+  endpoints:
+  - https://legis.senado.leg.br/dadosabertos/senador/5012/licencas.json
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: —
+- id: senado.senado_liderancas
+  nome: senado_liderancas
+  host: legis.senado.leg.br
+  tipo: REST
+  endpoints:
+  - https://legis.senado.leg.br/dadosabertos/composicao/lideranca
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: —
+- id: senado.senado_ceaps
+  nome: senado_ceaps
+  host: adm.senado.gov.br
+  tipo: REST
+  endpoints:
+  - https://adm.senado.gov.br/adm-dadosabertos/api/v1/senadores/despesas_ceaps/2025
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/json, 10.1 MB
+- id: senado.senado_recursos
+  nome: senado_recursos
+  host: adm.senado.gov.br
+  tipo: REST
+  endpoints:
+  - https://adm.senado.gov.br/adm-dadosabertos/api/v1/senadores/5012/recursos-utilizados?ano=2025
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/json
+- id: senado.senado_escritorios
+  nome: senado_escritorios
+  host: adm.senado.gov.br
+  tipo: REST
+  endpoints:
+  - https://adm.senado.gov.br/adm-dadosabertos/api/v1/senadores/escritorios-apoio
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/json
+- id: senado.camara_deputados_legislatura
+  nome: camara_deputados_legislatura
+  host: dadosabertos.camara.leg.br
+  tipo: REST
+  endpoints:
+  - https://dadosabertos.camara.leg.br/api/v2/deputados?idLegislatura=56&itens=100&pagina=1
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: —
+- id: senado.camara_deputados_todos
+  nome: camara_deputados_todos
+  host: dadosabertos.camara.leg.br
+  tipo: HTML
+  endpoints:
+  - https://dadosabertos.camara.leg.br/arquivos/deputados/json/deputados.json
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: —
+- id: senado.senado_legislaturas
+  nome: senado_legislaturas
+  host: legis.senado.leg.br
+  tipo: REST
+  endpoints:
+  - https://legis.senado.leg.br/dadosabertos/senador/lista/legislatura/55/57?exercicio=S (nascimento em /dadosabertos/senador/5573)
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: —
+- id: senado.senado_aposentados
+  nome: senado_aposentados
+  host: adm.senado.gov.br
+  tipo: REST
+  endpoints:
+  - https://adm.senado.gov.br/adm-dadosabertos/api/v1/senadores/aposentados
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/json

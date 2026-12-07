@@ -1,0 +1,41 @@
+chave: estaduais-sc
+coletor: coleta.estaduais.sc
+uf: SC
+grupo: estaduais
+frequencia: diaria
+brasil: false
+prazo_min: 25
+fontes:
+- id: estaduais-sc.sc_portal_elegis
+  nome: sc_portal_elegis
+  host: portalelegis.alesc.sc.gov.br
+  tipo: HTML
+  endpoints:
+  - https://portalelegis.alesc.sc.gov.br
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, text/html
+- id: estaduais-sc.sc_transparencia
+  nome: sc_transparencia
+  host: transparencia.alesc.sc.gov.br
+  tipo: HTML
+  endpoints:
+  - https://transparencia.alesc.sc.gov.br/deputados?ano=&mes=
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, text/html
+- id: estaduais-sc.sc_leis
+  nome: sc_leis
+  host: leis.alesc.sc.gov.br
+  tipo: HTML
+  endpoints:
+  - https://leis.alesc.sc.gov.br/alesc/regulamentacao-interna
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: —

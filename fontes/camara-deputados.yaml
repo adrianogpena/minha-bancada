@@ -1,0 +1,227 @@
+chave: camara-deputados
+coletor: coleta.camara.deputados
+grupo: camara
+frequencia: diaria
+brasil: false
+prazo_min: 25
+fontes:
+- id: camara-deputados.camara_deputados
+  nome: camara_deputados
+  host: dadosabertos.camara.leg.br
+  tipo: REST
+  endpoints:
+  - https://dadosabertos.camara.leg.br/api/v2/deputados?itens=1
+  entidades: []
+  conexoes: 10
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/json
+- id: camara-deputados.camara_deputado
+  nome: camara_deputado
+  host: dadosabertos.camara.leg.br
+  tipo: REST
+  endpoints:
+  - https://dadosabertos.camara.leg.br/api/v2/deputados/204379
+  entidades: []
+  conexoes: 10
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/json
+- id: camara-deputados.camara_despesas
+  nome: camara_despesas
+  host: dadosabertos.camara.leg.br
+  tipo: REST
+  endpoints:
+  - https://dadosabertos.camara.leg.br/api/v2/deputados/204379/despesas?ano=2025&itens=1
+  entidades: []
+  conexoes: 10
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/json
+- id: camara-deputados.camara_cota_csv
+  nome: camara_cota_csv
+  host: www.camara.leg.br
+  tipo: ZIP
+  endpoints:
+  - https://www.camara.leg.br/cotas/Ano-2026.csv.zip
+  entidades: []
+  conexoes: 10
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/zip, 4.4 MB
+- id: camara-deputados.camara_frentes_deputado
+  nome: camara_frentes_deputado
+  host: dadosabertos.camara.leg.br
+  tipo: REST
+  endpoints:
+  - https://dadosabertos.camara.leg.br/api/v2/deputados/204379/frentes
+  entidades: []
+  conexoes: 10
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/json
+- id: camara-deputados.camara_profissoes
+  nome: camara_profissoes
+  host: dadosabertos.camara.leg.br
+  tipo: REST
+  endpoints:
+  - https://dadosabertos.camara.leg.br/api/v2/deputados/204379/profissoes
+  entidades: []
+  conexoes: 10
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/json
+- id: camara-deputados.camara_ocupacoes
+  nome: camara_ocupacoes
+  host: dadosabertos.camara.leg.br
+  tipo: REST
+  endpoints:
+  - https://dadosabertos.camara.leg.br/api/v2/deputados/204379/ocupacoes
+  entidades: []
+  conexoes: 10
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/json
+- id: camara-deputados.camara_mandatos_externos
+  nome: camara_mandatos_externos
+  host: dadosabertos.camara.leg.br
+  tipo: REST
+  endpoints:
+  - https://dadosabertos.camara.leg.br/api/v2/deputados/204379/mandatosExternos
+  entidades: []
+  conexoes: 10
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/json
+- id: camara-deputados.camara_historico
+  nome: camara_historico
+  host: dadosabertos.camara.leg.br
+  tipo: REST
+  endpoints:
+  - https://dadosabertos.camara.leg.br/api/v2/deputados/204379/historico
+  entidades: []
+  conexoes: 10
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/json
+- id: camara-deputados.camara_discursos
+  nome: camara_discursos
+  host: dadosabertos.camara.leg.br
+  tipo: REST
+  endpoints:
+  - https://dadosabertos.camara.leg.br/api/v2/deputados/204379/discursos?itens=2&ordem=DESC&ordenarPor=dataHoraInicio&dataInicio=2023-02-01
+  entidades: []
+  conexoes: 10
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/json
+- id: camara-deputados.camara_eventos
+  nome: camara_eventos
+  host: dadosabertos.camara.leg.br
+  tipo: REST
+  endpoints:
+  - https://dadosabertos.camara.leg.br/api/v2/deputados/204379/eventos?itens=2&ordem=DESC&ordenarPor=dataHoraInicio&dataInicio=2023-02-01
+  entidades: []
+  conexoes: 10
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/json
+- id: camara-deputados.camara_arquivo_orgaos
+  nome: camara_arquivo_orgaos
+  host: dadosabertos.camara.leg.br
+  tipo: REST
+  endpoints:
+  - https://dadosabertos.camara.leg.br/arquivos/orgaosDeputados/json/orgaosDeputados-L57.json
+  entidades: []
+  conexoes: 10
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/json
+- id: camara-deputados.camara_blocos
+  nome: camara_blocos
+  host: dadosabertos.camara.leg.br
+  tipo: REST
+  endpoints:
+  - https://dadosabertos.camara.leg.br/api/v2/blocos?idLegislatura=57&itens=100
+  entidades: []
+  conexoes: 10
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/json
+- id: camara-deputados.camara_arquivo_eventos
+  nome: camara_arquivo_eventos
+  host: dadosabertos.camara.leg.br
+  tipo: REST
+  endpoints:
+  - https://dadosabertos.camara.leg.br/arquivos/eventos/json/eventos-2026.json
+  entidades: []
+  conexoes: 10
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/json
+- id: camara-deputados.camara_arquivo_presenca
+  nome: camara_arquivo_presenca
+  host: dadosabertos.camara.leg.br
+  tipo: REST
+  endpoints:
+  - https://dadosabertos.camara.leg.br/arquivos/eventosPresencaDeputados/json/eventosPresencaDeputados-2026.json
+  entidades: []
+  conexoes: 10
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/json
+- id: camara-deputados.camara_portal_pessoal
+  nome: camara_portal_pessoal
+  host: www.camara.leg.br
+  tipo: HTML
+  endpoints:
+  - https://www.camara.leg.br/deputados/204379/pessoal-gabinete
+  entidades: []
+  conexoes: 10
+  pausa: 0.0
+  situacao: ativa
+  detalhe: —
+- id: camara-deputados.camara_portal_verba_ano
+  nome: camara_portal_verba_ano
+  host: www.camara.leg.br
+  tipo: HTML
+  endpoints:
+  - https://www.camara.leg.br/deputados/204379/verba-gabinete?ano=2025
+  entidades: []
+  conexoes: 10
+  pausa: 0.0
+  situacao: ativa
+  detalhe: —
+- id: camara-deputados.camara_portal_comissoes
+  nome: camara_portal_comissoes
+  host: www.camara.leg.br
+  tipo: HTML
+  endpoints:
+  - https://www.camara.leg.br/deputados/204379/presenca-comissoes/2025
+  entidades: []
+  conexoes: 10
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, text/html
+- id: camara-deputados.camara_portal_presenca
+  nome: camara_portal_presenca
+  host: www.camara.leg.br
+  tipo: HTML
+  endpoints:
+  - https://www.camara.leg.br/deputados/204379/presenca-plenario/2025
+  entidades: []
+  conexoes: 10
+  pausa: 0.0
+  situacao: ativa
+  detalhe: —
+- id: camara-deputados.camara_portal_recursos
+  nome: camara_portal_recursos
+  host: www.camara.leg.br
+  tipo: HTML
+  endpoints:
+  - https://www.camara.leg.br/deputados/204379
+  entidades: []
+  conexoes: 10
+  pausa: 0.0
+  situacao: ativa
+  detalhe: —

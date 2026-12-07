@@ -1,0 +1,29 @@
+chave: tcu
+coletor: coleta.federal.tcu
+grupo: tcu
+frequencia: diaria
+brasil: false
+prazo_min: 25
+fontes:
+- id: tcu.tcu_inabilitados
+  nome: tcu_inabilitados
+  host: contas.tcu.gov.br
+  tipo: HTML
+  endpoints:
+  - https://contas.tcu.gov.br/ords/condenacao/consulta/inabilitados
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: —
+- id: tcu.tcu_inidoneos
+  nome: tcu_inidoneos
+  host: contas.tcu.gov.br
+  tipo: HTML
+  endpoints:
+  - https://contas.tcu.gov.br/ords/condenacao/consulta/inidoneos
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: —

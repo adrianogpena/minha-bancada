@@ -1,0 +1,18 @@
+chave: orcamento-ministerios
+coletor: coleta.federal.orcamento_ministerios
+grupo: ministros
+frequencia: diaria
+brasil: false
+prazo_min: 25
+fontes:
+- id: orcamento-ministerios.portal_transparencia_orcamento_ministerios
+  nome: portal_transparencia_orcamento_ministerios
+  host: api.portaldatransparencia.gov.br
+  tipo: REST
+  endpoints:
+  - https://api.portaldatransparencia.gov.br/api-de-dados/despesas/por-orgao?ano=2025&orgaoSuperior=26000&pagina=1 (exige chave)
+  entidades: []
+  conexoes: 2
+  pausa: 0.7
+  situacao: ativa
+  detalhe: —

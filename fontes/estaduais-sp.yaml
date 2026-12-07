@@ -1,0 +1,129 @@
+chave: estaduais-sp
+coletor: coleta.estaduais.sp
+uf: SP
+grupo: estaduais
+frequencia: diaria
+brasil: false
+prazo_min: 25
+fontes:
+- id: estaduais-sp.sp_dados_abertos
+  nome: sp_dados_abertos
+  host: www.al.sp.gov.br
+  tipo: REST
+  endpoints:
+  - https://www.al.sp.gov.br/repositorioDados/deputados/deputados.xml
+  entidades: []
+  conexoes: 2
+  pausa: 0.1
+  situacao: ativa
+  detalhe: HTTP 200, application/xml
+- id: estaduais-sp.sp_legis_api
+  nome: sp_legis_api
+  host: legis-api-portal-prd.al.sp.gov.br
+  tipo: REST
+  endpoints:
+  - https://legis-api-portal-prd.al.sp.gov.br/parlamentar-portal
+  entidades: []
+  conexoes: 2
+  pausa: 0.1
+  situacao: ativa
+  detalhe: HTTP 200, application/json
+- id: estaduais-sp.sp_legis
+  nome: sp_legis
+  host: www3.al.sp.gov.br
+  tipo: HTML
+  endpoints:
+  - https://www3.al.sp.gov.br/legis/
+  entidades: []
+  conexoes: 2
+  pausa: 0.1
+  situacao: ativa
+  detalhe: HTTP 200, text/html
+- id: estaduais-sp.sp_legis_normas
+  nome: sp_legis_normas
+  host: legis-api-portal-prd.al.sp.gov.br
+  tipo: REST
+  endpoints:
+  - https://legis-api-portal-prd.al.sp.gov.br/processo?listaIdTipoProcesso=1&transformadoNorma=true&ano=2025&page=0&size=5
+  entidades: []
+  conexoes: 2
+  pausa: 0.1
+  situacao: ativa
+  detalhe: HTTP 200, application/json
+- id: estaduais-sp.sp_legis_processo
+  nome: sp_legis_processo
+  host: legis-api-portal-prd.al.sp.gov.br
+  tipo: REST
+  endpoints:
+  - https://legis-api-portal-prd.al.sp.gov.br/processo/detalhes/todos/PL/2025/1373
+  entidades: []
+  conexoes: 2
+  pausa: 0.1
+  situacao: ativa
+  detalhe: HTTP 200, application/json
+- id: estaduais-sp.sp_legis_sessoes
+  nome: sp_legis_sessoes
+  host: legis-api-portal-prd.al.sp.gov.br
+  tipo: REST
+  endpoints:
+  - https://legis-api-portal-prd.al.sp.gov.br/sessoes-plenarias/consulta?ano=2026&page=0&size=5
+  entidades: []
+  conexoes: 2
+  pausa: 0.1
+  situacao: ativa
+  detalhe: HTTP 200, application/json
+- id: estaduais-sp.sp_legis_integra
+  nome: sp_legis_integra
+  host: legis-api-portal-prd.al.sp.gov.br
+  tipo: REST
+  endpoints:
+  - https://legis-api-portal-prd.al.sp.gov.br/sessoes-plenarias/24176/integra
+  entidades: []
+  conexoes: 2
+  pausa: 0.1
+  situacao: ativa
+  detalhe: HTTP 200, application/json
+- id: estaduais-sp.sp_legis_reunioes
+  nome: sp_legis_reunioes
+  host: legis-api-portal-prd.al.sp.gov.br
+  tipo: REST
+  endpoints:
+  - https://legis-api-portal-prd.al.sp.gov.br/colegiado/reunioes?ano=2026&page=0&size=5
+  entidades: []
+  conexoes: 2
+  pausa: 0.1
+  situacao: ativa
+  detalhe: HTTP 200, application/json
+- id: estaduais-sp.sp_pauta_documento
+  nome: sp_pauta_documento
+  host: www.al.sp.gov.br
+  tipo: HTML
+  endpoints:
+  - https://www.al.sp.gov.br/legis/docs/2026/11/27/310000026125.html
+  entidades: []
+  conexoes: 2
+  pausa: 0.1
+  situacao: ativa
+  detalhe: HTTP 200, text/html (UTF-8). Pauta, ordem do dia ou pauta de comissão; os itens "PL n/ano Autoria:" dão os projetos da pauta
+- id: estaduais-sp.sp_contratos
+  nome: sp_contratos
+  host: www.al.sp.gov.br
+  tipo: HTML
+  endpoints:
+  - https://www.al.sp.gov.br/alesp/contratos/
+  entidades: []
+  conexoes: 2
+  pausa: 0.1
+  situacao: ativa
+  detalhe: HTTP 200, text/html, 4 MB
+- id: estaduais-sp.sp_contratos_detalhe
+  nome: sp_contratos_detalhe
+  host: www.al.sp.gov.br
+  tipo: HTML
+  endpoints:
+  - https://www.al.sp.gov.br/alesp/contratos/detalhe/?detContrato=34494620f2524439b93eb453de874dc9
+  entidades: []
+  conexoes: 2
+  pausa: 0.1
+  situacao: ativa
+  detalhe: HTTP 200, text/html

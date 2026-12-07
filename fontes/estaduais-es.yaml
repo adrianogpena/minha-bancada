@@ -1,0 +1,39 @@
+chave: estaduais-es
+coletor: coleta.estaduais.es
+uf: ES
+grupo: estaduais
+frequencia: diaria
+brasil: true
+prazo_min: 25
+fontes:
+- id: estaduais-es.es_dados_despesas
+  nome: es_dados_despesas
+  host: dados.es.gov.br
+  tipo: CKAN
+  endpoints:
+  - https://dados.es.gov.br/api/3/action/package_show?id=portal-da-transparencia-despesas-execucao-orcamentaria-e-financeira
+  entidades: []
+  conexoes: 3
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/json, 87 KB
+- id: estaduais-es.www.al.es.gov.br
+  nome: www.al.es.gov.br
+  host: www.al.es.gov.br
+  tipo: HTML
+  endpoints: []
+  entidades: []
+  conexoes: 3
+  pausa: 0.0
+  situacao: ativa
+  detalhe: só responde a IP do Brasil (HOSTS_SO_BRASIL)
+- id: estaduais-es.www3.al.es.gov.br
+  nome: www3.al.es.gov.br
+  host: www3.al.es.gov.br
+  tipo: HTML
+  endpoints: []
+  entidades: []
+  conexoes: 3
+  pausa: 0.0
+  situacao: ativa
+  detalhe: só responde a IP do Brasil (HOSTS_SO_BRASIL)

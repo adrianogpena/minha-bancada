@@ -1,0 +1,18 @@
+chave: executivo
+coletor: coleta.executivo.executivo
+grupo: executivo
+frequencia: diaria
+brasil: false
+prazo_min: 25
+fontes:
+- id: executivo.camara_executivo
+  nome: camara_executivo
+  host: dadosabertos.camara.leg.br
+  tipo: REST
+  endpoints:
+  - https://dadosabertos.camara.leg.br/api/v2/proposicoes?autor=Poder%20Executivo&siglaTipo=PL&ano=2025&itens=1
+  entidades: []
+  conexoes: 6
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/json

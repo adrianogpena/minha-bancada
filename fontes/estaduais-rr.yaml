@@ -1,0 +1,85 @@
+chave: estaduais-rr
+coletor: coleta.estaduais.rr
+uf: RR
+grupo: estaduais
+frequencia: diaria
+brasil: true
+prazo_min: 25
+fontes:
+- id: estaduais-rr.rr_deputados
+  nome: rr_deputados
+  host: al.rr.leg.br
+  tipo: HTML
+  endpoints:
+  - https://al.rr.leg.br/deputados-estaduais-2023/
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, text/html, 35 KB
+- id: estaduais-rr.rr_sapl
+  nome: rr_sapl
+  host: sapl.al.rr.leg.br
+  tipo: SAPL
+  endpoints:
+  - https://sapl.al.rr.leg.br
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: bloqueada
+  detalhe: HTTP 403
+- id: estaduais-rr.rr_transparencia
+  nome: rr_transparencia
+  host: transparencia.al.rr.leg.br
+  tipo: HTML
+  endpoints:
+  - https://transparencia.al.rr.leg.br
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, text/html
+- id: estaduais-rr.rr_gestao_pessoal
+  nome: rr_gestao_pessoal
+  host: transparencia.al.rr.leg.br
+  tipo: HTML
+  endpoints:
+  - https://transparencia.al.rr.leg.br/execucao-orcamentaria-e-financeira/gestao-de-pessoal-a-partir-de-set25/
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, lista WPDF; CONSULTA SERVIDORES.xlsx mensal (gabinete)
+- id: estaduais-rr.rr_contratos
+  nome: rr_contratos
+  host: transparencia.al.rr.leg.br
+  tipo: HTML
+  endpoints:
+  - https://transparencia.al.rr.leg.br/execucao-orcamentaria-e-financeira/contratos-a-partir-de-out25/
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, lista WPDF; pastas por processo com PDFs
+- id: estaduais-rr.rr_licitacoes
+  nome: rr_licitacoes
+  host: transparencia.al.rr.leg.br
+  tipo: HTML
+  endpoints:
+  - https://transparencia.al.rr.leg.br/execucao-orcamentaria-e-financeira/licitacoes-a-partir-de-out25/
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, lista WPDF; XLSX mensal de licitações e contratações diretas
+- id: estaduais-rr.rr_pncp
+  nome: rr_pncp
+  host: pncp.gov.br
+  tipo: PNCP
+  endpoints:
+  - https://pncp.gov.br/api/consulta/v1/contratos?dataInicial=20260101&dataFinal=20261231&cnpjOrgao=34808220000168&pagina=1&tamanhoPagina=10
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: API federal aberta; fornecedor, CNPJ e valor dos contratos do órgão, janela máxima de 365 dias, 429 se houver muitas requisições seguidas

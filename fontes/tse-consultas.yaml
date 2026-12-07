@@ -1,0 +1,106 @@
+chave: tse-consultas
+coletor: coleta.tse.consultas
+grupo: tse
+frequencia: diaria
+brasil: false
+prazo_min: 25
+fontes:
+- id: tse-consultas.tse_prestacao_contas
+  nome: tse_prestacao_contas
+  host: cdn.tse.jus.br
+  tipo: ZIP
+  endpoints:
+  - https://cdn.tse.jus.br/estatistica/sead/odsele/prestacao_contas/prestacao_de_contas_eleitorais_candidatos_2024.zip
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/zip, 1348.3 MB
+- id: tse-consultas.tse_votacao_partido_munzona
+  nome: tse_votacao_partido_munzona
+  host: cdn.tse.jus.br
+  tipo: ZIP
+  endpoints:
+  - https://cdn.tse.jus.br/estatistica/sead/odsele/votacao_partido_munzona/votacao_partido_munzona_2024.zip
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/zip, 6.1 MB
+- id: tse-consultas.tse_votacao_secao
+  nome: tse_votacao_secao
+  host: cdn.tse.jus.br
+  tipo: ZIP
+  endpoints:
+  - https://cdn.tse.jus.br/estatistica/sead/odsele/votacao_secao/votacao_secao_2022_DF.zip
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/zip, 34.3 MB
+- id: tse-consultas.tse_votacao_secao_2024
+  nome: tse_votacao_secao_2024
+  host: cdn.tse.jus.br
+  tipo: ZIP
+  endpoints:
+  - https://cdn.tse.jus.br/estatistica/sead/odsele/votacao_secao/votacao_secao_2024_AC.zip
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/zip, 5.6 MB
+- id: tse-consultas.tse_perfil_eleitorado
+  nome: tse_perfil_eleitorado
+  host: cdn.tse.jus.br
+  tipo: ZIP
+  endpoints:
+  - https://cdn.tse.jus.br/estatistica/sead/odsele/perfil_eleitorado/perfil_eleitorado_2024.zip
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/zip, 333.6 MB
+- id: tse-consultas.tse_detalhe_votacao_munzona
+  nome: tse_detalhe_votacao_munzona
+  host: cdn.tse.jus.br
+  tipo: ZIP
+  endpoints:
+  - https://cdn.tse.jus.br/estatistica/sead/odsele/detalhe_votacao_munzona/detalhe_votacao_munzona_2024.zip
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/zip, 1.5 MB
+- id: tse-consultas.tse_consulta_coligacao
+  nome: tse_consulta_coligacao
+  host: cdn.tse.jus.br
+  tipo: ZIP
+  endpoints:
+  - https://cdn.tse.jus.br/estatistica/sead/odsele/consulta_coligacao/consulta_coligacao_2024.zip
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/zip, 11.0 MB
+- id: tse-consultas.tse_consulta_vagas
+  nome: tse_consulta_vagas
+  host: cdn.tse.jus.br
+  tipo: ZIP
+  endpoints:
+  - https://cdn.tse.jus.br/estatistica/sead/odsele/consulta_vagas/consulta_vagas_2024.zip
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/zip, 564 KB
+- id: tse-consultas.tse_eleitorado_locais_votacao
+  nome: tse_eleitorado_locais_votacao
+  host: cdn.tse.jus.br
+  tipo: ZIP
+  endpoints:
+  - https://cdn.tse.jus.br/estatistica/sead/odsele/eleitorado_locais_votacao/eleitorado_local_votacao_2024.zip
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/zip, 45.3 MB

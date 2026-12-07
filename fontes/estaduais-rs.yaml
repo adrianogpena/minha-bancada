@@ -1,0 +1,50 @@
+chave: estaduais-rs
+coletor: coleta.estaduais.rs
+uf: RS
+grupo: estaduais
+frequencia: diaria
+brasil: true
+prazo_min: 25
+fontes:
+- id: estaduais-rs.rs_dados_diarias
+  nome: rs_dados_diarias
+  host: dados.rs.gov.br
+  tipo: CKAN
+  endpoints:
+  - https://dados.rs.gov.br/api/3/action/package_show?id=diarias-do-estado
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: instavel
+  detalhe: 'ReadTimeout: HTTPSConnectionPool(host=''dados.rs.gov.br'', port=443): Read timed out. (read timeout=60)'
+- id: estaduais-rs.rs_transparencia_diarias
+  nome: rs_transparencia_diarias
+  host: www.transparencia.rs.gov.br
+  tipo: HTML
+  endpoints:
+  - https://www.transparencia.rs.gov.br/relatorios/externo/diarias-assembleia/dados/
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, text/html
+- id: estaduais-rs.ww4.al.rs.gov.br
+  nome: ww4.al.rs.gov.br
+  host: ww4.al.rs.gov.br
+  tipo: HTML
+  endpoints: []
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: só responde a IP do Brasil (HOSTS_SO_BRASIL)
+- id: estaduais-rs.www.al.rs.gov.br
+  nome: www.al.rs.gov.br
+  host: www.al.rs.gov.br
+  tipo: HTML
+  endpoints: []
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: só responde a IP do Brasil (HOSTS_SO_BRASIL)

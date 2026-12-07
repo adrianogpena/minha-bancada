@@ -1,0 +1,41 @@
+chave: estaduais-ms
+coletor: coleta.estaduais.ms
+uf: MS
+grupo: estaduais
+frequencia: diaria
+brasil: false
+prazo_min: 25
+fontes:
+- id: estaduais-ms.ms_transparencia
+  nome: ms_transparencia
+  host: transparencia2.al.ms.gov.br
+  tipo: HTML
+  endpoints:
+  - https://transparencia2.al.ms.gov.br
+  entidades: []
+  conexoes: 2
+  pausa: 0.7
+  situacao: ativa
+  detalhe: HTTP 200, text/html, 9 KB
+- id: estaduais-ms.ms_pauta
+  nome: ms_pauta
+  host: al.ms.gov.br
+  tipo: HTML
+  endpoints:
+  - https://al.ms.gov.br/Pauta
+  entidades: []
+  conexoes: 2
+  pausa: 0.7
+  situacao: ativa
+  detalhe: HTTP 200, text/html
+- id: estaduais-ms.ms_transparencia_antigo
+  nome: ms_transparencia_antigo
+  host: www.transparencia.al.ms.gov.br
+  tipo: HTML
+  endpoints:
+  - https://www.transparencia.al.ms.gov.br/pages/index.php/gerdocumento/1201
+  entidades: []
+  conexoes: 2
+  pausa: 0.7
+  situacao: ativa
+  detalhe: HTTP 200, text/html

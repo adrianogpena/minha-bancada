@@ -1,0 +1,63 @@
+chave: estaduais-rn
+coletor: coleta.estaduais.rn
+uf: RN
+grupo: estaduais
+frequencia: diaria
+brasil: false
+prazo_min: 25
+fontes:
+- id: estaduais-rn.rn_api_transparencia
+  nome: rn_api_transparencia
+  host: api-transparencialegislativa.al.rn.leg.br
+  tipo: REST
+  endpoints:
+  - https://api-transparencialegislativa.al.rn.leg.br/elegis-api-transp-legislativa/parlamentar
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/json, 32 KB
+- id: estaduais-rn.rn_transparencia_verbas
+  nome: rn_transparencia_verbas
+  host: transparencia.al.rn.leg.br
+  tipo: HTML
+  endpoints:
+  - https://transparencia.al.rn.leg.br/verbas
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, text/html
+- id: estaduais-rn.rn_transparencia_legislativa
+  nome: rn_transparencia_legislativa
+  host: transparencialegislativa.al.rn.leg.br
+  tipo: HTML
+  endpoints:
+  - https://transparencialegislativa.al.rn.leg.br
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, text/html
+- id: estaduais-rn.rn_pncp
+  nome: rn_pncp
+  host: pncp.gov.br
+  tipo: PNCP
+  endpoints:
+  - https://pncp.gov.br/api/consulta/v1/contratos?dataInicial=20260101&dataFinal=20261231&cnpjOrgao=08493371000164&pagina=1&tamanhoPagina=10
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: API federal aberta; contratos e atas (`/atas?cnpj=`) do CNPJ da ALRN, janela máxima de 365 dias, 429 se houver muitas requisições seguidas
+- id: estaduais-rn.rn_legisvideos
+  nome: rn_legisvideos
+  host: api-legisvideos.al.rn.leg.br
+  tipo: HTML
+  endpoints:
+  - https://api-legisvideos.al.rn.leg.br/video/ata/34214e4cd2c6d02887da552b1b84a310
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: Link da ata da sessão plenária (o hash vem de legis-videos/reuniao/<id> na API legislativa); só o link é guardado

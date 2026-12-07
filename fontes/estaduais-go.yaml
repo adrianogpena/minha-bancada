@@ -1,0 +1,40 @@
+chave: estaduais-go
+coletor: coleta.estaduais.go
+uf: GO
+grupo: estaduais
+frequencia: diaria
+brasil: true
+prazo_min: 25
+fontes:
+- id: estaduais-go.go_portal
+  nome: go_portal
+  host: portal.al.go.leg.br
+  tipo: HTML
+  endpoints:
+  - https://portal.al.go.leg.br/deputados/em-exercicio
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, text/html
+- id: estaduais-go.go_transparencia
+  nome: go_transparencia
+  host: transparencia.al.go.leg.br
+  tipo: REST
+  endpoints:
+  - https://transparencia.al.go.leg.br/api/transparencia/verbas_indenizatorias?ano=2026&mes=8
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/json
+- id: estaduais-go.alegodigital.al.go.leg.br
+  nome: alegodigital.al.go.leg.br
+  host: alegodigital.al.go.leg.br
+  tipo: HTML
+  endpoints: []
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: só responde a IP do Brasil (HOSTS_SO_BRASIL)

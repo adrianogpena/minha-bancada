@@ -1,0 +1,7 @@
+chave: governadores
+coletor: coleta.executivo.governadores
+grupo: governadores
+frequencia: diaria
+brasil: false
+prazo_min: 25
+fontes: []

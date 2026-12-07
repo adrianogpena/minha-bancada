@@ -1,0 +1,29 @@
+chave: relatorias
+coletor: coleta.executivo.relatorias
+grupo: executivo
+frequencia: diaria
+brasil: false
+prazo_min: 25
+fontes:
+- id: relatorias.tcu_acordaos
+  nome: tcu_acordaos
+  host: dados-abertos.apps.tcu.gov.br
+  tipo: REST
+  endpoints:
+  - https://dados-abertos.apps.tcu.gov.br/api/acordao/recupera-acordaos?inicio=0&quantidade=1000
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: —
+- id: relatorias.stj_dados_abertos
+  nome: stj_dados_abertos
+  host: dadosabertos.web.stj.jus.br
+  tipo: CKAN
+  endpoints:
+  - https://dadosabertos.web.stj.jus.br/api/3/action/package_show?id=espelhos-de-acordaos-corte-especial
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: —

@@ -1,0 +1,29 @@
+chave: siconfi
+coletor: coleta.federal.siconfi
+grupo: siconfi
+frequencia: diaria
+brasil: false
+prazo_min: 25
+fontes:
+- id: siconfi.siconfi_rgf
+  nome: siconfi_rgf
+  host: apidatalake.tesouro.gov.br
+  tipo: REST
+  endpoints:
+  - https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rgf?an_exercicio=2025&in_periodicidade=Q&nr_periodo=3&co_tipo_demonstrativo=RGF&no_anexo=RGF-Anexo%2001&co_esfera=E&co_poder=L&id_ente=16&limit=1
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/json
+- id: siconfi.siconfi_dca
+  nome: siconfi_dca
+  host: apidatalake.tesouro.gov.br
+  tipo: REST
+  endpoints:
+  - https://apidatalake.tesouro.gov.br/ords/siconfi/tt/dca?an_exercicio=2024&no_anexo=DCA-Anexo%20I-E&id_ente=35&limit=1
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/json

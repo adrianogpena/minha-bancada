@@ -1,0 +1,106 @@
+chave: estaduais-sapl
+coletor: coleta.estaduais.sapl
+grupo: estaduais
+frequencia: diaria
+brasil: false
+prazo_min: 25
+fontes:
+- id: estaduais-sapl.sapl_estadual_PB
+  nome: sapl_estadual_PB
+  host: sapl.al.pb.leg.br
+  tipo: SAPL
+  endpoints:
+  - https://sapl.al.pb.leg.br/api/parlamentares/legislatura/?page_size=1
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/json, 0 KB
+- id: estaduais-sapl.sapl_estadual_AM
+  nome: sapl_estadual_AM
+  host: sapl.al.am.leg.br
+  tipo: SAPL
+  endpoints:
+  - https://sapl.al.am.leg.br/api/parlamentares/legislatura/?page_size=1
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/json, 0 KB
+- id: estaduais-sapl.sapl_estadual_AL
+  nome: sapl_estadual_AL
+  host: sapl.al.al.leg.br
+  tipo: SAPL
+  endpoints:
+  - https://sapl.al.al.leg.br/api/parlamentares/legislatura/?page_size=1
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/json, 0 KB
+- id: estaduais-sapl.sapl_estadual_RO
+  nome: sapl_estadual_RO
+  host: sapl.al.ro.leg.br
+  tipo: SAPL
+  endpoints:
+  - https://sapl.al.ro.leg.br/api/parlamentares/legislatura/?page_size=1
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/json, 0 KB
+- id: estaduais-sapl.sapl_estadual_AC
+  nome: sapl_estadual_AC
+  host: sapl.al.ac.leg.br
+  tipo: SAPL
+  endpoints:
+  - https://sapl.al.ac.leg.br/api/parlamentares/legislatura/?page_size=1
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/json, 0 KB
+- id: estaduais-sapl.sapl_estadual_PI
+  nome: sapl_estadual_PI
+  host: sapl.al.pi.leg.br
+  tipo: SAPL
+  endpoints:
+  - https://sapl.al.pi.leg.br/api/parlamentares/legislatura/?page_size=1
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/json, 0 KB
+- id: estaduais-sapl.sapl_estadual_TO
+  nome: sapl_estadual_TO
+  host: sapl.al.to.leg.br
+  tipo: SAPL
+  endpoints:
+  - https://sapl.al.to.leg.br/api/parlamentares/legislatura/?page_size=1
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/json, 0 KB
+- id: estaduais-sapl.sapl_materia_PB
+  nome: sapl_materia_PB
+  host: sapl.al.pb.leg.br
+  tipo: SAPL
+  endpoints:
+  - https://sapl.al.pb.leg.br/api/materia/materialegislativa/?page_size=1&ano=2025
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/json, 1 KB
+- id: estaduais-sapl.sapl_votoparlamentar_PB
+  nome: sapl_votoparlamentar_PB
+  host: sapl.al.pb.leg.br
+  tipo: SAPL
+  endpoints:
+  - https://sapl.al.pb.leg.br/api/sessao/votoparlamentar/?page_size=1
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/json, 0 KB

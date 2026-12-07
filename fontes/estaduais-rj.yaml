@@ -1,0 +1,120 @@
+chave: estaduais-rj
+coletor: coleta.estaduais.rj
+uf: RJ
+grupo: estaduais
+frequencia: diaria
+brasil: false
+prazo_min: 25
+fontes:
+- id: estaduais-rj.rj_transparencia
+  nome: rj_transparencia
+  host: transparencia.alerj.rj.gov.br
+  tipo: HTML
+  endpoints:
+  - https://transparencia.alerj.rj.gov.br/section/report/121
+  entidades: []
+  conexoes: 2
+  pausa: 2.0
+  situacao: ativa
+  detalhe: HTTP 200, text/html
+- id: estaduais-rj.rj_ordemdia
+  nome: rj_ordemdia
+  host: alerjln1.alerj.rj.gov.br
+  tipo: HTML
+  endpoints:
+  - https://alerjln1.alerj.rj.gov.br/ordemdia.nsf/presint?OpenForm
+  entidades: []
+  conexoes: 2
+  pausa: 2.0
+  situacao: ativa
+  detalhe: HTTP 200, text/html
+- id: estaduais-rj.rj_contlei
+  nome: rj_contlei
+  host: alerjln1.alerj.rj.gov.br
+  tipo: HTML
+  endpoints:
+  - http://alerjln1.alerj.rj.gov.br/contlei.nsf/LeiOrdInt?OpenForm
+  entidades: []
+  conexoes: 2
+  pausa: 2.0
+  situacao: ativa
+  detalhe: 'HTTP 200, text/html. Normas com autoria: LeiOrdInt, LeiCompInt, DecretoInt, ResolucaoInt; busca `/contlei.nsf/<visão>?SearchView&Query=<ano>&SearchMax=0&SearchOrder=4` (teto de 1000 linhas).
+    Start, Count e ResortAscending derrubam a conexão'
+- id: estaduais-rj.rj_scpro
+  nome: rj_scpro
+  host: alerjln1.alerj.rj.gov.br
+  tipo: HTML
+  endpoints:
+  - http://alerjln1.alerj.rj.gov.br/scpro2327.nsf/Internet/PropInt?OpenForm
+  entidades: []
+  conexoes: 2
+  pausa: 2.0
+  situacao: ativa
+  detalhe: 'HTTP 200, text/html. Proposições: busca por deputado na visão 02ac6f279b568e24832566ec0018d839 (uma linha por autor); listas LeiInt, LeiCompInt, EmendaInt, DecretoInt, ResolucaoInt, IndLegInt
+    (15 mais novos)'
+- id: estaduais-rj.rj_atas_comissoes
+  nome: rj_atas_comissoes
+  host: alerjln1.alerj.rj.gov.br
+  tipo: HTML
+  endpoints:
+  - http://alerjln1.alerj.rj.gov.br/compcom.nsf/AtasInt?OpenForm
+  entidades: []
+  conexoes: 2
+  pausa: 2.0
+  situacao: ativa
+  detalhe: HTTP 200, text/html. Atas das comissões permanentes; busca por ano na visão e36c0566701326d503256810007413ca
+- id: estaduais-rj.rj_atas_temporarias
+  nome: rj_atas_temporarias
+  host: alerjln1.alerj.rj.gov.br
+  tipo: HTML
+  endpoints:
+  - http://alerjln1.alerj.rj.gov.br/comtemp.nsf/AtasInt?OpenForm
+  entidades: []
+  conexoes: 2
+  pausa: 2.0
+  situacao: ativa
+  detalhe: HTTP 200, text/html. Atas das comissões temporárias; busca por ano na visão 0d034cff75b288de03256bb1005be7f8
+- id: estaduais-rj.rj_pauta_plenaria
+  nome: rj_pauta_plenaria
+  host: alerjln1.alerj.rj.gov.br
+  tipo: HTML
+  endpoints:
+  - http://alerjln1.alerj.rj.gov.br/ordemdia.nsf/OrdemInt?OpenForm
+  entidades: []
+  conexoes: 2
+  pausa: 2.0
+  situacao: ativa
+  detalhe: HTTP 200, text/html. Pauta de cada sessão plenária (só o link); busca por ano na visão c97e97dc1275d92503256bac007254ea
+- id: estaduais-rj.rj_pauta_documento
+  nome: rj_pauta_documento
+  host: alerjln1.alerj.rj.gov.br
+  tipo: HTML
+  endpoints:
+  - http://alerjln1.alerj.rj.gov.br/ordemdia.nsf/c97e97dc1275d92503256bac007254ea/d0872c36b711160a03258ebc00751617?OpenDocument
+  entidades: []
+  conexoes: 2
+  pausa: 2.0
+  situacao: ativa
+  detalhe: HTTP 200, text/html (ISO-8859-1). Ordem do Dia de uma sessão; os itens numerados dão os projetos da pauta
+- id: estaduais-rj.rj_contratos
+  nome: rj_contratos
+  host: transparencia.alerj.rj.gov.br
+  tipo: HTML
+  endpoints:
+  - https://transparencia.alerj.rj.gov.br/section/report/118
+  entidades: []
+  conexoes: 2
+  pausa: 2.0
+  situacao: ativa
+  detalhe: HTTP 200, text/html. Relatório anual de contratos em PDF, lido com pypdf (CNPJ, nome e valor)
+- id: estaduais-rj.rj_atas_registro
+  nome: rj_atas_registro
+  host: transparencia.alerj.rj.gov.br
+  tipo: HTML
+  endpoints:
+  - https://transparencia.alerj.rj.gov.br/section/report/51
+  entidades: []
+  conexoes: 2
+  pausa: 2.0
+  situacao: ativa
+  detalhe: HTTP 200, text/html. Atas de registro de preços em PDF (só o link)

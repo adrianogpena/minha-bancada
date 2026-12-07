@@ -1,0 +1,19 @@
+chave: obras
+coletor: coleta.federal.obras
+grupo: obras
+frequencia: diaria
+brasil: false
+prazo_min: 25
+fontes:
+- id: obras.obrasgov_projetos
+  nome: obrasgov_projetos
+  host: api-publica.obrasgov.gestao.gov.br
+  tipo: HTML
+  endpoints:
+  - https://api-publica.obrasgov.gestao.gov.br/obras/projeto-investimento?uf_principal=AP&situacao=Paralisada&pagina=1&tamanho_da_pagina=200 (sem chave; máximo 200 por página; OpenAPI em /obras/openapi.json;
+    a API antiga api.obrasgov.gestao.gov.br não se usa)
+  entidades: []
+  conexoes: 2
+  pausa: 0.3
+  situacao: ativa
+  detalhe: HTTP 200, 156.247 obras no país, 834 paralisadas e 1.030 inacabadas

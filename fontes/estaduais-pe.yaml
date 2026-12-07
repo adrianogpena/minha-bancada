@@ -1,0 +1,52 @@
+chave: estaduais-pe
+coletor: coleta.estaduais.pe
+uf: PE
+grupo: estaduais
+frequencia: diaria
+brasil: false
+prazo_min: 25
+fontes:
+- id: estaduais-pe.pe_dadosabertos
+  nome: pe_dadosabertos
+  host: dadosabertos.alepe.pe.gov.br
+  tipo: REST
+  endpoints:
+  - https://dadosabertos.alepe.pe.gov.br/api/v1/parlamentares/
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/json, 2 KB
+- id: estaduais-pe.pe_transparencia
+  nome: pe_transparencia
+  host: transparencia.alepe.pe.gov.br
+  tipo: HTML
+  endpoints:
+  - https://transparencia.alepe.pe.gov.br/financas/verbas-indenizatorias
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, text/html, 0 KB
+- id: estaduais-pe.pe_legis
+  nome: pe_legis
+  host: legis.alepe.pe.gov.br
+  tipo: HTML
+  endpoints:
+  - https://legis.alepe.pe.gov.br
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, text/html, 144 KB
+- id: estaduais-pe.pe_deputados
+  nome: pe_deputados
+  host: www.alepe.pe.gov.br
+  tipo: REST
+  endpoints:
+  - https://www.alepe.pe.gov.br/servicos/transparencia/dep/deputados.php?leg=-16
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/json

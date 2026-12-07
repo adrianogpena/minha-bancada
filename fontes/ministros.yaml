@@ -1,0 +1,73 @@
+chave: ministros
+coletor: coleta.executivo.ministros
+grupo: ministros
+frequencia: diaria
+brasil: false
+prazo_min: 25
+fontes:
+- id: ministros.camara_arquivo_proposicoes
+  nome: camara_arquivo_proposicoes
+  host: dadosabertos.camara.leg.br
+  tipo: HTML
+  endpoints:
+  - https://dadosabertos.camara.leg.br/arquivos/proposicoes/json/proposicoes-2026.json
+  entidades: []
+  conexoes: 6
+  pausa: 0.0
+  situacao: ativa
+  detalhe: —
+- id: ministros.camara_arquivo_autores
+  nome: camara_arquivo_autores
+  host: dadosabertos.camara.leg.br
+  tipo: HTML
+  endpoints:
+  - https://dadosabertos.camara.leg.br/arquivos/proposicoesAutores/json/proposicoesAutores-2026.json
+  entidades: []
+  conexoes: 6
+  pausa: 0.0
+  situacao: ativa
+  detalhe: —
+- id: ministros.senado_afastados
+  nome: senado_afastados
+  host: legis.senado.leg.br
+  tipo: REST
+  endpoints:
+  - https://legis.senado.leg.br/dadosabertos/senador/lista/afastados.json
+  entidades: []
+  conexoes: 6
+  pausa: 0.0
+  situacao: ativa
+  detalhe: —
+- id: ministros.senado_requerimentos
+  nome: senado_requerimentos
+  host: legis.senado.leg.br
+  tipo: REST
+  endpoints:
+  - https://legis.senado.leg.br/dadosabertos/processo?sigla=RQS&ano=2026
+  entidades: []
+  conexoes: 6
+  pausa: 0.0
+  situacao: ativa
+  detalhe: —
+- id: ministros.planalto_ministros
+  nome: planalto_ministros
+  host: www.gov.br
+  tipo: HTML
+  endpoints:
+  - https://www.gov.br/planalto/pt-br/conheca-a-presidencia/ministros-e-ministras
+  entidades: []
+  conexoes: 6
+  pausa: 0.0
+  situacao: ativa
+  detalhe: —
+- id: ministros.wikipedia_gabinete_api
+  nome: wikipedia_gabinete_api
+  host: pt.wikipedia.org
+  tipo: REST
+  endpoints:
+  - https://pt.wikipedia.org/w/api.php?action=parse&page=Lista_de_membros_do_gabinete_de_Lula_(2023%E2%80%93presente)&prop=wikitext&format=json&formatversion=2&redirects=1
+  entidades: []
+  conexoes: 6
+  pausa: 0.0
+  situacao: ativa
+  detalhe: —

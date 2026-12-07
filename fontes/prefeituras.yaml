@@ -1,0 +1,117 @@
+chave: prefeituras
+coletor: coleta.municipal.prefeituras
+grupo: prefeituras
+frequencia: diaria
+brasil: false
+prazo_min: 25
+fontes:
+- id: prefeituras.sapl_municipal_AC
+  nome: sapl_municipal_AC
+  host: sapl.riobranco.ac.leg.br
+  tipo: SAPL
+  endpoints:
+  - https://sapl.riobranco.ac.leg.br/api/base/autor/?page_size=1
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/json, 0 KB
+- id: prefeituras.sapl_municipal_RR
+  nome: sapl_municipal_RR
+  host: sapl.boavista.rr.leg.br
+  tipo: SAPL
+  endpoints:
+  - https://sapl.boavista.rr.leg.br/api/base/autor/?page_size=1
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/json, 0 KB
+- id: prefeituras.sapl_municipal_RN
+  nome: sapl_municipal_RN
+  host: sapl.natal.rn.leg.br
+  tipo: SAPL
+  endpoints:
+  - https://sapl.natal.rn.leg.br/api/base/autor/?page_size=1
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/json, 0 KB
+- id: prefeituras.sapl_municipal_PB
+  nome: sapl_municipal_PB
+  host: sapl.joaopessoa.pb.leg.br
+  tipo: SAPL
+  endpoints:
+  - https://sapl.joaopessoa.pb.leg.br/api/base/autor/?page_size=1
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/json, 0 KB
+- id: prefeituras.splegis_promoventes
+  nome: splegis_promoventes
+  host: splegisws.saopaulo.sp.leg.br
+  tipo: REST
+  endpoints:
+  - https://splegisws.saopaulo.sp.leg.br/ws/ws2.asmx/PromoventesCMSPJSON
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/json, 11 KB
+- id: prefeituras.splegis_projetos
+  nome: splegis_projetos
+  host: splegisws.saopaulo.sp.leg.br
+  tipo: REST
+  endpoints:
+  - https://splegisws.saopaulo.sp.leg.br/ws/ws2.asmx/ProjetosPorAnoJSON?Ano=2025
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/json
+- id: prefeituras.splegis_consulta
+  nome: splegis_consulta
+  host: splegisconsulta.saopaulo.sp.leg.br
+  tipo: HTML
+  endpoints:
+  - https://splegisconsulta.saopaulo.sp.leg.br
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, text/html, 5 KB
+- id: prefeituras.go_suap
+  nome: go_suap
+  host: suap.camaragyn.go.gov.br
+  tipo: SUAP
+  endpoints:
+  - https://suap.camaragyn.go.gov.br/camara/consulta_publica/?classificacao=PL&interessado=Prefeito&ano=2025&page=1
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, text/html, 4 KB; só com a cadeia extra de scripts/certs
+- id: prefeituras.ba_salvador
+  nome: ba_salvador
+  host: cmsalvador.sys.inf.br
+  tipo: HTML
+  endpoints:
+  - https://cmsalvador.sys.inf.br/cl/prop_interna/
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, text/html, 44 KB
+- id: prefeituras.ba_salvador_tram
+  nome: ba_salvador_tram
+  host: cmsalvador.sys.inf.br
+  tipo: HTML
+  endpoints:
+  - https://cmsalvador.sys.inf.br/cl/prop_interna_tram/
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, text/html, 0 KB

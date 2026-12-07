@@ -1,0 +1,239 @@
+chave: estaduais-pr
+coletor: coleta.estaduais.pr
+uf: PR
+grupo: estaduais
+frequencia: diaria
+brasil: false
+prazo_min: 25
+fontes:
+- id: estaduais-pr.pr_site
+  nome: pr_site
+  host: www.assembleia.pr.leg.br
+  tipo: HTML
+  endpoints:
+  - https://www.assembleia.pr.leg.br/deputados/conheca
+  entidades: []
+  conexoes: 2
+  pausa: 1.2
+  situacao: ativa
+  detalhe: HTTP 200, text/html
+- id: estaduais-pr.pr_transparencia
+  nome: pr_transparencia
+  host: transparencia.assembleia.pr.leg.br
+  tipo: REST
+  endpoints:
+  - https://transparencia.assembleia.pr.leg.br/api/remuneracao/meses?ano=2026
+  entidades: []
+  conexoes: 2
+  pausa: 1.2
+  situacao: ativa
+  detalhe: HTTP 200, application/json
+- id: estaduais-pr.pr_webservices
+  nome: pr_webservices
+  host: webservices.assembleia.pr.leg.br
+  tipo: REST
+  endpoints:
+  - http://webservices.assembleia.pr.leg.br/api/public/proposicao/campos
+  entidades: []
+  conexoes: 2
+  pausa: 1.2
+  situacao: ativa
+  detalhe: HTTP 200, application/json
+- id: estaduais-pr.pr_consultas
+  nome: pr_consultas
+  host: consultas.assembleia.pr.leg.br
+  tipo: HTML
+  endpoints:
+  - https://consultas.assembleia.pr.leg.br/#/pesquisa-legislativa
+  entidades: []
+  conexoes: 2
+  pausa: 1.2
+  situacao: ativa
+  detalhe: HTTP 200, text/html, 1 KB
+- id: estaduais-pr.pr_t_diarias
+  nome: pr_t_diarias
+  host: transparencia.assembleia.pr.leg.br
+  tipo: REST
+  endpoints:
+  - https://transparencia.assembleia.pr.leg.br/api/diarias/meses?ano=2026
+  entidades: []
+  conexoes: 2
+  pausa: 1.2
+  situacao: ativa
+  detalhe: HTTP 200, application/json
+- id: estaduais-pr.pr_t_presenca
+  nome: pr_t_presenca
+  host: transparencia.assembleia.pr.leg.br
+  tipo: REST
+  endpoints:
+  - https://transparencia.assembleia.pr.leg.br/api/presenca/ano?ano=2026
+  entidades: []
+  conexoes: 2
+  pausa: 1.2
+  situacao: ativa
+  detalhe: HTTP 200, application/json
+- id: estaduais-pr.pr_t_votacoes_meses
+  nome: pr_t_votacoes_meses
+  host: transparencia.assembleia.pr.leg.br
+  tipo: REST
+  endpoints:
+  - https://transparencia.assembleia.pr.leg.br/api/votacoes/meses?ano=2026
+  entidades: []
+  conexoes: 2
+  pausa: 1.2
+  situacao: ativa
+  detalhe: HTTP 200, application/json
+- id: estaduais-pr.pr_t_votacoes_datas
+  nome: pr_t_votacoes_datas
+  host: transparencia.assembleia.pr.leg.br
+  tipo: REST
+  endpoints:
+  - https://transparencia.assembleia.pr.leg.br/api/votacoes/datas?ano=2026&mes=10
+  entidades: []
+  conexoes: 2
+  pausa: 1.2
+  situacao: ativa
+  detalhe: HTTP 200, application/json
+- id: estaduais-pr.pr_t_votacoes_sessoes
+  nome: pr_t_votacoes_sessoes
+  host: transparencia.assembleia.pr.leg.br
+  tipo: REST
+  endpoints:
+  - https://transparencia.assembleia.pr.leg.br/api/votacoes/sessoes?ano=2026&mes=10&data=2026-10-01
+  entidades: []
+  conexoes: 2
+  pausa: 1.2
+  situacao: ativa
+  detalhe: HTTP 200, application/json
+- id: estaduais-pr.pr_t_votacoes_itens
+  nome: pr_t_votacoes_itens
+  host: transparencia.assembleia.pr.leg.br
+  tipo: REST
+  endpoints:
+  - https://transparencia.assembleia.pr.leg.br/api/votacoes?ano=2026&mes=10&data=2026-10-01&sessao=2116
+  entidades: []
+  conexoes: 2
+  pausa: 1.2
+  situacao: ativa
+  detalhe: HTTP 200, application/json
+- id: estaduais-pr.pr_t_votacoes_zip
+  nome: pr_t_votacoes_zip
+  host: transparencia.assembleia.pr.leg.br
+  tipo: REST
+  endpoints:
+  - https://transparencia.assembleia.pr.leg.br/api/votacoes/dados-abertos?sessao=1700
+  entidades: []
+  conexoes: 2
+  pausa: 1.2
+  situacao: ativa
+  detalhe: HTTP 200, application/json
+- id: estaduais-pr.pr_storage_votacao
+  nome: pr_storage_votacao
+  host: storage2.assembleia.pr.leg.br
+  tipo: ZIP
+  endpoints:
+  - https://storage2.assembleia.pr.leg.br/file/public-media/transparencia/sessoes/2026/dados_abertos_32_SESS_O_ORDIN_RIA_1700.zip
+  entidades: []
+  conexoes: 2
+  pausa: 1.2
+  situacao: ativa
+  detalhe: HTTP 200, application/zip, 57 KB
+- id: estaduais-pr.pr_storage_pautas
+  nome: pr_storage_pautas
+  host: storage2.assembleia.pr.leg.br
+  tipo: PDF
+  endpoints:
+  - https://storage2.assembleia.pr.leg.br/file/public-media/ccj/mw0r3br9_1d57.pdf
+  entidades: []
+  conexoes: 2
+  pausa: 1.2
+  situacao: ativa
+  detalhe: HTTP 200, PDF com texto (pauta), 270 KB
+- id: estaduais-pr.pr_t_ressarcimento_meses
+  nome: pr_t_ressarcimento_meses
+  host: transparencia.assembleia.pr.leg.br
+  tipo: REST
+  endpoints:
+  - https://transparencia.assembleia.pr.leg.br/api/ressarcimento/meses?ano=2026
+  entidades: []
+  conexoes: 2
+  pausa: 1.2
+  situacao: ativa
+  detalhe: HTTP 200, application/json
+- id: estaduais-pr.pr_t_passagens_meses
+  nome: pr_t_passagens_meses
+  host: transparencia.assembleia.pr.leg.br
+  tipo: REST
+  endpoints:
+  - https://transparencia.assembleia.pr.leg.br/api/passagens/meses?ano=2026
+  entidades: []
+  conexoes: 2
+  pausa: 1.2
+  situacao: ativa
+  detalhe: HTTP 200, application/json
+- id: estaduais-pr.pr_t_passagens
+  nome: pr_t_passagens
+  host: transparencia.assembleia.pr.leg.br
+  tipo: REST
+  endpoints:
+  - https://transparencia.assembleia.pr.leg.br/api/passagens?ano=2026&mes=10
+  entidades: []
+  conexoes: 2
+  pausa: 1.2
+  situacao: ativa
+  detalhe: HTTP 200, application/json
+- id: estaduais-pr.pr_t_cartoes
+  nome: pr_t_cartoes
+  host: transparencia.assembleia.pr.leg.br
+  tipo: REST
+  endpoints:
+  - https://transparencia.assembleia.pr.leg.br/api/cartoes?ano=2026&mes=10&tipo=1
+  entidades: []
+  conexoes: 2
+  pausa: 1.2
+  situacao: ativa
+  detalhe: HTTP 200, application/json
+- id: estaduais-pr.pr_t_estoque_meses
+  nome: pr_t_estoque_meses
+  host: transparencia.assembleia.pr.leg.br
+  tipo: REST
+  endpoints:
+  - https://transparencia.assembleia.pr.leg.br/api/estoque/meses?ano=2026
+  entidades: []
+  conexoes: 2
+  pausa: 1.2
+  situacao: ativa
+  detalhe: HTTP 200, application/json
+- id: estaduais-pr.pr_t_contratos
+  nome: pr_t_contratos
+  host: transparencia.assembleia.pr.leg.br
+  tipo: REST
+  endpoints:
+  - https://transparencia.assembleia.pr.leg.br/compras-e-licitacoes/contratos/contratos
+  entidades: []
+  conexoes: 2
+  pausa: 1.2
+  situacao: ativa
+  detalhe: HTTP 200, application/json
+- id: estaduais-pr.pr_t_atas_adesao_meses
+  nome: pr_t_atas_adesao_meses
+  host: transparencia.assembleia.pr.leg.br
+  tipo: REST
+  endpoints:
+  - https://transparencia.assembleia.pr.leg.br/api/atas-adesao/meses?ano=2026
+  entidades: []
+  conexoes: 2
+  pausa: 1.2
+  situacao: ativa
+  detalhe: HTTP 200, application/json
+- id: estaduais-pr.pr_t_atas_registro_meses
+  nome: pr_t_atas_registro_meses
+  host: transparencia.assembleia.pr.leg.br
+  tipo: REST
+  endpoints:
+  - https://transparencia.assembleia.pr.leg.br/api/atas-registro-preco/meses?ano=2026
+  entidades: []
+  conexoes: 2
+  pausa: 1.2
+  situacao: ativa
+  detalhe: HTTP 200, application/json

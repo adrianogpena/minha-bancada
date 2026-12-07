@@ -1,0 +1,87 @@
+chave: brasil-outros
+coletor: ''
+grupo: outros
+frequencia: diaria
+brasil: true
+prazo_min: 25
+fontes:
+- id: brasil-outros.camara.rio
+  nome: camara.rio
+  host: camara.rio
+  tipo: HTML
+  endpoints: []
+  entidades: []
+  conexoes: 2
+  pausa: 0
+  situacao: ativa
+  detalhe: só responde a IP do Brasil (HOSTS_SO_BRASIL)
+- id: brasil-outros.sistemas.al.ma.leg.br
+  nome: sistemas.al.ma.leg.br
+  host: sistemas.al.ma.leg.br
+  tipo: HTML
+  endpoints: []
+  entidades: []
+  conexoes: 2
+  pausa: 0
+  situacao: ativa
+  detalhe: só responde a IP do Brasil (HOSTS_SO_BRASIL)
+- id: brasil-outros.www.al.ap.gov.br
+  nome: www.al.ap.gov.br
+  host: www.al.ap.gov.br
+  tipo: HTML
+  endpoints: []
+  entidades: []
+  conexoes: 2
+  pausa: 0
+  situacao: ativa
+  detalhe: só responde a IP do Brasil (HOSTS_SO_BRASIL)
+- id: brasil-outros.www.al.ap.leg.br
+  nome: www.al.ap.leg.br
+  host: www.al.ap.leg.br
+  tipo: HTML
+  endpoints: []
+  entidades: []
+  conexoes: 2
+  pausa: 0
+  situacao: ativa
+  detalhe: só responde a IP do Brasil (HOSTS_SO_BRASIL)
+- id: brasil-outros.www.al.ma.leg.br
+  nome: www.al.ma.leg.br
+  host: www.al.ma.leg.br
+  tipo: HTML
+  endpoints: []
+  entidades: []
+  conexoes: 2
+  pausa: 0
+  situacao: ativa
+  detalhe: só responde a IP do Brasil (HOSTS_SO_BRASIL)
+- id: brasil-outros.www.camarapoa.rs.gov.br
+  nome: www.camarapoa.rs.gov.br
+  host: www.camarapoa.rs.gov.br
+  tipo: HTML
+  endpoints: []
+  entidades: []
+  conexoes: 2
+  pausa: 0
+  situacao: ativa
+  detalhe: só responde a IP do Brasil (HOSTS_SO_BRASIL)
+- id: brasil-outros.www.cmbh.mg.gov.br
+  nome: www.cmbh.mg.gov.br
+  host: www.cmbh.mg.gov.br
+  tipo: HTML
+  endpoints: []
+  entidades: []
+  conexoes: 2
+  pausa: 0
+  situacao: ativa
+  detalhe: só responde a IP do Brasil (HOSTS_SO_BRASIL)
+- id: brasil-outros.www.in.gov.br
+  nome: www.in.gov.br
+  host: www.in.gov.br
+  tipo: HTML
+  endpoints: []
+  entidades: []
+  conexoes: 2
+  pausa: 0
+  situacao: ativa
+  detalhe: só responde a IP do Brasil (HOSTS_SO_BRASIL)

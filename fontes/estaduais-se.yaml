@@ -1,0 +1,74 @@
+chave: estaduais-se
+coletor: coleta.estaduais.se
+uf: SE
+grupo: estaduais
+frequencia: diaria
+brasil: true
+prazo_min: 25
+fontes:
+- id: estaduais-se.se_deputados
+  nome: se_deputados
+  host: al.se.leg.br
+  tipo: HTML
+  endpoints:
+  - https://al.se.leg.br/
+  entidades: []
+  conexoes: 2
+  pausa: 1.0
+  situacao: ativa
+  detalhe: HTTP 200, text/html
+- id: estaduais-se.se_legis
+  nome: se_legis
+  host: aleselegis.al.se.leg.br
+  tipo: HTML
+  endpoints:
+  - https://aleselegis.al.se.leg.br/spl/parlamentar.aspx
+  entidades: []
+  conexoes: 2
+  pausa: 1.0
+  situacao: instavel
+  detalhe: 'ConnectTimeout: HTTPSConnectionPool(host=''aleselegis.al.se.leg.br'', port=443): Max retries exceeded with url: /spl/p'
+- id: estaduais-se.se_ressarcimento
+  nome: se_ressarcimento
+  host: al.se.leg.br
+  tipo: HTML
+  endpoints:
+  - https://al.se.leg.br/wp-json/wp/v2/pages?slug=ressarcimento-dos-deputados
+  entidades: []
+  conexoes: 2
+  pausa: 1.0
+  situacao: ativa
+  detalhe: 'Página do portal (abas Ano > Mês) com um PDF de texto por mês: `/download/<slug>/?wpdmdl=<ID>` (deputado, inciso do art. 4º, valor; lido com pypdf)'
+- id: estaduais-se.se_folha
+  nome: se_folha
+  host: al.se.leg.br
+  tipo: HTML
+  endpoints:
+  - https://al.se.leg.br/wp-json/wp/v2/pages?slug=subsidio-e-remuneracoes
+  entidades: []
+  conexoes: 2
+  pausa: 1.0
+  situacao: ativa
+  detalhe: Folha mensal em PDF (remuneração dos deputados e lotação "GABINETE DO DEPUTADO"), mesmo padrão `?wpdmdl=<ID>`
+- id: estaduais-se.se_contratos
+  nome: se_contratos
+  host: al.se.leg.br
+  tipo: HTML
+  endpoints:
+  - https://al.se.leg.br/wp-json/wp/v2/pages?slug=contratos
+  entidades: []
+  conexoes: 2
+  pausa: 1.0
+  situacao: ativa
+  detalhe: Lista de PDFs de contratos e atas de registro de preços por ano (só título e link)
+- id: estaduais-se.se_pncp
+  nome: se_pncp
+  host: pncp.gov.br
+  tipo: PNCP
+  endpoints:
+  - https://pncp.gov.br/api/consulta/v1/contratos?dataInicial=20260101&dataFinal=20261231&cnpjOrgao=13170840000144&pagina=1&tamanhoPagina=10
+  entidades: []
+  conexoes: 2
+  pausa: 1.0
+  situacao: ativa
+  detalhe: API federal aberta; fornecedor, CNPJ e valor dos contratos do órgão, janela máxima de 365 dias, 429 se houver muitas requisições seguidas

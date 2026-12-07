@@ -1,0 +1,7 @@
+chave: siconfi-municipios
+coletor: coleta.federal.siconfi_municipios
+grupo: siconfi
+frequencia: diaria
+brasil: false
+prazo_min: 25
+fontes: []

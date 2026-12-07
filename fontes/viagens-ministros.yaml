@@ -1,0 +1,18 @@
+chave: viagens-ministros
+coletor: coleta.federal.viagens_ministros
+grupo: ministros
+frequencia: diaria
+brasil: false
+prazo_min: 25
+fontes:
+- id: viagens-ministros.portal_transparencia_viagens
+  nome: portal_transparencia_viagens
+  host: portaldatransparencia.gov.br
+  tipo: HTML
+  endpoints:
+  - https://portaldatransparencia.gov.br/download-de-dados/viagens/2026 (ZIP anual, sem chave; redireciona para dadosabertos-download.cgu.gov.br)
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: —

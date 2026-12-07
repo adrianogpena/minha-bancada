@@ -1,0 +1,139 @@
+chave: camara-proposicoes
+coletor: coleta.camara.proposicoes
+grupo: camara
+frequencia: diaria
+brasil: false
+prazo_min: 25
+fontes:
+- id: camara-proposicoes.camara_arquivo_temas
+  nome: camara_arquivo_temas
+  host: dadosabertos.camara.leg.br
+  tipo: REST
+  endpoints:
+  - https://dadosabertos.camara.leg.br/arquivos/proposicoesTemas/json/proposicoesTemas-2025.json
+  entidades: []
+  conexoes: 10
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/json
+- id: camara-proposicoes.camara_arquivo_orientacoes
+  nome: camara_arquivo_orientacoes
+  host: dadosabertos.camara.leg.br
+  tipo: REST
+  endpoints:
+  - https://dadosabertos.camara.leg.br/arquivos/votacoesOrientacoes/json/votacoesOrientacoes-2026.json
+  entidades: []
+  conexoes: 10
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/json
+- id: camara-proposicoes.camara_arquivo_votacoes_proposicoes
+  nome: camara_arquivo_votacoes_proposicoes
+  host: dadosabertos.camara.leg.br
+  tipo: REST
+  endpoints:
+  - https://dadosabertos.camara.leg.br/arquivos/votacoesProposicoes/json/votacoesProposicoes-2025.json
+  entidades: []
+  conexoes: 10
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/json
+- id: camara-proposicoes.camara_proposicoes
+  nome: camara_proposicoes
+  host: dadosabertos.camara.leg.br
+  tipo: REST
+  endpoints:
+  - https://dadosabertos.camara.leg.br/api/v2/proposicoes?siglaTipo=PL&ano=2025&itens=1
+  entidades: []
+  conexoes: 10
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/json
+- id: camara-proposicoes.camara_proposicao
+  nome: camara_proposicao
+  host: dadosabertos.camara.leg.br
+  tipo: REST
+  endpoints:
+  - https://dadosabertos.camara.leg.br/api/v2/proposicoes/2270800
+  entidades: []
+  conexoes: 10
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/json
+- id: camara-proposicoes.camara_autores
+  nome: camara_autores
+  host: dadosabertos.camara.leg.br
+  tipo: REST
+  endpoints:
+  - https://dadosabertos.camara.leg.br/api/v2/proposicoes/2270800/autores
+  entidades: []
+  conexoes: 10
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/json
+- id: camara-proposicoes.camara_tramitacoes
+  nome: camara_tramitacoes
+  host: dadosabertos.camara.leg.br
+  tipo: REST
+  endpoints:
+  - https://dadosabertos.camara.leg.br/api/v2/proposicoes/2270800/tramitacoes
+  entidades: []
+  conexoes: 10
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/json
+- id: camara-proposicoes.camara_relacionadas
+  nome: camara_relacionadas
+  host: dadosabertos.camara.leg.br
+  tipo: REST
+  endpoints:
+  - https://dadosabertos.camara.leg.br/api/v2/proposicoes/2270800/relacionadas
+  entidades: []
+  conexoes: 10
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/json
+- id: camara-proposicoes.camara_votacoes
+  nome: camara_votacoes
+  host: dadosabertos.camara.leg.br
+  tipo: REST
+  endpoints:
+  - https://dadosabertos.camara.leg.br/api/v2/votacoes?dataInicio=2025-03-01&dataFim=2025-03-31&itens=1
+  entidades: []
+  conexoes: 10
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/json
+- id: camara-proposicoes.camara_votacao
+  nome: camara_votacao
+  host: dadosabertos.camara.leg.br
+  tipo: REST
+  endpoints:
+  - https://dadosabertos.camara.leg.br/api/v2/votacoes/2442848-52
+  entidades: []
+  conexoes: 10
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/json
+- id: camara-proposicoes.camara_votos
+  nome: camara_votos
+  host: dadosabertos.camara.leg.br
+  tipo: REST
+  endpoints:
+  - https://dadosabertos.camara.leg.br/api/v2/votacoes/2442848-52/votos
+  entidades: []
+  conexoes: 10
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/json
+- id: camara-proposicoes.camara_proposicao_busca
+  nome: camara_proposicao_busca
+  host: dadosabertos.camara.leg.br
+  tipo: REST
+  endpoints:
+  - https://dadosabertos.camara.leg.br/api/v2/proposicoes?siglaTipo=PLP&numero=299&ano=2026
+  entidades: []
+  conexoes: 10
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/json

@@ -137,3 +137,15 @@ fontes:
   pausa: 0.0
   situacao: ativa
   detalhe: HTTP 200, application/json
+- id: camara-proposicoes.camara_ex_deputado
+  nome: camara_ex_deputado
+  host: dadosabertos.camara.leg.br
+  tipo: REST
+  endpoints:
+  - https://dadosabertos.camara.leg.br/api/v2/deputados/220645
+  - https://dadosabertos.camara.leg.br/api/v2/deputados/220645/historico
+  entidades: []
+  conexoes: 10
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/json

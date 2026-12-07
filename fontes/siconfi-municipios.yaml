@@ -4,4 +4,16 @@ grupo: siconfi
 frequencia: diaria
 brasil: false
 prazo_min: 25
-fontes: []
+fontes:
+- id: siconfi-municipios.siconfi_dca_municipios
+  nome: siconfi_dca_municipios
+  host: apidatalake.tesouro.gov.br
+  tipo: REST
+  endpoints:
+  - https://apidatalake.tesouro.gov.br/ords/siconfi/tt/dca?an_exercicio=2024&no_anexo=DCA-Anexo%20I-E&id_ente=3550308&limit=1 (uma consulta por município; a subfunção 01.031 é a Câmara Municipal)
+  entidades:
+  - despesa
+  conexoes: 4
+  pausa: 0.0
+  situacao: ativa
+  detalhe: ~5.570 municípios, cerca de 2,5 s por consulta; o coletor guarda o que leu e respeita o prazo do job

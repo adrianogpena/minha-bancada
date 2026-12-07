@@ -56,5 +56,6 @@ def test_mandato_do_tse_repetido_fica_com_o_id_do_menor_sequencial_em_qualquer_o
 
 def test_nenhum_id_do_projeto_nasce_de_sha1_fora_de_ids_py():
     """Ids novos passam por ids.gerar_id: sha1 só em ids.py (sha256 de arquivo e de token não são ids)."""
-    fora = [f.name for f in SCRIPTS.glob("*.py") if f.name != "ids.py" and re.search(r"\bsha1\b", f.read_text(encoding="utf-8"))]
+    arquivos = [*SCRIPTS.glob("*.py"), *(SCRIPTS.parent / "nucleo").rglob("*.py")]
+    fora = [f.name for f in arquivos if f.name != "ids.py" and re.search(r"\bsha1\b", f.read_text(encoding="utf-8"))]
     assert fora == []

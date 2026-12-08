@@ -175,7 +175,7 @@ def gabinete(c) -> None:
     if not itens:
         raise RuntimeError("nenhum servidor ligado a gabinete de deputado; mantém o arquivo anterior")
     itens.sort(key=comum.ordem_gabinete)
-    c.substituir("servidor", None, [comum.servidor(i) for i in itens])
+    c.substituir("servidor", None, comum.servidores(itens))
     c.gravar([comum.coleta_arquivo("gabinete", None, c.hoje)])
     print(f"SC: gabinetes {len(itens)} servidores de {len({i['idDeputado'] for i in itens})} deputados")
 

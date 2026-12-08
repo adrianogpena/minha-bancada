@@ -41,8 +41,7 @@ def migrar(dados: Path) -> Iterator:
             yield comum.coleta_arquivo(nome, ano, env.get("coletadoEm"))
     gabinete = ler(pasta / "gabinete.json", None)
     if gabinete is not None:
-        for item in gabinete.get("itens") or []:
-            yield comum.servidor(item)
+        yield from comum.servidores(gabinete.get("itens") or [])
         yield comum.coleta_arquivo("gabinete", None, gabinete.get("coletadoEm"))
     for arquivo in _arquivos(pasta, "orgao_*.json"):
         ano, env = _ano(arquivo), ler(arquivo, {}) or {}

@@ -338,14 +338,21 @@ def gravar_governo(coletor, ano: int, governo: dict) -> None:
 
 # ---------------------------------------------------------------- gabinete
 
-def servidor(item: dict) -> Servidor:
-    """Item do `gabinete.json` antigo como `Servidor`."""
-    return Servidor(fonte_id=F_TRANSP, id_fonte=str(item["matricula"]), url=SERVIDORES_URL, matricula=str(item["matricula"]), nome=item["nome"],
-                    gabinete_de=item["idDeputado"], detalhes={"simbolo": item.get("simbolo")})
+def servidores(itens: list[dict]) -> list[Servidor]:
+    """Itens do `gabinete.json` antigo como `Servidor`. A mesma matrícula pode estar em dois gabinetes: o de menor id de deputado fica com a
+    matrícula como `id_fonte`; os outros, com `matrícula|id do deputado`."""
+    saida, vistas = [], set()
+    for item in sorted(itens, key=lambda i: str(i["idDeputado"])):
+        matricula = str(item["matricula"])
+        id_fonte = f"{matricula}|{item['idDeputado']}" if matricula in vistas else matricula
+        vistas.add(matricula)
+        saida.append(Servidor(fonte_id=F_TRANSP, id_fonte=id_fonte, url=SERVIDORES_URL, matricula=matricula, nome=item["nome"],
+                              gabinete_de=item["idDeputado"], detalhes={"simbolo": item.get("simbolo")}))
+    return saida
 
 
 def item_servidor(r: dict) -> dict:
-    return {"idDeputado": r["gabinete_de"], "matricula": r["id_fonte"], "nome": r["nome"], "simbolo": (r.get("detalhes") or {}).get("simbolo")}
+    return {"idDeputado": r["gabinete_de"], "matricula": r["matricula"], "nome": r["nome"], "simbolo": (r.get("detalhes") or {}).get("simbolo")}
 
 
 def ordem_gabinete(i: dict) -> tuple:

@@ -6,7 +6,7 @@ from datetime import date
 import pytest
 
 from coleta import contratos
-from coleta.estaduais.sp import Coletor, comum, legislativo
+from coleta.estaduais.sp import Coletor, comum, gastos, legislativo
 from nucleo.armazem import Armazem
 
 HOJE = date(2026, 12, 7)
@@ -449,7 +449,9 @@ def test_prazo_esgotado_guarda_o_estado_e_termina(tmp_path):
     assert "completaEm" not in c.armazem.estado(comum.CHAVE)
 
 
-def test_rodar_marca_completa_so_sem_avisos(tmp_path):
+def test_rodar_marca_completa_so_sem_avisos(tmp_path, monkeypatch):
+    for etapa in ("remuneracao", "verba", "contratos", "regras"):
+        monkeypatch.setattr(gastos, etapa, lambda c: None)
     c = coletor(tmp_path)
     c.completa = True
     c.rede.rotas[comum.DEPUTADOS_XML] = lambda p: XML_DEPUTADOS
@@ -476,11 +478,13 @@ def test_rodar_marca_completa_so_sem_avisos(tmp_path):
 def test_contratos_do_coletor_tem_amostra_e_conferem():
     nomes = {d["nome"] for d in Coletor.CONTRATOS}
     assert nomes == {"estadual_sp_deputados", "estadual_sp_presenca", "estadual_sp_proposituras", "estadual_sp_normas", "estadual_sp_sessoes",
-                     "estadual_sp_pauta_doc", "estadual_sp_reunioes"}
+                     "estadual_sp_pauta_doc", "estadual_sp_reunioes", "estadual_sp_verba", "estadual_sp_folha", "estadual_sp_contratos",
+                     "estadual_sp_regras"}
     for d in Coletor.CONTRATOS:
         assert d["html"](amostra(d["nome"].removeprefix("estadual_sp_"))) == ([], [])
 
 
 def test_etapas_juntam_legislativo_e_concluir(tmp_path):
     nomes = [n for n, _ in Coletor(base=tmp_path / "b", hoje=HOJE, registro={}).etapas()]
-    assert nomes == ["deputados", "proposições", "normas com autoria", "pautas e atas", "presença", "concluir"]
+    assert nomes == ["deputados", "proposições", "normas com autoria", "pautas e atas", "presença", "remuneração", "verba",
+                     "contratos e atas de registro de preço", "regras da verba", "concluir"]

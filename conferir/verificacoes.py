@@ -1270,7 +1270,9 @@ def conferir_cadastro_de_fornecedores(r: Relatorio, ranking: dict, do_bruto: dic
         r.cortar("fornecedores: políticos além dos maiores de cada um", len(x["politicos"]) - len(f["maioresPoliticos"]))
     for fid, e in entidades.items():
         if fid in do_bruto:
-            outras = {n for n in do_bruto[fid]["nomes"] if n and nucleo_fornecedores.nome_chave(n) != nucleo_fornecedores.nome_chave(e.get("nome"))}
+            principal = nucleo_fornecedores.nome_chave(e.get("nome"))
+            chaves = {n: nucleo_fornecedores.nome_chave(n) for n in do_bruto[fid]["nomes"] if n}
+            outras = {n for n, chave in chaves.items() if chave != principal}
             r.cortar("fornecedores: grafias do nome além das guardadas", len(outras) - len(e.get("nomes", [])))
 
 

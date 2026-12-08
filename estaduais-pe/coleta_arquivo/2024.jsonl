@@ -1,0 +1,3 @@
+{"ano": 2024, "arquivo": "materias", "coletado_em": "2026-10-22", "detalhes": {}, "fonte_id": "estaduais-pe.pe_dadosabertos", "id_fonte": "materias-2024", "url": "https://transparencia.alepe.pe.gov.br/proposicoes"}
+{"ano": 2024, "arquivo": "orgao", "coletado_em": "2026-11-01", "detalhes": {}, "fonte_id": "estaduais-pe.pe_dadosabertos", "id_fonte": "orgao-2024", "url": "https://dadosabertos.alepe.pe.gov.br/api/v1/contratos/?formato=json"}
+{"ano": 2024, "arquivo": "verbas", "coletado_em": "2026-10-22", "detalhes": {}, "fonte_id": "estaduais-pe.pe_transparencia", "id_fonte": "verbas-2024", "url": "https://transparencia.alepe.pe.gov.br/financas/verbas-indenizatorias"}

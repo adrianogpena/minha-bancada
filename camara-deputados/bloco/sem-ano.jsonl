@@ -1,0 +1,7 @@
+{"detalhes": {"ordem": 0}, "federacao": false, "fonte_id": "camara-deputados.camara_blocos", "id_fonte": "AVANTE, SOLIDARIEDADE, PRD", "nome": "AVANTE, SOLIDARIEDADE, PRD", "partidos": []}
+{"detalhes": {"ordem": 1}, "federacao": true, "fonte_id": "camara-deputados.camara_blocos", "id_fonte": "Federação Brasil da Esperança - Fe Brasil", "nome": "Federação Brasil da Esperança - Fe Brasil", "partidos": ["PT", "PCdoB", "PV"]}
+{"detalhes": {"ordem": 2}, "federacao": true, "fonte_id": "camara-deputados.camara_blocos", "id_fonte": "Federação PSDB CIDADANIA", "nome": "Federação PSDB CIDADANIA", "partidos": ["PSDB", "CIDADANIA"]}
+{"detalhes": {"ordem": 3}, "federacao": true, "fonte_id": "camara-deputados.camara_blocos", "id_fonte": "Federação PSOL REDE", "nome": "Federação PSOL REDE", "partidos": ["PSOL", "REDE"]}
+{"detalhes": {"ordem": 4}, "federacao": false, "fonte_id": "camara-deputados.camara_blocos", "id_fonte": "REPUBLICANOS", "nome": "REPUBLICANOS", "partidos": []}
+{"detalhes": {"ordem": 5}, "federacao": false, "fonte_id": "camara-deputados.camara_blocos", "id_fonte": "UNIÃO", "nome": "UNIÃO", "partidos": []}
+{"detalhes": {"ordem": 6}, "federacao": false, "fonte_id": "camara-deputados.camara_blocos", "id_fonte": "UNIÃO, PP, PSD, REPUBLICANOS, MDB, Federação PSDB CIDADANIA, PODE", "nome": "UNIÃO, PP, PSD, REPUBLICANOS, MDB, Federação PSDB CIDADANIA, PODE", "partidos": ["PSDB", "CIDADANIA", "UNIÃO", "PP", "REPUBLICANOS", "PSD", "MDB", "PODE"]}

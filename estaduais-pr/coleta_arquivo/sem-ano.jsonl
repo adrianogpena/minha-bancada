@@ -1,0 +1,3 @@
+{"arquivo": "presenca", "coletado_em": "2026-11-09", "detalhes": {}, "fonte_id": "estaduais-pr.pr_t_presenca", "id_fonte": "presenca-sem-ano"}
+{"arquivo": "votacoes", "coletado_em": "2026-11-09", "detalhes": {"completaEm": "2026-10-31"}, "fonte_id": "estaduais-pr.pr_t_votacoes_zip", "id_fonte": "votacoes-sem-ano"}
+{"arquivo": "gabinete", "coletado_em": "2026-11-09", "detalhes": {}, "fonte_id": "estaduais-pr.pr_transparencia", "id_fonte": "gabinete-sem-ano"}

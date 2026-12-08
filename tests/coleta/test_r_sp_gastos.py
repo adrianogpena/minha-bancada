@@ -147,7 +147,7 @@ def test_etapa_remuneracao_liga_nome_civil_e_so_rele_o_mes_mais_recente(tmp_path
     assert [(r["mes"], r["valor"]) for r in sorted(lidos(c, "despesa", 2026), key=lambda r: r["mes"])] == [(7, 30000.0), (8, 34774.64)]
     assert {d["id"]: d["nomeCivil"] for d in comum.deputados(c)} == {"300607": CIVIL, "300001": None}
     assert any("1 deputados sem nome civil" in a for a in c.avisos)
-    assert json.loads((c.base / comum.CHAVE / "ligacoes.json").read_text(encoding="utf-8")) == {CIVIL: "300607"}
+    assert json.loads((c.base / comum.CHAVE / "ligacoes.json").read_text(encoding="utf-8"))["nomes"] == {CIVIL: ["300607", "palavras", "baixa"]}
     assert lidos(c, "coleta_arquivo", 2026)[0]["coletado_em"] == "2026-12-07"
     c.rede.pedidos.clear()
     c.rede.rotas[comum.FOLHA.format(ano=2026, mes=8)] = lambda: tabela_folha((CIVIL, "35.000,00", "9.000,00", "26.000,00"))

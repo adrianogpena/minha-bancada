@@ -189,7 +189,7 @@ def test_ligacao_usa_a_tabela_da_base(tmp_path):
     c = coletor(tmp_path)
     ligados = gastos.ligador(c)(["Angela Aguida Portela Alves", "Marcos Jorge de Lima", "Alguem Qualquer"], DEPUTADOS)
     assert ligados == {"Angela Aguida Portela Alves": "angela", "Marcos Jorge de Lima": "marcos"}
-    assert json.loads((c.base / c.CHAVE / "ligacoes.json").read_text(encoding="utf-8"))["Marcos Jorge de Lima"] == "marcos"
+    assert json.loads((c.base / c.CHAVE / "ligacoes.json").read_text(encoding="utf-8"))["nomes"]["Marcos Jorge de Lima"][0] == "marcos"
     assert gastos.ligador_de_amostra()(["Marcos Jorge de Lima"], DEPUTADOS) == {"Marcos Jorge de Lima": "marcos"}
 
 

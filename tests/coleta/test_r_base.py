@@ -195,13 +195,11 @@ def test_gravar_amostra_so_com_a_variavel(tmp_path, monkeypatch):
     assert (tmp_path / "tests" / "fixtures" / "contratos" / "x.json").exists()
 
 
-def test_ligar_acumula_em_ligacoes_json(tmp_path, monkeypatch):
-    from nucleo import identidades
-
-    monkeypatch.setattr(identidades, "ligar_nomes", lambda nomes, deps, uf=None, **kw: {n: "d1" for n in nomes})
-    c = novo(tmp_path)
-    c.ligar(["Ana"], [])
-    c.ligar(["Bia"], [])
+def test_ligar_acumula_em_ligacoes_json(tmp_path):
     import json
 
-    assert json.loads((tmp_path / "brinquedo" / "ligacoes.json").read_text(encoding="utf-8")) == {"Ana": "d1", "Bia": "d1"}
+    c = novo(tmp_path)
+    c.ligar(["Ana"], [{"id": "d1", "nome": "Ana"}], uf="XX")
+    c.ligar(["Bia", "Caio"], [{"id": "d2", "nome": "Bia"}], uf="XX")
+    assert json.loads((tmp_path / "brinquedo" / "ligacoes.json").read_text(encoding="utf-8")) == {
+        "nomes": {"Ana": ["d1", "nome", "média"], "Bia": ["d2", "nome", "média"]}, "ambiguos": {}, "semPar": ["Caio"]}

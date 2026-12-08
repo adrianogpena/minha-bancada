@@ -57,3 +57,23 @@ def test_migrar_e_exportar(pacote, tmp_path):
     assert [d["nome"] for d in armazem.ler("toy", "parlamentar")] == ["Ana"]
     legado.exportar_tudo(tmp_path / "base", tmp_path / "saida", REGISTRO)
     assert modulos[0].EXPORTADO == [(tmp_path / "base", tmp_path / "saida")]
+
+
+def test_ligacoes_das_assembleias_vao_para_a_base_e_voltam(tmp_path):
+    import json
+
+    from coleta import legado
+
+    antiga = {"nomes": {"Ana": ["1", "nome", "média"]}, "ambiguos": {}, "semPar": ["Bia"]}
+    (tmp_path / "dados" / "estaduais" / "BA").mkdir(parents=True)
+    (tmp_path / "dados" / "estaduais" / "BA" / "ligacoes.json").write_text(json.dumps(antiga), encoding="utf-8")
+    (tmp_path / "base" / "estaduais-ba").mkdir(parents=True)
+    (tmp_path / "base" / "estaduais-ba" / "ligacoes.json").write_text(
+        json.dumps({"nomes": {"Bia": ["2", "nome", "média"]}, "ambiguos": {}, "semPar": []}), encoding="utf-8")
+    (tmp_path / "base" / "estaduais-ce").mkdir(parents=True)
+    (tmp_path / "base" / "estaduais-ce" / "ligacoes.json").write_text(json.dumps({"Caio": "3"}), encoding="utf-8")
+    legado.importar_ligacoes(tmp_path / "dados", tmp_path / "base")
+    legado.exportar_ligacoes(tmp_path / "base", tmp_path / "saida")
+    assert json.loads((tmp_path / "saida" / "estaduais" / "BA" / "ligacoes.json").read_text(encoding="utf-8")) == {
+        "nomes": {"Ana": ["1", "nome", "média"], "Bia": ["2", "nome", "média"]}, "ambiguos": {}, "semPar": []}
+    assert not (tmp_path / "saida" / "estaduais" / "CE").exists()

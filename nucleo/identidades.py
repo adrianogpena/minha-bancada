@@ -1281,15 +1281,15 @@ def ligar_vereadores(bruto: Path, reg: "_Registro", eleitos: dict, codigos: dict
     return {"itens": itens, "municipios": sorted(municipios), "semCodigo": {uf: sorted(v) for uf, v in sorted(sem_codigo.items())}}
 
 
-def gravar_ligacoes(uf: str | None = None, raiz: Path | None = None) -> None:
+def gravar_ligacoes(uf: str | None = None, raiz: Path | None = None, arquivo: Path | None = None) -> None:
     """Junta o que `ligar_nomes` decidiu neste processo ao dados/estaduais/<UF>/ligacoes.json, de cada UF, para o cache do CI não perdê-lo:
     {nomes: {nome: [id, método, confiança]}, ambiguos: {nome: [ids]}, semPar: [nomes]}.
-    `uf` grava só a dela."""
+    `uf` grava só a dela; `arquivo` (só com `uf`) troca o caminho, para a base nova."""
     raiz = raiz or Path("dados") / "estaduais"
     for uf, log in sorted((u, _LOG.pop(u)) for u in ([uf] if uf else list(_LOG)) if u in _LOG):
         if not (log["nomes"] or log["ambiguos"] or log["semPar"]):
             continue
-        arq = raiz / uf / "ligacoes.json"
+        arq = arquivo or raiz / uf / "ligacoes.json"
         antes = ler(arq, {}) or {}
         nomes = {**antes.get("nomes", {}), **log["nomes"]}
         ambiguos = {n: v for n, v in {**antes.get("ambiguos", {}), **log["ambiguos"]}.items() if n not in nomes}

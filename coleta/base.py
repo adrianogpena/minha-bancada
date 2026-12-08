@@ -226,18 +226,19 @@ class Coletor:
         return n
 
     def ligar(self, nomes: list[str], deputados: list[dict], uf: str | None = None, **kw) -> dict:
-        """{nome da fonte: id do deputado}; delega a `nucleo.identidades.ligar_nomes` e acumula em base/<CHAVE>/ligacoes.json."""
+        """{nome da fonte: id do deputado}; delega a `nucleo.identidades.ligar_nomes` e guarda a decisão em base/<CHAVE>/ligacoes.json."""
         from nucleo import identidades   # aqui dentro: o módulo é carregado só quando um coletor liga nomes
 
         ligados = identidades.ligar_nomes(nomes, deputados, uf or self.UF, **kw)
-        caminho = self.base / self.CHAVE / "ligacoes.json"
-        antigos = json.loads(caminho.read_text(encoding="utf-8")) if caminho.exists() else {}
-        antigos.update(ligados)
-        caminho.parent.mkdir(parents=True, exist_ok=True)
-        tmp = caminho.with_name(caminho.name + ".tmp")
-        tmp.write_text(json.dumps(antigos, ensure_ascii=False, sort_keys=True, indent=1) + "\n", encoding="utf-8")
-        os.replace(tmp, caminho)
+        self.guardar_ligacoes(uf or self.UF)
         return ligados
+
+    def guardar_ligacoes(self, uf: str | None) -> None:
+        """Junta a base/<CHAVE>/ligacoes.json o que o núcleo decidiu sobre os nomes da UF (método, confiança, ambíguos e sem par)."""
+        from nucleo import identidades
+
+        if uf:
+            identidades.gravar_ligacoes(uf, arquivo=self.base / self.CHAVE / "ligacoes.json")
 
     def deputados_do_tse(self, uf: str) -> list[dict]:
         """Eleitos de 2022 no formato de deputados.json, lidos da base (coletor tse-eleitos)."""

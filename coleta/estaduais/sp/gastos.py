@@ -24,7 +24,6 @@ Registros (o que não tem campo no esquema vai em `detalhes`, com o nome de chav
 - `ColetaArquivo` <- `coletadoEm` de `verbas`, `remuneracao` e `orgao` (por ano); é também o que diz que o ano foi lido.
 """
 
-import json
 import os
 import re
 import zlib
@@ -339,17 +338,6 @@ def _amostra(coletor, nome: str, fonte: str, amostra: dict) -> None:
     coletor.gravar_amostra(f"estadual_sp_{nome}", {"fonte": fonte, "capturadoEm": coletor.hoje.isoformat(), "amostra": amostra})
 
 
-def _guardar_ligacoes(coletor, ligados: dict) -> None:
-    """Junta o que `identidades.ligar_civis` ligou a `base/<CHAVE>/ligacoes.json`, o mesmo arquivo de `Coletor.ligar` ({nome: id do deputado})."""
-    caminho = coletor.base / coletor.CHAVE / "ligacoes.json"
-    antigos = json.loads(caminho.read_text(encoding="utf-8")) if caminho.exists() else {}
-    antigos.update(ligados)
-    caminho.parent.mkdir(parents=True, exist_ok=True)
-    tmp = caminho.with_name(caminho.name + ".tmp")
-    tmp.write_text(json.dumps(antigos, ensure_ascii=False, sort_keys=True, indent=1) + "\n", encoding="utf-8")
-    os.replace(tmp, caminho)
-
-
 def ligar_civis(coletor, civis: set, deputados: list[dict]) -> dict:
     """{nome civil da folha: id do deputado}: palavras do nome parlamentar no nome civil e, para quem sobrar, o nome de urna e o nome civil do TSE. A comparação é do núcleo."""
     from nucleo import identidades   # aqui dentro: o módulo é carregado só quando um coletor liga nomes
@@ -365,7 +353,7 @@ def ligar_civis(coletor, civis: set, deputados: list[dict]) -> dict:
             eleitos = []
         if eleitos:
             ligados.update(identidades.ligar_civis_pelo_tse([n for n in sorted(civis) if n not in ligados], restantes, eleitos, UF))
-    _guardar_ligacoes(coletor, ligados)
+    coletor.guardar_ligacoes(UF)
     return ligados
 
 

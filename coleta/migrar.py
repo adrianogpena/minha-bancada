@@ -87,6 +87,7 @@ def conferir(dados: Path, exportado: Path, registro=None) -> tuple[list[dict], l
             else:
                 linha["iguais"] += 1
         relatorio.append(linha)
+    cobertos |= _arquivos(dados, ["estaduais/??/ligacoes.json"])   # `legado.importar_ligacoes`
     sem_modulo = sorted(_arquivos(dados, ["**"]) - cobertos)
     return relatorio, sem_modulo
 
@@ -124,6 +125,7 @@ def main(argv: list[str] | None = None, registro=None) -> int:
     armazem = Armazem(a.base)
     contagem = legado.migrar_tudo(a.dados, armazem, registro)
     armazem.salvar_versao_esquema()
+    legado.importar_ligacoes(a.dados, a.base)
     # O histórico é lido de `base/eventos/` (`acompanhar.eventos`), não do formato do armazém que `migrar_tudo` grava.
     historico = importlib.import_module("acompanhar.legado")
     historico.importar(a.dados, a.base)

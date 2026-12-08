@@ -6,6 +6,17 @@ frequencia: diaria
 brasil: false
 prazo_min: 25
 fontes:
+- id: estaduais-rj.rj_deputados
+  nome: rj_deputados
+  host: divulgacandcontas.tse.jus.br
+  tipo: HTML
+  endpoints:
+  - https://divulgacandcontas.tse.jus.br/divulga/#/home
+  entidades: [parlamentar]
+  conexoes: 2
+  pausa: 0
+  situacao: ativa
+  detalhe: Eleitos de 2022 a deputado estadual, lidos da base do coletor tse-eleitos (sem requisição neste coletor); a ficha de cada um está na página de candidaturas do TSE
 - id: estaduais-rj.rj_transparencia
   nome: rj_transparencia
   host: transparencia.alerj.rj.gov.br
@@ -23,7 +34,7 @@ fontes:
   tipo: HTML
   endpoints:
   - https://alerjln1.alerj.rj.gov.br/ordemdia.nsf/presint?OpenForm
-  entidades: []
+  entidades: [presenca]
   conexoes: 2
   pausa: 2.0
   situacao: ativa
@@ -34,7 +45,7 @@ fontes:
   tipo: HTML
   endpoints:
   - http://alerjln1.alerj.rj.gov.br/contlei.nsf/LeiOrdInt?OpenForm
-  entidades: []
+  entidades: [norma]
   conexoes: 2
   pausa: 2.0
   situacao: ativa
@@ -46,7 +57,7 @@ fontes:
   tipo: HTML
   endpoints:
   - http://alerjln1.alerj.rj.gov.br/scpro2327.nsf/Internet/PropInt?OpenForm
-  entidades: []
+  entidades: [proposicao]
   conexoes: 2
   pausa: 2.0
   situacao: ativa
@@ -58,7 +69,7 @@ fontes:
   tipo: HTML
   endpoints:
   - http://alerjln1.alerj.rj.gov.br/compcom.nsf/AtasInt?OpenForm
-  entidades: []
+  entidades: [sessao]
   conexoes: 2
   pausa: 2.0
   situacao: ativa
@@ -69,7 +80,7 @@ fontes:
   tipo: HTML
   endpoints:
   - http://alerjln1.alerj.rj.gov.br/comtemp.nsf/AtasInt?OpenForm
-  entidades: []
+  entidades: [sessao]
   conexoes: 2
   pausa: 2.0
   situacao: ativa
@@ -80,7 +91,7 @@ fontes:
   tipo: HTML
   endpoints:
   - http://alerjln1.alerj.rj.gov.br/ordemdia.nsf/OrdemInt?OpenForm
-  entidades: []
+  entidades: [sessao]
   conexoes: 2
   pausa: 2.0
   situacao: ativa
@@ -91,7 +102,7 @@ fontes:
   tipo: HTML
   endpoints:
   - http://alerjln1.alerj.rj.gov.br/ordemdia.nsf/c97e97dc1275d92503256bac007254ea/d0872c36b711160a03258ebc00751617?OpenDocument
-  entidades: []
+  entidades: [sessao]
   conexoes: 2
   pausa: 2.0
   situacao: ativa

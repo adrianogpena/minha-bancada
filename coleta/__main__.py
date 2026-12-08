@@ -1,4 +1,4 @@
-"""CLI da coleta: `python -m coleta <chave>... [--grupo g] [--base base] [--hoje AAAA-MM-DD]` ou `--matriz`."""
+"""CLI da coleta: `python -m coleta <chave>... [--grupo g] [--base base] [--hoje AAAA-MM-DD]`, `--matriz` ou `novo-estado <UF>`."""
 
 import argparse
 import importlib
@@ -7,6 +7,7 @@ import sys
 from datetime import date
 from pathlib import Path
 
+from coleta import novo_estado
 from nucleo import fontes
 
 
@@ -37,7 +38,10 @@ def rodar_chave(chave: str, registro, base: Path, hoje: date | None) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    p = argparse.ArgumentParser(prog="python -m coleta")
+    argv = sys.argv[1:] if argv is None else list(argv)
+    if argv[:1] == ["novo-estado"]:
+        return novo_estado.main(argv[1:])
+    p =argparse.ArgumentParser(prog="python -m coleta")
     p.add_argument("chaves", nargs="*", help="chaves do registro (fontes/<chave>.yaml)")
     p.add_argument("--grupo", help="roda todas as chaves do grupo")
     p.add_argument("--base", type=Path, default=Path("base"))

@@ -1,3 +1,4 @@
+// @ts-check
 /* Página do "Sem Nome" (pessoa pes_sem_nome, id "sem-nome"): para onde vai todo registro de fonte que cita um parlamentar que não achamos
    no banco, e por que isso acontece. Lista os nomes como as Assembleias os publicaram (dados/nucleo/ligacoes.json, `registros`). */
 import { $, esc, carregar } from "./util.js";

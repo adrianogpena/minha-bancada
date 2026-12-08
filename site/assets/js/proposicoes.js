@@ -1,3 +1,4 @@
+// @ts-check
 /* Busca de proposições (projetos, PECs…) e ficha de uma: autores e votações, com os políticos ligados a elas. */
 import { marcarTermos } from "./glossario.js";
 import { $, esc, data, semAcento, param, carregar, carregarItem, urlSegura } from "./util.js";
@@ -26,8 +27,9 @@ export async function paginaProposicoes() {
     <span class="quando">${nomeCasa(p.c)}, ${marcarTermos(esc(p.s || "situação não consultada"))}</span>
     <a class="texto" href="proposicao.html?k=${encodeURIComponent(p.k)}"><b>${esc(rotulo(p))}</b>${p.l ? ` (“${esc(p.l)}”)` : ""}${p.e ? `: ${esc(p.e)}` : ""}</a></li>`;
   const desenhar = () => {
-    const termos = semAcento($("#busca").value.trim()).split(/\s+/).filter(Boolean);
-    const tipo = $("#tipo").value, casa = $("#casa").value, sit = $("#situacao").value;
+    const campo = (/** @type {string} */ sel) => /** @type {HTMLInputElement} */ ($(sel)).value;
+    const termos = semAcento(campo("#busca").trim()).split(/\s+/).filter(Boolean);
+    const tipo = campo("#tipo"), casa = campo("#casa"), sit = campo("#situacao");
     const f = indexada.filter(({ p, texto }) => (!tipo || p.t === tipo) && (!casa || p.c === casa) && (!sit || p.d === sit) && termos.every((t) => texto.includes(t))).map((x) => x.p);
     $("#contagem").textContent = `${f.length} proposições`;
     listaPaginada(alvo, f, render, 30, "Nenhuma proposição encontrada com essa busca.");
@@ -83,7 +85,7 @@ export async function paginaProposicao() {
   const outra = senado ? null : f.sf;   // projeto da Câmara que veio do Senado
   let t = null;   // tramitação (opcional): alimenta "Em que pé está" e "Vida do projeto"
   try { t = await carregarItem(senado ? "tramitacao_senado" : "tramitacao", id); } catch { t = null; }
-  const estado = estadoProposicao({ tipo: p.t, senado, p, f, t });
+  const estado = estadoProposicao(/** @type {any} */ ({ tipo: p.t, senado, p, f, t }));
   const situacao = estado ? `<h2>Em que pé está</h2>${faixaEtapas(estado)}${blocoEstado(estado)}` : `<p class="texto-longo"><b>Situação:</b> ${esc(p.s || "ainda não consultada")}${f.o ? ` (${esc(f.o)})` : ""}${f.ds ? `, desde ${data(f.ds)}` : `<span class="quando"> · data da situação não informada pela fonte</span>`}</p>
       ${f.dl ? `<p class="texto-longo"><b>Deliberação:</b> ${esc(f.dl.t || "")}${f.dl.d ? ` em ${data(f.dl.d)}` : ""}${f.dl.p ? `; ${esc(f.dl.p.replace(/^À /, "remetida à "))}` : ""}</p>` : ""}`;
   const autoresVisiveis = autores.filter((a) => a.nome);
@@ -121,7 +123,7 @@ export async function paginaProposicao() {
   else vidaDoProjeto($("#vida"), id, t, !!relator);
 
   alvo.addEventListener("click", async (e) => {
-    const b = e.target.closest("button[data-i]");
+    const b = /** @type {HTMLButtonElement} */ (/** @type {Element} */ (e.target).closest("button[data-i]"));
     if (!b) return;
     const v = votacoes[b.dataset.i], saida = $(`#votos-${b.dataset.i}`);
     b.hidden = true;
@@ -132,7 +134,7 @@ export async function paginaProposicao() {
     saida.innerHTML = `<div class="filtros" style="grid-template-columns:2fr 1fr"><label class="campo">Buscar<input type="search" class="b" placeholder="Nome, partido ou estado"></label>
       <label class="campo">Voto<select class="f"><option value="">Todos</option>${["sim", "nao", "abstencao", "obstrucao"].map((x) => `<option value="${x}">${VOTOS[x].rotulo}</option>`).join("")}</select></label></div><div class="l"></div>`;
     const desenhar = () => {
-      const t = semAcento($(".b", saida).value.trim()), f = $(".f", saida).value;
+      const t = semAcento(/** @type {HTMLInputElement} */ ($(".b", saida)).value.trim()), f = /** @type {HTMLSelectElement} */ ($(".f", saida)).value;
       listaPaginada($(".l", saida), det.votos.filter((d) => (!f || d.voto === f) && (!t || semAcento(`${d.nome} ${d.partido} ${d.uf}`).includes(t))), render, 50, "Ninguém com esse filtro.");
     };
     $(".b", saida).addEventListener("input", desenhar);

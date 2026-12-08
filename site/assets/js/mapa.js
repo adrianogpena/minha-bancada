@@ -1,3 +1,4 @@
+// @ts-check
 /* Mapa do Brasil, eleitorado e perfil das casas legislativas. */
 import { esc, carregar, numeroBr, urlSegura } from "./util.js";
 import { foto } from "./comum.js";

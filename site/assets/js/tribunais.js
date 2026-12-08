@@ -1,4 +1,5 @@
-/* Ministros dos tribunais superiores (dados/tribunais.json; scripts/coletar_tribunais.py, coletar_relatorias.py e gerar_tribunais.py). */
+// @ts-check
+/* Ministros dos tribunais superiores (dados/tribunais.json;scripts/coletar_tribunais.py, coletar_relatorias.py e gerar_tribunais.py). */
 import { $, esc, data, carregar, numeroBr, urlSegura } from "./util.js";
 import { erro } from "./comum.js";
 import { fontes, linkParlamentar } from "./apis.js";
@@ -58,6 +59,7 @@ function blocoTribunal(t) {
     : tabela(t.ministros);
   const saidas = t.saidas.length
     ? `<p class="nota-lista">Saíram da tabela desde que a coleta começou: ${t.saidas.map((s) => `${esc(s.nome)} (até ${esc(data(s.vistoAte, true))})`).join(", ")}.</p>` : "";
+  /** @type {[string, string][]} */
   const oficial = comRelatorias ? [[t.relatorias.rotulo, t.relatorias.url]] : [];
   return `<section id="${esc(t.sigla)}"><h2>${esc(t.sigla)} · ${esc(t.nome)}</h2>
     <p class="contagem">${t.ministros.length} ministros${comRelatorias && t.relatorias.ate ? ` · relatorias até a sessão de ${esc(data(t.relatorias.ate, true))}` : ""}</p>${corpo}${saidas}${outros(t)}

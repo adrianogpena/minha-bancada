@@ -1,3 +1,4 @@
+// @ts-check
 /* "O que isso significou": tipo, título, resultado e efeito de cada votação ou marco da tramitação.
    Tudo sai de tabelas (TIPOS_VOTACAO, RESULTADO, REGRAS); nenhuma regra fica fora delas.
    A frase diz só o efeito do procedimento, nunca resume o conteúdo do projeto. Sem regra que sirva: "". */
@@ -69,6 +70,7 @@ export const RESULTADO = {
 };
 
 /* "Aprovado por 40 a 38": o maior número vem primeiro. Sem placar ou sem resultado: "". */
+/** @param {{ tipo?: string, aprovada?: number | boolean | null, placar?: { sim?: number, nao?: number } | null }} [v] */
 export function rotuloResultado({ tipo, aprovada, placar } = {}) {
   if (aprovada == null || !placar || !Number.isFinite(placar.sim) || !Number.isFinite(placar.nao)) return "";
   const [sim, nao] = RESULTADO[tipo] || RESULTADO.outro;
@@ -115,6 +117,7 @@ export const REGRAS = [
 ];
 
 /* HTML da frase do efeito (com "?" nos termos do glossário), ou "" se nenhuma regra serve. */
+/** @param {{ texto?: string | null, aprovada?: number | boolean | null, tipo?: string, contexto?: { assunto?: string } }} [v] */
 export function significado({ texto, aprovada, tipo, contexto = {} } = {}) {
   const t = String(texto ?? "");
   const tp = tipo || classificarVotacao(t).tipo;
@@ -138,6 +141,7 @@ const SENTIDO_VOTO = {
 };
 
 /* O que o voto Sim ou Não quis dizer neste tipo de votação. Sem regra (ou outro voto): "". */
+/** @param {{ tipo?: string, voto?: string | null }} [v] */
 export function sentidoDoVoto({ tipo, voto } = {}) {
   const v = String(voto ?? "").toLowerCase().replace(/ã/g, "a");
   return SENTIDO_VOTO[tipo]?.[v] || "";

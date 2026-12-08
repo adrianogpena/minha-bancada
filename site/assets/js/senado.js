@@ -1,3 +1,4 @@
+// @ts-check
 /* Página do Senado: lista de senadores em exercício. */
 import { esc, reais, pct } from "./util.js";
 import { linkParlamentar } from "./apis.js";

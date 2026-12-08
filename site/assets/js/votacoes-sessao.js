@@ -1,3 +1,4 @@
+// @ts-check
 /* Votações de um dia, agrupadas por sessão, em cartões: tipo, título, resultado, barra com números,
    "O que isso significou", texto oficial e ações. Gancho `votacoesDoDia` de linhaDoTempoHtml. */
 import { esc } from "./util.js";

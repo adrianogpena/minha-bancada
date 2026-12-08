@@ -1,6 +1,9 @@
+// @ts-check
 /* Lista de parlamentares de uma Casa (Câmara, Senado): filtros, ordenação e endereço compartilhável. Cada Casa declara só as colunas e os ordenadores. */
 import { $, esc, reais, semAcento, carregar } from "./util.js";
 import { foto, erro } from "./comum.js";
+
+const entrada = (/** @type {string} */ id) => /** @type {HTMLInputElement} */ ($("#" + id));
 
 /* Aplica busca, UF e partido e ordena; `ordenadores[ordem]` é um comparador. */
 export function filtrarLista(itens, { busca = "", uf = "", partido = "", ordem = "nome" }, ordenadores) {
@@ -65,14 +68,14 @@ export async function listaParlamentares(config) {
   $("#partido").insertAdjacentHTML("beforeend", opcoes("partido").map((p) => `<option>${esc(p)}</option>`).join(""));
 
   const q = new URLSearchParams(location.search);
-  for (const k of ["busca", "uf", "partido", "ordem"]) if (q.get(k)) $("#" + k).value = q.get(k);
+  for (const k of ["busca", "uf", "partido", "ordem"]) if (q.get(k)) entrada(k).value = q.get(k);
 
   // comparação com a média do partido e da bancada do estado, para a coluna que declara `valor` e `formato`
   const comparadores = new Map(config.colunas.filter((c) => c.valor).map((c) => [c, [mediasPor(itens, "partido", c.valor), mediasPor(itens, "uf", c.valor)]]));
   const comparar = (c, d) => (comparadores.has(c) && c.valor(d) != null ? dicaComparativa(d, ...comparadores.get(c), c.formato) : "");
 
   function desenhar() {
-    const estado = { busca: $("#busca").value, uf: $("#uf").value, partido: $("#partido").value, ordem: $("#ordem").value };
+    const estado = { busca: entrada("busca").value, uf: entrada("uf").value, partido: entrada("partido").value, ordem: entrada("ordem").value };
     const filtrados = filtrarLista(itens, estado, config.ordenadores);
     const consulta = consultaDaLista(estado);
     history.replaceState(null, "", consulta ? "?" + consulta : location.pathname);

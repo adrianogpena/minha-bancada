@@ -1,3 +1,4 @@
+// @ts-check
 /* Lista de votações e detalhe de uma votação. */
 import { classificarVotacao, significado, rotuloResultado } from "./significado.js";
 import { marcarTermos } from "./glossario.js";
@@ -28,7 +29,7 @@ export async function paginaVotacoes() {
     ${significadoDe(v)}
     <span class="texto">${barraPlacar(v.placar)}<span class="quando">Sim ${v.placar.sim || 0}, Não ${v.placar.nao || 0}</span></span></li>`;
   const desenhar = () => {
-    const b = semAcento($("#busca").value.trim());
+    const b = semAcento(/** @type {HTMLInputElement} */ ($("#busca")).value.trim());
     const f = lista.filter((v) => !b || semAcento(`${v.descricao} ${v.proposicao}`).includes(b));
     $("#contagem").textContent = `${f.length} votações nominais no Plenário`;
     listaPaginada(alvo, f, render, 20, "Nenhuma votação encontrada com essa busca.");
@@ -108,7 +109,7 @@ export async function paginaVotacao() {
   const todos = [...v.votos, ...ausentes].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
   const render = (d) => `<li>${linkQuem(d) ? `<a href="${esc(linkQuem(d))}">${esc(d.nome)}</a>` : esc(d.nome)}${selo(d.voto)}<span class="quando texto">${esc(d.partido)}${d.uf ? `/${esc(d.uf)}` : ""}${d.motivo ? ` · ${esc(d.motivo)}` : ""}</span></li>`;
   const desenhar = () => {
-    const b = semAcento($("#busca-dep").value.trim()), f = $("#filtro-voto").value;
+    const b = semAcento(/** @type {HTMLInputElement} */ ($("#busca-dep")).value.trim()), f = /** @type {HTMLSelectElement} */ ($("#filtro-voto")).value;
     listaPaginada($("#lista-dep"), todos.filter((d) => (!f || d.voto === f) && (!b || semAcento(`${d.nome} ${d.partido} ${d.uf}`).includes(b))), render, 50, `Nenhum ${quem} com esse filtro.`);
   };
   $("#busca-dep").addEventListener("input", desenhar);

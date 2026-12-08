@@ -1,3 +1,4 @@
+// @ts-check
 /* Senador: presença, recursos e abas. */
 import { marcarTermos } from "./glossario.js";
 import { esc, reais, reaisCentavos, pct, data, carregar, numeroBr, urlSegura } from "./util.js";

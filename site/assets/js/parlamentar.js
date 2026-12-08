@@ -1,3 +1,4 @@
+// @ts-check
 /* Montagem da ficha de um parlamentar (deputado ou senador). */
 import { classificarVotacao, sentidoDoVoto } from "./significado.js";
 import { $, esc, pct, data, dataHora, urlSegura } from "./util.js";
@@ -166,7 +167,7 @@ export function montarParlamentar(alvo, c) {
 
   const movimentosDaCasa = (lista) => !lista?.length ? "" : `<details class="texto"><summary>Tramitação na Casa (${lista.length} ${lista.length === 1 ? "movimento" : "movimentos"})</summary><ul class="itens">${lista.map((m) => `<li><span class="texto">${m.data ? `<b>${data(m.data)}</b> · ` : ""}${esc(m.texto)}${m.orgao ? ` <span class="quando">(${esc(m.orgao)})</span>` : ""}${m.observacao ? ` <span class="quando">${esc(m.observacao.slice(0, 300))}</span>` : ""}</span></li>`).join("")}</ul></details>`;
   const hojeIso = new Date().toLocaleDateString("sv-SE");
-  const naPauta = (p) => pautasDaSemana(p, hojeIso).map((x) => `<span class="texto"><b>Na pauta desta semana:</b> ${data(x.data)}, ${esc(x.sessao)}${x.fase ? ` (${esc(x.fase)})` : ""}. ${urlSegura(x.fonte) ? `<a href="${esc(x.fonte)}" rel="noopener">Ver a pauta na fonte</a>` : semFonte()}</span>`).join("");
+  const naPauta = (p) => pautasDaSemana(p, hojeIso).map((/** @type {any} */ x) =>`<span class="texto"><b>Na pauta desta semana:</b> ${data(x.data)}, ${esc(x.sessao)}${x.fase ? ` (${esc(x.fase)})` : ""}. ${urlSegura(x.fonte) ? `<a href="${esc(x.fonte)}" rel="noopener">Ver a pauta na fonte</a>` : semFonte()}</span>`).join("");
   const renderProj = (p) => {
     const [texto, destino, cor] = desfecho(p), classe = cor || destino;
     return `<li class="cartao-item">
@@ -199,7 +200,7 @@ export function montarParlamentar(alvo, c) {
   const nomesTemas = [...new Set(projetos.flatMap((p) => p.temas || []))].sort((a, b) => a.localeCompare(b, "pt-BR"));
   if (nomesTemas.length) {
     $("#filtro-tema").innerHTML = `<label class="campo">Tema do projeto<select><option value="">Todos os temas</option>${nomesTemas.map((t) => `<option>${esc(t)}</option>`).join("")}</select></label>`;
-    $("#filtro-tema select").addEventListener("input", (e) => { temaProj = e.target.value; mostrarProj(abaProj); });
+    $("#filtro-tema select").addEventListener("input", (e) => { temaProj = /** @type {HTMLSelectElement} */ (e.target).value; mostrarProj(abaProj); });
   }
   mostrarProj("todos");
 

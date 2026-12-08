@@ -1,9 +1,16 @@
+// @ts-check
 /* Histórico por dia, semana ou mês. */
 import { $, esc, data, semAcento, carregar, urlSegura } from "./util.js";
 import { erro, botaoVoltar } from "./comum.js";
 import { fontes } from "./apis.js";
 import { marcarTermos } from "./glossario.js";
 import { significado } from "./significado.js";
+
+/* dados/historico/<dia>.json e dados/historico/indice.json */
+/** @typedef {{ codigo?: string, pagina?: string, nome?: string, cargo?: string }} PoliticoHist */
+/** @typedef {any} EventoHist */
+
+const campo = (/** @type {string} */ sel) => /** @type {HTMLInputElement} */ ($(sel));
 
 /* ---------- Histórico diário ---------- */
 /* Lê dados/historico/<dia>.json (scripts/historico.py): eventos do dia com local, políticos e fontes. */
@@ -154,14 +161,14 @@ export async function paginaHistorico() {
   const q = new URLSearchParams(location.search);
   let codigos = (q.get("locais") || "").split(",").filter(Boolean);
   const fichas = (q.get("politico") || "").split(",").filter(Boolean);
-  let periodo = PERIODOS[q.get("periodo")] ? q.get("periodo") : "dia";
+  let periodo = /** @type {Record<string, string>} */ (PERIODOS)[q.get("periodo")] ? q.get("periodo") : "dia";
   let grupos = agruparPeriodos(indice, periodo);
   const diaPedido = /^\d{4}-\d{2}-\d{2}/.test(q.get("dia") || "") ? chaveDe(periodo, q.get("dia").slice(0, 10)) : /^\d{4}-\d{2}$/.test(q.get("dia") || "") ? q.get("dia") : "";
   const diaInicial = grupos.some((g) => g.chave === diaPedido) ? diaPedido : grupos[0].chave;
-  const listarPeriodos = (escolhido) => {
+  const listarPeriodos = (/** @type {string} */ escolhido) => {
     grupos = agruparPeriodos(indice, periodo);
     $("#h-dia").innerHTML = grupos.map((g) => `<option value="${esc(g.chave)}">${esc(rotuloPeriodo(g, periodo))} (${g.total})</option>`).join("");
-    $("#h-dia").value = escolhido;
+    campo("#h-dia").value = escolhido;
   };
 
   alvo.innerHTML = `
@@ -177,15 +184,15 @@ export async function paginaHistorico() {
     <p class="quando" id="h-politico" hidden></p>
     <p class="contagem" id="h-contagem" aria-live="polite"></p>
     <div id="h-lista"></div>`;
-  $("#h-periodo").value = periodo;
+  campo("#h-periodo").value = periodo;
   listarPeriodos(diaInicial);
-  $("#h-tipo").value = q.get("tipo") || "";
-  $("#h-imp").value = q.has("imp") ? q.get("imp") : periodo === "dia" ? "" : "2";   // semana e mês começam em "Projetos e marcos"
+  campo("#h-tipo").value = q.get("tipo") || "";
+  campo("#h-imp").value =q.has("imp") ? q.get("imp") : periodo === "dia" ? "" : "2";   // semana e mês começam em "Projetos e marcos"
 
   let dia = null;
   async function abrirDia() {
     $("#h-lista").innerHTML = `<p class="vazio">Carregando…</p>`;
-    const g = grupos.find((x) => x.chave === $("#h-dia").value);
+    const g = grupos.find((x) => x.chave === campo("#h-dia").value);
     try {
       dia = periodo === "dia" ? await carregar(`dados/historico/${g.chave}.json`)
         : juntarDias(await Promise.all(g.dias.map((d) => carregar(`dados/historico/${d}.json`))), g.chave);
@@ -195,12 +202,12 @@ export async function paginaHistorico() {
     if (codigos.length && !unico) opcoes.push(`<option value="__avisos">Seus avisos (${codigos.length})</option>`);
     for (const [c, nome] of Object.entries(dia.locais)) opcoes.push(`<option value="${esc(c)}">${esc(nome)} (${Object.values(dia.contagem[c]).reduce((a, b) => a + b, 0)})</option>`);
     $("#h-local").innerHTML = opcoes.join("");
-    $("#h-local").value = unico ? codigos[0] : codigos.length ? "__avisos" : "";
+    campo("#h-local").value = unico ? codigos[0] : codigos.length ? "__avisos" : "";
     desenhar();
   }
 
   function desenhar() {
-    const tipo = $("#h-tipo").value, imp = Number($("#h-imp").value) || 0, busca = semAcento($("#h-busca").value.trim());
+    const tipo = campo("#h-tipo").value, imp = Number(campo("#h-imp").value) || 0, busca = semAcento(campo("#h-busca").value.trim());
     const filtrados = dia.eventos.filter((e) => noEscopo(e, codigos) && (!fichas.length || doPolitico(e, fichas)) && (!tipo || e.categoria === tipo) && (e.relevancia || 2) >= imp
       && (!busca || semAcento([e.titulo, e.texto, e.resumo, ...(e.politicos || []).map((p) => p.nome)].join(" ")).includes(busca)));
     const novo = new URLSearchParams();
@@ -209,8 +216,8 @@ export async function paginaHistorico() {
     if (codigos.length) novo.set("locais", codigos.join(","));
     if (fichas.length) novo.set("politico", fichas.join(","));
     if (tipo) novo.set("tipo", tipo);
-    if (imp || periodo !== "dia") novo.set("imp", $("#h-imp").value);
-    if (busca) novo.set("busca", $("#h-busca").value.trim());
+    if (imp || periodo !== "dia") novo.set("imp", campo("#h-imp").value);
+    if (busca) novo.set("busca", campo("#h-busca").value.trim());
     history.replaceState(null, "", "?" + novo);
 
     const locais = [...new Set(filtrados.map((e) => e.local))];
@@ -223,7 +230,7 @@ export async function paginaHistorico() {
       aviso.innerHTML = `Só os eventos de <b>${esc(nomes.join(", ") || "um político")}</b>. <a href="historico.html?periodo=${esc(periodo)}">Ver todos os políticos</a>`;
     }
     $("#h-contagem").textContent = `${somar(filtrados)} de ${somar(dia.eventos)} mudanças ${quando}, em ${locais.length} ${locais.length === 1 ? "local" : "locais"}.`;
-    const semNovidade = coberturaSemNovidade(dia, codigos, $("#h-local").value, tipo || busca || imp || fichas.length ? 0 : 1, unidade);
+    const semNovidade = coberturaSemNovidade(dia, codigos, campo("#h-local").value,tipo || busca || imp || fichas.length ? 0 : 1, unidade);
     if (!filtrados.length) { $("#h-lista").innerHTML = `<p class="vazio">Nada com esses filtros neste ${unidade}. Tente outro ${unidade} ou limpe os filtros.</p>${semNovidade}`; return; }
     const abrir = filtrados.length <= 60;
     if (fichas.length) {   // um político só: uma lista corrida, sem agrupar por local nem por relevância
@@ -239,7 +246,7 @@ export async function paginaHistorico() {
       }
       const peso = (g) => Math.max(...g.eventos.map((e) => e.relevancia || 2));   // o presidente sempre abre a lista; depois, o político com o fato mais importante
       for (const g of grupos.values()) g.eventos.sort(maisRecente);
-      const ordenados = [...grupos.values()].sort((a, b) => (b.p.codigo === "pres") - (a.p.codigo === "pres") || peso(b) - peso(a) || (a.p.codigo ? 0 : 1) - (b.p.codigo ? 0 : 1) || b.eventos.length - a.eventos.length || a.p.nome.localeCompare(b.p.nome, "pt-BR"));
+      const ordenados = [...grupos.values()].sort((a, b) => Number(b.p.codigo === "pres") - Number(a.p.codigo === "pres") ||peso(b) - peso(a) || (a.p.codigo ? 0 : 1) - (b.p.codigo ? 0 : 1) || b.eventos.length - a.eventos.length || a.p.nome.localeCompare(b.p.nome, "pt-BR"));
       return `<section class="painel hist-local">
         <h2>${esc(dia.locais[l])} <small>${somar(doLocal)} ${somar(doLocal) === 1 ? "mudança" : "mudanças"}</small></h2>
         ${ordenados.map(({ p, eventos }) => `<details class="hist-pol"${abrir ? " open" : ""}>
@@ -250,14 +257,14 @@ export async function paginaHistorico() {
   }
 
   $("#h-periodo").addEventListener("change", () => {
-    const recente = grupos.find((g) => g.chave === $("#h-dia").value).dias[0];
-    periodo = $("#h-periodo").value;
-    $("#h-imp").value = periodo === "dia" ? "" : "2";
+    const recente = grupos.find((g) => g.chave === campo("#h-dia").value).dias[0];
+    periodo = campo("#h-periodo").value;
+    campo("#h-imp").value =periodo === "dia" ? "" : "2";
     listarPeriodos(chaveDe(periodo, recente));
     abrirDia();
   });
   $("#h-dia").addEventListener("change", abrirDia);
-  $("#h-local").addEventListener("change", () => { codigos = $("#h-local").value === "__avisos" ? codigos : $("#h-local").value ? [$("#h-local").value] : []; desenhar(); });
+  $("#h-local").addEventListener("change", () => { codigos = campo("#h-local").value === "__avisos" ? codigos : campo("#h-local").value ? [campo("#h-local").value] : []; desenhar(); });
   $("#h-tipo").addEventListener("change", desenhar);
   $("#h-imp").addEventListener("change", desenhar);
   $("#h-busca").addEventListener("input", desenhar);

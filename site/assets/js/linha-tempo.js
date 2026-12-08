@@ -1,3 +1,4 @@
+// @ts-check
 /* Linha do tempo única da ficha de uma proposição: informes, situações, despachos, relatorias, emendas e documentos (Senado) ou
    movimentações (Câmara) e as votações, agrupados por dia, com os marcos à vista e a rotina atrás de "Tudo". */
 import { esc, urlSegura } from "./util.js";
@@ -160,6 +161,7 @@ function sessaoDoDia(d, informes) {
 
 /* O modelo da linha do tempo. `votacoes`: a lista da ficha (cada uma com `data`, `hora?`, `sessao?`...), na ordem original, cujo índice vira `i`.
    `autores`: {html, n} dos autores já formatados pela ficha (só para o evento de apresentação no Senado). */
+/** @param {{ senado?: boolean, t?: any, votacoes?: any[], f?: any, p?: any, autores?: { html: string, n: number } | null }} opcoes */
 export function montarLinhaDoTempo({ senado, t, votacoes = [], f = {}, p = {}, autores = null }) {
   const dias = new Map();
   const dia = (k) => dias.get(k) || dias.set(k, novoDia(k)).get(k);
@@ -241,10 +243,10 @@ export function linhaDoTempoHtml(modelo, { votacoesDoDia = votacoesPadrao } = {}
 }
 
 /* Liga os filtros ("Só os marcos" / "Tudo") e a inversão; o filtro é uma classe do contêiner da linha do tempo. */
-export function ligarLinhaDoTempo(raiz = document) {
+export function ligarLinhaDoTempo(/** @type {ParentNode} */ raiz = document) {
   const caixa = raiz.querySelector(".linha-tempo");
   if (!caixa) return;
-  const filtros = caixa.querySelectorAll("[data-filtro]");
+  const filtros = /** @type {NodeListOf<HTMLElement>} */ (caixa.querySelectorAll("[data-filtro]"));
   for (const b of filtros) {
     b.addEventListener("click", () => {
       caixa.classList.toggle("so-marcos", b.dataset.filtro === "marcos");

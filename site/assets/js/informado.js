@@ -1,6 +1,9 @@
+// @ts-check
 /* Página Fique informado: feeds RSS e assinaturas. */
 import { $, esc, semAcento, carregar } from "./util.js";
 import { UFS } from "./apis.js";
+
+const campo = (/** @type {string} */ sel) => /** @type {HTMLInputElement} */ ($(sel));
 
 /* ---------- Fique informado ---------- */
 /* Feeds RSS estáticos (site/feeds/<código>.xml, gerados por scripts/feeds.py). Nada é enviado nem guardado: quem assina é o leitor de RSS da pessoa. */
@@ -82,18 +85,18 @@ export async function paginaInformado() {
       : `<p class="dica-form"><b>Nada escolhido ainda.</b> Escolha locais ou políticos acima: só eles entram no e-mail.</p>`;
     $("#qtd-feeds").textContent = todos.length ? `(${todos.length})` : "";
     $("#email-escolhas").onclick = (e) => {
-      const b = e.target.closest("button"); if (!b) return;
+      const b = /** @type {Element} */ (e.target).closest("button"); if (!b) return;
       escolhidos.delete(todos[b.dataset.tirar][0]); desenhar(); mostrarAchados();
     };
     const ehLocal = (c) => /^(BR|FEDERAL|UF:|MUN:)/.test(c);
-    for (const [id, local] of [["#resumo", true], ["#resumo-pol", false]]) {
+    for (const [id, local] of /** @type {[string, boolean][]} */ ([["#resumo", true], ["#resumo-pol", false]])) {
       const lista = todos.map(([c, r], i) => [c, r, i]).filter(([c]) => ehLocal(c) === local);
       $(id).innerHTML = lista.length
         ? `<p class="dica-form"><b>Escolhido:</b></p><div class="chips">${lista.map(([, r, i]) => `<span class="chip">${esc(r)}<button type="button" data-tirar="${i}" aria-label="Remover ${esc(r)}">×</button></span>`).join("")}</div>
            <p class="dica-form"><a href="#sec-feeds">Ver endereços dos feeds ↓</a></p>`
         : "";
       $(id).onclick = (e) => {
-        const b = e.target.closest("button"); if (!b) return;
+        const b = /** @type {Element} */ (e.target).closest("button"); if (!b) return;
         escolhidos.delete(todos[b.dataset.tirar][0]); desenhar(); mostrarAchados();
       };
     }
@@ -102,12 +105,12 @@ export async function paginaInformado() {
     $("#add-federal").textContent = escolhidos.has("FEDERAL") ? "✓ Câmara, Senado, Presidência e Ministérios" : "Câmara, Senado, Presidência e Ministérios";
     $("#add-federal").classList.toggle("marcado", escolhidos.has("FEDERAL"));
     for (const [id, pref] of [["#inf-uf", "UF:"], ["#inf-capital", "MUN:"]]) {
-      const sel = $(id), v = sel.value;
+      const sel = campo(id), v = sel.value;
       if (!v || !escolhidos.has(pref + v)) sel.value = [...escolhidos.keys()].map((c) => c.startsWith(pref) ? c.slice(pref.length) : null).filter(Boolean).pop() || "";
       sel.classList.toggle("marcado", !!sel.value);
     }
     $("#escolhas").onclick = async (e) => {
-      const b = e.target.closest("button"); if (!b) return;
+      const b = /** @type {Element} */ (e.target).closest("button"); if (!b) return;
       if (b.dataset.tirar != null) { escolhidos.delete(todos[b.dataset.tirar][0]); desenhar(); mostrarAchados(); return; }
       try { await navigator.clipboard.writeText(urlFeed(todos[b.dataset.copiar][0])); b.textContent = "copiado"; } catch { b.textContent = "selecione o endereço"; }
     };
@@ -115,8 +118,8 @@ export async function paginaInformado() {
   const adicionar = (codigo, rotulo) => { if (codigo) { escolhidos.set(codigo, rotulo); desenhar(); mostrarAchados(); } };
   $("#add-tudo").onclick = () => adicionar("BR", "Tudo: Brasil, estados e capitais");
   $("#add-federal").onclick = () => adicionar("FEDERAL", "Federal: Câmara, Senado, Presidência e Ministérios");
-  $("#inf-uf").onchange = (e) => { const u = e.target.value; adicionar(u && `UF:${u}`, `Estado: ${nomeUf(u)}`); };
-  $("#inf-capital").onchange = (e) => { const u = e.target.value; adicionar(u && `MUN:${u}`, `Capital: ${cobertura.capitais[u]} (${u})`); };
+  $("#inf-uf").onchange = (e) => { const u = /** @type {HTMLSelectElement} */ (e.target).value; adicionar(u && `UF:${u}`, `Estado: ${nomeUf(u)}`); };
+  $("#inf-capital").onchange = (e) => { const u = /** @type {HTMLSelectElement} */ (e.target).value;adicionar(u && `MUN:${u}`, `Capital: ${cobertura.capitais[u]} (${u})`); };
   $("#opml").onclick = () => {
     const xml = `<?xml version="1.0" encoding="UTF-8"?><opml version="2.0"><head><title>Minha Bancada</title></head><body>${
       [...escolhidos].map(([c, r]) => `<outline type="rss" text="${esc(r)}" title="${esc(r)}" xmlUrl="${esc(urlFeed(c))}"/>`).join("")}</body></opml>`;
@@ -130,22 +133,22 @@ export async function paginaInformado() {
   /* políticos: índice do estado (ou do Brasil), só quem tem código "codigoFeed" */
   let indice = [];
   const mostrarAchados = () => {
-    const q = semAcento($("#pol-busca").value.trim());
-    const achados = indice.filter((x) => x.codigoFeed && (!q || semAcento(`${x.nome} ${x.cargo} ${x.partido || ""} ${x.municipio || ""}`).includes(q))).slice(0, $("#pol-uf").value === "MIN" ? 60 : 12);
+    const q = semAcento(campo("#pol-busca").value.trim());
+    const achados = indice.filter((x) => x.codigoFeed && (!q || semAcento(`${x.nome} ${x.cargo} ${x.partido || ""} ${x.municipio || ""}`).includes(q))).slice(0, campo("#pol-uf").value === "MIN" ? 60 : 12);
     $("#pol-achados").innerHTML = achados.length
       ? achados.map((x, i) => `<li><span><b>${esc(x.nome)}</b> <small>${esc(x.cargo)}${x.partido ? ` · ${esc(x.partido)}` : ""}${x.municipio ? ` · ${esc(x.municipio)}` : ""}</small></span>
           <button type="button" data-i="${i}"${escolhidos.has(x.codigoFeed) ? " disabled" : ""}>${escolhidos.has(x.codigoFeed) ? "adicionado" : "acompanhar"}</button></li>`).join("")
       : `<li class="vazio">Ninguém encontrado com dados acompanháveis.</li>`;
     $("#pol-achados").onclick = (e) => {
-      const b = e.target.closest("button"); if (!b) return;
+      const b = /** @type {Element} */ (e.target).closest("button"); if (!b) return;
       const x = achados[b.dataset.i];
       adicionar(x.codigoFeed, `${x.cargo}: ${x.nome}`);
     };
   };
-  $("#pol-uf").onchange = async () => { indice = await carregar(`dados/indice/${$("#pol-uf").value}.json`).catch(() => []); mostrarAchados(); };
+  $("#pol-uf").onchange = async () => { indice = await carregar(`dados/indice/${campo("#pol-uf").value}.json`).catch(() => []); mostrarAchados(); };
   $("#pol-busca").oninput = mostrarAchados;
   desenhar();
-  $("#pol-uf").onchange();
+  /** @type {() => void} */ ($("#pol-uf").onchange)();
 
   /* aviso por e-mail: cifra no navegador (AES-256-GCM, chave de uso único embrulhada com RSA-OAEP) e manda só o texto cifrado */
   const chavePublica = URL_ASSINATURAS ? await carregar("chave_publica.json").catch(() => null) : null;
@@ -155,19 +158,19 @@ export async function paginaInformado() {
     const hex = (buf) => [...new Uint8Array(buf)].map((x) => x.toString(16).padStart(2, "0")).join("");
     $("#form-email").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const msg = $("#inf-msg"), email = $("#inf-email").value.trim();
+      const msg = $("#inf-msg"), email = campo("#inf-email").value.trim();
       const locais = [...escolhidos.keys()].filter((c) => /^(BR|FEDERAL|UF:|MUN:)/.test(c));
       const politicos = [...escolhidos.keys()].filter((c) => !locais.includes(c));
       if (!escolhidos.size) { msg.textContent = "Escolha acima pelo menos um local ou político."; return; }
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { msg.textContent = "Digite um e-mail válido."; return; }
-      $("#inf-enviar").disabled = true;
+      campo("#inf-enviar").disabled = true;
       msg.textContent = "Enviando…";
       try {
         const enc = new TextEncoder();
         const token = hex(crypto.getRandomValues(new Uint8Array(32)));   // só vai no e-mail de quem assina; a planilha guarda o SHA-256 dele
         const aes = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, true, ["encrypt"]);
         const iv = crypto.getRandomValues(new Uint8Array(12));
-        const dados = enc.encode(JSON.stringify({ email, token, freq: $("#inf-freq").value, locais, politicos, rotulos: [...escolhidos.values()] }));
+        const dados = enc.encode(JSON.stringify({ email, token, freq: campo("#inf-freq").value, locais, politicos, rotulos: [...escolhidos.values()] }));
         const cifrado = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, aes, dados);
         const rsa = await crypto.subtle.importKey("jwk", chavePublica, { name: "RSA-OAEP", hash: "SHA-256" }, false, ["encrypt"]);
         const k = await crypto.subtle.encrypt({ name: "RSA-OAEP" }, rsa, await crypto.subtle.exportKey("raw", aes));
@@ -179,7 +182,7 @@ export async function paginaInformado() {
       } catch {
         msg.textContent = "Não foi possível enviar agora. Tente de novo em instantes.";
       }
-      $("#inf-enviar").disabled = false;
+      campo("#inf-enviar").disabled = false;
     });
   }
 }

@@ -1,3 +1,4 @@
+// @ts-check
 /* Obras e projetos de investimento do cadastro federal (ObrasGov) por UF: total por situação e a lista das paralisadas e inacabadas
    (dados/obras/indice.json e dados/obras/<UF>.json; scripts/gerar_obras.py). A fonte não tem autor: a obra não é ligada a político. */
 import { $, esc, data, carregar, reais, numeroBr, semAcento, param } from "./util.js";
@@ -69,7 +70,7 @@ export async function paginaObras() {
         <label class="campo">Situação<select id="situacao-obras"><option value="">Todas</option>${LISTADAS.map((s) => `<option value="${esc(s)}">${esc(s)}</option>`).join("")}</select></label></div>
       <p class="contagem" id="contagem-obras" aria-live="polite"></p><div id="lista-obras"></div>
       ${fontes(LISTADAS.map((s) => [`Consulta da API: ${s.toLowerCase()}s`, urlFonte(uf, s)]))}</section>`;
-  const busca = $("#busca-obras"), situacao = $("#situacao-obras");
+  const busca = /** @type {HTMLInputElement} */ ($("#busca-obras")), situacao = /** @type {HTMLSelectElement} */ ($("#situacao-obras"));
   const desenhar = () => {
     const f = filtrar(o.itens, busca.value, situacao.value);
     $("#contagem-obras").textContent = `${numeroBr(f.length)} de ${numeroBr(o.itens.length)} obras`;

@@ -1,3 +1,4 @@
+// @ts-check
 /* Ficha de um político (TSE ou Senado). */
 import { $, esc, reais, reaisCentavos, data, param, carregar, urlSegura } from "./util.js";
 import { itemFicha, foto, listaPaginada, erro, ligarAbas } from "./comum.js";
@@ -50,7 +51,7 @@ export async function paginaPolitico() {
   const nome = p.urna || p.nome;
   const local = p.municipio ? `${p.municipio} (${p.uf})` : p.uf === "BR" ? "Brasil" : UFS[p.uf] || p.uf;
   document.title = `${nome}, ${p.cargo} | Minha Bancada`;
-  const idade = p.nascimento ? Math.floor((Date.now() - new Date(p.nascimento + "T12:00:00Z")) / 31557600000) : null;
+  const idade = p.nascimento ? Math.floor((Date.now() - new Date(p.nascimento + "T12:00:00Z").getTime()) / 31557600000) : null;
 
   let situacao = "";
   if (p.estado === "atual") situacao = p.fimMandato ? `No cargo, com mandato até ${data(p.fimMandato, true)}.` : "No cargo.";
@@ -59,7 +60,7 @@ export async function paginaPolitico() {
   if (p.fonte === "senado" && p.participacao && p.participacao !== "Titular") situacao += ` Em exercício como ${esc(p.participacao.toLowerCase())}.`;
   situacao = marcarTermos(situacao);
 
-  const ficha = [
+  const ficha = /** @type {import("./comum.js").ItemFicha[]} */ ([
     ["Nome completo", p.nomeCivil || p.nome],
     ["Nome social", p.nomeSocial],
     ["Número", p.numero],
@@ -78,7 +79,7 @@ export async function paginaPolitico() {
     linhaNoCargoAte(p),
     p.camara ? ["Página na Câmara", `<a href="${esc(urlSegura(p.camara))}" rel="noopener">${esc(p.camara)}</a> <span class="fonte-link"><span class="rotulo-fonte">Fonte</span> SAPL da Câmara Municipal</span>`, true] : null,
     ["Redes e sites declarados na candidatura", linksRedes(p.redes, { ...p, fonteRedes: fonteRedesTse(p) }), true, true],
-  ].filter((l) => l && l[1]);
+  ].filter((l) => l && l[1]));
 
   if (p.fonte === "senado") {
     const montado = await montarSenador(alvo, p, nome, ficha);
@@ -91,8 +92,9 @@ export async function paginaPolitico() {
 
   const bens = p.bens || [];
   const executivo = EXECUTIVOS.has(p.cargoTse);
-  const casa = casaLegislativa(p);
+  const casa = /** @type {{ quem: string, em: string, link: [string, string] | null }} */ (casaLegislativa(p));
   const divulga = divulgaUrl(p);
+  /** @type {[string, string][]} */
   const fonteTse = divulga ? [["Candidatura no DivulgaCandContas (TSE)", divulga]] : [];
 
   const fichas = fichasEventos(p);

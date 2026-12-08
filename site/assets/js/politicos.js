@@ -1,3 +1,4 @@
+// @ts-check
 /* Página inicial: todos os políticos. */
 import { $, esc, semAcento, carregar, carregarMalha } from "./util.js";
 import { abas, erro } from "./comum.js";
@@ -7,7 +8,7 @@ import { GRUPOS, linhaPolitico, svgMapa, desenharEleitorado, desenharPerfilCasas
 export async function paginaPoliticos() {
   const alvo = $("#resultado"), mapa = $("#mapa"), dica = $("#dica"), trilha = $("#trilha");
   const q = new URLSearchParams(location.search);
-  const selUf = $("#uf"), selMun = $("#municipio"), busca = $("#busca");
+  const selUf = /** @type {HTMLSelectElement} */ ($("#uf")), selMun = /** @type {HTMLSelectElement} */ ($("#municipio")), busca = /** @type {HTMLInputElement} */ ($("#busca"));
   selUf.insertAdjacentHTML("beforeend", Object.entries(UFS).map(([k, v]) => `<option value="${k}">${v}</option>`).join(""));
 
   let br = [];
@@ -21,7 +22,7 @@ export async function paginaPoliticos() {
 
   let periodo = q.get("periodo") === "2026" ? "2026" : "agora";
   abas($("#periodo"), [{ valor: "agora", rotulo: "No cargo agora" }, { valor: "2026", rotulo: "Eleitos em 2026" }], (v) => { periodo = v; desenhar(); });
-  $("#periodo").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === periodo));
+  $("#periodo").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", /** @type {any} */ (b.dataset.v === periodo)));
 
   const geo = async (local, remoto) => (geos[local] ||= await carregarMalha(local, remoto));
 
@@ -75,7 +76,7 @@ export async function paginaPoliticos() {
         lista = cache[uf];
         lista.forEach((x) => x.codigoMunicipio && nomes.set(x.codigoMunicipio, x.municipio));
         selMun.disabled = !nomes.size;
-        selMun.insertAdjacentHTML("beforeend", [...nomes].sort((a, b) => (semAcento(b[1]) === semAcento(CAPITAIS[uf] || "")) - (semAcento(a[1]) === semAcento(CAPITAIS[uf] || "")) || a[1].localeCompare(b[1], "pt-BR"))
+        selMun.insertAdjacentHTML("beforeend", [...nomes].sort((a, b) => Number(semAcento(b[1]) === semAcento(CAPITAIS[uf] || "")) - Number(semAcento(a[1]) === semAcento(CAPITAIS[uf] || "")) ||a[1].localeCompare(b[1], "pt-BR"))
           .map(([g, m]) => `<option value="${esc(g)}">${esc(m)}</option>`).join(""));
       }
       mapa.innerHTML = `<p class="vazio">Carregando mapa…</p>`;
@@ -100,7 +101,7 @@ export async function paginaPoliticos() {
     // no Brasil, o BR.json traz a presidência e os cargos federais; no estado, os cargos vêm do arquivo do estado
     const base = uf ? lista : br;
     const todos = base.filter(doPeriodo).filter((x) => !termo || semAcento(`${x.nome} ${x.partido} ${x.municipio || ""} ${x.uf || ""}`).includes(termo));
-    const grupos = uf && mun ? [...GRUPOS].sort((a, b) => !!b.municipal - !!a.municipal) : GRUPOS;
+    const grupos = uf && mun ? [...GRUPOS].sort((a, b) => Number(!!b.municipal) - Number(!!a.municipal)) : GRUPOS;
     let html = "", total = 0;
     for (const g of GRUPOS) g._itens = null;
     for (const g of grupos) {
@@ -147,8 +148,8 @@ export async function paginaPoliticos() {
   }
 
   const clicar = (p) => { if (p && !p.classList.contains("fundo") && !p.classList.contains("unico")) irPara(uf || p.dataset.id, uf ? p.dataset.id : ""); };
-  mapa.addEventListener("click", (e) => clicar(e.target.closest("path")));
-  mapa.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); clicar(e.target.closest("path")); } });
+  mapa.addEventListener("click", (e) => clicar(/** @type {Element} */ (e.target).closest("path")));
+  mapa.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); clicar(/** @type {Element} */ (e.target).closest("path")); } });
   const nomeSob = (e) => {
     const p = e.target.closest?.("path");
     if (!p || p.classList.contains("fundo")) return;
@@ -156,7 +157,7 @@ export async function paginaPoliticos() {
   };
   mapa.addEventListener("mouseover", nomeSob);
   mapa.addEventListener("focusin", nomeSob);
-  trilha.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) irPara(b.dataset.ir === "br" ? "" : uf); });
+  trilha.addEventListener("click", (e) => { const b = /** @type {Element} */ (e.target).closest("button"); if (b) irPara(b.dataset.ir === "br" ? "" : uf); });
   selUf.addEventListener("input", () => irPara(selUf.value));
   selMun.addEventListener("input", () => irPara(uf, selMun.value));
   busca.addEventListener("input", desenhar);

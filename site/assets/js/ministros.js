@@ -1,4 +1,5 @@
-/* Ministros de Estado e ministérios (dados/ministerios.json, dados/ministerio/<pasta>.json, dados/ministro/<pessoa>.json; scripts/gerar_ministros.py). */
+// @ts-check
+/* Ministros de Estado e ministérios (dados/ministerios.json,dados/ministerio/<pasta>.json, dados/ministro/<pessoa>.json; scripts/gerar_ministros.py). */
 import { $, esc, data, param, carregar, numeroBr, pct, urlSegura, reais, reaisCentavos } from "./util.js";
 import { termo } from "./glossario.js";
 import { erro, listaPaginada, abas, ligarAbas, foto, itemFicha } from "./comum.js";
@@ -51,6 +52,7 @@ function autoresDe(r, ctx) {
 
 function renderPedido(r, ctx) {
   const sit = situacaoPedido(r);
+  /** @type {import("./apis.js").LinkFonte} */
   const link = r.fonte === "camara" ? ["Ficha de tramitação (Câmara)", linkTramitacao(r.idFonte)] : r.documento ? ["Documento (Senado)", r.documento] : null;
   const datas = [r.data && `apresentado em ${data(r.data)}`, r.remessa && `enviado ao ministério em ${data(r.remessa)}`, r.prazoFim && `prazo até ${data(r.prazoFim)}`,
     r.resposta && `resposta em ${data(r.resposta)}`].filter(Boolean).join(" · ");
@@ -240,7 +242,7 @@ export async function paginaMinistro() {
   const painelEleicao = `<section class="painel"><div class="painel-titulo"><h2>Quem o elegeu?</h2></div>
     <p>${esc(m.nome)} não foi eleito para este cargo. Ministro de Estado é <b>indicado e nomeado pelo Presidente da República</b>, que também pode exonerá-lo.</p>
     ${m.cargos.map((c) => `<p>${esc(nomeCargo(c))}: ${c.inicioFonte === "wikipedia" ? `tomou posse em ${esc(data(c.inicio, true))}, nomeado por ${esc(c.nomeadoPor)}` : c.inicioFonte === "licenca" ? `licenciou-se do mandato em ${esc(data(c.inicio, true))}` : `consta na lista do Planalto desde ${esc(data(c.inicio, true))}`}. ${semFonte("data oficial da nomeação, publicada no Diário Oficial da União")}</p>`).join("")}
-    ${fontes([["Constituição Federal, art. 84, I", linkCF(84)], ["Ministros e Ministras (Planalto)", PLANALTO], ...(m.cargos.some((c) => c.inicioFonte === "wikipedia") ? [["Wikipédia (posse e nomeação)", "https://pt.wikipedia.org/wiki/Gabinete_do_Brasil"]] : [])])}</section>`;
+    ${fontes([["Constituição Federal, art. 84, I", linkCF(84)], ["Ministros e Ministras (Planalto)", PLANALTO], ...(m.cargos.some((c) => c.inicioFonte === "wikipedia") ? /** @type {[string, string][]} */ ([["Wikipédia (posse e nomeação)", "https://pt.wikipedia.org/wiki/Gabinete_do_Brasil"]]) : [])])}</section>`;
 
   const painelContas = `<section class="painel"><div class="painel-titulo"><h2>Prestação de contas</h2></div>
     <p>Pedidos de informação, convocações e convites do Congresso ligados a ${esc(m.nome)}. Só entram aqui os pedidos que citam o nome ou foram feitos depois ${m.cargos.length === 1 ? "do início no cargo" : "do início de cada cargo"}; como o Planalto não publica a data da posse, os pedidos anteriores à pasta ficam na página do ministério.</p>

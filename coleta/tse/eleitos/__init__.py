@@ -253,7 +253,7 @@ class Coletor(Base):
         registros = [modelos.de_legado(ano, e) for e in ordenar(list(eleitos.values()))]
         self.substituir("eleito", ano, registros)
         extra = {"modificados": modificados} if ano == ANO_EM_ANDAMENTO and modificados else {}
-        self.gravar([modelos.marca(ano, coletadoEm=dt.datetime.now(dt.UTC).isoformat(timespec="seconds"), eleitos=len(eleitos),
+        self.gravar([modelos.marca(ano, coletadoEm=dt.datetime.combine(self.hoje, dt.datetime.now(dt.UTC).timetz()).isoformat(timespec="seconds"), eleitos=len(eleitos),
                                    versao=VERSAO, **extra)])
         self.salvar_estado()
 

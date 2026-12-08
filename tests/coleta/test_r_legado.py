@@ -51,9 +51,9 @@ def test_descobre_pacote_e_contratos(pacote):
 
 def test_migrar_e_exportar(pacote, tmp_path):
     modulos = legado.modulos_legado(REGISTRO)
-    assert [m.__name__ for m in modulos] == ["coleta.area.toy.legado_x"]
+    assert [m.__name__ for m in modulos] == ["coleta.area.toy.legado_x", "acompanhar.legado"]
     armazem = Armazem(tmp_path / "base")
-    assert legado.migrar_tudo(tmp_path / "dados", armazem, REGISTRO) == {"toy": 1}
+    assert legado.migrar_tudo(tmp_path / "dados", armazem, REGISTRO) == {"toy": 1, "acompanhar": 0}
     assert [d["nome"] for d in armazem.ler("toy", "parlamentar")] == ["Ana"]
     legado.exportar_tudo(tmp_path / "base", tmp_path / "saida", REGISTRO)
     assert modulos[0].EXPORTADO == [(tmp_path / "base", tmp_path / "saida")]

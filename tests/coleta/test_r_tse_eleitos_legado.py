@@ -45,7 +45,7 @@ def test_ida_e_volta(tmp_path):
     dados = tmp_path / "dados"
     amostra(dados)
     armazem = Armazem(tmp_path / "base")
-    assert legado.migrar_tudo(dados, armazem, REGISTRO) == {"tse-eleitos": 4 + 2 + 1 + 2}
+    assert legado.migrar_tudo(dados, armazem, REGISTRO) == {"tse-eleitos": 4 + 2 + 1 + 2, "acompanhar": 0}
     saida = tmp_path / "saida"
     legado.exportar_tudo(tmp_path / "base", saida, REGISTRO)
     assert lidos(saida) == lidos(dados)

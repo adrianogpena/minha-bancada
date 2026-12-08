@@ -8,10 +8,10 @@ ainda devolvem os campos de que os coletores dependem.
     campo que o código usa (listado em `usados`); o resto vira aviso. Fonte fora do ar é aviso, não falha.
     O resumo vai para o log e para $GITHUB_STEP_SUMMARY.
 
-Uso:
-    python scripts/contrato_apis.py --listar
-    python scripts/contrato_apis.py --gravar [nome ...]
-    python scripts/contrato_apis.py --verificar [nome ...]
+Uso (junta os `CONTRATOS` dos coletores que têm `buscar`):
+    python -m coleta.contratos --listar
+    python -m coleta.contratos --gravar [nome ...]
+    python -m coleta.contratos --verificar [nome ...]
 
 Caminhos: "a.b" é o campo b dentro de a; "a[]" são os itens de uma lista; "**chave" é a chave em qualquer nível
 (sem diferenciar maiúsculas, como o coletor do Senado lê). Arquivos do TSE são conferidos pelas colunas do CSV.
@@ -23,7 +23,6 @@ import io
 import json
 import os
 import sys
-import importlib
 import tempfile
 import zipfile
 from collections import Counter, defaultdict
@@ -32,6 +31,11 @@ from pathlib import Path
 import requests
 
 RAIZ = Path(__file__).resolve().parent.parent
+if str(RAIZ) not in sys.path:
+    sys.path.append(str(RAIZ))
+
+from nucleo import normalizar  # noqa: E402
+
 FIXTURES = RAIZ / "tests" / "fixtures" / "contratos"
 UA = "minha-bancada (projeto de transparencia; verificacao semanal de contrato)"
 AMOSTRA = 2          # itens guardados por lista
@@ -456,9 +460,9 @@ def _(ctx):
     campos("dados[]", "id", "siglaTipo", "numero", "ano", "ementa", "dataApresentacao", "urlInteiroTeor")
     + campos("dados[].ultimoStatus", "data", "descricaoSituacao", "descricaoTramitacao", "siglaOrgao"))
 def _(ctx):
-    import coletar_ministros as m
+    from coleta.executivo import ministros as m
     dados = http_json(f"{m.ARQUIVOS}/proposicoes/json/proposicoes-{ANO}.json")["dados"]
-    ric = next(p for p in dados if p["siglaTipo"] == "RIC" and "resposta" in m.comum.sem_acento((p.get("ultimoStatus") or {}).get("descricaoTramitacao")))
+    ric = next(p for p in dados if p["siglaTipo"] == "RIC" and "resposta" in normalizar.sem_acento((p.get("ultimoStatus") or {}).get("descricaoTramitacao")))
     req = next(p for p in dados if p["siglaTipo"] == "REQ" and m.convocacao(p.get("ementa")))
     ctx["ric"] = ric["id"]
     return {"dados": [ric, req]}
@@ -466,10 +470,10 @@ def _(ctx):
 
 @ep("camara_tramitacoes_ric", f"{CAMARA}/proposicoes/{{id}}/tramitacoes", campos("dados[]", "descricaoTramitacao", "despacho", "dataHora"))
 def _(ctx):
-    import coletar_ministros as m
+    from coleta.executivo import ministros as m
     r = http_json(f"{CAMARA}/proposicoes/{ctx['ric']}/tramitacoes")
     # a amostra guarda só 2 itens: os que o coletor lê com texto que muda de forma (prazo no despacho e a resposta)
-    r["dados"] = [t for t in r["dados"] if m.comum.sem_acento(t.get("descricaoTramitacao")).startswith(("abertura de prazo", "recebimento de resposta"))]
+    r["dados"] = [t for t in r["dados"] if normalizar.sem_acento(t.get("descricaoTramitacao")).startswith(("abertura de prazo", "recebimento de resposta"))]
     return r
 
 
@@ -500,20 +504,20 @@ def _(ctx):
 @ep("senado_requerimentos", f"{SENADO}/processo?sigla=RQS&ano={{ano}}",
     campos("[]", "id", "identificacao", "tipoConteudo", "ementa", "autoria", "dataApresentacao", "tramitando", "urlDocumento"), independente=True)
 def _(ctx):
-    import coletar_ministros as m
+    from coleta.executivo import ministros as m
     r = http_json(f"{SENADO}/processo", sigla="RQS", ano=ANO)
     return [p for p in r if (p.get("tipoConteudo") or "").strip() in m.TIPOS_SENADO and m.ministro(p.get("ementa"))]
 
 
 def _planalto_pagina(ctx):
-    import coletar_ministros as m
+    from coleta.executivo import ministros as m
     html = requests.get(m.PLANALTO, headers={"User-Agent": UA, "Accept": "text/html"}, timeout=60).text
     ini, fim = html.find('<div class="documentByLine"'), html.find("</div>", html.find('id="parent-fieldname-text"'))
     return {"html": html[ini:fim + 6]}
 
 
 def _planalto_conferir(registro):
-    import coletar_ministros as m
+    from coleta.executivo import ministros as m
     lista, atualizado = m.ler_planalto(registro["html"])
     falhas = [f"só {len(lista)} ministros reconhecidos na página"] if len(lista) < m.MINIMO_PLANALTO else []
     return falhas, [] if atualizado else ["página sem 'Atualizado em'"]
@@ -524,42 +528,42 @@ ENDPOINTS.append(Endpoint("planalto_ministros", "https://www.gov.br/planalto/pt-
 
 
 def _portal_camara_pagina(ctx):
-    import coletar_congresso
+    from coleta.camara.deputados import portal, registros
     did = http_json(f"{CAMARA}/deputados", itens=1, ordem="ASC", ordenarPor="nome")["dados"][0]["id"]
-    html = requests.get(f"{coletar_congresso.PORTAL_CAMARA}/{did}", headers={"User-Agent": UA, "Accept": "text/html"}, timeout=60).text
+    html = requests.get(f"{registros.PORTAL}/{did}", headers={"User-Agent": UA, "Accept": "text/html"}, timeout=60).text
     ini = html.find('<h3 class="gastos__titulo">Verba de gabinete')
     fim = html.find("</section>", html.find('id="recursos-section"'))
     return {"html": html[ini:fim + 10] if ini >= 0 and fim >= 0 else html[:0]}
 
 
 def _portal_camara_conferir(registro):
-    import coletar_congresso
-    r = coletar_congresso.ler_recursos_camara(registro["html"])
+    from coleta.camara.deputados import portal, registros
+    r = portal.ler_recursos_camara(registro["html"])
     if not r:
         return ["página do deputado sem o bloco 'Recursos'"], []
     return [], [f"página sem {n}" for n, ok in (("verba de gabinete", r.get("verba")), ("data de atualização", r.get("atualizadoEm"))) if not ok]
 
 
 def _portal_camara_pessoal(ctx):
-    import coletar_congresso
+    from coleta.camara.deputados import portal, registros
     did = http_json(f"{CAMARA}/deputados", itens=1, ordem="ASC", ordenarPor="nome")["dados"][0]["id"]
-    html = requests.get(f"{coletar_congresso.PORTAL_CAMARA}/{did}/pessoal-gabinete", headers={"User-Agent": UA, "Accept": "text/html"}, timeout=60).text
+    html = requests.get(f"{registros.PORTAL}/{did}/pessoal-gabinete", headers={"User-Agent": UA, "Accept": "text/html"}, timeout=60).text
     ini = html.find("Pessoal de gabinete - ")
     fim = html.find("Histórico de contratação")
     return {"html": html[ini:fim] if ini >= 0 and fim > ini else html[:0]}
 
 
 def _portal_camara_pessoal_conferir(registro):
-    import coletar_congresso
-    r = coletar_congresso.ler_pessoal_gabinete(registro["html"])
+    from coleta.camara.deputados import portal, registros
+    r = portal.ler_pessoal_gabinete(registro["html"])
     return ([], []) if r and r["total"] else (["página de pessoal de gabinete sem a seção 'Em exercício' ou sem secretários"], [])
 
 
 def _portal_camara_pagina_anual(caminho, inicio, tamanho=6000):
     def buscar(ctx):
-        import coletar_congresso
+        from coleta.camara.deputados import portal, registros
         did = http_json(f"{CAMARA}/deputados", itens=1, ordem="ASC", ordenarPor="nome")["dados"][0]["id"]
-        html = requests.get(f"{coletar_congresso.PORTAL_CAMARA}/{did}/{caminho.format(ano=dt.date.today().year - 1)}", headers={"User-Agent": UA, "Accept": "text/html"}, timeout=60).text
+        html = requests.get(f"{registros.PORTAL}/{did}/{caminho.format(ano=dt.date.today().year - 1)}", headers={"User-Agent": UA, "Accept": "text/html"}, timeout=60).text
         ini = html.find(inicio)
         if ini >= 0 and not inicio.startswith("<"):
             ini = html.rfind("<tr>", 0, ini)
@@ -568,13 +572,13 @@ def _portal_camara_pagina_anual(caminho, inicio, tamanho=6000):
 
 
 def _portal_camara_verba_conferir(registro):
-    import coletar_congresso
-    return ([], []) if coletar_congresso.ler_verba_ano(registro["html"]) else (["página de verba de gabinete sem a tabela mensal"], [])
+    from coleta.camara.deputados import portal, registros
+    return ([], []) if portal.ler_verba_ano(registro["html"]) else (["página de verba de gabinete sem a tabela mensal"], [])
 
 
 def _portal_camara_presenca_conferir(registro):
-    import coletar_congresso
-    return ([], []) if coletar_congresso.ler_presenca_plenario(registro["html"]) else (["página de presença em plenário sem os totais"], [])
+    from coleta.camara.deputados import portal, registros
+    return ([], []) if portal.ler_presenca_plenario(registro["html"]) else (["página de presença em plenário sem os totais"], [])
 
 
 def _portal_camara_comissoes(ctx):
@@ -586,8 +590,8 @@ def _portal_camara_comissoes(ctx):
 
 
 def _portal_camara_comissoes_conferir(registro):
-    import coletar_congresso
-    r = coletar_congresso.ler_presenca_comissoes(registro["html"])
+    from coleta.camara.deputados import portal, registros
+    r = portal.ler_presenca_comissoes(registro["html"])
     return ([], []) if r and r["titular"] else (["página de presença em comissões sem a tabela de frequência"], [])
 
 
@@ -680,7 +684,7 @@ def _(ctx):
 @ep("splegis_promoventes", f"{SPLEGIS}/PromoventesCMSPJSON", ["[].chave", "[].nome", "[].tipo.nome"])
 def _(ctx):
     r = http_json(f"{SPLEGIS}/PromoventesCMSPJSON")
-    import coletar_prefeitura_sp as sp
+    from coleta.municipal.prefeituras import sp
     prefeito = [p for p in r if (p.get("tipo") or {}).get("nome") == "EXECUTIVO" and p["nome"].lower() == sp.PREFEITO]
     ctx["promovente"] = prefeito[0]["chave"] if prefeito else None
     return prefeito + r[:1]
@@ -717,8 +721,8 @@ def _(ctx):
 # ---------------------------------------------------------------- TSE (colunas dos CSV)
 
 def _colunas_cand():
-    import coletar_tse_eleitos
-    return coletar_tse_eleitos.COLUNAS
+    from coleta.tse.eleitos import leitura
+    return leitura.COLUNAS
 
 
 @ep("tse_consulta_cand", f"{TSE}/consulta_cand/consulta_cand_2024.zip", colunas_criticas=["SQ_CANDIDATO", "DS_CARGO", "DS_SIT_TOT_TURNO", "SG_UF", "SG_UE", "NM_UE", "NR_CANDIDATO"],
@@ -747,9 +751,12 @@ def _(ctx):
 # ---------------------------------------------------------------- Câmara de Goiânia (HTML)
 
 def _go_pagina(ctx):
-    import coletar_prefeitura_go as go
-    go.confiar()
-    total, itens = go.pagina(ANO, 1)
+    from coleta.adaptadores import suap
+    from coleta.municipal.prefeituras import go
+    r = requests.get(suap.CONSULTA, params={"classificacao": "PL", "interessado": "Prefeito", "ano": ANO, "page": 1},
+                     headers={"User-Agent": UA, "Accept": "text/html"}, verify=str(go.cadeia_confiavel()), timeout=120)
+    r.raise_for_status()
+    total, itens = suap.processos(r.text)
     return {"total": total, "itens": itens[:AMOSTRA]}
 
 
@@ -765,23 +772,6 @@ def _go_conferir(registro):
 
 
 ENDPOINTS.append(Endpoint("go_suap", "https://suap.camaragyn.go.gov.br/camara/consulta_publica/", _go_pagina, html=_go_conferir))
-
-
-# ---------------------------------------------------------------- Assembleias fora do SAPL (um módulo por UF)
-
-def registrar_estaduais(pasta: Path = Path(__file__).resolve().parent) -> None:
-    """Acrescenta os CONTRATOS de cada scripts/coletar_estadual_<uf>.py; módulo que não importa é ignorado com aviso."""
-    for arq in sorted(pasta.glob("coletar_estadual_*.py")):
-        try:
-            modulo = importlib.import_module(arq.stem)
-            novos = [Endpoint(**{**d, "independente": True}) for d in getattr(modulo, "CONTRATOS", [])]
-        except Exception as e:
-            print(f"aviso: {arq.stem}: contratos não carregados ({e})", file=sys.stderr)
-            continue
-        ENDPOINTS.extend(novos)
-
-
-registrar_estaduais()
 
 
 # ---------------------------------------------------------------- gravar e verificar

@@ -14,13 +14,10 @@ import tempfile
 from collections import Counter
 from pathlib import Path
 
-# ponytail: `nucleo.identidades` ainda importa módulos de `scripts/`; some quando a pasta antiga sair.
-sys.path.append(str(Path(__file__).resolve().parent.parent / "scripts"))
-
-from coleta import legado  # noqa: E402
-from coleta.base import descobrir  # noqa: E402
-from nucleo import fontes  # noqa: E402
-from nucleo.armazem import Armazem  # noqa: E402
+from coleta import legado
+from coleta.base import descobrir
+from nucleo import fontes
+from nucleo.armazem import Armazem
 
 MAX_LISTADOS = 5
 

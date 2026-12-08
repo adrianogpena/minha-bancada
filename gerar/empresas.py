@@ -66,7 +66,7 @@ def construir(bruto: Path, ids, datas: dict) -> dict:
 def salvar_empresas(res: dict, saida: Path) -> None:
     salvar(saida / "nucleo" / "empresas.json", res)
     if not res["fonte"]:
-        print("Empresas: sem dados/receita/ (rode scripts/coletar_receita.py na sua máquina); bloco da Receita fica de fora")
+        print("Empresas: sem coleta da Receita (rode `python -m coleta receita` na sua máquina); bloco da Receita fica de fora")
         return
     recentes = sum(1 for e in res["empresas"].values() if e.get("diasAteNota") is not None and 0 <= e["diasAteNota"] <= res["recenteDias"])
     print(f"Empresas: {len(res['empresas'])} com dados da Receita ({res['fonte']['competencia']}); {recentes} abertas até "

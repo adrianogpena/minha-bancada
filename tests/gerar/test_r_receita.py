@@ -5,7 +5,8 @@ import zipfile
 
 import pytest
 
-import coletar_receita as R
+from coleta.federal import receita as R
+from coleta.federal.receita import modelos
 from gerar import empresas as gerar_empresas
 
 
@@ -50,7 +51,12 @@ def pasta(tmp_path):
 
 def montar_empresas(tmp_path, pasta):
     saida, tabelas = R.montar(pasta, {TIM, VIVO})
-    R.salvar(saida, tabelas, "2026-09", tmp_path / "bruto" / "receita")
+    destino = tmp_path / "bruto" / "receita"
+    (destino / "cnpj").mkdir(parents=True)
+    for nn in {raiz[:2] for raiz in saida}:
+        (destino / "cnpj" / f"{nn}.json").write_text(json.dumps({k: v for k, v in saida.items() if k[:2] == nn}), encoding="utf-8")
+    (destino / "tabelas.json").write_text(json.dumps(tabelas), encoding="utf-8")
+    (destino / "_coleta.json").write_text(json.dumps({"competencia": "2026-09", "coletadoEm": "2026-10-01", "fonte": modelos.PAGINA}), encoding="utf-8")
     return tmp_path / "bruto"
 
 

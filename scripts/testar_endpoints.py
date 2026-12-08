@@ -1,16 +1,15 @@
 """
-Testa todos os endpoints listados em ENDPOINTS.md e grava o resultado (Status, Verificado em, Detalhe) na própria tabela.
+Testa todos os endpoints listados em ENDPOINTS.md. A tabela é gerada por `python -m nucleo.documentar` e não é reescrita aqui.
 
 Cada URL é consultada com GET; só o cabeçalho (e o início do corpo) é lido, então os ZIPs grandes do TSE não são baixados.
 Sucesso = HTTP 2xx. JSON deve ser válido (conferido quando a resposta é pequena). Fonte fora do ar ou 4xx/5xx = ERRO.
 
 Uso:
-    python scripts/testar_endpoints.py              # testa tudo e atualiza ENDPOINTS.md
+    python scripts/testar_endpoints.py              # testa tudo
     python scripts/testar_endpoints.py nome ...     # só os endpoints indicados
     python scripts/testar_endpoints.py --listar     # mostra a tabela sem consultar
-    python scripts/testar_endpoints.py --sem-tabela # testa tudo e só atualiza dados/status_apis.json (usado no CI diário)
-O histórico de cada endpoint (último checkup, último sucesso, se nunca funcionou) fica em dados/status_apis.json,
-que o gerar.py copia para o site (página "Sobre os dados").
+O histórico de cada endpoint (último checkup, último sucesso, se nunca funcionou) fica em gerar/estaticos/status_apis.json,
+que o `gerar` copia para o site (página "Sobre os dados").
 Código de saída 1 se algum endpoint estiver com erro.
 """
 
@@ -25,11 +24,10 @@ import requests
 
 RAIZ = Path(__file__).resolve().parent.parent
 ARQUIVO = RAIZ / "ENDPOINTS.md"
-STATUS = RAIZ / "dados" / "status_apis.json"
+STATUS = RAIZ / "gerar" / "estaticos" / "status_apis.json"
 UA = "Mozilla/5.0 (compatible; minha-bancada; projeto de transparencia; teste de endpoints)"
 LIMITE_JSON = 2_000_000   # só confere o JSON se couber nisso
 HOSTS_XHR = ("transparencia.assembleia.pr.leg.br",)   # o /api/ do portal responde 403 sem o cabeçalho de chamada AJAX
-OK, ERRO = "✅ OK", "❌ ERRO"
 
 
 def ler_tabela(linhas: list[str]) -> list[tuple[int, list[str]]]:
@@ -82,7 +80,7 @@ def testar(url: str, verify=True, tentativa: int = 0) -> tuple[bool, str]:
 
 
 def atualizar_status(alvo, resultados, agora: str) -> None:
-    """Grava em dados/status_apis.json o resultado de agora e o que já se sabia (último sucesso, primeira verificação)."""
+    """Grava em gerar/estaticos/status_apis.json o resultado de agora e o que já se sabia (último sucesso, primeira verificação)."""
     antigo = json.loads(STATUS.read_text(encoding="utf-8")) if STATUS.exists() else {}
     novo = dict(antigo)
     for (_, c), (ok, detalhe) in zip(alvo, resultados, strict=True):
@@ -101,11 +99,9 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("nomes", nargs="*")
     ap.add_argument("--listar", action="store_true")
-    ap.add_argument("--sem-tabela", action="store_true", help="não reescreve ENDPOINTS.md")
     a = ap.parse_args()
 
-    linhas = ARQUIVO.read_text(encoding="utf-8").split("\n")
-    tabela = ler_tabela(linhas)
+    tabela = ler_tabela(ARQUIVO.read_text(encoding="utf-8").split("\n"))
     if a.listar:
         for _, c in tabela:
             print(f"{c[0]:32} {c[4]:8} {c[2]}")
@@ -119,17 +115,12 @@ def main() -> int:
         resultados = list(ex.map(lambda x: testar(x[1][2]), alvo))
 
     agora = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    hoje = dt.date.today().isoformat()
     erros = []
-    for (i, c), (ok, detalhe) in zip(alvo, resultados, strict=True):
-        c[4:7] = [OK if ok else ERRO, hoje, detalhe]
-        linhas[i] = "| " + " | ".join(c) + " |"
+    for (_, c), (ok, detalhe) in zip(alvo, resultados, strict=True):
         print(f"{'OK  ' if ok else 'ERRO'} {c[0]:32} {detalhe}")
         if not ok:
             erros.append(c[0])
             print(f"     {c[2].split()[0]}")
-    if not a.sem_tabela:
-        ARQUIVO.write_text("\n".join(linhas), encoding="utf-8")
     atualizar_status(alvo, resultados, agora)
     print(f"\n{len(alvo) - len(erros)}/{len(alvo)} funcionando" + (f"; com erro: {', '.join(erros)}" if erros else ""))
     return 1 if erros else 0

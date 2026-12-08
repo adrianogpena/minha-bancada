@@ -1,15 +1,14 @@
 """
-Refaz dados/municipios_ibge.json (código TSE do município -> código IBGE de 7 dígitos), que o
+Refaz gerar/estaticos/municipios_ibge.json (código TSE do município -> código IBGE de 7 dígitos), que o
 mapa do site usa para ligar a eleição à malha do IBGE.
 
-Os nomes e códigos TSE vêm do arquivo de detalhe da votação por município e zona (já baixado por
-scripts/baixar_tse.py detalhe_votacao_munzona); os códigos IBGE vêm da API de localidades do IBGE.
+Os nomes e códigos TSE vêm do arquivo de detalhe da votação por município e zona (baixe os ZIPs de 2024 e 2022
+para cache/tse_bruto/detalhe_votacao_munzona/); os códigos IBGE vêm da API de localidades do IBGE.
 A ligação é por UF + nome sem acento; o que não casa pelo nome fica em AJUSTES ou é listado.
 
 Uso:
-    python scripts/baixar_tse.py detalhe_votacao_munzona
-    python scripts/atualizar_municipios_ibge.py [--gravar]
-    python scripts/atualizar_municipios_ibge.py --nomes   # só refaz dados/municipios_nomes.json, sem internet
+    python -m gerar.municipios_ibge [--gravar]
+    python -m gerar.municipios_ibge --nomes   # só refaz gerar/estaticos/municipios_nomes.json, sem internet
 
 Fontes:
     https://cdn.tse.jus.br/estatistica/sead/odsele/detalhe_votacao_munzona/detalhe_votacao_munzona_<ano>.zip
@@ -28,9 +27,9 @@ import zipfile
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
-ZIPS = RAIZ / "dados" / "tse_bruto" / "detalhe_votacao_munzona"
-DESTINO = RAIZ / "dados" / "municipios_ibge.json"
-NOMES = RAIZ / "dados" / "municipios_nomes.json"   # código IBGE -> [UF, nome], para ligar o município de outras fontes (emendas) à malha
+ZIPS = RAIZ / "cache" / "tse_bruto" / "detalhe_votacao_munzona"
+DESTINO = RAIZ / "gerar" / "estaticos" / "municipios_ibge.json"
+NOMES = RAIZ / "gerar" / "estaticos" / "municipios_nomes.json"   # código IBGE -> [UF, nome], para ligar o município de outras fontes (emendas) à malha
 IBGE = "https://servicodados.ibge.gov.br/api/v1/localidades/municipios"
 ANOS = [2024, 2022]   # 2022 cobre o DF, que não tem eleição municipal
 
@@ -66,7 +65,7 @@ def municipios_tse() -> dict:
     for ano in ANOS:
         caminho = ZIPS / f"detalhe_votacao_munzona_{ano}.zip"
         if not caminho.exists():
-            sys.exit(f"falta {caminho}; rode: python scripts/baixar_tse.py detalhe_votacao_munzona")
+            sys.exit(f"falta {caminho}; baixe o ZIP detalhe_votacao_munzona do TSE para essa pasta")
         with zipfile.ZipFile(caminho) as z:
             for nome in z.namelist():
                 if not nome.lower().endswith(".csv") or nome.upper().endswith(("BRASIL.CSV", "_ZZ.CSV")):

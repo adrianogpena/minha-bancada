@@ -1,12 +1,9 @@
 import json
 from pathlib import Path
 
-import coletar_leis
-import gerar_proposicoes
+from gerar import proposicoes as gerar_proposicoes
+from gerar.principal import TIPOS_PROJETO, destino_projeto
 from nucleo import regras_leis as regras_leis_citadas
-from gerar import TIPOS_PROJETO, destino_projeto
-
-PAGINA = (Path(__file__).parent.parent / "fixtures" / "leis" / "lexml_lei_9250.html").read_text(encoding="utf-8")
 
 
 def test_citacoes_com_data_completa():
@@ -21,60 +18,6 @@ def test_citacoes_com_data_completa():
     assert achadas[0]["id"] == regras_leis_citadas.citacoes("Lei nº 9.250, de 26 de dezembro de 1995")[0]["id"]   # id só depende da URN
     assert regras_leis_citadas.url_lexml(achadas[0]["urn"]) == "https://www.lexml.gov.br/urn/urn:lex:br:federal:lei:1995-12-26;9250"
     assert regras_leis_citadas.citacoes(None) == [] and regras_leis_citadas.citacoes("Lei de 1º de maio de 2000") == []
-
-
-def test_ler_pagina_do_lexml():
-    assert coletar_leis.ler_pagina(PAGINA) == {
-        "ementa": "Altera a legislação do imposto de renda das pessoas físicas e dá outras providências.",
-        "senado": "https://legis.senado.leg.br/norma/551126",
-        "camara": "https://www2.camara.leg.br/legin/fed/lei/1995/lei-9250-26-dezembro-1995-362566-norma-pl.html"}
-
-
-class Resp:
-    text = PAGINA
-
-    def raise_for_status(self):
-        pass
-
-
-class Sessao:
-    def __init__(self):
-        self.urls = []
-
-    def get(self, url, **kw):
-        self.urls.append(url)
-        return Resp()
-
-
-def test_coletar_so_consulta_lei_nova(tmp_path, monkeypatch):
-    monkeypatch.setattr(coletar_leis, "PAUSA", 0)
-    (tmp_path / "proposicoes_cadastro").mkdir()
-    (tmp_path / "proposicoes_cadastro" / "2026.json").write_text(json.dumps(
-        {"1": ["PL", 1, "Altera a Lei nº 9.250, de 26 de dezembro de 1995."], "2": ["PL", 2, "Sem lei."]}), encoding="utf-8")
-    s = Sessao()
-    cache = coletar_leis.coletar(tmp_path, s)
-    [(i, lei)] = cache.items()
-    assert lei["rotulo"] == "Lei nº 9.250/1995" and lei["ementa"].startswith("Altera a legislação") and len(s.urls) == 1
-    coletar_leis.coletar(tmp_path, s)
-    assert len(s.urls) == 1   # já tem ementa e links: não consulta de novo
-    antiga = {i: {k: v for k, v in lei.items() if k != "links"}}   # lida antes de guardarmos os links: lê uma vez mais
-    (tmp_path / "leis.json").write_text(json.dumps(antiga), encoding="utf-8")
-    assert coletar_leis.coletar(tmp_path, s)[i]["senado"] == "https://legis.senado.leg.br/norma/551126" and len(s.urls) == 2
-
-
-def test_coletar_para_depois_de_falhas_seguidas(tmp_path, monkeypatch):
-    monkeypatch.setattr(coletar_leis, "PAUSA", 0)
-    chamadas = []
-
-    def get(s, url, timeout=0):
-        chamadas.append(url)
-        raise RuntimeError("503")
-
-    monkeypatch.setattr(coletar_leis.comum, "get", get)
-    monkeypatch.setattr(coletar_leis, "citadas", lambda textos: {str(n): {"rotulo": f"Lei {n}", "urn": f"urn:{n}"} for n in range(10)})
-    monkeypatch.setattr(coletar_leis, "textos_citantes", lambda dados: [])
-    coletar_leis.coletar(tmp_path, object())
-    assert len(chamadas) == coletar_leis.FALHAS_SEGUIDAS
 
 
 def test_ficha_traz_ementa_inteira_e_leis(tmp_path):

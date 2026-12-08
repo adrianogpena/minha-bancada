@@ -1,4 +1,3 @@
-import sys
 from pathlib import Path
 
 from nucleo.fontes import carregar, hosts_brasil, por_host
@@ -28,10 +27,15 @@ def test_ids_de_fonte_unicos():
     assert len(ids) == len(set(ids))
 
 
-def test_hosts_so_brasil_tem_fonte_brasil():
-    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
-    from coleta_comum import HOSTS_SO_BRASIL
+HOSTS_SO_BRASIL = {
+    "ww4.al.rs.gov.br", "www.al.rs.gov.br", "www.al.ap.gov.br", "www.al.ap.leg.br", "www.al.ma.leg.br", "sistemas.al.ma.leg.br",
+    "www.al.es.gov.br", "www3.al.es.gov.br", "aleselegis.al.se.leg.br", "alegodigital.al.go.leg.br", "portal.al.go.leg.br",
+    "www.al.mt.gov.br", "albalegis.nopapercloud.com.br", "sapl.al.rr.leg.br", "camara.rio", "www.cmbh.mg.gov.br",
+    "www.camarapoa.rs.gov.br", "www.in.gov.br",
+}
 
+
+def test_hosts_so_brasil_tem_fonte_brasil():
     registro = carregar(PASTA)
     assert HOSTS_SO_BRASIL <= hosts_brasil(registro)
     assert HOSTS_SO_BRASIL <= set(por_host(registro))

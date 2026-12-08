@@ -1,7 +1,7 @@
 name: Contrato das APIs externas
 
 # Toda segunda-feira confere se Câmara, Senado, TSE, SAPL, SPLegis e SUAP ainda devolvem os campos de que os
-# coletores dependem (scripts/contrato_apis.py). Se algo mudou, a execução falha e abre (ou atualiza) uma issue.
+# coletores dependem (coleta/contratos.py). Se algo mudou, a execução falha e abre (ou atualiza) uma issue.
 on:
   schedule:
     - cron: "23 9 * * 1"
@@ -22,7 +22,7 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements.txt
       - name: Verificar contrato
-        run: python scripts/contrato_apis.py --verificar
+        run: python -m coleta.contratos --verificar
         env:
           RESUMO_ARQUIVO: ${{ runner.temp }}/contrato.md
       - name: Abrir ou atualizar issue
@@ -36,7 +36,7 @@ jobs:
 
           Execução: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}
 
-          Se a mudança for esperada, ajuste o coletor e regrave só as amostras da fonte afetada: \`python scripts/contrato_apis.py --gravar <nome>\` (nomes em \`--listar\`)."
+          Se a mudança for esperada, ajuste o coletor e regrave só as amostras da fonte afetada: \`python -m coleta.contratos --gravar <nome>\` (nomes em \`--listar\`)."
           existente="$(gh issue list --state open --search "\"$titulo\" in:title" --json number --jq '.[0].number')"
           if [ -n "$existente" ]; then
             gh issue comment "$existente" --body "$corpo"

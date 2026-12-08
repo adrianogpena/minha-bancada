@@ -24,8 +24,8 @@ import re
 import unicodedata
 from pathlib import Path
 
+from gerar.politicos import custo_do_voto, ler, salvar
 from nucleo import identidades as nucleo_identidades
-from gerar_politicos import custo_do_voto, ler, salvar
 from nucleo.esquemas.eleitoral import Candidatura, Disputa
 from nucleo.ids import gerar_id
 

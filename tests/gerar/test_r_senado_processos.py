@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 
-import coletar_congresso
+from coleta.senado import parsers
 from gerar import proposicoes as gerar_proposicoes
 from gerar.principal import TIPOS_PROJETO, destino_projeto
 
@@ -14,7 +14,7 @@ def amostra(nome):
 
 
 def registro():
-    return coletar_congresso.processo_senado(amostra("senado_processo_detalhe"), amostra("senado_relatoria_materia"), amostra("senado_emendas"))
+    return parsers.processo_senado(amostra("senado_processo_detalhe"), amostra("senado_relatoria_materia"), amostra("senado_emendas"))
 
 
 def test_gerar_ficha_do_senado_com_detalhe_tramitacao_e_ligacao_com_a_camara(tmp_path):

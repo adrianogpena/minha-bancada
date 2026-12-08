@@ -28,8 +28,8 @@ import datetime as dt
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from gerar.politicos import ler, periodo, salvar
 from nucleo import identidades as nucleo_identidades
-from gerar_politicos import ler, periodo, salvar
 from nucleo.esquemas.eleitoral import Mandato
 from nucleo.ids import gerar_id
 

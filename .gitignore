@@ -1,24 +1,11 @@
 # gerados a cada execução; não precisam ficar no git
 site/dados/
-dados/deputados/
-dados/deputados.json
-dados/meta.json
 __pycache__/
 *.tmp
 .venv/
 .env
-dados/senado.json
-dados/senado_autorias.json
-dados/senado_ceaps.json
-dados/senado_recursos.json
-dados/senado_aposentados.json
-dados/tcu/
-dados/senado_ficha.json
-dados/camara_recursos.json
-dados/tse_bruto/
 site/feeds/
 node_modules/
-dados/receita_bruto/
 CLAUDE.local.md
 .claude/
 /base/

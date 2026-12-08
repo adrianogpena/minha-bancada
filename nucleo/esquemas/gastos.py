@@ -48,6 +48,7 @@ class Servidor(Registro):
 
 class Fornecedor(Registro):
     ENTIDADE = "fornecedor"
+    id: str | None = None   # id do núcleo (`for_...`) em site/dados/nucleo/fornecedores.json
     documento: Documento = None
     nome: str | None = None
     nome_chave: NomeChave = None

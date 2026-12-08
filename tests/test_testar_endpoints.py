@@ -1,10 +1,12 @@
 """Teste de endpoints (scripts/testar_endpoints.py), sem rede."""
-import datetime as dt
 import json
+import sys
+from pathlib import Path
 
 import pytest
 import requests
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import testar_endpoints as te
 
 TABELA = (
@@ -207,14 +209,11 @@ def test_main_nome_desconhecido_sai_com_mensagem(ambiente, monkeypatch):
     assert str(e.value.code) == "não está no ENDPOINTS.md: omega, zeta"
 
 
-def test_main_reescreve_tabela_e_devolve_1_com_erro(ambiente, monkeypatch, capsys):
+def test_main_grava_status_sem_reescrever_a_tabela_e_devolve_1_com_erro(ambiente, monkeypatch, capsys):
     arq, status = ambiente
     monkeypatch.setattr(te, "testar", lambda url: (True, "HTTP 200") if "a.example" in url else (False, "HTTP 500"))
     assert rodar_main(monkeypatch) == 1
-    hoje = dt.date.today().isoformat()
-    linhas = arq.read_text(encoding="utf-8").split("\n")
-    assert linhas[4] == f"| alfa | Câmara | https://a.example/x | coletar | ✅ OK | {hoje} | HTTP 200 |"
-    assert linhas[5] == f"| beta | Senado | https://b.example/y | coletar | ❌ ERRO | {hoje} | HTTP 500 |"
+    assert arq.read_text(encoding="utf-8") == TABELA
     saida = capsys.readouterr().out
     assert "1/2 funcionando; com erro: beta" in saida and "OK   alfa" in saida and "ERRO beta" in saida
     assert json.loads(status.read_text(encoding="utf-8"))["beta"]["ok"] is False
@@ -232,13 +231,4 @@ def test_main_so_os_nomes_pedidos(ambiente, monkeypatch):
     monkeypatch.setattr(te, "testar", lambda url: consultadas.append(url) or (True, "HTTP 200"))
     assert rodar_main(monkeypatch, "beta") == 0
     assert consultadas == ["https://b.example/y"]
-    assert "❔" in arq.read_text(encoding="utf-8").split("\n")[4]
-    assert "✅ OK" in arq.read_text(encoding="utf-8").split("\n")[5]
-
-
-def test_main_sem_tabela_nao_reescreve_o_markdown_mas_grava_status(ambiente, monkeypatch):
-    arq, status = ambiente
-    monkeypatch.setattr(te, "testar", lambda url: (True, "HTTP 200"))
-    assert rodar_main(monkeypatch, "--sem-tabela") == 0
-    assert arq.read_text(encoding="utf-8") == TABELA
-    assert set(json.loads(status.read_text(encoding="utf-8"))) == {"alfa", "beta"}
+    assert set(json.loads(status.read_text(encoding="utf-8"))) == {"beta"}

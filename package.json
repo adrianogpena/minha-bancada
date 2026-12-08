@@ -4,7 +4,7 @@
   "scripts": {
     "dev:window": "node scripts/dev_mobile.js --desktop",
     "dev:mobile": "node scripts/dev_mobile.js",
-    "gerar": "python scripts/gerar.py",
+    "gerar": "python -m gerar --base base --saida site/dados",
     "test": "npm run test:py && npm run test:js",
     "test:py": "python -m pytest -q",
     "test:js": "node --test tests/js/*.test.js",

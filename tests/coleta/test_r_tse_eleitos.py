@@ -3,7 +3,7 @@ from datetime import date, timedelta
 from pathlib import Path
 
 import pytest
-from tse_zip import zip_csv
+from apoio_r_tse_zip import zip_csv
 
 from coleta import contratos
 from coleta.tse import eleitos as pacote

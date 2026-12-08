@@ -69,8 +69,9 @@ def soma(itens: list[dict], campo: str) -> float:
     return round(sum(i.get(campo) or 0 for i in itens), 2)
 
 
-def planos_por_emenda(pasta: Path = TRANSFEREGOV) -> dict[str, list[dict]]:
+def planos_por_emenda(pasta: Path | None = None) -> dict[str, list[dict]]:
     """{código da emenda: [plano resumido]} dos planos de ação das transferências especiais; vazio sem a coleta."""
+    pasta = pasta or TRANSFEREGOV
     benef = (comum.ler(pasta / "beneficiarios.json", {}) or {}).get("itens", {})
     pagos = (comum.ler(pasta / "pagamentos.json", {}) or {}).get("planos", {})
     saida = defaultdict(list)

@@ -20,7 +20,7 @@ from coleta.federal.siconfi import UFS, paginar, resumir_legislativa, url_dca_en
 from nucleo.esquemas import Despesa
 
 FONTE_ID = "siconfi-municipios.siconfi_dca_municipios"
-MUNICIPIOS_IBGE = RAIZ / "dados" / "municipios_ibge.json"
+MUNICIPIOS_IBGE = RAIZ / "gerar" / "estaticos" / "municipios_ibge.json"
 SAO_PAULO = 3550308   # município usado para descobrir o último ano com DCA publicada
 ANOS_TENTADOS = 3
 RETENTAR_DIAS = 30

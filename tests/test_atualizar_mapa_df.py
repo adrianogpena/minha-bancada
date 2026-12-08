@@ -1,11 +1,11 @@
 import json
 import subprocess
 import sys
+from pathlib import Path
 
 import pytest
 
-from conftest import RAIZ
-
+RAIZ = Path(__file__).resolve().parent.parent
 SCRIPT = RAIZ / "scripts" / "atualizar_mapa_df.py"
 
 

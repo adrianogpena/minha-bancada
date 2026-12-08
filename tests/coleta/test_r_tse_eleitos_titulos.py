@@ -1,7 +1,7 @@
 from datetime import date
 
 import pytest
-from tse_zip import zip_csv
+from apoio_r_tse_zip import zip_csv
 
 from coleta.tse import eleitos as pacote
 from coleta.tse.eleitos import modelos, titulos

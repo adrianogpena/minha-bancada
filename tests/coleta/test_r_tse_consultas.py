@@ -4,7 +4,7 @@ from types import SimpleNamespace
 
 import pytest
 import requests
-from tse_zip import zip_csv
+from apoio_r_tse_zip import zip_csv
 
 from coleta import contratos
 from coleta.base import PrazoEsgotado

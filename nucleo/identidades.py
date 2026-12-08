@@ -61,14 +61,11 @@ import unicodedata
 from collections import Counter, defaultdict
 from pathlib import Path
 
-import coletar_emendas
-import coletar_vereadores
-import coleta_comum as comum
-import regras_ministerios
-from nucleo import normalizar
-from nucleo.normalizar import nome_chave
-from gerar_politicos import ler, salvar
+from gerar.apoio import destino
+from gerar.politicos import ler, salvar
+from nucleo import normalizar, regras_ministerios
 from nucleo.ids import gerar_id
+from nucleo.normalizar import nome_chave
 
 # chave -> (sigla, nome, número, outras grafias, sucessor). Renomeação é grafia; fusão ou extinção tem sucessor.
 PARTIDOS = {
@@ -322,15 +319,15 @@ class _IndiceTse:
 
 # ---------------------------------------------------------------- nome em registro -> deputado da Assembleia
 
-_SCRIPTS = Path(__file__).resolve().parent.parent / "scripts"   # os JSON de correção manual continuam em scripts/
+_DADOS = Path(__file__).resolve().parent / "dados"   # JSON escritos à mão (correção manual e posses)
 
 
 def _palavras(nome: str, ignorar=()) -> list[str]:   # copiada de coleta_comum.palavras
     return [t for t in re.sub(r"[^a-z ]", " ", normalizar.sem_acento(nome)).split() if t not in ignorar]
 
 
-POSSES = {(x["pasta"], x["nome"]): x for x in ler(_SCRIPTS / "ministros_posse.json", []) or []}   # posse e quem nomeou (Wikipédia), por pasta e nome do Planalto
-MANUAIS = ler(_SCRIPTS / "ligacoes_manuais.json", {}) or {}   # {uf: {nome da fonte, como em `chave_manual`: nome do deputado}, "viagens": {"pasta|nome no Planalto": nome civil}, "camara": {id na Câmara: {nome, nascimento} do registro no TSE}}
+POSSES = {(x["pasta"], x["nome"]): x for x in ler(_DADOS / "ministros_posse.json", []) or []}   # posse e quem nomeou (Wikipédia), por pasta e nome do Planalto
+MANUAIS = ler(_DADOS / "ligacoes_manuais.json", {}) or {}   # {uf: {nome da fonte, como em `chave_manual`: nome do deputado}, "viagens": {"pasta|nome no Planalto": nome civil}, "camara": {id na Câmara: {nome, nascimento} do registro no TSE}}
 CAMPOS_NOME = ("nome", "nomeCivil")
 SEM_NOME = "sem-nome"   # id da pessoa "Sem Nome": quem uma fonte cita e não achamos (ou achamos ambíguo) no banco; página sem-nome.html
 SEM_NOME_PESSOA = "pes_sem_nome"
@@ -918,7 +915,7 @@ def _mandato_cobre(p: dict, itens: list[dict]) -> bool:
 
 def _destinos(itens: list[dict]) -> set:
     """UFs de destino das emendas; "Nacional" e "MÚLTIPLO" não têm."""
-    return {coletar_emendas.destino(x.get("local"))[1] for x in itens} - {None}
+    return {destino(x.get("local"))[1] for x in itens} - {None}
 
 
 def _autor_provado(p: dict, itens: list[dict]) -> bool:
@@ -1172,9 +1169,11 @@ def _itens_sapl(arquivo: Path) -> list:
 def itens_vereadores(bruto: Path) -> list:
     """[(UF, fonte, vereadores)] lidos de dados/municipais/: folha do TCE em PE (coletar_vereadores.py) e PB (junta os anos e deriva o
     afastamento); nas demais UFs, o SAPL das Câmaras."""
+    from coleta.municipal.vereadores.tce import mandatos_pb   # aqui dentro: evita ciclo de importação com a coleta
+
     pe = (ler(bruto / "municipais" / "PE" / "vereadores.json", {}) or {}).get("itens", [])
     anos = [(ler(a, {}) or {}).get("itens", []) for a in sorted((bruto / "municipais" / "PB").glob("vereadores_*.json"))]
-    saida = [("PE", "vereador_pe", pe), ("PB", "vereador_pb", coletar_vereadores.mandatos_pb(anos) if anos else [])]
+    saida = [("PE", "vereador_pe", pe), ("PB", "vereador_pb", mandatos_pb(anos) if anos else [])]
     for arq in sorted((bruto / "municipais").glob("[A-Z][A-Z]/vereadores_sapl.json")):
         if arq.parent.name not in FONTES_VEREADORES:
             saida.append((arq.parent.name, FONTE_VEREADOR_SAPL, _itens_sapl(arq)))
@@ -1286,7 +1285,7 @@ def gravar_ligacoes(uf: str | None = None, raiz: Path | None = None) -> None:
     """Junta o que `ligar_nomes` decidiu neste processo ao dados/estaduais/<UF>/ligacoes.json, de cada UF, para o cache do CI não perdê-lo:
     {nomes: {nome: [id, método, confiança]}, ambiguos: {nome: [ids]}, semPar: [nomes]}.
     `uf` grava só a dela."""
-    raiz = raiz or comum.DADOS
+    raiz = raiz or Path("dados") / "estaduais"
     for uf, log in sorted((u, _LOG.pop(u)) for u in ([uf] if uf else list(_LOG)) if u in _LOG):
         if not (log["nomes"] or log["ambiguos"] or log["semPar"]):
             continue

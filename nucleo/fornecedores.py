@@ -22,7 +22,7 @@ import re
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from gerar_politicos import ler, salvar
+from gerar.politicos import ler, salvar
 from nucleo.ids import gerar_id
 from nucleo.normalizar import FORMAS_JURIDICAS, cnpj_valido, cpf_valido, documento, nome_chave  # noqa: F401
 

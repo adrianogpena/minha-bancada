@@ -172,6 +172,7 @@ export interface Fornecedor {
   url?: string | null;
   ano?: number | null;
   detalhes?: Record<string, unknown>;
+  id?: string | null;
   documento?: string | null;
   nome?: string | null;
   nome_chave?: string | null;

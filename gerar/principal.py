@@ -581,12 +581,13 @@ def main(bruto: Path | None = None, saida: Path | None = None):
     if bruto is not None:
         BRUTO = bruto
         gerar_politicos.BRUTO, gerar_estaduais.BRUTO, gerar_prefeituras.BRUTO = bruto, bruto / "estaduais", bruto / "municipais"
+        gerar_emendas.NOMES, gerar_emendas.TRANSFEREGOV = bruto / "municipios_nomes.json", bruto / "transferegov"
     if saida is not None:
         SAIDA = saida
         gerar_politicos.SAIDA = gerar_estaduais.SAIDA = gerar_prefeituras.SAIDA = saida
     ids = ler(BRUTO / "deputados.json", [])
     if not ids:
-        raise SystemExit("Nada em dados/. Rode antes: python scripts/coletar_congresso.py")
+        raise SystemExit("Nada na base. Rode antes: python -m coleta camara-deputados")
 
     deputados = {}
     for did in ids:

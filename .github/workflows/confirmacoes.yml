@@ -25,10 +25,6 @@ jobs:
       GH_REPO: ${{ github.repository }}
     steps:
       - uses: actions/checkout@v7
-        with:
-          sparse-checkout: |
-            scripts
-            requirements.txt
 
       - uses: actions/setup-python@v7
         with:
@@ -50,7 +46,7 @@ jobs:
         run: |
           set -o pipefail
           if [ -z "$SMTP_HOST" ] || [ -z "$ASSINANTES_URL" ]; then echo "Segredos de assinantes não configurados; pulando."; exit 0; fi
-          python scripts/assinaturas.py --so-confirmacoes --enviar | tee "$RUNNER_TEMP/saida.txt"
+          python -m acompanhar.assinaturas --so-confirmacoes --enviar | tee "$RUNNER_TEMP/saida.txt"
           if grep -qE "Enviados: [1-9]" "$RUNNER_TEMP/saida.txt"; then echo "enviou=sim" >> "$GITHUB_OUTPUT"; fi
 
       # marca a execução que mandou algo; a limpeza abaixo só apaga as que não têm este passo

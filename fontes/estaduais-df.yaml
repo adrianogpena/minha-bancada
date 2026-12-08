@@ -6,13 +6,24 @@ frequencia: diaria
 brasil: false
 prazo_min: 25
 fontes:
+- id: estaduais-df.df_tse
+  nome: df_tse
+  host: divulgacandcontas.tse.jus.br
+  tipo: REST
+  endpoints:
+  - https://divulgacandcontas.tse.jus.br/divulga/#/home
+  entidades: [parlamentar]
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: eleitos de 2022 (cargo DEPUTADO DISTRITAL), lidos da base do coletor do TSE
 - id: estaduais-df.df_ckan_verbas
   nome: df_ckan_verbas
   host: dados.cl.df.gov.br
   tipo: CKAN
   endpoints:
   - https://dados.cl.df.gov.br/api/3/action/package_show?id=verbas-indenizatorias
-  entidades: []
+  entidades: [despesa, coleta_arquivo]
   conexoes: 2
   pausa: 0.4
   situacao: ativa
@@ -23,7 +34,7 @@ fontes:
   tipo: CKAN
   endpoints:
   - https://dados.cl.df.gov.br/api/3/action/package_show?id=relacao-nominal-de-deputados-e-servidores
-  entidades: []
+  entidades: [servidor, coleta_arquivo]
   conexoes: 2
   pausa: 0.4
   situacao: ativa
@@ -34,7 +45,7 @@ fontes:
   tipo: CKAN
   endpoints:
   - https://dados.cl.df.gov.br/api/3/action/package_show?id=contratos-atas-de-registro-de-preco-acordos-e-convenios
-  entidades: []
+  entidades: [contrato, coleta_arquivo]
   conexoes: 2
   pausa: 0.4
   situacao: ativa
@@ -45,7 +56,7 @@ fontes:
   tipo: CKAN
   endpoints:
   - https://dados.cl.df.gov.br/api/3/action/package_show?id=licitacoes
-  entidades: []
+  entidades: [contrato, coleta_arquivo]
   conexoes: 2
   pausa: 0.4
   situacao: ativa
@@ -56,7 +67,8 @@ fontes:
   tipo: REST
   endpoints:
   - https://ple.cl.df.gov.br/pleservico/api/public/tipo-proposicao/ativas
-  entidades: []
+  - https://ple.cl.df.gov.br/pleservico/api/public/proposicao/filter
+  entidades: [proposicao, coleta_arquivo]
   conexoes: 2
   pausa: 0.4
   situacao: ativa

@@ -37,10 +37,19 @@ fontes:
   tipo: HTML
   endpoints:
   - https://transparencia.al.ce.gov.br
+  - https://transparencia.al.ce.gov.br/despesas/verba-desempenho-parlamentar
+  - https://transparencia.al.ce.gov.br/gestao-de-pessoas/pessoal
+  - https://transparencia.al.ce.gov.br/despesas/despesas-diarias
+  - https://transparencia.al.ce.gov.br/api/contratos
   entidades:
   - votacao
   - voto
   - proposicao
+  - despesa
+  - servidor
+  - contrato
+  - regra_ressarcimento
+  - coleta_arquivo
   conexoes: 2
   pausa: 0.0
   situacao: ativa

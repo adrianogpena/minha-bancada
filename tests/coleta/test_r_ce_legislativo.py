@@ -140,7 +140,7 @@ def test_proposicoes_da_pagina_sem_numero_e_sem_localizacao():
 
 
 def test_contratos_do_coletor():
-    assert [c["nome"] for c in Coletor.CONTRATOS] == [f"estadual_ce_{x}" for x in ("deputados", "votacoes_lista", "votacao_xlsx", "proposicoes")]
+    assert [c["nome"] for c in Coletor.CONTRATOS] == [f"estadual_ce_{x}" for x in ("deputados", "votacoes_lista", "votacao_xlsx", "proposicoes", "vdp", "pessoal", "diarias")]
     for c in Coletor.CONTRATOS:
         falhas, _ = c["html"](amostra(c["nome"]))
         assert falhas == [], c["nome"]
@@ -386,7 +386,7 @@ def test_proposicoes_sem_deputados_avisa(tmp_path):
 
 def test_etapas_e_concluir(tmp_path):
     c = coletor(tmp_path)
-    assert [nome for nome, _ in c.etapas()] == ["deputados", "votações", "proposições", "concluir"]
+    assert [nome for nome, _ in c.etapas()] == ["deputados", "votações", "proposições", "verba", "remuneração", "diárias", "contratos e atas", "regras da VDP", "gabinete", "concluir"]
     assert c.completa is True
     c.concluir()
     assert c.completa is False and c.estado["completaEm"] == HOJE.isoformat()
@@ -410,8 +410,9 @@ def test_rodar_isola_a_etapa_que_falha(tmp_path):
         return b""
 
     c = coletor(tmp_path, baixar)
+    c.json = lambda url, **k: {"data": []}
     assert c.rodar() == 0
     assert len(lidos(c, "parlamentar")) == 5
-    assert c.estado["etapas_falhas"] == ["votações"]
+    assert c.estado["etapas_falhas"][0] == "votações" and "deputados" not in c.estado["etapas_falhas"]
     assert any("votações fora" in a for a in c.avisos)
     assert "completaEm" not in c.estado

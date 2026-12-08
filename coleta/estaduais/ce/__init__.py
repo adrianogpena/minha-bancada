@@ -10,13 +10,13 @@ comentário (antes da etapa `concluir`, que tem de ser a última); as amostras d
 """
 
 from coleta.base import Coletor as Base
-from coleta.estaduais.ce import comum, legislativo
+from coleta.estaduais.ce import comum, gastos, legislativo
 
 
 class Coletor(Base):
     CHAVE = comum.CHAVE
     UF = comum.UF
-    CONTRATOS = [*legislativo.CONTRATOS_LEGISLATIVO]   # gastos: acrescente aqui os contratos de verba, remuneração, diárias, órgão e gabinete
+    CONTRATOS = [*legislativo.CONTRATOS_LEGISLATIVO, *gastos.CONTRATOS_GASTOS]
 
     def concluir(self) -> None:
         """Última etapa: a releitura completa só vale como feita se nenhuma etapa avisou falha."""
@@ -25,6 +25,6 @@ class Coletor(Base):
 
     def etapas(self):
         lista = list(legislativo.etapas(self))
-        # gastos: lista += gastos.etapas(self)
+        lista += gastos.etapas(self)
         lista.append(("concluir", self.concluir))
         return lista

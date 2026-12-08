@@ -11,7 +11,7 @@ fontes:
   tipo: SAPL
   endpoints:
   - https://sapl.riobranco.ac.leg.br/api/base/autor/?page_size=1
-  entidades: []
+  entidades: [proposicao]
   conexoes: 2
   pausa: 0.0
   situacao: ativa
@@ -22,7 +22,7 @@ fontes:
   tipo: SAPL
   endpoints:
   - https://sapl.boavista.rr.leg.br/api/base/autor/?page_size=1
-  entidades: []
+  entidades: [proposicao]
   conexoes: 2
   pausa: 0.0
   situacao: ativa
@@ -33,7 +33,7 @@ fontes:
   tipo: SAPL
   endpoints:
   - https://sapl.natal.rn.leg.br/api/base/autor/?page_size=1
-  entidades: []
+  entidades: [proposicao]
   conexoes: 2
   pausa: 0.0
   situacao: ativa
@@ -44,7 +44,7 @@ fontes:
   tipo: SAPL
   endpoints:
   - https://sapl.joaopessoa.pb.leg.br/api/base/autor/?page_size=1
-  entidades: []
+  entidades: [proposicao]
   conexoes: 2
   pausa: 0.0
   situacao: ativa
@@ -66,7 +66,7 @@ fontes:
   tipo: REST
   endpoints:
   - https://splegisws.saopaulo.sp.leg.br/ws/ws2.asmx/ProjetosPorAnoJSON?Ano=2025
-  entidades: []
+  entidades: [proposicao]
   conexoes: 2
   pausa: 0.0
   situacao: ativa
@@ -77,7 +77,7 @@ fontes:
   tipo: HTML
   endpoints:
   - https://splegisconsulta.saopaulo.sp.leg.br
-  entidades: []
+  entidades: [proposicao]
   conexoes: 2
   pausa: 0.0
   situacao: ativa
@@ -88,7 +88,7 @@ fontes:
   tipo: SUAP
   endpoints:
   - https://suap.camaragyn.go.gov.br/camara/consulta_publica/?classificacao=PL&interessado=Prefeito&ano=2025&page=1
-  entidades: []
+  entidades: [proposicao]
   conexoes: 2
   pausa: 0.0
   situacao: ativa
@@ -99,7 +99,7 @@ fontes:
   tipo: HTML
   endpoints:
   - https://cmsalvador.sys.inf.br/cl/prop_interna/
-  entidades: []
+  entidades: [proposicao]
   conexoes: 2
   pausa: 0.0
   situacao: ativa

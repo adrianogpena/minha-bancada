@@ -11,7 +11,7 @@ fontes:
   tipo: REST
   endpoints:
   - https://sistemas.tce.pe.gov.br/DadosAbertos/ListaServidores!json?NomeCargo=VEREADOR&UnidadeJurisdicionadaTCE=2
-  entidades: []
+  entidades: [parlamentar]
   conexoes: 2
   pausa: 0.0
   situacao: ativa
@@ -22,7 +22,7 @@ fontes:
   tipo: HTML
   endpoints:
   - https://download.tce.pb.gov.br/dados-abertos/?list-type=2&delimiter=/&prefix=dados-por-municipio/&max-keys=1
-  entidades: []
+  entidades: [parlamentar]
   conexoes: 2
   pausa: 0.0
   situacao: ativa

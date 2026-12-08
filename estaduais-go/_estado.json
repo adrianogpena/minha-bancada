@@ -1,15 +1,14 @@
 {
  "avisos": [
-  "GO: votos ligados a Sem Nome (18): ['AMILTON FILHO', 'Amilton Filho', 'DEL. EDUARDO PRADO', 'DELEGADA FERNANDA', 'DRª. ZELI', 'Del. Eduardo Prado', 'Delegada Fernanda', 'ELIEL JUNIOR', 'Eliel Junior', 'GIVAGO VALADARES', 'Givago Valadares', 'LEO PORTILHO']",
-  "GO: remuneração sem deputado em exercício (7): ['AMILTON BATISTA DE FARIA FILHO', 'CRISTOVAO VAZ TORMIN', 'ELIEL FLORES RORIZ JUNIOR', 'GEORGE MORAIS FERREIRA', 'GIVAGO ARAUJO VALADARES', 'JUNIO ALVES DE ARAUJO', 'LINCOLN GRAZIANI PEREIRA DA ROCHA TEJOTA']"
+  "GO: votos ligados a Sem Nome (18): ['AMILTON FILHO', 'Amilton Filho', 'DEL. EDUARDO PRADO', 'DELEGADA FERNANDA', 'DRª. ZELI', 'Del. Eduardo Prado', 'Delegada Fernanda', 'ELIEL JUNIOR', 'Eliel Junior', 'GIVAGO VALADARES', 'Givago Valadares', 'LEO PORTILHO']"
  ],
  "completaEm": "2026-12-08",
- "duracao_s": 374.9,
+ "duracao_s": 125.2,
  "etapas_falhas": [],
  "registros": {
-  "coleta_arquivo": 9,
+  "coleta_arquivo": 8,
   "contrato": 254,
-  "despesa": 1277,
+  "despesa": 1253,
   "parlamentar": 41,
   "proposicao": 1653,
   "regra_ressarcimento": 1,

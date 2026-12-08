@@ -2,7 +2,7 @@
  "avisos": [
   "relatorias: STJ segunda-secao 20240229.json: Expecting ',' delimiter: line 24 column 1 (char 592)"
  ],
- "duracao_s": 18.6,
+ "duracao_s": 24.3,
  "etapas_falhas": [],
  "registros": {
   "ministro_tribunal": 4080

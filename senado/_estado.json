@@ -1,22 +1,22 @@
 {
  "avisos": [],
  "completaEm": "2026-12-08",
- "duracao_s": 666.8,
+ "duracao_s": 133.0,
  "etapas_falhas": [],
  "registros": {
   "aposentado": 59,
   "atividade": 81,
-  "autoria": 38595,
+  "autoria": 38603,
   "despesa": 17913,
   "ficha": 81,
   "legislatura_parlamentar": 3008,
   "legislaturas_meta": 2,
   "parlamentar": 81,
-  "processo": 2000,
-  "proposicao": 15587,
+  "processo": 12,
+  "proposicao": 15593,
   "recursos_senador": 81,
-  "votacao": 443,
-  "voto": 35721
+  "votacao": 205,
+  "voto": 16605
  },
  "ultima_leitura": "2026-12-08"
 }

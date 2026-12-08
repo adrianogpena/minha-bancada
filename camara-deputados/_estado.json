@@ -1,7 +1,12 @@
 {
- "avisos": [],
+ "avisos": [
+  "pessoal-gabinete do deputado 220640 (portal): HTTPSConnectionPool(host='www.camara.leg.br', port=443): Max retries exceeded with url: /deputados/220640/pessoal-gabinete (Caused by ResponseError('too many 500 error responses'))",
+  "pessoal-gabinete do deputado 220641 (portal): HTTPSConnectionPool(host='www.camara.leg.br', port=443): Max retries exceeded with url: /deputados/220641/pessoal-gabinete (Caused by ResponseError('too many 500 error responses'))",
+  "pessoal-gabinete do deputado 220642 (portal): HTTPSConnectionPool(host='www.camara.leg.br', port=443): Max retries exceeded with url: /deputados/220642/pessoal-gabinete (Caused by ResponseError('too many 500 error responses'))",
+  "pessoal-gabinete do deputado 220643 (portal): HTTPSConnectionPool(host='www.camara.leg.br', port=443): Max retries exceeded with url: /deputados/220643/pessoal-gabinete (Caused by ResponseError('too many 500 error responses'))"
+ ],
  "completaEm": "2026-12-08",
- "duracao_s": 1546.6,
+ "duracao_s": 632.2,
  "etapas_falhas": [],
  "registros": {
   "bloco": 7,

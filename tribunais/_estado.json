@@ -2,12 +2,12 @@
  "avisos": [
   "tribunais: STM: STM: só 0 ministros reconhecidos no site oficial; mantendo a lista anterior"
  ],
- "duracao_s": 4.2,
+ "duracao_s": 4.8,
  "etapas_falhas": [
   "STM"
  ],
  "registros": {
-  "ministro_tribunal": 534
+  "ministro_tribunal": 535
  },
  "ultima_leitura": "2026-12-08"
 }

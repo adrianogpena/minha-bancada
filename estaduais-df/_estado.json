@@ -1,0 +1,20 @@
+{
+ "avisos": [],
+ "completaEm": "2026-12-08",
+ "duracao_s": 110.2,
+ "etapas_falhas": [],
+ "recursos": {
+  "contratos": "2026-12-04T15:52:30.409867",
+  "gabinete": "2026-10|2026-11-24T20:08:51.797228",
+  "licitacoes": "2026-11-11T18:58:46.489918"
+ },
+ "registros": {
+  "coleta_arquivo": 23,
+  "contrato": 621,
+  "despesa": 3127,
+  "parlamentar": 24,
+  "proposicao": 2786,
+  "servidor": 645
+ },
+ "ultima_leitura": "2026-12-08"
+}

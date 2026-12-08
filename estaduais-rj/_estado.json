@@ -1,0 +1,16 @@
+{
+ "avisos": [
+  "estaduais-rj: normas: prazo esgotado; sem rodar: proposições, pautas e atas, emendas, contratos e atas de registro"
+ ],
+ "duracao_s": 1502.7,
+ "etapas_falhas": [
+  "normas"
+ ],
+ "registros": {
+  "coleta_arquivo": 3,
+  "norma": 2364,
+  "parlamentar": 70,
+  "presenca": 413
+ },
+ "ultima_leitura": "2026-12-08"
+}

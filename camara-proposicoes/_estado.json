@@ -1,0 +1,16 @@
+{
+ "avisos": [
+  "camara-proposicoes: tramitacoes: prazo esgotado; sem rodar: temas, votacoes-proposicoes, votacoes, orientacoes"
+ ],
+ "duracao_s": 1501.8,
+ "etapas_falhas": [
+  "tramitacoes"
+ ],
+ "registros": {
+  "consulta_deputado": 512,
+  "partido_ex_deputado": 134,
+  "proposicao": 16471,
+  "tramitacao": 21952
+ },
+ "ultima_leitura": "2026-12-08"
+}

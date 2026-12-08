@@ -1,0 +1,19 @@
+{
+ "avisos": [
+  "prazo de 45 min esgotado: 282 deputados ficam para a próxima execução",
+  "camara-deputados: deputados: Muitas falhas ao coletar deputados; abortando para não publicar dados incompletos.",
+  "camara-deputados: recursos: prazo esgotado; sem rodar: orgaos, blocos, presenca-eventos"
+ ],
+ "completaEm": "2026-12-08",
+ "duracao_s": 3600.8,
+ "etapas_falhas": [
+  "deputados",
+  "recursos"
+ ],
+ "registros": {
+  "despesa": 61333,
+  "parlamentar": 230,
+  "recursos_deputado": 184
+ },
+ "ultima_leitura": "2026-12-08"
+}

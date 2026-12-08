@@ -1,0 +1,28 @@
+{
+ "avisos": [
+  "estaduais-sp: deputados: HTTPSConnectionPool(host='www.al.sp.gov.br', port=443): Max retries exceeded with url: /repositorioDados/deputados/deputados.xml (Caused by ResponseError('too many 503 error responses'))",
+  "estaduais-sp: proposições: HTTPSConnectionPool(host='www.al.sp.gov.br', port=443): Max retries exceeded with url: /repositorioDados/processo_legislativo/proposituras.zip (Caused by ResponseError('too many 503 error responses'))",
+  "SP: 8 deputados sem nome civil ligado (sem subsídio): Alex Madureira, Fabiana Bolsonaro, Gil Diniz Bolsonaro, Jorge Wilson Xerife do Consumidor, Luiz Fernando T. Ferreira, Monica Seixas do Movimento Pretas, Profª Camila Godoi, Teonilio Barba...",
+  "SP: verba 2025: HTTPSConnectionPool(host='www.al.sp.gov.br', port=443): Max retries exceeded with url: /repositorioDados/deputados/despesas_gabinetes_2025.xml (Caused by ResponseError('too many 503 error responses'))",
+  "SP: verba 2026: HTTPSConnectionPool(host='www.al.sp.gov.br', port=443): Max retries exceeded with url: /repositorioDados/deputados/despesas_gabinetes_2026.xml (Caused by ResponseError('too many 503 error responses'))",
+  "SP: 5 contratos da página sem tabela no detalhe (ficam só com objeto, modalidade e PDF da listagem, sem fornecedor)"
+ ],
+ "duracao_s": 583.9,
+ "etapas_falhas": [
+  "deputados",
+  "proposições"
+ ],
+ "registros": {
+  "coleta_arquivo": 13,
+  "contrato": 1058,
+  "despesa": 939,
+  "norma": 568,
+  "norma_vista": 568,
+  "parlamentar": 94,
+  "presenca": 937,
+  "regra_ressarcimento": 1,
+  "sessao": 1504,
+  "sessao_lida": 640
+ },
+ "ultima_leitura": "2026-12-08"
+}

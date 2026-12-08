@@ -1,0 +1,19 @@
+{
+ "avisos": [
+  "BA: emendas sem deputado atual (66): ['Aderbal Caldas', 'Adolfo Viana', 'Alan Castro', 'Alan Sanches', 'Alex De Piatã', 'Alex Lima', 'Augusto Castro', 'Bira Coroa', 'Bira Corôa', 'Capitão Alden']",
+  "BA: verba 2025 sem deputado atual (5): ['Alan Sanches', 'Fabíola Mansur', 'Marcelino Galo', 'Marcone Amaral', 'Radiovaldo Costa']",
+  "BA: verba 2026 sem deputado atual (5): ['Alan Sanches', 'Fabíola Mansur', 'Marcelino Galo', 'Marcone Amaral', 'Radiovaldo Costa']"
+ ],
+ "duracao_s": 423.2,
+ "etapas_falhas": [],
+ "registros": {
+  "coleta_arquivo": 20,
+  "contrato": 185,
+  "despesa": 7880,
+  "emenda": 3990,
+  "parlamentar": 63,
+  "regra_ressarcimento": 1,
+  "transferencia": 3586
+ },
+ "ultima_leitura": "2026-12-08"
+}

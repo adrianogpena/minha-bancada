@@ -1,0 +1,15 @@
+{
+ "avisos": [],
+ "completaEm": "2026-12-08",
+ "duracao_s": 98.4,
+ "etapas_falhas": [],
+ "registros": {
+  "coleta_arquivo": 7,
+  "contrato": 236,
+  "despesa": 598,
+  "parlamentar": 24,
+  "regra_ressarcimento": 1,
+  "servidor": 1292
+ },
+ "ultima_leitura": "2026-12-08"
+}

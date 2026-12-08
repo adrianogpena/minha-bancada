@@ -1,0 +1,15 @@
+{
+ "avisos": [
+  "prefeituras: GO: HTTPSConnectionPool(host='suap.camaragyn.go.gov.br', port=443): Max retries exceeded with url: /camara/consulta_publica/?classificacao=PL&interessado=Prefeito&ano=2025&page=1 (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1011)')))"
+ ],
+ "duracao_s": 251.1,
+ "etapas_falhas": [
+  "GO"
+ ],
+ "registros": {
+  "coleta_arquivo": 12,
+  "proposicao": 5828,
+  "visto": 2474
+ },
+ "ultima_leitura": "2026-12-08"
+}

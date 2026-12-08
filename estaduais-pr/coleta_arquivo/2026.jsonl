@@ -2,5 +2,5 @@
 {"ano": 2026, "arquivo": "diarias", "coletado_em": "2026-11-09", "detalhes": {}, "fonte_id": "estaduais-pr.pr_t_diarias", "id_fonte": "diarias-2026"}
 {"ano": 2026, "arquivo": "pautas", "coletado_em": "2026-11-09", "detalhes": {"completaEm": "2026-11-02"}, "fonte_id": "estaduais-pr.pr_t_pautas", "id_fonte": "pautas-2026"}
 {"ano": 2026, "arquivo": "remuneracao", "coletado_em": "2026-11-09", "detalhes": {"ultimoMesLidoEm": {"dia": "2026-11-06", "mes": 10}}, "fonte_id": "estaduais-pr.pr_transparencia", "id_fonte": "remuneracao-2026"}
-{"ano": 2026, "arquivo": "materias", "coletado_em": "2026-11-09", "detalhes": {}, "fonte_id": "estaduais-pr.pr_webservices", "id_fonte": "materias-2026"}
-{"ano": 2026, "arquivo": "normas", "coletado_em": "2026-11-09", "detalhes": {}, "fonte_id": "estaduais-pr.pr_webservices", "id_fonte": "normas-2026"}
+{"ano": 2026, "arquivo": "materias", "coletado_em": "2026-12-08", "detalhes": {}, "fonte_id": "estaduais-pr.pr_webservices", "id_fonte": "materias-2026"}
+{"ano": 2026, "arquivo": "normas", "coletado_em": "2026-12-08", "detalhes": {}, "fonte_id": "estaduais-pr.pr_webservices", "id_fonte": "normas-2026"}

@@ -1,0 +1,13 @@
+{
+ "avisos": [
+  "tcu: inabilitados: 404 Client Error:  for url: https://contas.tcu.gov.br/ords/condenacao/consulta/inabilitados?limit=500&offset=0",
+  "tcu: inidoneos: 404 Client Error:  for url: https://contas.tcu.gov.br/ords/condenacao/consulta/inidoneos?limit=500&offset=0"
+ ],
+ "duracao_s": 2.8,
+ "etapas_falhas": [
+  "inabilitados",
+  "inidoneos"
+ ],
+ "registros": {},
+ "ultima_leitura": "2026-12-08"
+}

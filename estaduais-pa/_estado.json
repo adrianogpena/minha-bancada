@@ -1,0 +1,21 @@
+{
+ "avisos": [
+  "PA: remuneração 2026-10 sem linha de deputado para: JOÃO PINGARILHO",
+  "PA: remuneração 2026-11 sem linha de deputado para: JOÃO PINGARILHO"
+ ],
+ "duracao_s": 1405.6,
+ "etapas_falhas": [],
+ "registros": {
+  "coleta_arquivo": 71,
+  "contrato": 125,
+  "despesa": 8809,
+  "mes_pautas": 48,
+  "mes_votacoes": 47,
+  "norma": 2551,
+  "parlamentar": 41,
+  "presenca": 9840,
+  "servidor": 2176,
+  "sessao": 173
+ },
+ "ultima_leitura": "2026-12-08"
+}

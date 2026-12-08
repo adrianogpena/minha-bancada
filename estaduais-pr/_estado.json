@@ -1,0 +1,26 @@
+{
+ "avisos": [
+  "estaduais-pr: deputados: 403 Client Error: Forbidden for url: https://transparencia.assembleia.pr.leg.br/api/remuneracao?t=deputado+estadual&mes=11&ano=2026&page=1&search=&searchType=nome",
+  "PR: pautas e atas 2026: 403 Client Error: Forbidden for url: https://transparencia.assembleia.pr.leg.br/plenario/pautas/ordem-do-dia/ajax?data_inicio=2026-01-01&data_fim=2026-12-31&page=1",
+  "PR: votações 2026: 403 Client Error: Forbidden for url: https://transparencia.assembleia.pr.leg.br/api/votacoes?ano=2026&mes=2&data=23&sessao=1673",
+  "PR: diárias 2026: 403 Client Error: Forbidden for url: https://transparencia.assembleia.pr.leg.br/api/diarias?ano=2026&mes=1",
+  "PR: contratos e atas 2026: 403 Client Error: Forbidden for url: https://transparencia.assembleia.pr.leg.br/api/atas-registro-preco?ano=2026",
+  "estaduais-pr: remuneração: 403 Client Error: Forbidden for url: https://transparencia.assembleia.pr.leg.br/api/remuneracao?t=deputado+estadual&mes=11&ano=2026&page=1&search=&searchType=nome",
+  "estaduais-pr: fontes vazias: 403 Client Error: Forbidden for url: https://transparencia.assembleia.pr.leg.br/api/ressarcimento"
+ ],
+ "duracao_s": 27.7,
+ "etapas_falhas": [
+  "deputados",
+  "remuneração",
+  "fontes vazias"
+ ],
+ "registros": {
+  "coleta_arquivo": 4,
+  "norma": 510,
+  "presenca": 2406,
+  "proposicao": 3844,
+  "regra_ressarcimento": 1,
+  "servidor": 5
+ },
+ "ultima_leitura": "2026-12-08"
+}

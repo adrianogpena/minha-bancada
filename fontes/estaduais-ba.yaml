@@ -70,13 +70,26 @@ fontes:
   pausa: 0.0
   situacao: ativa
   detalhe: Presença (Sim/Não) por deputado em cada sessão, de 2021 a 18/06/2025; depois a ALBA migrou para o NoPaper (403)
+- id: estaduais-ba.ba_verbas
+  nome: ba_verbas
+  host: www.al.ba.gov.br
+  tipo: HTML
+  endpoints:
+  - https://www.al.ba.gov.br/transparencia/verbas-idenizatorias-excel?ano=2026
+  entidades:
+  - despesa
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: Planilha anual (.xlsx) da verba indenizatória por deputado; a página `/transparencia/verbas-idenizatorias?ano=<ano>` é o link de cada lançamento
 - id: estaduais-ba.ba_contratos
   nome: ba_contratos
   host: www.al.ba.gov.br
   tipo: HTML
   endpoints:
   - https://www.al.ba.gov.br/transparencia/contratos-convenios?dataInicio=2023-01-01&dataFim=2026-12-31&page=0&size=200
-  entidades: []
+  entidades:
+  - contrato
   conexoes: 2
   pausa: 0.0
   situacao: ativa
@@ -87,7 +100,8 @@ fontes:
   tipo: HTML
   endpoints:
   - https://www.al.ba.gov.br/transparencia/verbas-regula
-  entidades: []
+  entidades:
+  - regra_ressarcimento
   conexoes: 2
   pausa: 0.0
   situacao: ativa

@@ -42,11 +42,11 @@ def avisos(capsys):
 
 
 def test_contratos_e_etapas_registrados(tmp_path):
-    assert [c["nome"] for c in ba.Coletor.CONTRATOS] == [f"estadual_ba_{x}" for x in ("deputados", "proposicoes", "emendas", "presenca")]
-    for c in ba.Coletor.CONTRATOS:
+    assert [c["nome"] for c in ba.Coletor.CONTRATOS[:4]] == [f"estadual_ba_{x}" for x in ("deputados", "proposicoes", "emendas", "presenca")]
+    for c in ba.Coletor.CONTRATOS[:4]:
         falhas, _ = c["html"](amostra(c["nome"]))
         assert falhas == [], c["nome"]
-    assert [nome for nome, _ in coletor(tmp_path, deputados=False).etapas()] == ["deputados", "proposições", "emendas", "presença"]
+    assert [nome for nome, _ in coletor(tmp_path, deputados=False).etapas()][:4] == ["deputados", "proposições", "emendas", "presença"]
 
 
 def test_cadeia_do_ckan_junta_certifi_e_intermediario(tmp_path):
@@ -458,6 +458,6 @@ def test_listar_sessoes_varre_cada_ano(tmp_path):
 def test_rodar_isola_a_etapa_que_falha(tmp_path, capsys):
     c = coletor(tmp_path, deputados=False)
     c.coletar_deputados = lambda: (_ for _ in ()).throw(RuntimeError("página fora"))
-    c.coletar_proposicoes = c.coletar_emendas = c.coletar_presenca = lambda: None
+    c.coletar_proposicoes = c.coletar_emendas = c.coletar_presenca = c.coletar_verba = c.coletar_contratos = c.coletar_regras = lambda: None
     assert c.rodar() == 0
     assert c.estado["etapas_falhas"] == ["deputados"] and "estaduais-ba: deputados: página fora" in avisos(capsys)

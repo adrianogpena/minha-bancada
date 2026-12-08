@@ -23,7 +23,7 @@ fontes:
   tipo: eloweb
   endpoints:
   - https://almt.eloweb.net/portaltransparencia/1/
-  entidades: []
+  entidades: [parlamentar, despesa, servidor, regra_ressarcimento, coleta_arquivo]
   conexoes: 2
   pausa: 0.0
   situacao: ativa
@@ -34,7 +34,7 @@ fontes:
   tipo: eloweb
   endpoints:
   - https://almt.eloweb.net/portaltransparencia-api/api/contratos/ultimas-atualizacoes
-  entidades: []
+  entidades: [contrato, coleta_arquivo]
   conexoes: 2
   pausa: 0.0
   situacao: ativa

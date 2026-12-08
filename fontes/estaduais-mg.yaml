@@ -23,7 +23,7 @@ fontes:
   tipo: REST
   endpoints:
   - https://dadosabertos.almg.gov.br/api/v2
-  entidades: []
+  entidades: [parlamentar, proposicao, tramitacao, despesa, coleta_arquivo]
   conexoes: 2
   pausa: 1.0
   situacao: instavel

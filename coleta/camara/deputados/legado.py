@@ -15,8 +15,8 @@ Mapa (entidade do novo armazém <- arquivo antigo):
   `presenca` <- `presenca_eventos.json` (um por deputado e ano, mais um por ano com `detalhes.sessoesDeliberativas`);
   `recursos_deputado` <- `camara_recursos.json`.
 
-`proposicoes` da ficha: vem de `detalhes` quando a ficha foi migrada; senão das `Proposicao` do coletor camara-proposicoes cujo autor é o
-deputado (`autores[].id_fonte`), da mais nova para a mais antiga.
+`proposicoes` da ficha: vem de `detalhes` quando a ficha foi migrada; senão das `Proposicao` do coletor camara-proposicoes ligadas ao
+deputado (`detalhes.deputadosLista` ou `autores[].id_fonte`), da mais nova para a mais antiga.
 """
 
 import json
@@ -103,15 +103,25 @@ def _gravar(caminho: Path, obj) -> None:
     caminho.write_text(json.dumps(obj, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
 
-def _proposicoes(armazem: Armazem, did: str) -> list | None:
-    """As proposições do deputado no coletor camara-proposicoes (None sem nenhuma)."""
-    achadas = []
+def _proposicoes(armazem: Armazem) -> dict[str, list]:
+    """{id do deputado: proposições dele no coletor camara-proposicoes}, da mais nova para a mais antiga.
+
+    O vínculo vem de `detalhes.deputadosLista` (a lista de cada deputado, com requerimentos etc.) e de `autores` (só os projetos).
+    A base é lida uma vez só para todos os deputados."""
+    achadas: dict[str, list] = {}
     for p in armazem.ler(PROPOSICOES, "proposicao"):
-        if any(a.get("id_fonte") == did for a in p.get("autores") or []):
-            numero = p.get("numero")
-            achadas.append({"id": int(p["id_fonte"]) if str(p["id_fonte"]).isdigit() else p["id_fonte"], "tipo": p.get("tipo"),
-                            "numero": int(numero) if str(numero).isdigit() else numero, "ano": p.get("ano"), "ementa": (p.get("ementa") or "").strip()})
-    return sorted(achadas, key=lambda x: str(x["id"]).zfill(12), reverse=True) or None
+        deputados = {str(d) for d in (p.get("detalhes") or {}).get("deputadosLista") or []}
+        deputados |= {a["id_fonte"] for a in p.get("autores") or [] if a.get("id_fonte")}
+        if not deputados:
+            continue
+        numero = p.get("numero")
+        item = {"id": int(p["id_fonte"]) if str(p["id_fonte"]).isdigit() else p["id_fonte"], "tipo": p.get("tipo"),
+                "numero": int(numero) if str(numero).isdigit() else numero, "ano": p.get("ano"), "ementa": (p.get("ementa") or "").strip()}
+        for did in deputados:
+            achadas.setdefault(did, []).append(item)
+    for lista in achadas.values():
+        lista.sort(key=lambda x: str(x["id"]).zfill(12), reverse=True)
+    return achadas
 
 
 def exportar(base: Path, destino: Path) -> None:
@@ -122,6 +132,7 @@ def exportar(base: Path, destino: Path) -> None:
         despesas: dict[tuple[str, int], list] = {}
         for d in armazem.ler(CHAVE, "despesa"):
             despesas.setdefault((d["parlamentar"], d["ano"]), []).append(d)
+        proposicoes = _proposicoes(armazem)
         for p in parlamentares:
             det = p.get("detalhes") or {}
             ano = det.get("despesasAno")
@@ -134,9 +145,8 @@ def exportar(base: Path, destino: Path) -> None:
                     {"mes": d.get("mes"), "tipo": d.get("categoria"), "valor": d.get("valor"), "fornecedor": d.get("fornecedor"),
                      "cnpj": d.get("documento"), "data": d.get("data"), "documento": (d.get("detalhes") or {}).get("documento")} for d in itens]},
             }
-            achadas = _proposicoes(armazem, p["id_fonte"])
-            if achadas is not None:
-                ficha["proposicoes"] = achadas
+            if p["id_fonte"] in proposicoes:
+                ficha["proposicoes"] = proposicoes[p["id_fonte"]]
             ficha.setdefault("proposicoes", [])
             _gravar(destino / "deputados" / f"{p['id_fonte']}.json", ficha)
         _gravar(destino / "deputados.json", sorted(int(p["id_fonte"]) for p in parlamentares if (p.get("detalhes") or {}).get("naLista")))

@@ -389,19 +389,20 @@ class Coletor(Base):
                         falhas += 1
                         self.avisar(f"deputado {dep.get('nome')} ({dep['id']}): {e}")
         finally:
-            self.gravar_deputados(ano, fichas, mantidos)
+            muitas_falhas = bool(lista) and falhas > len(lista) * 0.2
+            self.gravar_deputados(ano, fichas, mantidos, manter_lista=muitas_falhas)
         if adiados:
             self.avisar(f"prazo de {PRAZO_DEPUTADOS_MIN} min esgotado: {adiados} deputados ficam para a próxima execução")
         if self.completa:
             self.marcar_completa()
-        if lista and falhas > len(lista) * 0.2:
+        if muitas_falhas:
             raise RuntimeError("Muitas falhas ao coletar deputados; abortando para não publicar dados incompletos.")
         if prazo:
             raise PrazoEsgotado("prazo de coleta esgotado")
 
-    def gravar_deputados(self, ano: int, fichas: dict, mantidos: set[int]) -> None:
+    def gravar_deputados(self, ano: int, fichas: dict, mantidos: set[int], manter_lista: bool = False) -> None:
         """Troca as fichas lidas, mantém as dos adiados e tira `naLista` de quem não está mais na lista; a cota do ano é refeita só
-        para os deputados lidos."""
+        para os deputados lidos. `manter_lista` (muitas falhas): ninguém sai da lista, para a incompleta não substituir a anterior."""
         na_lista = set(fichas) | mantidos
         parlamentares = [p for p, _ in fichas.values()]
         for d in self.armazem.ler(CHAVE, "parlamentar"):
@@ -409,7 +410,7 @@ class Coletor(Base):
             if did in fichas:
                 continue
             det = dict(d.get("detalhes") or {})
-            if did in na_lista:
+            if did in na_lista or (manter_lista and det.get("naLista")):
                 det["naLista"] = True
             else:
                 det.pop("naLista", None)

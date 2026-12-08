@@ -100,6 +100,17 @@ def test_proposicoes_da_ficha_vem_do_coletor_de_proposicoes_quando_existem(tmp_p
     assert ler(tmp_path / "saida" / "deputados" / "7.json")["proposicoes"] == [{"id": 20, "tipo": "PEC", "numero": 5, "ano": 2025, "ementa": "nova"}]
 
 
+def test_proposicoes_da_ficha_incluem_a_lista_do_deputado_sem_autoria_lida(tmp_path):
+    armazem = ida_e_volta(tmp_path)
+    armazem.gravar("camara-proposicoes", [
+        Proposicao(fonte_id="camara-proposicoes.camara_proposicoes", id_fonte="30", casa="camara", tipo="REQ", numero="2", ano=2025, ementa="req",
+                   detalhes={"deputadosLista": [7]}),
+        Proposicao(fonte_id="camara-proposicoes.camara_proposicoes", id_fonte="31", casa="camara", tipo="PL", numero="3", ano=2025, ementa="pl",
+                   autores=[Autor(nome="Fulano", id_fonte="7")], detalhes={"deputadosLista": [7]})])
+    ponte.exportar(tmp_path / "base", tmp_path / "saida")
+    assert [p["id"] for p in ler(tmp_path / "saida" / "deputados" / "7.json")["proposicoes"]] == [31, 30]
+
+
 def test_modulo_e_descoberto_pela_ponte_comum(tmp_path):
     assert "coleta.camara.deputados.legado" in [m.__name__ for m in legado.modulos_legado()]
     assert ponte.ARQUIVOS

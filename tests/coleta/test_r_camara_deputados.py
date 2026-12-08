@@ -208,9 +208,11 @@ def test_deputados_aborta_com_muitas_falhas(tmp_path):
             raise RuntimeError("API fora")
         return parlamentar(d["id"]), []
 
+    c.armazem.gravar(c.CHAVE, [parlamentar(1, "A")])
     combinar(c, [{"id": i, "nome": str(i)} for i in range(10)], quebra)
     with pytest.raises(RuntimeError, match="Muitas falhas"):
         c.deputados()
+    assert sorted(int(p["id_fonte"]) for p in c.armazem.ler(c.CHAVE, "parlamentar") if p["detalhes"].get("naLista")) == [1, 5, 6, 7, 8, 9]
 
 
 def test_deputados_tolera_poucas_falhas(tmp_path):

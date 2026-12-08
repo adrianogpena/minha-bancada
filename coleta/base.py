@@ -64,7 +64,9 @@ class Coletor:
             todos = {todos.chave: todos}
         self.cadastro: RegistroColetor | None = todos.get(self.CHAVE)
         self.hosts_brasil: set[str] = registro_de_fontes.hosts_brasil(todos)
-        self._ritmo = {f.host: (f.conexoes, f.pausa) for c in todos.values() for f in c.fontes}
+        # o ritmo declarado pelo próprio coletor vale sobre o de outro que consulta o mesmo host
+        proprio = [self.cadastro] if self.cadastro is not None else []
+        self._ritmo = {f.host: (f.conexoes, f.pausa) for c in [*todos.values(), *proprio] for f in c.fontes}
         if prazo_min is None and os.environ.get("ESTADUAIS_PRAZO_MIN"):
             prazo_min = float(os.environ["ESTADUAIS_PRAZO_MIN"])
         if prazo_min is None and self.cadastro is not None:

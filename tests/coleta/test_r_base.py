@@ -115,6 +115,12 @@ def test_escalonar_cai_uma_vez_por_ciclo(tmp_path):
         assert sum(caiu) == 1
 
 
+def test_ritmo_do_proprio_coletor_vale_sobre_o_dos_outros(tmp_path):
+    registro = cadastro(pausa=0.5)
+    registro["outro"] = Cadastro(chave="outro", grupo="g", fontes=[Fonte(id="o", nome="O", host="api.exemplo.br", tipo="REST", pausa=3.0)])
+    assert novo(tmp_path, registro=registro)._ritmo["api.exemplo.br"][1] == 0.5
+
+
 def test_proxy_so_para_host_brasil(tmp_path, monkeypatch):
     monkeypatch.setenv("PROXY_BR", "socks5h://127.0.0.1:1080")
     pedidos = []

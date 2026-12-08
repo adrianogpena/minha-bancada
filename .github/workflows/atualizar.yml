@@ -113,6 +113,7 @@ jobs:
         run: python -m coleta ${{ matrix.chave }} --base base
         env:
           ESTADUAIS_PRAZO_MIN: ${{ matrix.prazo_min }}
+          PORTAL_TRANSPARENCIA_CHAVE: ${{ secrets.PORTAL_TRANSPARENCIA_CHAVE }}   # emendas e orçamento dos ministérios
         timeout-minutes: 70
 
       - uses: actions/upload-artifact@v7

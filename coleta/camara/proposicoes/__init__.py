@@ -131,9 +131,10 @@ class Coletor(Base):
         self._lista: list | None = None
 
     def etapas(self):
+        # tramitacoes por último: é a mais demorada e continua no dia seguinte; antes das votações, o prazo as deixava sem rodar
         return [("proposicoes", self.proposicoes), ("detalhes", self.detalhes), ("autores", self.autores), ("partidos", self.partidos),
-                ("tramitacoes", self.tramitacoes), ("temas", self.temas), ("votacoes-proposicoes", self.votacoes_proposicoes),
-                ("votacoes", self.votacoes), ("orientacoes", self.orientacoes)]
+                ("temas", self.temas), ("votacoes-proposicoes", self.votacoes_proposicoes), ("votacoes", self.votacoes),
+                ("orientacoes", self.orientacoes), ("tramitacoes", self.tramitacoes)]
 
     # ------------------------------------------------------------------ rede
 

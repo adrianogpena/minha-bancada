@@ -127,6 +127,13 @@ class Coletor:
 
     def get(self, url: str, **kw) -> requests.Response:
         """GET que levanta em erro HTTP; `kw` vai para `requests` (params, headers, timeout)."""
+        return self._pedir("get", url, **kw)
+
+    def post(self, url: str, **kw) -> requests.Response:
+        """POST de consulta (data, json, headers), com o ritmo, o proxy e os cookies do `get`; erro HTTP não é repetido."""
+        return self._pedir("post", url, **kw)
+
+    def _pedir(self, metodo: str, url: str, **kw) -> requests.Response:
         self.checar_prazo()
         host = urlsplit(url).hostname or ""
         if host in self._fora_do_ar:
@@ -139,7 +146,7 @@ class Coletor:
             kw["verify"] = str(self.CADEIAS[host])
         self._pausar(host)
         try:
-            r = self._sessao(host).get(url, **kw)
+            r = getattr(self._sessao(host), metodo)(url, **kw)
         except requests.ConnectTimeout:
             self._fora_do_ar.add(host)
             raise

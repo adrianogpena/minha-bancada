@@ -153,6 +153,32 @@ def test_cadeia_de_certificados_por_host(tmp_path, monkeypatch):
     assert vistos == [str(tmp_path / "cadeia.pem")]
 
 
+def test_post_usa_proxy_cadeia_prazo_e_levanta_em_erro(tmp_path, monkeypatch):
+    monkeypatch.setenv("PROXY_BR", "socks5h://127.0.0.1:1080")
+    vistos, status = [], [200, 500]
+
+    def falso(self, url, **kw):
+        vistos.append(kw)
+        r = requests.Response()
+        r.status_code = status.pop(0)
+        r._content = b'{"ok": 1}'
+        return r
+
+    class ComCadeia(Brinquedo):
+        CADEIAS = {"api.exemplo.br": tmp_path / "cadeia.pem"}
+
+    monkeypatch.setattr(requests.Session, "post", falso)
+    c = ComCadeia(base=tmp_path, hoje=HOJE, registro=cadastro(brasil=True))
+    assert c.post("https://api.exemplo.br/x", data={"ano": 2026}).json() == {"ok": 1}
+    assert vistos[0]["data"] == {"ano": 2026}
+    assert vistos[0]["verify"] == str(tmp_path / "cadeia.pem")
+    assert vistos[0]["proxies"]["https"] == "socks5h://127.0.0.1:1080"
+    with pytest.raises(requests.HTTPError):
+        c.post("https://api.exemplo.br/x")
+    with pytest.raises(PrazoEsgotado):
+        novo(tmp_path, prazo_min=0).post("https://api.exemplo.br/x")
+
+
 def test_gravar_amostra_so_com_a_variavel(tmp_path, monkeypatch):
     monkeypatch.setattr(modulo, "RAIZ", tmp_path)
     c = novo(tmp_path)

@@ -1,7 +1,17 @@
 {
- "avisos": [],
- "duracao_s": 0.0,
+ "avisos": [
+  "lei Lei nº 15.035/2024: HTTPSConnectionPool(host='www.lexml.gov.br', port=443): Max retries exceeded with url: /urn/urn:lex:br:federal:lei:2024-11-27;15035 (Caused by ResponseError('too many 503 error responses'))",
+  "lei Lei nº 8.137/1990: HTTPSConnectionPool(host='www.lexml.gov.br', port=443): Max retries exceeded with url: /urn/urn:lex:br:federal:lei:1990-11-27;8137 (Caused by ResponseError('too many 503 error responses'))",
+  "lei Lei nº 11.441/2007: HTTPSConnectionPool(host='www.lexml.gov.br', port=443): Max retries exceeded with url: /urn/urn:lex:br:federal:lei:2007-01-04;11441 (Caused by ResponseError('too many 503 error responses'))",
+  "lei Lei nº 929/2021: HTTPSConnectionPool(host='www.lexml.gov.br', port=443): Max retries exceeded with url: /urn/urn:lex:br:federal:lei:2021-03-16;929 (Caused by ResponseError('too many 503 error responses'))",
+  "lei Lei nº 2.815/2013: HTTPSConnectionPool(host='www.lexml.gov.br', port=443): Max retries exceeded with url: /urn/urn:lex:br:federal:lei:2013-06-05;2815 (Caused by ResponseError('too many 503 error responses'))",
+  "lei Decreto nº 6.135/2007: HTTPSConnectionPool(host='www.lexml.gov.br', port=443): Max retries exceeded with url: /urn/urn:lex:br:federal:decreto:2007-06-26;6135 (Caused by ResponseError('too many 503 error responses'))",
+  "lei Decreto nº 12.604/2025: HTTPSConnectionPool(host='www.lexml.gov.br', port=443): Max retries exceeded with url: /urn/urn:lex:br:federal:decreto:2025-08-28;12604 (Caused by ResponseError('too many 503 error responses'))"
+ ],
+ "duracao_s": 1319.4,
  "etapas_falhas": [],
- "registros": {},
+ "registros": {
+  "lei": 393
+ },
  "ultima_leitura": "2026-12-08"
 }

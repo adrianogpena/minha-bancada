@@ -1,12 +1,12 @@
 {
  "avisos": [],
  "completaEm": "2026-12-08",
- "duracao_s": 1103.4,
+ "duracao_s": 299.5,
  "etapas_falhas": [],
  "registros": {
-  "coleta_arquivo": 9,
+  "coleta_arquivo": 6,
   "contrato": 157,
-  "despesa": 1270,
+  "despesa": 45,
   "parlamentar": 25,
   "servidor": 1657
  },

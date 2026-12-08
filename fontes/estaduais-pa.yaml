@@ -25,7 +25,7 @@ fontes:
   tipo: HTML
   endpoints:
   - https://sigep.alepa.pa.gov.br/transp/frame_verbagabinete.php
-  entidades: []
+  entidades: [despesa]
   conexoes: 2
   pausa: 1.0
   situacao: ativa
@@ -36,7 +36,7 @@ fontes:
   tipo: CSV
   endpoints:
   - https://sigep.alepa.pa.gov.br/transp/downloadcsvpessoal.php?nb=&cb=&lt=GAB.+DEP.+GUSTAVO+SEFER
-  entidades: []
+  entidades: [servidor]
   conexoes: 2
   pausa: 1.0
   situacao: ativa
@@ -47,7 +47,7 @@ fontes:
   tipo: HTML
   endpoints:
   - https://sigep.alepa.pa.gov.br/transp/frame_servidores.php
-  entidades: []
+  entidades: [despesa]
   conexoes: 2
   pausa: 1.0
   situacao: ativa
@@ -58,7 +58,18 @@ fontes:
   tipo: REST
   endpoints:
   - https://alepa.quartertec.com.br/api/dashboard/data?dashboardId=dashboard57&parameters=%5B%7B%22name%22%3A%22CPF_Deputados%22%2C%22value%22%3A%227BD68C11-DC21-4571-8EF6-AAB6E15355EF%22%2C%22type%22%3A%22System.String%22%2C%22allowMultiselect%22%3Atrue%2C%22selectAll%22%3Atrue%7D%5D&itemId=gridDashboardItem2&query=%7B%22Filter%22%3A%5B%7B%22dimensions%22%3A%5B%7B%22%40ItemType%22%3A%22Dimension%22%2C%22%40DataMember%22%3A%22Ano%22%2C%22%40DefaultId%22%3A%22DataItem0%22%2C%22NumericFormat%22%3A%7B%22%40FormatType%22%3A%22General%22%7D%2C%22%40SortOrder%22%3A%22Descending%22%7D%5D%2C%22values%22%3A%5B%5B2026%5D%5D%7D%5D%7D
-  entidades: []
+  entidades: [despesa]
+  conexoes: 2
+  pausa: 1.0
+  situacao: ativa
+  detalhe: HTTP 200, application/json, 45 KB
+- id: estaduais-pa.pa_quartertec_diarias
+  nome: pa_quartertec_diarias
+  host: alepa.quartertec.com.br
+  tipo: REST
+  endpoints:
+  - https://alepa.quartertec.com.br/api/dashboard/data?dashboardId=dashboard58&parameters=%5B%7B%22name%22%3A%22CPF_Deputados%22%2C%22value%22%3A%227BD68C11-DC21-4571-8EF6-AAB6E15355EF%22%2C%22type%22%3A%22System.String%22%2C%22allowMultiselect%22%3Atrue%2C%22selectAll%22%3Atrue%7D%5D&itemId=gridDashboardItem2&query=%7B%22Filter%22%3A%5B%7B%22dimensions%22%3A%5B%7B%22%40ItemType%22%3A%22Dimension%22%2C%22%40DataMember%22%3A%22Ano%22%2C%22%40DefaultId%22%3A%22DataItem0%22%2C%22NumericFormat%22%3A%7B%22%40FormatType%22%3A%22General%22%7D%2C%22%40SortOrder%22%3A%22Descending%22%7D%5D%2C%22values%22%3A%5B%5B2026%5D%5D%7D%5D%7D
+  entidades: [despesa]
   conexoes: 2
   pausa: 1.0
   situacao: ativa
@@ -130,7 +141,7 @@ fontes:
   tipo: REST
   endpoints:
   - https://alepa.quartertec.com.br/api/dashboard/data?dashboardId=dashboard52&itemId=gridDashboardItem1&parameters=%5B%5D&query=%7B%7D
-  entidades: []
+  entidades: [contrato]
   conexoes: 2
   pausa: 1.0
   situacao: ativa
@@ -141,7 +152,7 @@ fontes:
   tipo: REST
   endpoints:
   - https://alepa.quartertec.com.br/api/dashboard/data?dashboardId=dashboard59&itemId=gridDashboardItem2&parameters=%5B%5D&query=%7B%7D
-  entidades: []
+  entidades: [contrato]
   conexoes: 2
   pausa: 1.0
   situacao: ativa

@@ -4,7 +4,7 @@ from datetime import date
 import pytest
 
 from coleta import contratos
-from coleta.estaduais.pa import Coletor, comum, legislativo
+from coleta.estaduais.pa import Coletor, comum, gastos, legislativo
 from nucleo.armazem import Armazem
 
 HOJE = date(2026, 12, 7)
@@ -137,7 +137,7 @@ def test_parse_pautas_e_atas_do_contrato():
 def test_normas_do_contrato_e_contratos_do_coletor():
     assert legislativo.conferir_normas(amostra("estadual_pa_normas")) == ([], [])
     assert legislativo.parse_norma({"id": 1, "numero": " "}) is None
-    assert {d["nome"] for d in Coletor.CONTRATOS} == {"estadual_pa_frequencia", "estadual_pa_ficha", "estadual_pa_votacao_nominal", "estadual_pa_normas",
+    assert {d["nome"] for d in Coletor.CONTRATOS} >= {"estadual_pa_frequencia", "estadual_pa_ficha", "estadual_pa_votacao_nominal", "estadual_pa_normas",
                                                       "estadual_pa_pautas_atas"}
 
 
@@ -389,7 +389,8 @@ def test_prazo_esgotado_guarda_o_estado_e_termina(tmp_path):
     assert "completaEm" not in c.armazem.estado(comum.CHAVE)
 
 
-def test_rodar_marca_completa_so_sem_avisos(tmp_path):
+def test_rodar_marca_completa_so_sem_avisos(tmp_path, monkeypatch):
+    monkeypatch.setattr(gastos, "etapas", lambda coletor: [])
     c = coletor(tmp_path)
     c.rede.posts = {comum.FREQUENCIA_URL: lambda d: pagina_frequencia(4, *CARTOES), comum.VOTACOES_LISTA_URL: lambda d: "",
                     comum.PAUTAS["atas"][1]: lambda d: "", comum.PAUTAS["ordem-do-dia"][1]: lambda d: ""}

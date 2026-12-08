@@ -174,6 +174,7 @@ jobs:
         run: python -m acompanhar.eventos --antes antes --depois base
 
       - name: Gerar os dados do site
+        id: gerar
         if: hashFiles('gerar/__main__.py') != ''
         run: python -m gerar --base base --saida site/dados
 
@@ -231,6 +232,8 @@ jobs:
           python -m acompanhar.assinaturas --enviar
 
       - name: Gravar a base na branch de dados
+        # grava mesmo se a publicação falhar, para a coleta do dia não se perder
+        if: ${{ !cancelled() && steps.gerar.outcome == 'success' }}
         run: |
           cd base
           git config user.name "github-actions[bot]"

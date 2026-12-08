@@ -1,6 +1,6 @@
 /* Deputado estadual: resumos e abas. */
 import { marcarTermos } from "./glossario.js";
-import { $, esc, reais, reaisCentavos, carregar, urlSegura } from "./util.js";
+import { $, esc, reais, reaisCentavos, carregar, carregarItem, urlSegura } from "./util.js";
 import { itemFicha, listaPaginada } from "./comum.js";
 import { semFonte, blocoPatrimonioFontes } from "./ficha.js";
 import { fontes, UFS } from "./apis.js";
@@ -72,7 +72,7 @@ export async function montarEstadual(alvo, p, nome, ficha, situacao) {
   const { uf, id } = p.estadual;
   const casa = casaLegislativa(uf);
   let dep, lista;
-  try { [dep, lista] = await Promise.all([carregar(`dados/estadual/${encodeURIComponent(uf)}/${encodeURIComponent(id)}.json`), carregar(`dados/votacoes_estadual_${encodeURIComponent(uf)}.json`)]); } catch { return false; }
+  try { [dep, lista] = await Promise.all([carregarItem(`estadual/${uf}`, id), carregar(`dados/votacoes_estadual_${encodeURIComponent(uf)}.json`)]); } catch { return false; }
   const meus = new Map(dep.votos.map((v) => [v.id, v.voto]));
   const linhaDoTempo = lista.filter((v) => meus.has(v.id)).map((v) => ({ ...v, voto: meus.get(v.id) }));
   const api = dep.host ? `https://${dep.host}/api` : null;

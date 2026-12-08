@@ -39,6 +39,32 @@ export async function carregar(caminho) {
   return r.json();
 }
 
+/* CRC-32 padrão (igual ao zlib.crc32 do Python) do texto em UTF-8: escolhe a fatia dos dados agregados. */
+let tabelaCrc;
+export function crc32(texto) {
+  if (!tabelaCrc) {
+    tabelaCrc = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; tabelaCrc[n] = c >>> 0; }
+  }
+  let c = 0xFFFFFFFF;
+  for (const b of new TextEncoder().encode(String(texto))) c = tabelaCrc[(c ^ b) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+
+/* dados/fatias.json ({pasta: N}) lido uma vez; sem o arquivo, nenhuma pasta é fatiada. */
+let manifestoFatias;
+export function carregarItem(pasta, id) {
+  manifestoFatias ??= carregar("dados/fatias.json").catch(() => ({}));
+  return manifestoFatias.then(async (m) => {
+    const n = m[pasta];
+    if (!n) return carregar(`dados/${pasta}/${encodeURIComponent(id)}.json`);
+    const fatia = (crc32(id) % n).toString(16).padStart(2, "0");
+    const obj = await carregar(`dados/${pasta}/${fatia}.json`);
+    if (!obj || !Object.prototype.hasOwnProperty.call(obj, id)) throw new Error(`Não foi possível carregar ${pasta}/${id} (não consta na fatia ${fatia})`);
+    return obj[id];
+  });
+}
+
 /* Malha do mapa: cópia local em geo/ (scripts/atualizar_malhas_mapa.py); se faltar, cai na API do IBGE. */
 export async function carregarMalha(local, remoto) {
   try { return await carregar(local); } catch { return carregar(remoto); }

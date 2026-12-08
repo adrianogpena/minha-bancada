@@ -1,6 +1,6 @@
 /* Busca de proposições (projetos, PECs…) e ficha de uma: autores e votações, com os políticos ligados a elas. */
 import { marcarTermos } from "./glossario.js";
-import { $, esc, data, semAcento, param, carregar, urlSegura } from "./util.js";
+import { $, esc, data, semAcento, param, carregar, carregarItem, urlSegura } from "./util.js";
 import { VOTOS, selo, listaPaginada, erro, semDadosLocais, filtrosNaUrl, botaoVoltar } from "./comum.js";
 import { TIPOS_PROJETO, CAMARA_API, SENADO_API, fontes, linkTramitacao, linkMateriaSenado, linkParlamentar } from "./apis.js";
 import { barraPlacar } from "./votacoes.js";
@@ -82,7 +82,7 @@ export async function paginaProposicao() {
   const votacoes = (f.v || []).map((v) => ({ ...v, ...(nominais.get(v.id) || {}), nominal: nominais.has(v.id) }));
   const outra = senado ? null : f.sf;   // projeto da Câmara que veio do Senado
   let t = null;   // tramitação (opcional): alimenta "Em que pé está" e "Vida do projeto"
-  try { t = await carregar(`dados/${senado ? "tramitacao_senado" : "tramitacao"}/${encodeURIComponent(id)}.json`); } catch { t = null; }
+  try { t = await carregarItem(senado ? "tramitacao_senado" : "tramitacao", id); } catch { t = null; }
   const estado = estadoProposicao({ tipo: p.t, senado, p, f, t });
   const situacao = estado ? `<h2>Em que pé está</h2>${faixaEtapas(estado)}${blocoEstado(estado)}` : `<p class="texto-longo"><b>Situação:</b> ${esc(p.s || "ainda não consultada")}${f.o ? ` (${esc(f.o)})` : ""}${f.ds ? `, desde ${data(f.ds)}` : `<span class="quando"> · data da situação não informada pela fonte</span>`}</p>
       ${f.dl ? `<p class="texto-longo"><b>Deliberação:</b> ${esc(f.dl.t || "")}${f.dl.d ? ` em ${data(f.dl.d)}` : ""}${f.dl.p ? `; ${esc(f.dl.p.replace(/^À /, "remetida à "))}` : ""}</p>` : ""}`;
@@ -127,7 +127,7 @@ export async function paginaProposicao() {
     b.hidden = true;
     saida.textContent = "Carregando…";
     let det;
-    try { det = await carregar(`dados/${senado ? "votacao_senado" : "votacao"}/${encodeURIComponent(v.id)}.json`); } catch (err) { return erro(saida, err); }
+    try { det = await carregarItem(senado ? "votacao_senado" : "votacao", v.id); } catch (err) { return erro(saida, err); }
     const render = (d) => `<li>${d.anterior || (senado && !d.id) ? esc(d.nome) : linkPolitico(d, casa)}${selo(d.voto)}<span class="quando texto">${esc(d.partido)}${d.uf ? `/${esc(d.uf)}` : ""}</span></li>`;
     saida.innerHTML = `<div class="filtros" style="grid-template-columns:2fr 1fr"><label class="campo">Buscar<input type="search" class="b" placeholder="Nome, partido ou estado"></label>
       <label class="campo">Voto<select class="f"><option value="">Todos</option>${["sim", "nao", "abstencao", "obstrucao"].map((x) => `<option value="${x}">${VOTOS[x].rotulo}</option>`).join("")}</select></label></div><div class="l"></div>`;

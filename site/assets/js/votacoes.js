@@ -1,7 +1,7 @@
 /* Lista de votações e detalhe de uma votação. */
 import { classificarVotacao, significado, rotuloResultado } from "./significado.js";
 import { marcarTermos } from "./glossario.js";
-import { $, esc, data, dataHora, semAcento, param, carregar } from "./util.js";
+import { $, esc, data, dataHora, semAcento, param, carregar, carregarItem } from "./util.js";
 import { VOTOS, selo, listaPaginada, erro, semDadosLocais, filtrosNaUrl, botaoVoltar } from "./comum.js";
 import { CAMARA_API, CADEIRAS_CAMARA, quorumCamara, fontes, SENADO_API, linkMateriaSenado, linkParlamentar } from "./apis.js";
 
@@ -51,7 +51,7 @@ export async function paginaVotacao() {
   const alvo = $("#conteudo");
   const senado = param("casa") === "senado";
   let v;
-  try { v = await carregar(`dados/${senado ? "votacao_senado" : "votacao"}/${encodeURIComponent(param("id"))}.json`); } catch (e) { return semDadosLocais(alvo, e, senado ? null : `${CAMARA_API}/votacoes/${encodeURIComponent(param("id"))}`); }
+  try { v = await carregarItem(senado ? "votacao_senado" : "votacao", param("id")); } catch (e) { return semDadosLocais(alvo, e, senado ? null : `${CAMARA_API}/votacoes/${encodeURIComponent(param("id"))}`); }
   const quem = senado ? "senador" : "deputado";
   const linkQuem = (d) => senado ? (d.anterior ? "" : linkParlamentar("senado", d.id)) : linkParlamentar("camara", d.id);
   document.title = `${v.proposicao || "Votação"} em ${data(v.data)} | Minha Bancada`;

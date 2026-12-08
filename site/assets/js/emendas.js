@@ -1,5 +1,5 @@
 /* Emendas parlamentares federais de um político (coletar_emendas.py; ligadas à pessoa em nucleo_identidades.py: ligar_emendas; gerar_emendas.py). */
-import { esc, data, reaisCentavos, carregar, carregarMalha, semAcento } from "./util.js";
+import { esc, data, reaisCentavos, carregar, carregarItem, carregarMalha, semAcento } from "./util.js";
 import { fontes, UFS, COD_UF, MALHAS } from "./apis.js";
 import { svgMapa } from "./mapa.js";
 import { termo } from "./glossario.js";
@@ -28,7 +28,7 @@ const planoPix = (i) => (i.planos || []).map((p) => `<br><small>Plano: ${esc(p.s
 
 export async function carregarEmendas(pessoa) {
   if (!pessoa || !/^[\w-]+$/.test(pessoa)) return null;
-  try { return await carregar(`dados/emendas/${pessoa}.json`); } catch { return null; }
+  try { return await carregarItem("emendas", pessoa); } catch { return null; }
 }
 
 export function painelEmendas(e) {

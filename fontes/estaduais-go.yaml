@@ -12,9 +12,9 @@ fontes:
   tipo: HTML
   endpoints:
   - https://portal.al.go.leg.br/deputados/em-exercicio
-  entidades: []
-  conexoes: 2
-  pausa: 0.0
+  entidades: [parlamentar]
+  conexoes: 1
+  pausa: 0.8
   situacao: ativa
   detalhe: HTTP 200, text/html
 - id: estaduais-go.go_transparencia
@@ -23,11 +23,11 @@ fontes:
   tipo: REST
   endpoints:
   - https://transparencia.al.go.leg.br/api/transparencia/verbas_indenizatorias?ano=2026&mes=8
-  entidades: []
-  conexoes: 2
-  pausa: 0.0
+  entidades: [despesa, votacao, voto, proposicao, contrato, regra_ressarcimento, coleta_arquivo]
+  conexoes: 1
+  pausa: 0.8
   situacao: ativa
-  detalhe: HTTP 200, application/json
+  detalhe: HTTP 200, application/json; responde 403 a rajadas (o coletor espera e repete)
 - id: estaduais-go.alegodigital.al.go.leg.br
   nome: alegodigital.al.go.leg.br
   host: alegodigital.al.go.leg.br

@@ -38,7 +38,12 @@ const PAGINAS = [
   ["mapa-dados.html", "Como uma ligação é feita"],
   ["informado.html", "Minha Bancada"],
   ["historico.html", "Minha Bancada"],
+  ["saude.html", "estaduais-pr"],
 ];
+const SAUDE = { coletores: [{ chave: "estaduais-pr", uf: "PR", grupo: "estaduais", brasil: true, frequencia: "diaria", coletor: true,
+  ultima_leitura: "2026-01-01", duracao_s: 754, registros: { despesas_de_verba_indenizatoria: 123456 },
+  avisos: ["estaduais-pr: verbas: HTTPSConnectionPool(host='transparencia.assembleia.pr.leg.br', port=443)"], etapas_falhas: ["verbas", "proposicoes"],
+  fontes: [{ id: "estaduais-pr.pr_transparencia", host: "transparencia.assembleia.pr.leg.br", tipo: "REST", situacao: "bloqueada", link: "https://transparencia.assembleia.pr.leg.br/" }] }] };
 const ALVO_MIN = 44; // px, lado mínimo de botão, campo e item de menu
 const FONTE_MIN = 13; // px
 
@@ -53,6 +58,7 @@ function carregarPlaywright() {
 before(async () => {
   pasta = fs.mkdtempSync(path.join(os.tmpdir(), "bancada-mobile-"));
   execFileSync(process.env.PYTHON || "python", [path.join(RAIZ, "tests/e2e/preparar_site.py"), pasta], { stdio: "inherit" });
+  fs.writeFileSync(path.join(pasta, "dados", "saude.json"), JSON.stringify(SAUDE));
   servidor = http.createServer((req, res) => {
     const alvo = path.join(pasta, decodeURIComponent(new URL(req.url, "http://x").pathname));
     if (!alvo.startsWith(pasta) || !fs.existsSync(alvo) || fs.statSync(alvo).isDirectory()) { res.writeHead(404); return res.end(); }

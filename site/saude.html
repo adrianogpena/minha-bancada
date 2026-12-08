@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saúde das fontes | Minha Bancada</title>
+<meta name="description" content="Última leitura, volume, tempo e situação de cada fonte de dados do Minha Bancada.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/estilo.css">
+<link rel="stylesheet" href="assets/mobile.css" media="(max-width: 760px)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9'%3E%3Crect width='4' height='4' fill='%232456c9'/%3E%3Crect x='5' width='4' height='4' fill='%23c13b1d'/%3E%3Crect y='5' width='4' height='4' fill='%23c13b1d'/%3E%3Crect x='5' y='5' width='4' height='4' fill='%232456c9'/%3E%3C/svg%3E">
+</head>
+<body data-pagina="saude">
+<main class="recipiente">
+<section class="abertura">
+  <h1>Saúde das fontes</h1>
+  <p>Cada coletor lê uma ou mais fontes oficiais. Aqui está quando foi a última leitura, quanto tempo levou, quantos registros gravou e a situação de cada fonte. Fica destacado quem não lê há mais de 2 dias ou teve uma etapa com falha.</p>
+</section>
+<div class="filtros dois">
+  <label class="campo">Estado<select id="uf"><option value="">Todos</option></select></label>
+  <label class="campo">Situação<select id="situacao"><option value="">Todas</option><option value="atencao">Pedem atenção</option></select></label>
+</div>
+<p class="contagem" id="contagem"></p>
+<div id="saude"><p class="quando">Carregando…</p></div>
+</main>
+<script type="module" src="assets/app.js"></script>
+<script type="module" src="assets/js/saude.js"></script>
+</body>
+</html>

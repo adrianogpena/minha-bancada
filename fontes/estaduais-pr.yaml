@@ -12,7 +12,7 @@ fontes:
   tipo: HTML
   endpoints:
   - https://www.assembleia.pr.leg.br/deputados/conheca
-  entidades: []
+  entidades: [parlamentar]
   conexoes: 2
   pausa: 1.2
   situacao: ativa
@@ -34,7 +34,7 @@ fontes:
   tipo: REST
   endpoints:
   - http://webservices.assembleia.pr.leg.br/api/public/proposicao/campos
-  entidades: []
+  entidades: [proposicao, norma]
   conexoes: 2
   pausa: 1.2
   situacao: ativa
@@ -67,7 +67,7 @@ fontes:
   tipo: REST
   endpoints:
   - https://transparencia.assembleia.pr.leg.br/api/presenca/ano?ano=2026
-  entidades: []
+  entidades: [presenca]
   conexoes: 2
   pausa: 1.2
   situacao: ativa
@@ -122,7 +122,7 @@ fontes:
   tipo: REST
   endpoints:
   - https://transparencia.assembleia.pr.leg.br/api/votacoes/dados-abertos?sessao=1700
-  entidades: []
+  entidades: [votacao, voto]
   conexoes: 2
   pausa: 1.2
   situacao: ativa
@@ -133,11 +133,22 @@ fontes:
   tipo: ZIP
   endpoints:
   - https://storage2.assembleia.pr.leg.br/file/public-media/transparencia/sessoes/2026/dados_abertos_32_SESS_O_ORDIN_RIA_1700.zip
-  entidades: []
+  entidades: [votacao, voto]
   conexoes: 2
   pausa: 1.2
   situacao: ativa
   detalhe: HTTP 200, application/zip, 57 KB
+- id: estaduais-pr.pr_t_pautas
+  nome: pr_t_pautas
+  host: transparencia.assembleia.pr.leg.br
+  tipo: REST
+  endpoints:
+  - https://transparencia.assembleia.pr.leg.br/plenario/pautas/ordem-do-dia/ajax
+  entidades: [sessao]
+  conexoes: 2
+  pausa: 1.2
+  situacao: ativa
+  detalhe: Pautas do plenário, da CCJ e das comissões e atas (JSON paginado por data_inicio, data_fim e page); os PDFs saem de storage2
 - id: estaduais-pr.pr_storage_pautas
   nome: pr_storage_pautas
   host: storage2.assembleia.pr.leg.br

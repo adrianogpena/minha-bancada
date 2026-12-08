@@ -6,13 +6,24 @@ frequencia: diaria
 brasil: true
 prazo_min: 25
 fontes:
+- id: estaduais-es.es_deputados
+  nome: es_deputados
+  host: divulgacandcontas.tse.jus.br
+  tipo: HTML
+  endpoints:
+  - https://divulgacandcontas.tse.jus.br/divulga/#/home
+  entidades: [parlamentar]
+  conexoes: 2
+  pausa: 0
+  situacao: ativa
+  detalhe: Eleitos de 2022 a deputado estadual, lidos da base do coletor tse-eleitos (sem requisição neste coletor); a ficha de cada um está na página de candidaturas do TSE
 - id: estaduais-es.es_dados_despesas
   nome: es_dados_despesas
   host: dados.es.gov.br
   tipo: CKAN
   endpoints:
   - https://dados.es.gov.br/api/3/action/package_show?id=portal-da-transparencia-despesas-execucao-orcamentaria-e-financeira
-  entidades: []
+  entidades: [despesa, coleta_arquivo]
   conexoes: 3
   pausa: 0.0
   situacao: ativa

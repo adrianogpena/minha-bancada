@@ -6,13 +6,24 @@ frequencia: diaria
 brasil: true
 prazo_min: 25
 fontes:
+- id: estaduais-rs.rs_deputados
+  nome: rs_deputados
+  host: divulgacandcontas.tse.jus.br
+  tipo: HTML
+  endpoints:
+  - https://divulgacandcontas.tse.jus.br/divulga/#/home
+  entidades: [parlamentar]
+  conexoes: 2
+  pausa: 0
+  situacao: ativa
+  detalhe: Eleitos de 2022 a deputado estadual, lidos da base do coletor tse-eleitos (sem requisição neste coletor); a ficha de cada um está na página de candidaturas do TSE
 - id: estaduais-rs.rs_dados_diarias
   nome: rs_dados_diarias
   host: dados.rs.gov.br
   tipo: CKAN
   endpoints:
   - https://dados.rs.gov.br/api/3/action/package_show?id=diarias-do-estado
-  entidades: []
+  entidades: [despesa, coleta_arquivo]
   conexoes: 2
   pausa: 0.0
   situacao: instavel

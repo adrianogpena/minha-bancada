@@ -8,6 +8,7 @@ from coleta.base import PrazoEsgotado
 from coleta.camara import proposicoes as prop
 from coleta.camara.proposicoes.registros import API, ARQUIVOS_CAMARA, CADASTRO, INICIO_LEGISLATURA, ConsultaDeputado, PartidoExDeputado, aplicar_cadastro, \
     nova_proposicao
+from coleta.senado.registros import ProcessoSenado
 from nucleo.esquemas import Proposicao, Tramitacao, Votacao, Voto
 
 HOJE = date(2026, 12, 7)
@@ -193,7 +194,7 @@ def test_detalhes_erro_individual_nao_perde_o_resto(tmp_path):
 
 def test_detalhes_usa_os_projetos_que_vieram_do_senado(tmp_path):
     c = coletor(tmp_path)
-    c.ids_do_senado = lambda: {"555"}
+    c.armazem.gravar("senado", [ProcessoSenado(fonte_id="x", id_fonte="1", ano=2026, camara="555")])
     chamadas = roteador(c, {})
     c.detalhes()
     assert [ch[0] for ch in chamadas] == ["/proposicoes/555"]

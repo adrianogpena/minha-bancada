@@ -29,6 +29,7 @@ from coleta.camara.proposicoes.registros import (
     API, ARQUIVOS_CAMARA, AUTORES, CADASTRO, CHAVE, DEPUTADOS_LISTA, DETALHE, F_EX_DEPUTADO, F_LISTA, INICIO_LEGISLATURA,
     PORTAL_DEPUTADOS, TEMAS, TIPOS_PRINCIPAIS, TIPOS_PROJETO, TRAMITACAO, VOTACOES, ConsultaDeputado, PartidoExDeputado, aplicar_autores, aplicar_cadastro,
     aplicar_deputado, aplicar_detalhe, aplicar_tramitacao, id_da_uri, id_deputado_da_uri, nova_proposicao, situacao_final, votacao_e_votos)
+from coleta.senado.registros import ids_camara_do_senado
 from nucleo import normalizar
 from nucleo.esquemas import Proposicao, Votacao
 
@@ -107,7 +108,6 @@ def janelas(inicio: date, fim: date):
 
 class Coletor(Base):
     CHAVE = CHAVE
-    PASTA_SENADO = "senado"   # coletor do Senado: `processo` com `detalhes.camara` (id na Câmara do projeto que veio do Senado)
     CONTRATOS = [
         {"nome": "camara_proposicoes", "fonte": f"{API}/proposicoes", "buscar": None, "usados": ["dados[].id", "dados[].siglaTipo", "dados[].numero",
                                                                                                 "dados[].ano", "dados[].ementa"]},
@@ -232,7 +232,7 @@ class Coletor(Base):
         """Ids na Câmara dos projetos que vieram do Senado: entram na coleta de detalhe, autores, tramitação e votações, para a ficha
         seguir o projeto na outra Casa."""
         try:
-            return {str(r["detalhes"]["camara"]) for r in self.armazem.ler(self.PASTA_SENADO, "processo") if (r.get("detalhes") or {}).get("camara")}
+            return ids_camara_do_senado(self.armazem)
         except OSError:
             return set()
 

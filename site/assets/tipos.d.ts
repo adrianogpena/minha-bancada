@@ -206,6 +206,8 @@ export interface Mandato {
   inicioAproximado?: boolean | null;
   mudouPartido?: boolean | null;
   titularDe?: string | null;
+  pasta?: string | null;
+  semPrazo?: boolean | null;
   fontes?: Record<string, unknown> | null;
 }
 

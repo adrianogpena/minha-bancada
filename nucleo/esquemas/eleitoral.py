@@ -102,4 +102,6 @@ class Mandato(Gravado):
     inicioAproximado: bool | None = None
     mudouPartido: bool | None = None
     titularDe: str | None = None
+    pasta: str | None = None
+    semPrazo: bool | None = None
     fontes: dict[str, Any] | None = None

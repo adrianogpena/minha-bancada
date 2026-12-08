@@ -34,6 +34,7 @@ def coletor(tmp_path, paginas):
         return Resp(paginas[url])
 
     c.get = get
+    c.etapas = lambda: list(legislativo.etapas(c))
     c.chamadas = chamadas
     return c
 

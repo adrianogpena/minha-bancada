@@ -23,7 +23,7 @@ fontes:
   tipo: HTML
   endpoints:
   - https://transparencia.alerj.rj.gov.br/section/report/121
-  entidades: []
+  entidades: [emenda]
   conexoes: 2
   pausa: 2.0
   situacao: ativa
@@ -113,7 +113,7 @@ fontes:
   tipo: HTML
   endpoints:
   - https://transparencia.alerj.rj.gov.br/section/report/118
-  entidades: []
+  entidades: [contrato]
   conexoes: 2
   pausa: 2.0
   situacao: ativa
@@ -124,7 +124,7 @@ fontes:
   tipo: HTML
   endpoints:
   - https://transparencia.alerj.rj.gov.br/section/report/51
-  entidades: []
+  entidades: [contrato]
   conexoes: 2
   pausa: 2.0
   situacao: ativa

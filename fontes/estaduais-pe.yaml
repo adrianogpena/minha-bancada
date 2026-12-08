@@ -12,7 +12,10 @@ fontes:
   tipo: REST
   endpoints:
   - https://dadosabertos.alepe.pe.gov.br/api/v1/parlamentares/
-  entidades: []
+  entidades:
+  - proposicao
+  - servidor
+  - contrato
   conexoes: 2
   pausa: 0.0
   situacao: ativa
@@ -23,7 +26,8 @@ fontes:
   tipo: HTML
   endpoints:
   - https://transparencia.alepe.pe.gov.br/financas/verbas-indenizatorias
-  entidades: []
+  entidades:
+  - despesa
   conexoes: 2
   pausa: 0.0
   situacao: ativa
@@ -45,7 +49,8 @@ fontes:
   tipo: REST
   endpoints:
   - https://www.alepe.pe.gov.br/servicos/transparencia/dep/deputados.php?leg=-16
-  entidades: []
+  entidades:
+  - parlamentar
   conexoes: 2
   pausa: 0.0
   situacao: ativa

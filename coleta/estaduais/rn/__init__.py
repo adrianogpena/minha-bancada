@@ -11,10 +11,11 @@ Para acrescentar a parte de gastos: crie a mixin `Gastos` em `gastos.py` (métod
 
 from coleta.base import Coletor as Base
 from coleta.estaduais.rn import comum
+from coleta.estaduais.rn.gastos import Gastos
 from coleta.estaduais.rn.legislativo import CONTRATOS_LEGISLATIVO, Legislativo
 
 
-class Coletor(Legislativo, Base):
+class Coletor(Legislativo, Gastos, Base):
     CHAVE = comum.CHAVE
     UF = comum.UF
     CONTRATOS = [*CONTRATOS_LEGISLATIVO]   # gastos: acrescente aqui os contratos da parte de gastos
@@ -27,5 +28,5 @@ class Coletor(Legislativo, Base):
     def etapas(self):
         return [
             *self.etapas_legislativas(),   # deputados vem primeiro: as demais leem os deputados gravados
-            # gastos: acrescente aqui as etapas da parte de gastos
+            *self.etapas_gastos(),   # vazio: o coletor antigo não coletava gastos da ALRN
         ]

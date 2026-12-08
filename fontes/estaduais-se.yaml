@@ -12,7 +12,7 @@ fontes:
   tipo: HTML
   endpoints:
   - https://al.se.leg.br/
-  entidades: []
+  entidades: [parlamentar]
   conexoes: 2
   pausa: 1.0
   situacao: ativa
@@ -34,7 +34,7 @@ fontes:
   tipo: HTML
   endpoints:
   - https://al.se.leg.br/wp-json/wp/v2/pages?slug=ressarcimento-dos-deputados
-  entidades: []
+  entidades: [despesa, coleta_arquivo]
   conexoes: 2
   pausa: 1.0
   situacao: ativa
@@ -45,7 +45,7 @@ fontes:
   tipo: HTML
   endpoints:
   - https://al.se.leg.br/wp-json/wp/v2/pages?slug=subsidio-e-remuneracoes
-  entidades: []
+  entidades: [despesa, servidor, coleta_arquivo]
   conexoes: 2
   pausa: 1.0
   situacao: ativa
@@ -56,7 +56,7 @@ fontes:
   tipo: HTML
   endpoints:
   - https://al.se.leg.br/wp-json/wp/v2/pages?slug=contratos
-  entidades: []
+  entidades: [contrato, coleta_arquivo]
   conexoes: 2
   pausa: 1.0
   situacao: ativa
@@ -67,7 +67,7 @@ fontes:
   tipo: PNCP
   endpoints:
   - https://pncp.gov.br/api/consulta/v1/contratos?dataInicial=20260101&dataFinal=20261231&cnpjOrgao=13170840000144&pagina=1&tamanhoPagina=10
-  entidades: []
+  entidades: [contrato, coleta_arquivo]
   conexoes: 2
   pausa: 1.0
   situacao: ativa

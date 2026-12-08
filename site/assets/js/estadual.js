@@ -1,3 +1,4 @@
+// @ts-check
 /* Deputado estadual: resumos e abas. */
 import { marcarTermos } from "./glossario.js";
 import { $, esc, reais, reaisCentavos, carregar, carregarItem, urlSegura } from "./util.js";
@@ -8,25 +9,61 @@ import { montarParlamentar } from "./parlamentar.js";
 import { painelEleicaoDe } from "./eleicao.js";
 import { casaLegislativa } from "./assembleia.js";
 
+/** @typedef {{ ano: number, total: number, meses: { mes: string | number, total: number }[],
+ *   categorias: { categoria: string, total: number, originais: [string, number][] }[],
+ *   fornecedores: { fornecedor: string, cnpj?: string, total: number }[],
+ *   lancamentos?: { emissao?: string, mes?: string | number, fornecedor?: string, documento?: string, empenho?: string,
+ *     descricao?: string, categoria?: string, valor: number, fonte?: string }[] }} AnoVerba */
+/** dados/estadual/<UF>/<id>.json
+ * @typedef {{ host?: string, fonte?: string, email?: string, foto?: string, titular?: boolean,
+ *   votos: { id: string | number, voto: string }[], proposicoes: any[],
+ *   verba?: { anos?: AnoVerba[], fonte?: string, arquivos?: string[] },
+ *   remuneracao?: { mes: string | number, ano?: number, bruto: number, liquido: number, fonte?: string },
+ *   gabinete?: { total?: number, coletadoEm?: string, simbolos: { simbolo?: string, quantidade: number }[],
+ *     servidores: { nome: string, simbolo?: string }[], fonte?: string },
+ *   presenca?: { periodos?: { periodo: string, presente?: number, ausente?: number, licenca?: number, totalSessoes?: number }[], fonte?: string },
+ *   diarias?: { anos?: { ano: number, quantidade: number, total: number }[], fonte?: string, arquivos?: string[] },
+ *   emendas?: { anos?: { ano: number, empenhado: number, pago: number }[], fonte?: string,
+ *     pagamentos?: { data?: string, credor?: string, objeto?: string, valor: number, efetivado?: boolean }[] },
+ *   normas?: { tipo: string, numero: string | number, ano: number, data?: string, ementa?: string, fonte?: string }[] }} DeputadoEstadual */
+/** dados/votacoes_estadual_<UF>.json
+ * @typedef {{ id: string | number, fonte?: string, documentos?: import("./apis.js").LinkFonte[] }} VotacaoEstadual */
+/** Ficha do político (dados/p/...) que tem mandato estadual.
+ * @typedef {import("./ficha.js").Ficha & { estadual: { uf: string, id: string | number }, email?: string, foto?: string,
+ *   cargo?: string, totalBens?: number, bens?: [string, string, number][] }} FichaEstadual */
 /* Resumos que o gerar_estaduais.py acrescenta ao JSON do deputado estadual quando a coleta da UF tem os arquivos (verba, remuneração, presença, diárias, emendas, gabinete). Cada bloco traz a fonte. */
 const MESES_CURTOS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+/** @param {string | number | null | undefined} m
+ * @returns {string} */
 function rotuloMes(m) {
   const n = parseInt(String(m).split("-").pop(), 10);
   return n >= 1 && n <= 12 ? MESES_CURTOS[n - 1] : String(m ?? "");
 }
+/** @type {(iso: string | null | undefined) => string} */
 const dataBr = (iso) => (/^\d{4}-\d\d-\d\d$/.test(iso || "") ? iso.split("-").reverse().join("/") : "");
+/** @type {(url: string | null | undefined, texto: string) => string} */
 const linkFonte = (url, texto) => (urlSegura(url) ? `<a href="${esc(url)}" rel="noopener">${esc(texto)}</a>` : "");
 /* Fonte que é uma lista de arquivos (RR): diz em que pasta e com que nome está cada documento. */
+/** @param {string[] | undefined} arquivos */
 function ondeAchar(arquivos) {
   if (!arquivos?.length) return "";
   return `<details><summary>Onde achar os arquivos na página da fonte (pasta › nome)</summary><ul>${arquivos.map((a) => `<li>${esc(a.split("/").join(" › "))}</li>`).join("")}</ul></details>`;
 }
+/** @param {string} titulo
+ * @param {string} texto HTML
+ * @param {string} corpo HTML
+ * @param {string | undefined} fonte
+ * @param {string} nomeFonte
+ * @param {string[]} [arquivos] */
 function secaoEstadual(titulo, texto, corpo, fonte, nomeFonte, arquivos) {
   return `<h2>${esc(titulo)}</h2><p>${texto}</p>${corpo}${fonte ? fontes([[nomeFonte, fonte]]) : semFonte()}${ondeAchar(arquivos)}`;
 }
+/** @param {DeputadoEstadual} dep
+ * @param {string} uf
+ * @returns {string} */
 export function resumosEstadual(dep, uf) {
   const casa = casaLegislativa(uf).curta;
-  const tabela = (cab, linhas) => `<div class="rolagem"><table class="tabela"><thead><tr>${cab.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${linhas.map((l) => `<tr>${l.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  const tabela = (/** @type {string[]} */ cab, /** @type {unknown[][]} */ linhas) => `<div class="rolagem"><table class="tabela"><thead><tr>${cab.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${linhas.map((l) => `<tr>${l.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
   let html = "";
   if (dep.verba?.anos?.length) {
     html += secaoEstadual("Verba/cota", "Gastos com a verba de gabinete ou cota parlamentar, por ano.", dep.verba.anos.map((a) => `
@@ -68,10 +105,19 @@ export function resumosEstadual(dep, uf) {
 }
 
 /* deputado estadual (Assembleias que usam o SAPL): mesmas abas do deputado federal. Devolve false se os dados ainda não existem. */
+/** @param {HTMLElement} alvo
+ * @param {FichaEstadual} p
+ * @param {string} nome
+ * @param {any[][]} ficha itens de ficha ([rótulo, valor, html?]); recebe mais linhas aqui
+ * @param {string} situacao HTML
+ * @returns {Promise<boolean>} */
 export async function montarEstadual(alvo, p, nome, ficha, situacao) {
   const { uf, id } = p.estadual;
   const casa = casaLegislativa(uf);
-  let dep, lista;
+  /** @type {DeputadoEstadual} */
+  let dep;
+  /** @type {VotacaoEstadual[]} */
+  let lista;
   try { [dep, lista] = await Promise.all([carregarItem(`estadual/${uf}`, id), carregar(`dados/votacoes_estadual_${encodeURIComponent(uf)}.json`)]); } catch { return false; }
   const meus = new Map(dep.votos.map((v) => [v.id, v.voto]));
   const linhaDoTempo = lista.filter((v) => meus.has(v.id)).map((v) => ({ ...v, voto: meus.get(v.id) }));

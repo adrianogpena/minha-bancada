@@ -1,3 +1,4 @@
+// @ts-check
 /* Perfil do deputado: gastos, painéis e abas. */
 import { marcarTermos } from "./glossario.js";
 import { $, esc, reais, reaisCentavos, pct, data, param, carregar, pctBr, urlSegura } from "./util.js";
@@ -9,11 +10,52 @@ import { avisoLicenca } from "./ministros.js";
 import { painelEleicao } from "./eleicao.js";
 import { carregarEmendas, painelEmendas } from "./emendas.js";
 
+/** Gastos da cota de um ano (deputado e senador).
+ * @typedef {{ ano: number, total: number, porCategoria: { categoria: string, total: number, originais: [string, number][] }[],
+ *   fornecedores: [string, number][], maiores?: { data?: string, mes?: number, fornecedor?: string, tipo?: string, valor: number, documento?: string }[],
+ *   limite?: { mensal: number, meses: number } | null, mediaUF?: { uf: string, media: number, deputados: number } | null }} Despesas */
+/** @typedef {{ seguiu: number, total: number }} Taxa */
+/** @typedef {{ id?: number | string, data?: string, tipo?: string, orgao?: string, titulo?: string }} EventoDeputado */
+/** @typedef {{ titulo?: string, entidade?: string, uf?: string, inicio?: string | number, fim?: string | number }} Ocupacao */
+/** @typedef {{ dias: number, presentes: number, justificadas: number, naoJustificadas: number }} PresencaPlenario */
+/** @typedef {{ titular: number, outras: number, presentes: number, justificadas: number, naoJustificadas: number, escusas: number }} PresencaComissao */
+/** @typedef {{ ano: number, beneficios: [string, string][], atualizadoEm?: string,
+ *   pessoal?: { ano: number, total: number, porGrupo: [string, number][] },
+ *   verba?: { gasto: number, naoUtilizado: number, limiteMensal?: number, porMes: [number, number][] },
+ *   verbaAnos?: Record<string, [number, number, number][]>, presenca?: Record<string, PresencaPlenario>,
+ *   presencaComissoes?: Record<string, PresencaComissao> }} Recursos */
+/** dados/deputado/<id>.json
+ * @typedef {{ id: number | string, nome: string, partido: string, uf: string, pessoa?: string, nomeCivil?: string, nascimento?: string,
+ *   naturalidade?: string, escolaridade?: string, email?: string, situacao?: string, condicao?: string, foto?: string, ministro?: any,
+ *   eleicao?: import("./ficha.js").Eleicao, redesSociais?: string[],
+ *   gabinete?: { predio?: string, andar?: string, sala?: string, telefone?: string, email?: string },
+ *   votos: { id: string, voto: string }[], relatorias?: (string | number)[], despesas: Despesas,
+ *   proposicoes: { id: number | string, tipo: string, ano: number, temas?: unknown, principal?: boolean }[],
+ *   profissoes?: { titulo: string }[], ocupacoes?: Ocupacao[],
+ *   mandatosExternos?: { cargo: string, municipio?: string, uf?: string, inicio?: string | number, fim?: string | number, partido?: string }[],
+ *   historico?: { data?: string, partido?: string, situacao?: string, descricao?: string }[],
+ *   discursos?: { data?: string, tipo?: string, fase?: string, sumario?: string, link?: string }[],
+ *   discursosResumo?: { total: number, porAno?: Record<string, number>, porTipo?: Record<string, number>, temas?: [string, number][] },
+ *   eventos?: { total: number, porAno?: Record<string, number>, recentes: EventoDeputado[] },
+ *   coautoria?: { parceiros?: [number | string, number][] },
+ *   temas?: [string, number, number, number][],
+ *   orgaos?: { sigla: string, nome: string, cargo?: string, inicio?: string, fim?: string }[],
+ *   frentes?: { id: number | string, titulo: string }[] | null,
+ *   areaComissoes?: { sigla: string, projetos: number, aprovados: number, temas: string[] }[],
+ *   comportamento?: { partido: Taxa, governo: Taxa, divergencias?: { id: string, data: string, proposicao?: string, voto: string,
+ *     contra: string, bancada?: string, orientacao: string }[] },
+ *   presenca?: { ano: number, sessoes: number, sessoesDeliberativas: number, medianaSessoes: number, comissoes: number, outros: number }[],
+ *   recursos?: Recursos }} Deputado */
+/** Linha de dados/deputados.json, usada para nome e partido dos coautores.
+ * @typedef {{ id: number | string, nome: string, partido: string, uf: string }} DeputadoResumo */
+/** Linha de dados/votacoes.json.
+ * @typedef {{ id: string, aprovada?: number | null, propId?: number | string }} Votacao */
 /* gastos da cota (deputado: CEAP; senador: CEAPS); desp vem de gerar.py */
 const LIMITE_COTA_URL = "https://www2.camara.leg.br/comunicacao/assessoria-de-imprensa/guia-para-jornalistas/cota-parlamentar";
 
 
 /* Quanto da cota o deputado usou (limite mensal da UF x meses com despesa) e como se compara com a média da bancada do estado. */
+/** @param {Despesas} desp */
 function comparativoCota(desp) {
   const partes = [];
   if (desp.limite) {
@@ -27,6 +69,7 @@ function comparativoCota(desp) {
   return partes.map((t) => `<p>${t}</p>`).join("");
 }
 
+/** @param {Despesas} desp */
 function listaMaioresNotas(desp) {
   if (!desp.maiores || !desp.maiores.length) return "";
   return `<h3>Maiores notas do ano</h3>
@@ -35,6 +78,9 @@ function listaMaioresNotas(desp) {
       <td>${urlSegura(n.documento) ? `<a href="${esc(n.documento)}" rel="noopener">documento fiscal</a>` : "—"}</td></tr>`).join("")}</tbody></table></div>`;
 }
 
+/** @param {Despesas} desp
+ * @param {string} explicacao
+ * @returns {string} */
 export function painelGastos(desp, explicacao) {
   const maxTipo = desp.porCategoria[0]?.total || 1;
   return `
@@ -60,11 +106,12 @@ export function painelGastos(desp, explicacao) {
 }
 
 /* Profissões, mandatos fora da Câmara, histórico de partido e situação e últimos discursos (coletar_congresso.py: coletar_complementos). */
+/** @param {Deputado} dep */
 function painelTrajetoria(dep) {
   const api = `${CAMARA_API}/deputados/${encodeURIComponent(dep.id)}`;
   const { profissoes, ocupacoes, mandatosExternos, historico, discursos, discursosResumo, eventos } = dep;
   if (!profissoes && !ocupacoes && !mandatosExternos && !historico && !discursos && !discursosResumo && !eventos) return "";
-  const porAno = (m) => Object.entries(m || {}).map(([a, n]) => `${esc(a)}: ${n}`).join(" · ");
+  const porAno = (/** @type {Record<string, number> | undefined} */ m) => Object.entries(m || {}).map(([a, n]) => `${esc(a)}: ${n}`).join(" · ");
   const resumo = discursosResumo?.total
     ? `<h3>Discursos na legislatura</h3><p><b>${discursosResumo.total}</b> discursos (${porAno(discursosResumo.porAno)}).</p>
        ${Object.keys(discursosResumo.porTipo || {}).length ? `<p><b>Por tipo:</b> ${Object.entries(discursosResumo.porTipo).map(([t, n]) => `${esc(t)} (${n})`).join(", ")}.</p>` : ""}
@@ -74,7 +121,7 @@ function painelTrajetoria(dep) {
     ? `<h3>Audiências e reuniões</h3><p><b>${eventos.total}</b> eventos como participante (${porAno(eventos.porAno)}). Mais recentes:</p>
        <ul class="lista-simples">${eventos.recentes.map((e) => `<li><span class="quando">${e.data ? data(e.data) : ""}${e.tipo ? `, ${esc(e.tipo.toLowerCase())}` : ""}${e.orgao ? ` (${esc(e.orgao)})` : ""}</span>${e.titulo ? `<br>${esc(e.titulo)}` : ""}${e.id ? `<br><a href="https://www.camara.leg.br/evento-legislativo/${encodeURIComponent(e.id)}" rel="noopener">Ver o evento</a>` : ""}</li>`).join("")}</ul>`
     : "";
-  const periodo = (a, b) => (a && b ? `${esc(a)} a ${esc(b)}` : a ? `desde ${esc(a)}` : b ? `até ${esc(b)}` : "");
+  const periodo = (/** @type {string | number | undefined} */ a, /** @type {string | number | undefined} */ b) => (a && b ? `${esc(a)} a ${esc(b)}` : a ? `desde ${esc(a)}` : b ? `até ${esc(b)}` : "");
   const mudancas = (historico || []).filter((h, i, l) => i === 0 || h.partido !== l[i - 1].partido || h.situacao !== l[i - 1].situacao || h.descricao);
   return `
     <h2>Trajetória</h2>
@@ -89,6 +136,8 @@ function painelTrajetoria(dep) {
 }
 
 /* Com quem o deputado mais assina projetos (scripts/gerar_coautoria.py). `lista` é dados/deputados.json, para nome e partido dos parceiros. */
+/** @param {Deputado} dep
+ * @param {DeputadoResumo[]} lista */
 function coautoriaDeputado(dep, lista) {
   const por = new Map(lista.map((d) => [String(d.id), d]));
   return painelCoautoria({
@@ -102,6 +151,7 @@ function coautoriaDeputado(dep, lista) {
 }
 
 const ARQUIVOS_CAMARA = "https://dadosabertos.camara.leg.br/arquivos";
+/** @param {Deputado} dep */
 function painelTematico(dep) {
   const api = `${CAMARA_API}/deputados/${encodeURIComponent(dep.id)}`;
   const temas = dep.temas || [], max = temas[0]?.[1] || 1;
@@ -132,16 +182,17 @@ function painelTematico(dep) {
       : frentes.length ? `<details><summary>Ver as ${frentes.length} frentes</summary><ul class="lista-simples">${frentes.map((f) => `<li><a href="https://www.camara.leg.br/internet/deputado/frenteDetalhe.asp?id=${encodeURIComponent(f.id)}" rel="noopener">${esc(f.titulo)}</a></li>`).join("")}</ul></details>`
       : `<p class="vazio">Não consta em nenhuma frente nesta legislatura.</p>`}
     ${fontes([["Órgãos do deputado (API da Câmara)", `${api}/orgaos`], ["Frentes do deputado (API da Câmara)", `${api}/frentes`],
-      ...(area.length ? [["Temas de cada comissão (Regimento Interno, art. 32)", "https://www2.camara.leg.br/legin/fed/rescad/1989/resolucaodacamaradosdeputados-17-21-setembro-1989-320110-norma-pl.html"]] : []),
-      ...anos.map((a) => [`Temas dos projetos de ${a} (arquivo da Câmara)`, `${ARQUIVOS_CAMARA}/proposicoesTemas/json/proposicoesTemas-${a}.json`])])}`;
+      ...(area.length ? [/** @type {[string, string]} */ (["Temas de cada comissão (Regimento Interno, art. 32)", "https://www2.camara.leg.br/legin/fed/rescad/1989/resolucaodacamaradosdeputados-17-21-setembro-1989-320110-norma-pl.html"])] : []),
+      ...anos.map((a) => /** @type {[string, string]} */ ([`Temas dos projetos de ${a} (arquivo da Câmara)`, `${ARQUIVOS_CAMARA}/proposicoesTemas/json/proposicoesTemas-${a}.json`]))])}`;
 }
 
 
 /* Fidelidade ao partido e governismo do deputado, a partir das orientações de bancada nas votações nominais. */
+/** @param {Deputado} dep */
 function painelComportamento(dep) {
   const c = dep.comportamento;
   if (!c) return "";
-  const caixa = (k, titulo, quem) => c[k].total
+  const caixa = (/** @type {"partido" | "governo"} */ k, /** @type {string} */ titulo, /** @type {string} */ quem) => c[k].total
     ? `<div><b>${pct(c[k].seguiu, c[k].total)}</b><span>${titulo}: votou como ${quem} orientou em ${c[k].seguiu} de ${c[k].total} votações</span></div>` : "";
   const div = c.divergencias || [];
   return `
@@ -158,6 +209,7 @@ function painelComportamento(dep) {
 }
 
 /* Presença do deputado em sessões e reuniões (gerar.py: presenca_do_deputado). */
+/** @param {Deputado} dep */
 function painelPresencaDeputado(dep) {
   const anos = dep.presenca || [];
   if (!anos.length) return "";
@@ -175,6 +227,7 @@ function painelPresencaDeputado(dep) {
 }
 
 /* Recursos e verba de gabinete do deputado, raspados do portal da Câmara (coletar_congresso.py: coletar_recursos_camara). */
+/** @param {Deputado} dep */
 function painelRecursosDeputado(dep) {
   const rec = dep.recursos;
   if (!rec) return "";
@@ -213,12 +266,18 @@ function painelRecursosDeputado(dep) {
 export async function paginaDeputado() {
   const alvo = $("#conteudo");
   const id = param("id");
-  let dep, votacoes, lista;
+  /** @type {Deputado} */
+  let dep;
+  /** @type {Votacao[]} */
+  let votacoes;
+  /** @type {DeputadoResumo[]} */
+  let lista;
   try {
     [dep, votacoes, lista] = await Promise.all([carregar(`dados/deputado/${encodeURIComponent(id)}.json`), carregar("dados/votacoes.json"), carregar("dados/deputados.json")]);
   } catch (e) { return semDadosLocais(alvo, e, `${CAMARA_API}/deputados/${encodeURIComponent(id)}`); }
   document.title = `${dep.nome} (${dep.partido}/${dep.uf}) | Minha Bancada`;
 
+  /** @type {{ k: string }[]} dados/proposicoes.json */
   let indice = [];
   if (dep.relatorias?.length) { try { indice = await carregar("dados/proposicoes.json"); } catch { /* sem o índice, a seção de relatorias fica de fora */ } }
   const porChave = new Map(indice.map((x) => [x.k, x]));

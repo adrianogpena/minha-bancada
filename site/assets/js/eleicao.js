@@ -1,3 +1,4 @@
+// @ts-check
 /* Painel da eleição e mapas dos locais de votação (Leaflet). */
 import { marcarTermos } from "./glossario.js";
 import { esc, data, carregar, carregarMalha, numeroBr } from "./util.js";
@@ -5,21 +6,29 @@ import { divulgaUrl, CODIGO_ELEITORAL_URL, ARTIGO_ELEICAO, MAJORITARIOS, linkCF,
 import { TSE_CDN, fontes, UFS, COD_UF, MALHAS, SENADO_API } from "./apis.js";
 import { svgMapa } from "./mapa.js";
 
+/** @typedef {import("./ficha.js").Eleicao} Eleicao */
+/** @typedef {import("./ficha.js").Ficha} Ficha */
+/** O que a ficha sabe além da eleição.
+ * @typedef {{ suplente?: boolean, condicao?: string | null, titular?: string | null, desde?: string | null, cargoTse?: string,
+ *   fontes?: import("./apis.js").LinkFonte[] }} OpcoesEleicao */
 /* Mapas dos locais de votação (Leaflet, carregado só quando aparece um mapa na tela). */
 const LEAFLET = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4";
+/** @type {Promise<any> | undefined} o objeto global do Leaflet (biblioteca externa, sem tipos) */
 let leafletPronto;
 function carregarLeaflet() {
   leafletPronto ||= new Promise((ok, falha) => {
     const css = document.createElement("link");
     css.rel = "stylesheet"; css.href = `${LEAFLET}/leaflet.min.css`;
     const js = document.createElement("script");
-    js.src = `${LEAFLET}/leaflet.min.js`; js.onload = () => ok(window.L); js.onerror = falha;
+    js.src = `${LEAFLET}/leaflet.min.js`; js.onload = () => ok(/** @type {any} */ (window).L); js.onerror = falha;
     document.head.append(css, js);
   });
   return leafletPronto;
 }
+/** @param {HTMLElement} el */
 function desenharMapaVotos(el) {
   carregarLeaflet().then((L) => {
+    /** @type {[string, number, number, number][]} */
     const pontos = JSON.parse(el.dataset.pontos);
     const mapa = L.map(el, { scrollWheelZoom: false });
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(mapa);
@@ -30,13 +39,16 @@ function desenharMapaVotos(el) {
   }).catch(() => { el.textContent = "Não foi possível carregar o mapa."; });
 }
 /* Mapa colorido por município (malha do IBGE; código TSE -> IBGE em dados/municipios_ibge.json). */
+/** @type {Record<string, string | number> | undefined} dados/municipios_ibge.json */
 let ibgeDeTse;
+/** @param {HTMLElement} el */
 async function desenharMapaMunicipios(el) {
   try {
     ibgeDeTse ||= await carregar("dados/municipios_ibge.json");
     const tseDeIbge = Object.fromEntries(Object.entries(ibgeDeTse).map(([t, i]) => [i, t]));
     const fc = await carregarMalha(`geo/uf_${COD_UF[el.dataset.uf]}.json`, `${MALHAS}/estados/${COD_UF[el.dataset.uf]}?formato=application/vnd.geo+json&intrarregiao=municipio&qualidade=minima`);
-    const votos = new Map(JSON.parse(el.dataset.votosPorMunicipio).map(([c, v]) => [String(c).padStart(5, "0"), v]));
+    /** @type {Map<string, number>} */
+    const votos = new Map(JSON.parse(el.dataset.votosPorMunicipio).map((/** @type {[string | number, number]} */ [c, v]) => [String(c).padStart(5, "0"), v]));
     const maximo = Math.max(...votos.values());
     el.innerHTML = svgMapa(fc, (f) => tseDeIbge[f.properties.codarea] || "");
     const nomes = new Map(fc.features.map((f) => [tseDeIbge[f.properties.codarea], f.properties.nome]));
@@ -52,16 +64,21 @@ if (window.IntersectionObserver) {
   const visto = new IntersectionObserver((itens) => itens.forEach((i) => {
     if (!i.isIntersecting) return;
     visto.unobserve(i.target);
-    (i.target.classList.contains("mapa-mun") ? desenharMapaMunicipios : desenharMapaVotos)(i.target);
+    (i.target.classList.contains("mapa-mun") ? desenharMapaMunicipios : desenharMapaVotos)(/** @type {HTMLElement} */ (i.target));
   }));
-  new MutationObserver(() => document.querySelectorAll(".mapa-votos:not([data-visto]), .mapa-mun:not([data-visto])").forEach((el) => { el.dataset.visto = "1"; visto.observe(el); }))
+  new MutationObserver(() => /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll(".mapa-votos:not([data-visto]), .mapa-mun:not([data-visto])")).forEach((el) => { el.dataset.visto = "1"; visto.observe(el); }))
     .observe(document.body, { childList: true, subtree: true });
 }
 
 /* Aba "Quem o elegeu?": votação (ano, data, resultado) ou, para suplente, quem ele substituiu e desde quando. */
+/** @param {string} nome
+ * @param {Eleicao | null | undefined} e
+ * @param {OpcoesEleicao} [o]
+ * @returns {string} */
 export function painelEleicao(nome, e, o = {}) {
   const cargoTse = (e && e.cargoTse) || o.cargoTse;
   const ehVice = /^VICE-/.test(cargoTse || "");
+  /** @type {import("./apis.js").LinkFonte[]} */
   const fontesLista = [...(o.fontes || [])];
   let corpo = "";
   if (o.suplente) {
@@ -94,6 +111,9 @@ export function painelEleicao(nome, e, o = {}) {
 }
 
 /* Monta a aba a partir da ficha de um político (TSE ou Senado). */
+/** @param {Ficha} p
+ * @param {string} nome
+ * @returns {string} */
 export function painelEleicaoDe(p, nome) {
   if (p.fonte === "senado") {
     const suplente = !!(p.participacao && p.participacao !== "Titular");

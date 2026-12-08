@@ -1,9 +1,39 @@
+// @ts-check
 /* Ficha do político: redes sociais, patrimônio, campanha, disputa, partido e votos. */
 import { esc, reaisCentavos, data, semAcento, pctBr, numeroBr, urlSegura } from "./util.js";
 import { TSE_CDN, arquivoTse, arquivoRedesTse, fontes, SENADO_API } from "./apis.js";
 
+/** @typedef {import("./apis.js").LinkFonte} LinkFonte */
+/** @typedef {import("./comum.js").ItemFicha} ItemFicha */
+/** @typedef {{ mediana: number, n: number }} Mediana */
+/** @typedef {{ receitas: number, despesasContratadas: number, despesasPagas?: number | null, origensReceita: [string, number][],
+ *   principaisDoadores: [string, string, number][], doadoresOriginarios?: [string, number][], gastosPorCategoria: [string, number][],
+ *   custoVoto?: { valor: number, cargo?: Mediana | null, partido?: Mediana | null } | null }} Contas */
+/** @typedef {{ vagas?: number | null, turnos: Record<string, { aptos: number, comparecimento: number, abstencoes: number, brancos: number,
+ *   nulos: number, validos: number }> }} DisputaEleicao */
+/** @typedef {{ votosLegenda: number, votosNominais: number, totalVotosPartidos: number, federacao?: string,
+ *   votosLegendaFederacao?: number, votosNominaisFederacao?: number }} VotosPartido */
+/** @typedef {{ tipo: string, nome?: string, composicao: string, situacao?: string }} Alianca */
+/** @typedef {{ turno: number, totalVotos: number, locaisDeVotacao?: [string, number | null, number | null, number][],
+ *   votosPorMunicipio?: [string, number][], municipios?: [string, number][] }} Secoes */
+/** Eleição de um político (ficha do TSE em dados/p/t/... ou aninhada na de senador e deputado).
+ * @typedef {{ ano?: number, uf?: string, municipio?: string, cargoTse?: string, partido?: string, titular?: string, resultado?: string,
+ *   votos?: { turno: number, data?: string, votos: number, percentual?: number | null }[],
+ *   eleicao?: any, unidadeEleitoral?: string, sequencial?: string,
+ *   contas?: Contas | null, disputa?: DisputaEleicao, partidoVotos?: VotosPartido, alianca?: Alianca, secoes?: Secoes }} Eleicao */
+/** Ficha do político (TSE ou Senado). Na do Senado, `eleicao` é a eleição inteira; na do TSE, o código da eleição.
+ * @typedef {Eleicao & { fonte?: string, id?: string | number, nome?: string, urna?: string, fonteRedes?: string, estado?: string,
+ *   inicioMandato?: string, fimMandato?: string | null, participacao?: string, exercicioDesde?: string,
+ *   patrimonio?: [number, string, number][] }} Ficha */
+/** O que os eleitos do mesmo cargo e local têm em comum (`_disputas`).
+ * @typedef {{ disputa?: Record<string, DisputaEleicao>,
+ *   partidos?: Record<string, { totalVotos: number, partidos: Record<string, [number, number, string?]> }>,
+ *   coligacoes?: Record<string, { coligacaoDoPartido: Record<string, number | null>, coligacoes: [string, string, string, string][] }> }} Comuns */
 const SOBRENOMES_COMUNS = new Set(["silva", "santos", "souza", "oliveira", "pereira", "costa", "filho", "junior", "neto", "sobrinho"]);
 
+/** @param {string} url
+ * @param {Ficha} p
+ * @returns {boolean} */
 function perfilDoPolitico(url, p) {
   const nomes = `${p.urna || ""} ${p.nome || ""}`;
   const partes = semAcento(nomes).split(/[^a-z0-9]+/).filter((t) => t.length >= 4 && !SOBRENOMES_COMUNS.has(t));
@@ -13,10 +43,13 @@ function perfilDoPolitico(url, p) {
   return partes.some((t) => alvo.includes(t));
 }
 
+/** @param {string[] | null | undefined} redes
+ * @param {Ficha} p
+ * @returns {string | null} HTML */
 export function linksRedes(redes, p) {
   const todas = [...new Set((redes || []).filter((r) => !/\s/.test(r) && urlSegura(r)))];
-  const item = (r) => `<a class="link-rede" href="${esc(r)}" rel="noopener">${esc(r.replace(/^https?:\/\/(www\.)?/, "").replace(/[?#].*$/, "").replace(/\/$/, ""))}</a>`;
-  const lista = (itens) => {
+  const item = (/** @type {string} */ r) => `<a class="link-rede" href="${esc(r)}" rel="noopener">${esc(r.replace(/^https?:\/\/(www\.)?/, "").replace(/[?#].*$/, "").replace(/\/$/, ""))}</a>`;
+  const lista = (/** @type {string[]} */ itens) => {
     const aberto = itens.slice(0, 6).join("");
     const resto = itens.slice(6);
     return resto.length ? `${aberto}<details><summary>mais ${resto.length}</summary>${resto.join("")}</details>` : aberto;
@@ -35,30 +68,40 @@ export function linksRedes(redes, p) {
 
 /* linha da ficha: [rótulo, valor, valor é html, valor fica embaixo do rótulo] */
 
+/** @type {(p: Ficha) => string} */
 export const fonteRedesTse = (p) => {
   if (p.fonte !== "tse") return "";
   const d = divulgaUrl(p);
-  return `<span class="fonte-link"><span class="rotulo-fonte">Fonte</span> ${d ? `<a href="${esc(d)}" rel="noopener">candidatura ${esc(p.ano)} no DivulgaCandContas</a> · ` : ""}<a href="${esc(arquivoRedesTse(p))}" rel="noopener">arquivo de redes do TSE</a></span>`;
+  return `<span class="fonte-link"><span class="rotulo-fonte">Fonte</span> ${d ? `<a href="${esc(d)}" rel="noopener">candidatura ${esc(p.ano)} no DivulgaCandContas</a> · ` : ""}<a href="${esc(arquivoRedesTse(/** @type {{ ano: number, uf: string }} */ (p)))}" rel="noopener">arquivo de redes do TSE</a></span>`;
 };
 
+/** @type {(p: Ficha) => string | null} */
 export const divulgaUrl = (p) => p.fonte === "tse" && p.eleicao && p.unidadeEleitoral ? `https://divulgacandcontas.tse.jus.br/divulga/#/candidato/${encodeURIComponent(p.ano)}/${encodeURIComponent(p.eleicao)}/${encodeURIComponent(p.unidadeEleitoral)}/${encodeURIComponent(p.sequencial)}` : null;
 
 const CF_URL = "https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm";
 const EC111_URL = "https://www.planalto.gov.br/ccivil_03/constituicao/emendas/emc/emc111.htm";
 export const CODIGO_ELEITORAL_URL = "https://www.planalto.gov.br/ccivil_03/leis/l4737compilado.htm";
+/** @type {Record<string, number>} */
 const ARTIGO_CARGO = { PRESIDENTE: 82, "VICE-PRESIDENTE": 79, GOVERNADOR: 28, "VICE-GOVERNADOR": 28, SENADOR: 46, "DEPUTADO FEDERAL": 44,
   "DEPUTADO ESTADUAL": 27, "DEPUTADO DISTRITAL": 32, PREFEITO: 29, "VICE-PREFEITO": 29, VEREADOR: 29 };
+/** @type {Record<string, number>} */
 export const ARTIGO_ELEICAO = { PRESIDENTE: 77, "VICE-PRESIDENTE": 77, GOVERNADOR: 28, "VICE-GOVERNADOR": 28, SENADOR: 46, "DEPUTADO FEDERAL": 45,
   "DEPUTADO ESTADUAL": 27, "DEPUTADO DISTRITAL": 32, PREFEITO: 29, "VICE-PREFEITO": 29, VEREADOR: 29 };
 export const MAJORITARIOS = new Set(["PRESIDENTE", "VICE-PRESIDENTE", "GOVERNADOR", "VICE-GOVERNADOR", "PREFEITO", "VICE-PREFEITO", "SENADOR"]);
 const ALTERA_POSSE = new Set(["PRESIDENTE", "VICE-PRESIDENTE", "GOVERNADOR", "VICE-GOVERNADOR"]);
+/** @type {(art: number | string) => string} */
 export const linkCF = (art) => `${CF_URL}#art${art}`;
 
+/** @type {(porque?: string) => string} */
 export const semFonte = (porque) => `<span class="sem-fonte" title="Ainda não temos uma fonte pública para este dado">⚠ dado sem fonte${porque ? `: ${esc(porque)}` : ""}</span>`;
 
 /* Linha "No cargo até" da ficha, com a fonte do prazo: Senado (senadores) ou Constituição (demais). */
+/** @param {Ficha} p
+ * @param {string} [cargoTse]
+ * @returns {ItemFicha} */
 export function linhaNoCargoAte(p, cargoTse = p.cargoTse) {
   if (!p.fimMandato) return ["No cargo até", semFonte("fim do mandato"), true];
+  /** @type {string | undefined} */
   let origem;
   if (p.fonte === "senado") origem = `<a href="${esc(`${SENADO_API}/senador/${encodeURIComponent(p.id)}`)}" rel="noopener">Dados Abertos do Senado</a>`;
   else if (ARTIGO_CARGO[cargoTse]) {
@@ -75,7 +118,10 @@ const SUBSIDIO_FEDERAL = 46366.19;
 const SUBSIDIO_ESTADUAL_MAX = Math.round(SUBSIDIO_FEDERAL * 0.75 * 100) / 100;
 const SUBSIDIO_VEREADOR_MAX = Math.round(SUBSIDIO_ESTADUAL_MAX * 0.75 * 100) / 100;
 const DL172_URL = "https://www2.camara.leg.br/legin/fed/decleg/2022/decretolegislativo-172-21-dezembro-2022-793529-republicacao-166629-pl.html";
+/** @type {(texto: string, url: string) => string} */
 const fonteLink = (texto, url) => `<span class="fonte-link"><span class="rotulo-fonte">Fonte</span> ${urlSegura(url) ? `<a href="${esc(url)}" rel="noopener">${esc(texto)}</a>` : esc(texto)}</span>`;
+/** @param {Ficha} p
+ * @returns {ItemFicha} */
 export function linhaSubsidio(p) {
   const c = p.cargoTse;
   if (p.estado !== "atual") return ["Subsídio mensal", null];
@@ -89,9 +135,13 @@ export function linhaSubsidio(p) {
 }
 
 
+/** @type {(r: string) => string} */
 export const rotuloResultado = (r) => /turno/i.test(r) ? "Vai ao 2º turno" : ({ "eleito por qp": "Eleito por quociente partidário", "eleito por média": "Eleito por média", "eleito por media": "Eleito por média" })[r.toLowerCase()] || r;
 
 /* Custo do voto (receita por voto) comparado à mediana dos eleitos do mesmo cargo e partido, e quanto da receita veio do partido. */
+/** @param {Contas} c
+ * @param {Eleicao} e
+ * @returns {string} */
 function blocoCustoDoVoto(c, e) {
   const partes = [];
   const v = c.custoVoto;
@@ -107,6 +157,9 @@ function blocoCustoDoVoto(c, e) {
 }
 
 /* Total de bens declarado em cada eleição do mesmo político. A ligação entre eleições é por nome e data de nascimento (o TSE não publica mais o CPF). */
+/** @param {Ficha} p
+ * @param {LinkFonte[]} fontesLista recebe as fontes usadas
+ * @returns {string} */
 function blocoPatrimonio(p, fontesLista) {
   const h = p.patrimonio;
   if (!h || h.length < 2) return "";
@@ -121,12 +174,20 @@ function blocoPatrimonio(p, fontesLista) {
 }
 
 /* Evolução do patrimônio e as fontes da seção de bens. */
+/** @param {Ficha} p
+ * @param {LinkFonte[]} fonteTse
+ * @param {LinkFonte[]} [outras]
+ * @returns {string} */
 export function blocoPatrimonioFontes(p, fonteTse, outras = []) {
-  const lista = [...fonteTse, ["Bens de candidatos (TSE)", arquivoTse("bem_candidato", p)], ["Portal de Dados Abertos do TSE", "https://dadosabertos.tse.jus.br"], ...outras];
+  /** @type {LinkFonte[]} */
+  const lista = [...fonteTse, ["Bens de candidatos (TSE)", arquivoTse("bem_candidato", /** @type {{ ano: number }} */ (p))], ["Portal de Dados Abertos do TSE", "https://dadosabertos.tse.jus.br"], ...outras];
   return blocoPatrimonio(p, lista) + fontes(lista);
 }
 
 /* Dinheiro da campanha (prestação de contas ao TSE): quanto arrecadou, de onde veio, quem mais doou e em que gastou. */
+/** @param {Eleicao} e
+ * @param {LinkFonte[]} fontesLista recebe as fontes usadas
+ * @returns {string} */
 export function blocoCampanha(e, fontesLista) {
   const c = e.contas;
   if (!c) return e.ano < 2026 ? `<h3>Campanha de ${esc(e.ano)}</h3><p>${semFonte("prestação de contas desta eleição ainda não coletada")}</p>` : "";
@@ -146,6 +207,9 @@ export function blocoCampanha(e, fontesLista) {
 /* Fichas do TSE (dados/p/t/...) trazem uma vez só, em `_disputas`, o que os eleitos do mesmo cargo e local têm em comum
    (scripts/gerar_politicos.py, comuns_de). Monta a partir disso `disputa`, `partidoVotos` e `alianca` da ficha, como os
    blocos abaixo esperam; ficha que já os traz (eleição aninhada de senador e deputado) fica como está. */
+/** @param {Eleicao} e
+ * @param {Comuns | null | undefined} comuns
+ * @returns {Eleicao} */
 export function completarEleicao(e, comuns) {
   if (!comuns || e.disputa !== undefined || e.partidoVotos !== undefined || e.alianca !== undefined) return e;
   const local = e.unidadeEleitoral;
@@ -170,19 +234,25 @@ export function completarEleicao(e, comuns) {
 }
 
 /* Comparecimento e vagas da eleição (TSE: detalhe da votação e vagas). */
+/** @param {Eleicao} e
+ * @param {LinkFonte[]} fontesLista recebe as fontes usadas
+ * @returns {string} */
 export function blocoDisputa(e, fontesLista) {
   const d = e.disputa;
   if (!d) return e.ano < 2026 ? `<h3>Comparecimento e vagas</h3><p>${semFonte("comparecimento desta eleição ainda não coletado")}</p>` : "";
   fontesLista.push([`Detalhe da votação ${e.ano} (TSE)`, `${TSE_CDN}/detalhe_votacao_munzona/detalhe_votacao_munzona_${e.ano}.zip`]);
   if (d.vagas != null) fontesLista.push([`Vagas ${e.ano} (TSE)`, `${TSE_CDN}/consulta_vagas/consulta_vagas_${e.ano}.zip`]);
   const pct = (a, b) => (b ? `${((100 * a) / b).toFixed(1).replace(".", ",")}%` : "");
-  const turnos = Object.entries(d.turnos).sort(([a], [b]) => a - b).map(([n, t]) => `<li><span class="quando">${esc(n)}º turno</span>
+  const turnos = Object.entries(d.turnos).sort(([a], [b]) => Number(a) - Number(b)).map(([n, t]) => `<li><span class="quando">${esc(n)}º turno</span>
     ${numeroBr(t.aptos)} eleitores aptos · compareceram <b>${numeroBr(t.comparecimento)}</b> (${pct(t.comparecimento, t.aptos)}) · abstenção ${numeroBr(t.abstencoes)} (${pct(t.abstencoes, t.aptos)})
     · brancos ${numeroBr(t.brancos)} · nulos ${numeroBr(t.nulos)} · votos válidos ${numeroBr(t.validos)}</li>`).join("");
   return `<h3>Comparecimento e vagas</h3>${d.vagas != null ? `<p>Vagas em disputa neste cargo e local: <b>${numeroBr(d.vagas)}</b>.</p>` : ""}<ul class="lista-eleicao">${turnos}</ul>`;
 }
 
 /* Votos do partido (TSE: votação por partido): legenda, nominais e quociente eleitoral, nos cargos proporcionais. */
+/** @param {Eleicao} e
+ * @param {LinkFonte[]} fontesLista recebe as fontes usadas
+ * @returns {string} */
 export function blocoPartido(e, fontesLista) {
   const v = e.partidoVotos;
   if (!v) return e.ano < 2026 && !MAJORITARIOS.has(e.cargoTse) ? `<h3>Votos do partido</h3><p>${semFonte("votos do partido nesta eleição")}</p>` : "";
@@ -199,6 +269,9 @@ export function blocoPartido(e, fontesLista) {
 }
 
 /* Com quem o partido se aliou na eleição (TSE: consulta de coligações): tipo, partidos e situação da legenda. */
+/** @param {Eleicao} e
+ * @param {LinkFonte[]} fontesLista recebe as fontes usadas
+ * @returns {string} */
 export function blocoAlianca(e, fontesLista) {
   const a = e.alianca;
   if (!a) return e.ano < 2026 ? `<h3>Alianças do partido</h3><p>${semFonte("coligação ou federação desta eleição")}</p>` : "";
@@ -213,6 +286,9 @@ export function blocoAlianca(e, fontesLista) {
 }
 
 /* Onde foi votado: mapa dos locais de votação com mais votos e, nos cargos estaduais e federais, os municípios. */
+/** @param {Eleicao} e
+ * @param {LinkFonte[]} fontesLista recebe as fontes usadas
+ * @returns {string} */
 export function blocoOndeVotou(e, fontesLista) {
   const s = e.secoes;
   if (!s) return e.ano < 2026 ? `<h3>Onde foi votado</h3><p>${semFonte("votos por seção desta eleição ainda não coletados")}</p>` : "";

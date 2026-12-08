@@ -1,13 +1,19 @@
+// @ts-check
 /* Rede de coautoria entre os partidos da Câmara (dados/coautoria.json, gerado por scripts/gerar_coautoria.py). */
 import { $, esc, pct, carregar } from "./util.js";
 import { erro } from "./comum.js";
 import { CAMARA_API, fontes } from "./apis.js";
 
+/** @typedef {{ sigla: string, projetos: number, comOutros: number }} PartidoCoautoria */
+/** dados/coautoria.json
+ * @typedef {{ partidos: PartidoCoautoria[], pares: Record<string, number>, projetos: number, ignorados: number, maxAutores: number }} Coautoria */
 export async function paginaCoautoria() {
   const alvo = $("#resultado");
+  /** @type {Coautoria} */
   let j;
   try { j = await carregar("dados/coautoria.json"); } catch (e) { return erro(alvo, e); }
   const partidos = j.partidos.filter((p) => p.projetos >= 5).sort((a, b) => b.projetos - a.projetos);
+  /** @type {Map<string, number>} */
   const pares = new Map();
   for (const [chave, n] of Object.entries(j.pares)) {
     const [a, b] = chave.split("|");
@@ -15,7 +21,7 @@ export async function paginaCoautoria() {
   }
   const maximo = Math.max(1, ...pares.values());
   $("#contagem").textContent = `${j.projetos} projetos assinados por mais de um deputado, ${partidos.length} partidos com ao menos 5 deles`;
-  const celula = (a, b) => {
+  const celula = (/** @type {PartidoCoautoria} */ a, /** @type {PartidoCoautoria} */ b) => {
     if (a === b) return `<td class="vazio">·</td>`;
     const n = pares.get(`${a.sigla}|${b.sigla}`) || 0;
     return `<td title="${esc(a.sigla)} e ${esc(b.sigla)}: ${n} projetos" style="background:rgba(36,86,201,${(n / maximo).toFixed(2)})">${n || ""}</td>`;

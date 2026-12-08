@@ -1,19 +1,32 @@
+// @ts-check
 /* Emendas parlamentares federais de um político (coletar_emendas.py; ligadas à pessoa em nucleo_identidades.py: ligar_emendas; gerar_emendas.py). */
 import { esc, data, reaisCentavos, carregar, carregarItem, carregarMalha, semAcento } from "./util.js";
 import { fontes, UFS, COD_UF, MALHAS } from "./apis.js";
 import { svgMapa } from "./mapa.js";
 import { termo } from "./glossario.js";
 
+/** @typedef {{ total: number, ultimo?: string | null, favorecidos?: { nome?: string | null, valor: number }[], nFavorecidos: number,
+ *   pessoasFisicas?: { valor: number, n: number } | null, relatorios?: (string | number)[] }} PagamentosPix */
+/** @typedef {{ situacao?: string, objeto?: string, executores?: { nome?: string }[], pagamentos?: PagamentosPix }} PlanoPix */
+/** @typedef {{ ano: number, numero?: string, codigo?: string, tipo?: string, local?: string, funcao?: string, subfuncao?: string,
+ *   empenhado?: number, pago?: number, planos?: PlanoPix[] }} ItemEmenda */
+/** @typedef {{ nome: string, uf: string, ibge?: string, n: number, empenhado: number, pago: number, pixN?: number, pixEmpenhado?: number }} MunicipioEmenda */
+/** dados/emendas/<pessoa>.json
+ * @typedef {{ anos?: { ano: number, n: number, empenhado: number, liquidado: number, pago: number }[], itens?: ItemEmenda[],
+ *   funcoes?: { nome: string, n: number, empenhado: number, pago: number }[], municipios?: MunicipioEmenda[] }} Emendas */
 export const PORTAL_EMENDAS = "https://portaldatransparencia.gov.br/emendas/consulta";
 const ITENS_EXIBIDOS = 50;
 const MUNICIPIOS_EXIBIDOS = 15;
 
 /* Emenda Pix: emenda individual de "Transferências Especiais" (a verba vai direto ao caixa do município). */
+/** @type {(tipo: string | null | undefined) => boolean} */
 export const ehPix = (tipo) => semAcento(tipo || "").toLowerCase().includes("transferencias especiais");
 
 const API_PIX = "https://api-publica.transferegov.gestao.gov.br/especiais";
 
 /* O que o executor declarou ter pago (relatório de gestão do Transferegov) e quem recebeu mais; pessoa física sai sem nome. */
+/** @param {PagamentosPix | null | undefined} g
+ * @returns {string} */
 export function pagamentosPix(g) {
   if (!g) return "";
   const maiores = (g.favorecidos || []).map((f) => `${esc(f.nome || "Sem nome")}: ${reaisCentavos(f.valor)}`).join("; ");
@@ -24,18 +37,23 @@ export function pagamentosPix(g) {
 }
 
 /* Plano de ação do Transferegov da emenda Pix: quem executa a verba, o objeto e a situação (ligação pelo código da emenda). */
+/** @type {(i: ItemEmenda) => string} */
 const planoPix = (i) => (i.planos || []).map((p) => `<br><small>Plano: ${esc(p.situacao || "")}${p.objeto ? ` · ${esc(p.objeto)}` : ""}${p.executores?.length ? ` · Executor: ${esc(p.executores.map((e) => e.nome).filter(Boolean).join(", "))}` : ""}</small>${pagamentosPix(p.pagamentos)}`).join("");
 
+/** @param {string | null | undefined} pessoa
+ * @returns {Promise<Emendas | null>} */
 export async function carregarEmendas(pessoa) {
   if (!pessoa || !/^[\w-]+$/.test(pessoa)) return null;
   try { return await carregarItem("emendas", pessoa); } catch { return null; }
 }
 
+/** @param {Emendas | null | undefined} e
+ * @returns {string} */
 export function painelEmendas(e) {
   if (!e?.anos?.length) return "";
   const itens = e.itens || [];
   const pix = itens.filter((i) => ehPix(i.tipo));
-  const soma = (lista, campo) => lista.reduce((t, i) => t + (i[campo] || 0), 0);
+  const soma = (/** @type {ItemEmenda[]} */ lista, /** @type {"empenhado" | "pago"} */ campo) => lista.reduce((t, i) => t + (i[campo] || 0), 0);
   const comMapa = (e.municipios || []).some((m) => m.ibge);
   return `<h2>Emendas parlamentares</h2>
     <p class="aviso">Emendas ao orçamento federal em que o Portal da Transparência registra este nome como autor. A ligação é só pelo nome (média): confira o número da emenda no portal. <b>${termo("empenho", "Empenhado")}</b> é o valor reservado; <b>${termo("liquidacao", "liquidado")}</b> é o que já teve a entrega conferida; só o <b>pago</b> chegou a quem executa a obra ou o serviço.</p>
@@ -61,23 +79,29 @@ export function painelEmendas(e) {
 }
 
 /* Mapa dos destinos: município colorido pelo valor empenhado, de um estado por vez; filtro de só Emendas Pix. DF não tem malha municipal. */
+/** @type {(v: number, maximo: number) => string} */
 const COR = (v, maximo) => `color-mix(in srgb, var(--marca) ${Math.round(12 + 88 * Math.sqrt(v / maximo))}%, var(--superficie))`;
+/** @param {HTMLElement} el */
 async function desenharMapaEmendas(el) {
   try {
+    /** @type {MunicipioEmenda[]} */
     const municipios = JSON.parse(el.dataset.municipios).filter((m) => COD_UF[m.uf]);
     const ufs = [...new Set(municipios.map((m) => m.uf))];
     if (!ufs.length) { el.textContent = "Os destinos deste político não têm mapa municipal (só estado ou Distrito Federal)."; return; }
-    const total = (uf) => municipios.filter((m) => m.uf === uf).reduce((t, m) => t + m.empenhado, 0);
+    const total = (/** @type {string} */ uf) => municipios.filter((m) => m.uf === uf).reduce((t, m) => t + m.empenhado, 0);
     ufs.sort((a, b) => total(b) - total(a));
     el.innerHTML = `<p class="legenda-mapa"><label>Estado <select class="uf">${ufs.map((u) => `<option value="${u}">${esc(UFS[u] || u)}</option>`).join("")}</select></label>
       ${el.dataset.pix === "1" ? `<label><input type="checkbox" class="so-pix"> Só Emendas Pix</label>` : ""}</p>
       <div class="mapa-mun"></div><p class="legenda-mapa"><span>menos</span><i></i><span>mais empenhado</span></p>`;
-    const [selUf, soPix, area] = [el.querySelector(".uf"), el.querySelector(".so-pix"), el.querySelector(".mapa-mun")];
+    const selUf = /** @type {HTMLSelectElement} */ (el.querySelector(".uf"));
+    const soPix = /** @type {HTMLInputElement | null} */ (el.querySelector(".so-pix"));
+    const area = /** @type {HTMLElement} */ (el.querySelector(".mapa-mun"));
+    /** @type {Record<string, any>} GeoJSON por UF */
     const malhas = {};
     const desenhar = async () => {
       const uf = selUf.value, cod = COD_UF[uf];
       malhas[uf] ||= await carregarMalha(`geo/uf_${cod}.json`, `${MALHAS}/estados/${cod}?formato=application/vnd.geo+json&intrarregiao=municipio&qualidade=minima`);
-      const valor = (m) => (soPix?.checked ? m.pixEmpenhado || 0 : m.empenhado);
+      const valor = (/** @type {MunicipioEmenda} */ m) => (soPix?.checked ? m.pixEmpenhado || 0 : m.empenhado);
       const por_ibge = new Map(municipios.filter((m) => m.uf === uf).map((m) => [m.ibge, m]));
       const maximo = Math.max(1, ...[...por_ibge.values()].map(valor));
       area.innerHTML = svgMapa(malhas[uf], (f) => f.properties.codarea);
@@ -97,8 +121,8 @@ if (typeof document !== "undefined" && window.IntersectionObserver) {
   const visto = new IntersectionObserver((itens) => itens.forEach((i) => {
     if (!i.isIntersecting) return;
     visto.unobserve(i.target);
-    desenharMapaEmendas(i.target);
+    desenharMapaEmendas(/** @type {HTMLElement} */ (i.target));
   }));
-  new MutationObserver(() => document.querySelectorAll(".mapa-emendas:not([data-visto])").forEach((el) => { el.dataset.visto = "1"; visto.observe(el); }))
+  new MutationObserver(() => /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll(".mapa-emendas:not([data-visto])")).forEach((el) => { el.dataset.visto = "1"; visto.observe(el); }))
     .observe(document.body, { childList: true, subtree: true });
 }

@@ -1,12 +1,28 @@
+// @ts-check
 /* Página da Câmara: lista de deputados federais. */
 import { esc, reais, pct } from "./util.js";
 import { linkParlamentar } from "./apis.js";
 import { listaParlamentares, metrica, celulaEmendas } from "./lista-parlamentares.js";
 
+/** Quantas votações seguiu a orientação, de quantas.
+ * @typedef {{ seguiu: number, total: number }} Taxa */
+/** Linha de dados/deputados.json.
+ * @typedef {{ id: number | string, nome: string, partido: string, uf: string, partidosAntes?: string[], votou: number, votacoes: number,
+ *   proposicoes: number, proprias: number, aprovadasProprias: number, autoriaColetada: number, suprapartidarios: number,
+ *   fidelidade?: Taxa | null, governismo?: Taxa | null, gasto: number, empenhado?: number, pago?: number }} DeputadoLista */
+/** @typedef {{ rotulo: string, largo?: boolean, ordens?: string[], celula: (d: DeputadoLista, dica?: string) => string,
+ *   valor?: (d: DeputadoLista) => number | null, formato?: (n: number) => string }} Coluna */
+/** @typedef {{ arquivo: string, singular: string, plural: string, rotuloNome: string, href: (d: DeputadoLista) => string,
+ *   sub: (d: DeputadoLista) => string, colunas: Coluna[], ordenadores: Record<string, (a: DeputadoLista, b: DeputadoLista) => number> }} ConfigCamara */
+
+/** @type {(x: Taxa | null | undefined) => number} */
 const taxa = (x) => (x ? x.seguiu / x.total : -1);
+/** @type {(d: DeputadoLista) => number} */
 const contra = (d) => (d.fidelidade ? d.fidelidade.total - d.fidelidade.seguiu : -1);
+/** @type {(n: number) => string} */
 const pctNum = (n) => `${Math.round(n * 100)}%`;
 
+/** @type {ConfigCamara} */
 export const CONFIG_CAMARA = {
   arquivo: "dados/deputados.json",
   singular: "deputado",

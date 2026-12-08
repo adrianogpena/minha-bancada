@@ -1,15 +1,28 @@
+// @ts-check
 /* Poder Executivo: casas legislativas, etapas dos projetos, legendas e avisos. */
 import { esc, data, urlSegura } from "./util.js";
 import { linkTramitacao, UFS } from "./apis.js";
 
+/** Campos da ficha que dizem a qual Casa o cargo responde.
+ * @typedef {{ cargoTse?: string, fonte?: string, uf?: string, municipio?: string, ue?: string }} FichaCargo */
+/** @typedef {{ quem: string, em: string, link: [string, string] | null }} CasaDoCargo */
+/** Proposição do presidente (dados/executivo.json).
+ * @typedef {{ id: string | number, tipo: string, numero: string | number, ano: number, ementa?: string, situacao?: string, dataSituacao?: string,
+ *   dataApresentacao?: string, veto?: string, remessa?: string, norma?: string, dataNorma?: string, razoesVeto?: string, inteiroTeor?: string }} PropostaPresidente */
+/** Proposição de governador ou prefeito.
+ * @typedef {{ tipo?: string, tipoDescricao?: string, numero?: string | number, ano?: number, ementa?: string, situacao?: string,
+ *   dataApresentacao?: string, linkTexto?: string }} PropostaGoverno */
+/** @typedef {{ rotulo: string, classe: string }} Desfecho */
 /* ---------- ficha de um político (TSE ou Senado) ---------- */
 export const EXECUTIVOS = new Set(["PRESIDENTE", "VICE-PRESIDENTE", "GOVERNADOR", "VICE-GOVERNADOR", "PREFEITO", "VICE-PREFEITO"]);
+/** @type {Record<string, string>} */
 const ASSEMBLEIAS = { AC: "aleac.gov.br", AL: "al.al.leg.br", AP: "al.ap.leg.br", AM: "aleam.gov.br", BA: "al.ba.gov.br", CE: "al.ce.gov.br", DF: "cl.df.gov.br",
   ES: "al.es.gov.br", GO: "al.go.leg.br", MA: "al.ma.leg.br", MT: "al.mt.gov.br", MS: "al.ms.gov.br", MG: "almg.gov.br", PA: "alepa.pa.gov.br", PB: "al.pb.leg.br",
   PR: "assembleia.pr.leg.br", PE: "alepe.pe.gov.br", PI: "alepi.pi.leg.br", RJ: "alerj.rj.gov.br", RN: "al.rn.leg.br", RS: "al.rs.gov.br", RO: "al.ro.leg.br",
   RR: "al.rr.leg.br", SC: "alesc.sc.gov.br", SP: "al.sp.gov.br", SE: "al.se.leg.br", TO: "al.to.leg.br" };
 
 /* Site da Câmara Municipal de cada capital, pelo código TSE do município. */
+/** @type {Record<string, string>} */
 const CAMARAS_CAPITAIS = { "01392": "riobranco.ac.leg.br", "27855": "maceio.al.leg.br", "06050": "macapa.ap.leg.br", "02550": "cmm.am.gov.br",
   "38490": "cms.ba.gov.br", "13897": "cmfor.ce.gov.br", "57053": "cmvv.es.gov.br", "93734": "goiania.go.leg.br", "90670": "camaracuiaba.mt.gov.br",
   "41238": "cmbh.mg.gov.br", "04278": "cmb.pa.gov.br", "20516": "joaopessoa.pb.leg.br", "75353": "cmc.pr.gov.br", "25313": "recife.pe.leg.br",
@@ -17,6 +30,8 @@ const CAMARAS_CAPITAIS = { "01392": "riobranco.ac.leg.br", "27855": "maceio.al.l
   "03018": "boavista.rr.leg.br", "81051": "cmf.sc.gov.br", "71072": "saopaulo.sp.leg.br", "73440": "palmas.to.leg.br" };
 
 /* A casa legislativa ligada ao cargo: quem vota, onde, e o link oficial quando conhecemos. */
+/** @param {FichaCargo} p
+ * @returns {CasaDoCargo} */
 export function casaLegislativa(p) {
   const c = p.cargoTse || "";
   if (p.fonte === "senado") return { quem: "o Senado", em: "no Senado", link: ["Senado Federal", "https://www25.senado.leg.br"] };
@@ -28,7 +43,10 @@ export function casaLegislativa(p) {
 }
 
 /* Presidente em exercício: projetos e medidas provisórias que enviou ao Congresso e o que aconteceu com cada um. */
+/** @type {Record<string, string>} */
 const TIPOS_EXECUTIVO = { PL: "Projeto de lei", PLP: "Projeto de lei complementar", PEC: "Proposta de emenda à Constituição", MPV: "Medida provisória" };
+/** @param {PropostaPresidente} x
+ * @returns {Desfecho} */
 function desfechoExecutivo(x) {
   const s = (x.situacao || "").toLowerCase();
   if (x.veto === "total" || s.startsWith("vetad")) return { rotulo: "Vetou", classe: "v-nao" };
@@ -40,6 +58,8 @@ function desfechoExecutivo(x) {
   return { rotulo: "No Congresso", classe: "v-outro" };
 }
 /* Frases curtas, uma por etapa, dizendo quem fez o quê: o presidente (enviou, sancionou, vetou) ou o Congresso (aprovou, deixou caducar). */
+/** @param {PropostaPresidente} x
+ * @returns {string[]} */
 function etapasExecutivo(x) {
   const mp = x.tipo === "MPV", s = (x.situacao || "").toLowerCase();
   const e = [mp ? `<b>O presidente editou</b> a medida provisória em ${data(x.dataApresentacao)}; ela vale como lei desde então, mas o Congresso precisa aprová-la em até 120 dias.`
@@ -58,6 +78,9 @@ function etapasExecutivo(x) {
   return e;
 }
 /* Governador e prefeito: o sistema de cada Casa só informa tipo, situação e ementa, então os desfechos são mais genéricos que os do presidente. */
+/** @param {PropostaGoverno} x
+ * @param {boolean} prefeito
+ * @returns {Desfecho & { etapas: string[] }} */
 function etapasGoverno(x, prefeito) {
   const chefe = prefeito ? "O prefeito" : "O governador", casa = prefeito ? "A Câmara" : "A Assembleia";
   const sit = (x.situacao || "").trim(), s = sit.toLowerCase(), td = (x.tipoDescricao || "").toLowerCase();
@@ -89,6 +112,7 @@ function etapasGoverno(x, prefeito) {
   e.push(`Situação no sistema da Casa: ${esc(sit.toLowerCase() || "não informada")}.`);
   return { rotulo: sit || "Sem situação", classe: "v-outro", etapas: e };
 }
+/** @type {(prefeito: boolean) => (x: PropostaGoverno) => string} */
 export const itemGoverno = (prefeito) => (x) => {
   const d = etapasGoverno(x, prefeito);
   return `<li><span class="quando">${esc(x.tipoDescricao)} ${esc(x.numero)}/${esc(x.ano)}</span>
@@ -99,6 +123,7 @@ export const itemGoverno = (prefeito) => (x) => {
 };
 
 /* Legenda recolhida com o significado de cada selo, e aviso do que a fonte não informa. */
+/** @type {(itens: [string, string][]) => string} */
 const legendaStatus = (itens) => `<details class="legenda-status"><summary>O que significa cada status</summary>
   <dl>${itens.map(([nome, texto]) => `<dt>${esc(nome)}</dt><dd>${texto}</dd>`).join("")}</dl></details>`;
 export const LEGENDA_PROJETOS = legendaStatus([
@@ -117,22 +142,27 @@ export const LEGENDA_PRESIDENTE = legendaStatus([
   ["MP deixou de valer", "O Congresso não votou a tempo e a medida provisória perdeu a eficácia."],
   ["Não virou lei", "Arquivado, retirado, rejeitado ou prejudicado no Congresso. Não houve sanção nem veto."],
   ["No Congresso", "Ainda em análise na Câmara ou no Senado."]]);
+/** @type {(prefeito: boolean) => string} */
 export const legendaGoverno = (prefeito) => legendaStatus([
   ["Vetou tudo / Vetou em parte", `Veto ${prefeito ? "do prefeito" : "do governador"} a um projeto aprovado ${prefeito ? "pela Câmara" : "pela Assembleia"}. Cada item é a mensagem de veto.`],
   ["Virou lei", "O sistema da Casa informa que o projeto foi sancionado ou virou lei."],
   [prefeito ? "Na Câmara" : "Na Assembleia", "Ainda em análise, sem decisão final. Num veto, significa que ainda não se decidiu se ele fica ou cai."],
   ["Encerrado", "A Casa encerrou a tramitação. O sistema não diz se foi aprovado, arquivado ou rejeitado."],
   ["Retirou", `${prefeito ? "O prefeito" : "O governador"} retirou a proposta antes da votação final.`]]);
+/** @type {(itens: string[]) => string} */
 export const avisoDados = (itens) => `<p class="aviso-dados"><b>O que ainda não temos:</b> ${itens.join(" ")}</p>`;
 export const AVISO_PRESIDENTE = avisoDados(["O trecho exato que foi vetado (só a referência ao Diário Oficial com as razões do veto).",
   "Se o Congresso manteve ou derrubou cada veto.", "Decretos.", "Os votos de cada parlamentar nesses projetos: veja a aba do parlamentar na Câmara ou no Senado."]);
 export const AVISO_PROPOSTAS_PRESIDENTE = avisoDados(["Propostas feitas antes de 2023 e as que o presidente apoiou sem ser o autor.", "O texto de cada emenda que o Congresso aprovou e quem foi o relator.",
   "O trecho exato que foi vetado (só a referência ao Diário Oficial com as razões do veto).", "O voto de cada parlamentar: veja a página do parlamentar na Câmara ou no Senado."]);
+/** @type {(prefeito: boolean) => string} */
 export const avisoGovernoPropostas = (prefeito) => avisoDados(["Propostas anteriores ao início da coleta e as que não são do Executivo.", `O texto das emendas aprovadas e quem foi o relator ${prefeito ? "na Câmara" : "na Assembleia"}.`,
   "Se o projeto virou lei, quando não há \"Virou lei\" na situação: \"Encerrado\" não diz como terminou.", "A situação vem do sistema de cada Casa e pode estar desatualizada."]);
+/** @type {(prefeito: boolean) => string} */
 export const avisoGoverno = (prefeito) => avisoDados(["O trecho exato que foi vetado: o arquivo ligado em \"Texto\" é a mensagem de veto, quando a Casa o publica.",
   `Se ${prefeito ? "a Câmara" : "a Assembleia"} manteve ou derrubou cada veto.`, "A data da sanção e o número da lei, salvo quando o sistema da Casa informa.",
   "Decretos.", "A situação vem do sistema de cada Casa e pode estar desatualizada ou incompleta."]);
+/** @type {(x: PropostaPresidente) => string} */
 export const itemExecutivo = (x) => {
   const d = desfechoExecutivo(x);
   return `<li><span class="quando">${esc(TIPOS_EXECUTIVO[x.tipo] || x.tipo)} ${esc(x.numero)}/${esc(x.ano)}</span>

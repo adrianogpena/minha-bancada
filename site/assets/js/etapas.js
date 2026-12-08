@@ -1,13 +1,39 @@
+// @ts-check
 /* Em que pé está uma proposição: a tabela única ETAPAS_POR_TIPO (tradução de docs/regras-tramitacao.md; tests/js/paginas.test.js
    confere os dois), a faixa de etapas, a frase do estado e o bloco "O que pode acontecer agora". Só campos já coletados. */
 import { esc, data, semAcento } from "./util.js";
 import { marcarTermos } from "./glossario.js";
 import { linkMateriaSenado, linkTramitacao } from "./apis.js";
 
+/** @typedef {{ senado: boolean, vemDeFora: boolean, ng: string, revisora?: string, origem?: string }} Contexto */
+/** Fato datado da proposição, como o reconhecimento das etapas o lê.
+ * @typedef {{ dia: string | null, situacao?: string, deliberacao?: string, despacho?: string, orgao?: string, outraCasa?: unknown,
+ *   norma?: string, decisivo?: boolean }} Fato */
+/** @typedef {Record<string, RegExp | ((v: unknown, fato?: Fato) => unknown)>} Reconhece */
+/** @typedef {string | ((c: Contexto) => string)} Texto */
+/** @typedef {{ id: string, rotulo: Texto, reconhece: Reconhece, falta: Texto, parada?: boolean, final?: boolean, depois?: string,
+ *   pulou?: string }} Etapa */
+/** @typedef {{ de: string, para: string, condicao: string }} Aresta */
+/** @typedef {{ etapas: Etapa[], principal: string[], arestas: Aresta[] }} Definicao */
+/** Linha de dados/proposicoes.json: chave, tipo e situação.
+ * @typedef {{ k?: string, t?: string, s?: string }} ProposicaoIndice */
+/** Detalhe da proposição: deliberação, data da situação, número na outra Casa, veio do Senado, norma gerada e órgão.
+ * @typedef {{ dl?: { d?: string, t?: string, p?: string }, ds?: string, cn?: string, sf?: unknown, ng?: { d?: string, dt?: string }, o?: string }} FichaProposicao */
+/** Tramitação coletada: `situacoes` e `despachos` no Senado, `eventos` na Câmara.
+ * @typedef {{ situacoes?: [string, unknown, unknown, string, string][], despachos?: [string, string, string[]?][],
+ *   eventos?: [string, string, string, string, string][] }} TramitacaoProposicao */
+/** @typedef {{ id: string, rotulo: string, estado: string, quando: string | null, detalhe: string }} EtapaDesenhada */
+/** @typedef {{ identificada: boolean, etapas: EtapaDesenhada[], frase: string, segunda: string, proximos: { rotulo: string, condicao: string }[],
+ *   crua: { texto: string, desde: string | null, fonte: string | null } }} EstadoProposicao */
+
+/** @type {(iso: string | null | undefined) => string} */
 const dmy = (iso) => (iso ? iso.slice(0, 10).split("-").reverse().join("/") : "");
+/** @type {(iso: string | null | undefined) => string} */
 const dm = (iso) => (iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}` : "");
+/** @type {(v: unknown) => boolean} */
 const existe = (v) => !!v;
 const COMISSAO = /^c(?!n$|d$)[a-z]{1,7}$/;   // sigla de comissão (em minúsculas e sem acento, como o reconhecimento compara)
+/** @type {(de: string, para: string, condicao: string) => Aresta} */
 const aresta = (de, para, condicao) => ({ de, para, condicao });
 
 /* reconhece: campo do fato -> RegExp (sobre o texto sem acento e em minúsculas) ou função (valor, fato). Basta um campo bater.
@@ -27,14 +53,20 @@ const SANCAO = { situacao: /^(remetida a sancao|aguardando sancao)\s*$/ };
 const VETO = { situacao: /^(vetada|vetado totalmente|aguardando apreciacao do veto|veto deliberado pelo plenario|veto derrubado)\s*$/ };
 const NORMA = { norma: existe, situacao: /^transformad[ao] em norma juridica( com veto parcial)?\s*$/ };
 const PARADA = { situacao: /^(arquivada|arquivada ao final da legislatura|retirad[ao] pelo autor|retirado pelo\(a\) autor\(a\)|prejudicada|prejudicada ao final da legislatura|rejeitada|rejeitada a materia \(decisao terminativa\)|arquivado na camara dos deputados)\s*$/, deliberacao: /rejeitad/ };
+/** @type {(rotulo: string) => Etapa} */
 const ARQUIVADO = (rotulo) => ({ id: "arquivado", rotulo, parada: true, reconhece: PARADA, falta: "Não tramita mais." });
+/** @type {(c: Contexto) => string} */
 const casaDe = (c) => (c.senado || c.vemDeFora ? "Câmara dos Deputados" : "Senado Federal");
 
 const SEM_MUDAR = "Ainda não é lei.";
+/** @type {(c: Contexto) => string} */
 const REVISORA_FALTA = (c) => `${SEM_MUDAR} ${c.revisora}, como Casa revisora, pode aprovar, mudar ou rejeitar o texto; se mudar, ele volta ${c.origem}. Depois vai à sanção.`;
+/** @type {(c: Contexto, norma: string) => string} */
 const REVISORA_FALTA_2 = (c, norma) => `Ainda não é ${norma}. ${c.revisora}, como Casa revisora, pode aprovar, mudar ou rejeitar o texto; se mudar, ele volta ${c.origem}. Depois ${norma === "decreto legislativo" ? "é promulgado, sem sanção" : "é promulgada, sem sanção"}.`;
+/** @type {(o: string) => (c: Contexto) => string} */
 const jaE = (o) => (c) => `Já é ${o}${c.ng ? `: ${c.ng}` : ""}.`;
 
+/** @type {Definicao} */
 const PL_PLP = {
   etapas: [
     { id: "apresentado", rotulo: "Apresentado", reconhece: ABRE, depois: "", falta: "Ainda não é lei. O projeto foi apresentado e aguarda o despacho que define por quais comissões ou plenário ele passa." },
@@ -68,6 +100,7 @@ const PL_PLP = {
   ],
 };
 
+/** @type {Definicao} */
 const PEC = {
   etapas: [
     { id: "apresentado", rotulo: "Apresentada", reconhece: ABRE, falta: "Ainda não é emenda à Constituição. A proposta aguarda o despacho e a análise de admissibilidade." },
@@ -95,6 +128,7 @@ const PEC = {
   ],
 };
 
+/** @type {Definicao} */
 const MPV = {
   etapas: [
     { id: "publicada", rotulo: "Publicada (já vale)", reconhece: {}, falta: "Já vale como lei, mas só por tempo limitado. O Congresso precisa convertê-la em lei em até 120 dias." },
@@ -128,6 +162,7 @@ const MPV = {
   ],
 };
 
+/** @type {Definicao} */
 const PDL = {
   etapas: [
     { id: "apresentado", rotulo: "Apresentado", reconhece: ABRE, falta: "Ainda não é decreto legislativo. Aguarda despacho às comissões." },
@@ -155,6 +190,7 @@ const PDL = {
   ],
 };
 
+/** @type {Definicao} */
 const PRS_PRC = {
   etapas: [
     { id: "apresentado", rotulo: "Apresentado", reconhece: ABRE, falta: "Ainda não é resolução. Aguarda o despacho às comissões ou ao Plenário." },
@@ -175,10 +211,12 @@ const PRS_PRC = {
   ],
 };
 
+/** @type {Record<string, Definicao>} */
 export const ETAPAS_POR_TIPO = { PL: PL_PLP, PLP: PL_PLP, PEC, MPV, PDL, PRS: PRS_PRC, PRC: PRS_PRC };
 
 /* Modelos da frase do estado, do mais específico ao mais geral; [campo] é uma lacuna e modelo com lacuna vazia é pulado.
    etapa: só quando a etapa atual (ou onde parou) é uma destas; parado: true/false; situacao: sobre a situação atual. */
+/** @type {{ etapa?: string | string[], parado?: boolean, situacao?: RegExp, texto: string }[]} */
 export const MODELOS = [
   { etapa: ["lei", "promulgacao"], texto: "Transformado em [ng] em [ng.dt]" },
   { etapa: ["lei", "promulgacao"], texto: "Transformado em [ng]" },
@@ -196,12 +234,14 @@ export const MODELOS = [
   { texto: "[ps]" },
 ];
 
+/** @type {(texto: string, campos: Record<string, string>) => string | null} */
 const preencher = (texto, campos) => {
   let vazio = false;
   const saida = texto.replace(/\[([\w.]+)\]/g, (_, k) => { if (!campos[k]) vazio = true; return campos[k] || ""; });
   return vazio ? null : saida;
 };
 
+/** @type {(reconhece: Reconhece, fato: Fato) => boolean} */
 const bate = (reconhece, fato) => Object.entries(reconhece).some(([campo, teste]) => {
   const v = fato[campo];
   if (v == null || v === "") return false;
@@ -209,7 +249,10 @@ const bate = (reconhece, fato) => Object.entries(reconhece).some(([campo, teste]
 });
 
 /* Os fatos que a proposição já tem (situações, despachos, deliberação, outra Casa, norma), cada um com o dia, quando há. */
+/** @param {{ senado?: boolean, p: ProposicaoIndice, f: FichaProposicao, t: TramitacaoProposicao | null }} entrada
+ * @returns {Fato[]} */
 function fatosDe({ senado, p, f, t }) {
+  /** @type {Fato[]} */
   const fatos = [];
   if (t && senado) {
     (t.situacoes || []).forEach(([ini, , , desc, col]) => fatos.push({ dia: ini, situacao: desc, orgao: col }));
@@ -227,16 +270,20 @@ function fatosDe({ senado, p, f, t }) {
   return fatos;
 }
 
+/** @type {(fatos: Fato[]) => string | null} */
 const ultimoDia = (fatos) => fatos.map((x) => x.dia).filter(Boolean).sort().pop() || null;
 
+/** @param {{ tipo?: string, senado?: boolean, p?: ProposicaoIndice, f?: FichaProposicao, t?: TramitacaoProposicao | null }} [entrada]
+ * @returns {EstadoProposicao | null} nulo quando o tipo não tem etapas conhecidas */
 export function estadoProposicao({ tipo, senado, p = {}, f = {}, t = null } = {}) {
   const def = ETAPAS_POR_TIPO[tipo || p.t];
   if (!def) return null;
   const id = String(p.k || "").slice(2);
+  /** @type {Contexto} */
   const ctx = { senado: !!senado, vemDeFora: !senado && !!f.sf, ng: f.ng?.d || "" };
   ctx.revisora = casaDe(ctx) === "Câmara dos Deputados" ? "A Câmara" : "O Senado";
   ctx.origem = ctx.revisora === "A Câmara" ? "ao Senado" : "à Câmara";
-  const texto = (v) => (typeof v === "function" ? v(ctx) : v);
+  const texto = (/** @type {Texto | undefined} */ v) => (typeof v === "function" ? v(ctx) : v);
   const fatos = fatosDe({ senado, p, f, t });
   const achados = def.etapas.map((e) => fatos.filter((x) => (!e.parada || x.decisivo) && bate(e.reconhece, x)));
 
@@ -264,7 +311,7 @@ export function estadoProposicao({ tipo, senado, p = {}, f = {}, t = null } = {}
 
   const ref = alto >= 0 ? def.etapas[visiveis[alto]] : null;
   const fim = parou >= 0 ? def.etapas[parou] : ref;
-  const ultimo = (re) => dmy([...fatos].reverse().find((x) => x.situacao && re.test(semAcento(x.situacao)))?.dia);
+  const ultimo = (/** @type {RegExp} */ re) => dmy([...fatos].reverse().find((x) => x.situacao && re.test(semAcento(x.situacao)))?.dia);
   const destinos = [...(t?.despachos || [])].reverse().find((d) => (d[2] || []).length)?.[2] || [];
   const dl = f.dl || {};
   const campos = {
@@ -277,7 +324,7 @@ export function estadoProposicao({ tipo, senado, p = {}, f = {}, t = null } = {}
     && (!m.situacao || m.situacao.test(semAcento(p.s || ""))) && preencher(m.texto, campos) !== null);
   const frase = modelo ? preencher(modelo.texto, campos) : "";
   const falta = fim ? texto(fim.falta) : "";
-  const rotuloDe = (pid) => texto(def.etapas.find((e) => e.id === pid)?.rotulo) || pid;
+  const rotuloDe = (/** @type {string} */ pid) => texto(def.etapas.find((e) => e.id === pid)?.rotulo) || pid;
   const proximos = fim ? def.arestas.filter((a) => a.de === fim.id).map((a) => ({ rotulo: rotuloDe(a.para), condicao: a.condicao })) : [];
   const ps = p.s || "";
   return {
@@ -286,14 +333,19 @@ export function estadoProposicao({ tipo, senado, p = {}, f = {}, t = null } = {}
   };
 }
 
+/** @type {Record<string, string>} */
 const PONTO = { feito: "✓", pulado: "–", parado: "✕" };
 
+/** @param {EstadoProposicao} estado
+ * @returns {string} */
 export function faixaEtapas(estado) {
   if (!estado.identificada) return "";
   const itens = estado.etapas.map((e, i) => `<li class="${e.estado}"${e.estado === "atual" ? ` aria-current="step"` : ""}><span class="ponto" aria-hidden="true">${PONTO[e.estado] || i + 1}</span><b>${esc(e.rotulo)}</b>${e.detalhe ? `<span>${esc(e.detalhe)}</span>` : ""}</li>`);
   return `<ol class="etapas" aria-label="Etapas do projeto" style="--n:${estado.etapas.length}">${itens.join("")}</ol>`;
 }
 
+/** @param {EstadoProposicao} estado
+ * @returns {string} */
 export function blocoEstado(estado) {
   const { frase, segunda, proximos, crua } = estado;
   const desde = crua.desde ? `, desde ${esc(data(crua.desde))}` : `<span class="quando"> · data da situação não informada pela fonte</span>`;
@@ -308,6 +360,8 @@ export function blocoEstado(estado) {
 /* Assembleias: faixa padrão de seis etapas, escolhida por scripts/situacoes_estaduais.json (campo `etapa`). Sem etapa, não desenha. */
 const ETAPAS_ESTADUAIS = [["apresentada", "Apresentada"], ["comissao", "Comissão"], ["plenario", "Plenário"], ["aprovada", "Aprovada"], ["norma", "Virou norma"]];
 
+/** @param {string | null | undefined} etapa
+ * @returns {string} */
 export function faixaEtapasEstadual(etapa) {
   if (!etapa) return "";
   if (etapa === "arquivada") return `<ol class="etapas" aria-label="Etapas do projeto" style="--n:1"><li class="parado"><span class="ponto" aria-hidden="true">✕</span><b>Arquivada</b><span>não tramita mais</span></li></ol>`;

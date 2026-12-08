@@ -12,7 +12,9 @@ fontes:
   tipo: HTML
   endpoints:
   - https://alepa.pa.gov.br/Transparencia/FrequenciaSessoes
-  entidades: []
+  entidades:
+  - parlamentar
+  - presenca
   conexoes: 2
   pausa: 1.0
   situacao: ativa
@@ -78,7 +80,10 @@ fontes:
   tipo: HTML
   endpoints:
   - https://alepa.pa.gov.br/Legislativo/DetalhesVotacaoNominal?IdProposicao=16339&IdVotacao=8869
-  entidades: []
+  entidades:
+  - votacao
+  - voto
+  - proposicao
   conexoes: 2
   pausa: 1.0
   situacao: ativa
@@ -89,7 +94,8 @@ fontes:
   tipo: REST
   endpoints:
   - https://bancodeleis.alepa.pa.gov.br/api/leis.php?ano=2026&tipo=4&numero=&q=
-  entidades: []
+  entidades:
+  - norma
   conexoes: 2
   pausa: 1.0
   situacao: ativa
@@ -100,7 +106,8 @@ fontes:
   tipo: HTML
   endpoints:
   - https://alepa.pa.gov.br/Legislativo/Pautas
-  entidades: []
+  entidades:
+  - sessao
   conexoes: 2
   pausa: 1.0
   situacao: ativa
@@ -111,7 +118,8 @@ fontes:
   tipo: HTML
   endpoints:
   - https://alepa.pa.gov.br/Legislativo/Atas
-  entidades: []
+  entidades:
+  - sessao
   conexoes: 2
   pausa: 1.0
   situacao: ativa

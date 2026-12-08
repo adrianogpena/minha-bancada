@@ -12,7 +12,7 @@ fontes:
   tipo: REST
   endpoints:
   - https://api-transparencialegislativa.al.rn.leg.br/elegis-api-transp-legislativa/parlamentar
-  entidades: []
+  entidades: [parlamentar, proposicao, tramitacao, presenca, votacao, voto, norma]
   conexoes: 2
   pausa: 0.0
   situacao: ativa
@@ -34,7 +34,7 @@ fontes:
   tipo: HTML
   endpoints:
   - https://transparencialegislativa.al.rn.leg.br
-  entidades: []
+  entidades: [sessao]
   conexoes: 2
   pausa: 0.0
   situacao: ativa
@@ -45,7 +45,7 @@ fontes:
   tipo: PNCP
   endpoints:
   - https://pncp.gov.br/api/consulta/v1/contratos?dataInicial=20260101&dataFinal=20261231&cnpjOrgao=08493371000164&pagina=1&tamanhoPagina=10
-  entidades: []
+  entidades: [contrato]
   conexoes: 2
   pausa: 0.0
   situacao: ativa
@@ -56,7 +56,7 @@ fontes:
   tipo: HTML
   endpoints:
   - https://api-legisvideos.al.rn.leg.br/video/ata/34214e4cd2c6d02887da552b1b84a310
-  entidades: []
+  entidades: [sessao]
   conexoes: 2
   pausa: 0.0
   situacao: ativa

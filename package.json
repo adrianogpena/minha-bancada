@@ -9,6 +9,10 @@
     "test:py": "python -m pytest -q",
     "test:js": "node --test tests/js/*.test.js",
     "test:e2e": "node --test tests/e2e/fumaca.test.js",
-    "test:mobile": "node --test tests/e2e/mobile.test.js"
+    "test:mobile": "node --test tests/e2e/mobile.test.js",
+    "tipos": "tsc --noEmit -p tsconfig.json"
+  },
+  "devDependencies": {
+    "typescript": "^5"
   }
 }

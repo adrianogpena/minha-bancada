@@ -1,7 +1,19 @@
+// @ts-check
 /* Peças de interface usadas por várias páginas. */
 import { $, esc, carregar, urlSegura } from "./util.js";
 import { ligarGlossario } from "./glossario.js";
 
+/** @typedef {{ rotulo: string, cor: string }} TipoVoto */
+/** Item de ficha: [rótulo, valor, o valor já é HTML, vai para baixo].
+ * @typedef {[string, unknown, boolean?, boolean?]} ItemFicha */
+/** Pessoa com o que `foto` precisa.
+ * @typedef {{ nome: string, foto?: string | null }} ComFoto */
+/** @typedef {{ valor: string, rotulo: string }} OpcaoAba */
+/** Link de menu: [endereço, título, página].
+ * @typedef {[string, string, string]} LinkMenu */
+/** @typedef {LinkMenu | [string, LinkMenu[]]} ItemMenu */
+
+/** @type {Record<string, TipoVoto>} */
 export const VOTOS = {
   sim: { rotulo: "Sim", cor: "var(--sim)" },
   nao: { rotulo: "Não", cor: "var(--nao)" },
@@ -15,13 +27,17 @@ export const VOTOS = {
 
 
 /* Pares "rótulo: valor" em selos; no celular viram células com o rótulo à esquerda e o valor à direita (.selos-par); `longo` (rótulos compridos) usa uma coluna só. */
+/** @type {(pares: [string, unknown][], longo?: boolean) => string} */
 export const selosPar = (pares, longo = false) => `<p class="selos-par${longo ? " longo" : ""}">${pares.map(([k, v]) => `<span class="selo"><span>${esc(k)}:</span> <span>${esc(v)}</span></span>`).join(" ")}</p>`;
 
+/** @type {(item: ItemFicha) => string} */
 export const itemFicha = ([k, v, html, embaixo]) => {
   const classe = embaixo ? ' class="embaixo"' : "";
   return `<dt${classe}>${k}</dt><dd${classe}>${html ? v : esc(v)}</dd>`;
 };
 
+/** @param {ComFoto} dep
+ * @returns {string} */
 export function foto(dep, grande = false) {
   const classe = "foto" + (grande ? " grande" : "");
   const iniciais = esc(dep.nome.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]).join(""));
@@ -31,22 +47,27 @@ export function foto(dep, grande = false) {
     onerror="this.outerHTML='<span class=&quot;${classe}&quot; aria-hidden=&quot;true&quot;>${iniciais}</span>'">`;
 }
 
+/** @param {string} voto */
 export function selo(voto) {
   const v = VOTOS[voto] || VOTOS.outro;
   return `<span class="voto v-${esc(voto)}">${esc(v.rotulo)}</span>`;
 }
 
+/** @param {string[]} chaves */
 export function legenda(chaves) {
   return `<div class="legenda">${chaves.map((k) => `<span style="--c:${VOTOS[k].cor}">${VOTOS[k].rotulo}</span>`).join("")}</div>`;
 }
 
 /* Filtros da lista na URL (replaceState): quem volta pelo histórico reencontra a busca como estava. */
+/** @param {string[]} ids ids dos campos de filtro (também são os nomes na URL)
+ * @param {() => void} desenhar */
 export function filtrosNaUrl(ids, desenhar) {
   const q = new URLSearchParams(location.search);
-  ids.forEach((id) => { if (q.has(id)) $(`#${id}`).value = q.get(id); });
+  const campo = (/** @type {string} */ id) => /** @type {HTMLInputElement} */ ($(`#${id}`));
+  ids.forEach((id) => { if (q.has(id)) campo(id).value = q.get(id); });
   const gravar = () => {
     const nq = new URLSearchParams();
-    ids.forEach((id) => { const v = $(`#${id}`).value; if (v) nq.set(id, v); });
+    ids.forEach((id) => { const v = campo(id).value; if (v) nq.set(id, v); });
     history.replaceState(null, "", `${location.pathname}${nq.size ? `?${nq}` : ""}`);
   };
   ids.forEach((id) => $(`#${id}`).addEventListener("input", () => { gravar(); desenhar(); }));
@@ -54,6 +75,9 @@ export function filtrosNaUrl(ids, desenhar) {
 }
 
 /* Botão de voltar das páginas de detalhe: volta pelo histórico (mantendo filtros) se veio de uma página do site; senão vai à lista. */
+/** @param {string} rotuloLista
+ * @param {string} hrefLista
+ * @returns {string} */
 export function botaoVoltar(rotuloLista, hrefLista) {
   let ref = "";
   try { const u = new URL(document.referrer); if (u.origin === location.origin) ref = u.pathname; } catch { /* sem referrer */ }
@@ -63,6 +87,12 @@ export function botaoVoltar(rotuloLista, hrefLista) {
 }
 
 /* lista que cresce de N em N com um botão */
+/** @template T
+ * @param {Element} alvo
+ * @param {T[]} itens
+ * @param {(item: T, i: number, parte: T[]) => string} render
+ * @param {number} [passo]
+ * @param {string} [vazio] */
 export function listaPaginada(alvo, itens, render, passo = 20, vazio = "Nada por aqui ainda.") {
   let mostrados = 0;
   alvo.innerHTML = itens.length ? `<ul class="itens"></ul>` : `<p class="vazio">${esc(vazio)}</p>`;
@@ -81,39 +111,47 @@ export function listaPaginada(alvo, itens, render, passo = 20, vazio = "Nada por
   mais();
 }
 
+/** @param {HTMLElement} alvo
+ * @param {OpcaoAba[]} opcoes
+ * @param {(valor: string) => void} aoMudar */
 export function abas(alvo, opcoes, aoMudar) {
   alvo.innerHTML = opcoes.map((o, i) => `<button type="button" data-v="${esc(o.valor)}" aria-pressed="${i === 0}">${esc(o.rotulo)}</button>`).join("");
   alvo.addEventListener("click", (e) => {
-    const b = e.target.closest("button");
+    const b = /** @type {Element} */ (e.target).closest("button");
     if (!b) return;
-    alvo.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+    alvo.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", /** @type {any} */ (x === b)));
     aoMudar(b.dataset.v);
   });
 }
 
 /* ---------- moldura comum ---------- */
+/** @param {string} atual
+ * @returns {(item: ItemMenu) => string} */
 function menuItem(atual) {
-  const link = ([h, t, p]) => `<a href="${h}"${p === atual ? ' aria-current="page"' : ""}>${t}</a>`;
+  const link = (/** @type {LinkMenu} */ [h, t, p]) => `<a href="${h}"${p === atual ? ' aria-current="page"' : ""}>${t}</a>`;
   return (item) => {
-    if (typeof item[1] === "string") return link(item);
-    const [titulo, filhos] = item;
+    if (typeof item[1] === "string") return link(/** @type {LinkMenu} */ (item));
+    const [titulo, filhos] = /** @type {[string, LinkMenu[]]} */ (item);
     return `<div class="nav-grupo"><button type="button"${filhos.some((f) => f[2] === atual) ? ' aria-current="page"' : ""}>${titulo}</button><div class="submenu">${filhos.map(link).join("")}</div></div>`;
   };
 }
 
 /* Navegação do modo celular (estilo em mobile.css; no computador fica escondida): barra inferior + folha "Mais". */
+/** @type {LinkMenu[]} */
 const BARRA_MOBILE = [["index.html", "Políticos", "inicio"], ["camara.html", "Câmara", "camara"], ["votacoes.html", "Votações", "votacoes"], ["historico.html", "Histórico", "historico"]];
+/** @type {LinkMenu[]} */
 const MAIS_MOBILE = [["senado.html", "Senado", "senado"], ["assembleia.html", "Assembleias", "assembleia"], ["proposicoes.html", "Proposições", "proposicoes"], ["ministerios.html", "Ministérios", "ministerios"], ["tribunais.html", "Tribunais", "tribunais"], ["informado.html", "Fique informado", "informado"], ["sobre.html", "Sobre os dados", "sobre"], ["mapa-dados.html", "Mapa dos dados", "mapadados"]];
 
+/** @param {string} atual */
 function barraMobile(atual) {
-  const link = (classe) => ([h, t, p]) => `<a class="${classe}" href="${h}"${p === atual ? ' aria-current="page"' : ""}>${t}</a>`;
+  const link = (/** @type {string} */ classe) => (/** @type {LinkMenu} */ [h, t, p]) => `<a class="${classe}" href="${h}"${p === atual ? ' aria-current="page"' : ""}>${t}</a>`;
   const noMais = MAIS_MOBILE.some((i) => i[2] === atual);
   setTimeout(() => {
     const botao = document.getElementById("mb-mais"), folha = document.getElementById("mb-folha");
     if (!botao || !folha) return;
     const alternar = (aberta) => { folha.hidden = !aberta; botao.setAttribute("aria-expanded", String(aberta)); };
     botao.addEventListener("click", () => alternar(folha.hidden));
-    folha.addEventListener("click", (e) => { if (e.target === folha || e.target.closest("a")) alternar(false); });
+    folha.addEventListener("click", (e) => { if (e.target === folha || /** @type {Element} */ (e.target).closest("a")) alternar(false); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") alternar(false); });
   });
   return `<nav class="mb-barra" aria-label="Navegação">${BARRA_MOBILE.map(link("mb-item")).join("")}<button type="button" class="mb-item" id="mb-mais" aria-expanded="false" aria-controls="mb-folha"${noMais ? ' aria-current="page"' : ""}>Mais</button></nav>
@@ -121,18 +159,20 @@ function barraMobile(atual) {
 }
 
 /* Copia o cabeçalho de cada coluna para o data-rotulo das células: o modo celular mostra cada linha como cartão "rótulo: valor". */
+/** @param {ParentNode} [raiz] */
 export function rotularTabelas(raiz = document) {
   for (const t of raiz.querySelectorAll("table.tabela:not(.matriz):not(.tabela-fonte)")) {
     const cab = [...t.querySelectorAll("thead th")].map((th) => th.textContent.trim());
     for (const tr of t.querySelectorAll("tbody tr")) {
-      [...tr.children].forEach((td, i) => { if (cab[i] && !td.dataset.rotulo) td.dataset.rotulo = cab[i]; });
+      [.../** @type {HTMLCollectionOf<HTMLElement>} */ (tr.children)].forEach((td, i) => { if (cab[i] && !td.dataset.rotulo) td.dataset.rotulo = cab[i]; });
     }
   }
 }
 
 /* Agrupa cada <dt>+<dd> da ficha numa <div>: a grade em colunas do desktop nunca separa o rótulo do valor. */
+/** @param {ParentNode} [raiz] */
 export function agruparFichas(raiz = document) {
-  for (const dl of raiz.querySelectorAll("dl.ficha:not([data-agrupada])")) {
+  for (const dl of /** @type {NodeListOf<HTMLElement>} */ (raiz.querySelectorAll("dl.ficha:not([data-agrupada])"))) {
     const filhos = [...dl.children];
     if (filhos.some((f) => f.tagName !== "DT" && f.tagName !== "DD")) continue;
     dl.dataset.agrupada = "1";
@@ -156,9 +196,11 @@ function rotularTabelasAoMontar() {
   }).observe(document.body, { childList: true, subtree: true });
 }
 
+/** @param {string} pagina */
 export function moldura(pagina) {
   ligarGlossario();
   rotularTabelasAoMontar();
+  /** @type {ItemMenu[]} */
   const links = [
     ["Políticos", [["index.html", "Buscar políticos", "inicio"], ["camara.html", "Câmara", "camara"], ["senado.html", "Senado", "senado"], ["assembleia.html", "Assembleias", "assembleia"], ["ministerios.html", "Ministérios", "ministerios"], ["tribunais.html", "Tribunais", "tribunais"]]],
     ["Atuação", [["proposicoes.html", "Proposições", "proposicoes"], ["votacoes.html", "Votações", "votacoes"]]],
@@ -182,12 +224,17 @@ export function moldura(pagina) {
   }).catch(() => {});
 }
 
+/** @param {Element} alvo
+ * @param {{ message: string }} e */
 export function erro(alvo, e) {
   alvo.innerHTML = `<p class="aviso">${esc(e.message)}. Se o site acabou de ser criado, rode a coleta de dados uma vez (veja o README).</p>`;
   console.error(e);
 }
 
 /* Sem o JSON local (item que o site não coletou): mostra direto a versão legível da API oficial. */
+/** @param {Element} alvo
+ * @param {{ message: string }} e
+ * @param {string | null} [api] */
 export function semDadosLocais(alvo, e, api) {
   if (api) return location.replace(`fonte.html?u=${encodeURIComponent(api)}`); // direto, não por urlLegivel: ele voltaria a esta página
   erro(alvo, e);
@@ -195,11 +242,12 @@ export function semDadosLocais(alvo, e, api) {
 
 
 /* Troca entre as abas de uma página de pessoa; a aba escolhida fica no #endereço. */
+/** @param {HTMLElement} alvo */
 export function ligarAbas(alvo) {
   /* Só no celular: a aba escolhida vai ao meio da faixa; a primeira e a última ficam nos cantos (o limite da rolagem). */
   function centralizarAba() {
     if (!matchMedia("(max-width: 760px)").matches) return;
-    const faixa = $(".abas-pagina", alvo), b = faixa.querySelector("[aria-selected=true]");
+    const faixa = $(".abas-pagina", alvo), b = /** @type {HTMLElement} */ (faixa.querySelector("[aria-selected=true]"));
     if (b) faixa.scrollTo({ left: b.offsetLeft + b.offsetWidth / 2 - faixa.clientWidth / 2, behavior: "smooth" });
   }
   /* Rolagem suave só para cima, até o painel começar logo abaixo da faixa fixa de abas (sem voltar à foto). */
@@ -209,14 +257,14 @@ export function ligarAbas(alvo) {
     const dif = painel.getBoundingClientRect().top - fixa;
     if (dif < 0) window.scrollBy({ top: dif, behavior: "smooth" });
   }
-  function irParaAba(nome, atualizarUrl = true) {
+  function irParaAba(/** @type {string} */ nome, atualizarUrl = true) {
     if (!$(`#painel-${nome}`)) nome = "perfil";
-    alvo.querySelectorAll("[data-aba]").forEach((b) => b.setAttribute("aria-selected", b.dataset.aba === nome));
-    alvo.querySelectorAll("[role=tabpanel]").forEach((p) => (p.hidden = p.id !== `painel-${nome}`));
+    /** @type {NodeListOf<HTMLElement>} */ (alvo.querySelectorAll("[data-aba]")).forEach((b) => b.setAttribute("aria-selected", /** @type {any} */ (b.dataset.aba === nome)));
+    /** @type {NodeListOf<HTMLElement>} */ (alvo.querySelectorAll("[role=tabpanel]")).forEach((p) => (p.hidden = p.id !== `painel-${nome}`));
     centralizarAba();
     if (atualizarUrl) history.replaceState(null, "", nome === "perfil" ? location.pathname + location.search : `${location.pathname}${location.search}#${nome}`);
   }
-  $(".abas-pagina", alvo).addEventListener("click", (e) => { const b = e.target.closest("[data-aba]"); if (b) { irParaAba(b.dataset.aba); subirAteAbas(); } });
+  $(".abas-pagina", alvo).addEventListener("click", (e) => { const b = /** @type {HTMLElement} */ (/** @type {Element} */ (e.target).closest("[data-aba]")); if (b) { irParaAba(b.dataset.aba); subirAteAbas(); } });
   irParaAba(location.hash.slice(1), false);
   window.addEventListener("hashchange", () => irParaAba(location.hash.slice(1), false));
 }

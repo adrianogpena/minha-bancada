@@ -1,3 +1,4 @@
+// @ts-check
 /* Glossário único do site: termo com "?" e explicação aberta logo abaixo do bloco.
    Regra para um termo entrar (a mesma está no CLAUDE.md, seção Convenções):
    1. Aparece num texto que o site mostra (rótulo, situação, descrição de votação, nome de cargo ou de verba).
@@ -8,13 +9,20 @@
 import { esc } from "./util.js";
 import { linkCF } from "./ficha.js";
 
+/** @typedef {{ rotulo: string, url: string }} FonteTermo */
+/** @typedef {{ id: string, termo: string, variantes: string[], definicao: string, fonte: FonteTermo }} Termo */
+/** @typedef {{ id: string, v: string, sigla: boolean, chave: string }} Busca */
+/** Ocorrência aceita: pedaço `i` do HTML, de `a` até `z`.
+ * @typedef {{ id: string, i: number, a: number, z: number }} Marca */
+
 const SENADO_GLOSSARIO = "https://www12.senado.leg.br/noticias/glossario-legislativo";
 const RISF = "https://www25.senado.leg.br/web/atividade/legislacao/regimento-interno";
 const SITUACOES = "https://legis.senado.leg.br/dadosabertos/processo/tipos-situacao";
-const doGlossario = (ancora) => ({ rotulo: "Glossário legislativo do Senado", url: `${SENADO_GLOSSARIO}#${ancora}-legislativo` });
-const daCF = (art) => ({ rotulo: `Constituição Federal, art. ${art}`, url: linkCF(art) });
+const doGlossario = (/** @type {string} */ ancora) => ({ rotulo: "Glossário legislativo do Senado", url: `${SENADO_GLOSSARIO}#${ancora}-legislativo` });
+const daCF = (/** @type {number} */ art) => ({ rotulo: `Constituição Federal, art. ${art}`, url: linkCF(art) });
 const doRegimento = { rotulo: "Regimento Interno do Senado Federal", url: RISF };
 
+/** @type {Termo[]} */
 export const GLOSSARIO = [
   { id: "iniciadora", termo: "Casa iniciadora", variantes: ["casa iniciadora", "iniciadora"],
     definicao: "A Casa (Câmara ou Senado) onde o projeto foi apresentado e votado primeiro.", fonte: daCF(65) },
@@ -85,22 +93,27 @@ export const GLOSSARIO = [
 const PORID = new Map(GLOSSARIO.map((t) => [t.id, t]));
 
 /* Botão "?" de um termo: `texto` é o que aparece (padrão: o nome do termo). */
-export const termo = (id, texto) => {
+export const termo = (/** @type {string} */ id, /** @type {string=} */ texto) => {
   const t = PORID.get(id);
   const visivel = texto ?? t?.termo ?? id;
   return `<button type="button" class="termo" data-termo="${esc(id)}" aria-expanded="false" aria-label="${esc(visivel)}: o que é?">${esc(visivel)}</button>`;
 };
 
 /* Texto minúsculo e sem acento, com o mesmo comprimento do original (índices valem nos dois). */
-const simples = (s) => Array.from(s, (c) => { const n = c.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase(); return n.length === 1 ? n : c; }).join("");
-const ehSigla = (v) => v.length >= 2 && v === v.toUpperCase() && v !== v.toLowerCase();
+const simples = (/** @type {string} */ s) => Array.from(s, (c) => { const n = c.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase(); return n.length === 1 ? n : c; }).join("");
+const ehSigla = (/** @type {string} */ v) => v.length >= 2 && v === v.toUpperCase() && v !== v.toLowerCase();
 const letra = /[\p{L}\p{N}]/u;
 
 const BUSCAS = GLOSSARIO.flatMap((t) => t.variantes.map((v) => ({ id: t.id, v, sigla: ehSigla(v), chave: ehSigla(v) ? v : simples(v) })))
   .sort((a, b) => b.v.length - a.v.length);
 
+/** @param {string} texto
+ * @param {string} norm
+ * @param {Busca} b
+ * @returns {[number, number][]} */
 function ocorrencias(texto, norm, b) {
   const base = b.sigla ? texto : norm;
+  /** @type {[number, number][]} */
   const achados = [];
   for (let i = base.indexOf(b.chave); i >= 0; i = base.indexOf(b.chave, i + 1)) {
     const fim = i + b.chave.length;
@@ -111,9 +124,12 @@ function ocorrencias(texto, norm, b) {
 }
 
 /* Põe o "?" na 1ª ocorrência de cada termo do bloco, só no texto entre tags e fora de <a> e <button>. */
+/** @param {string | null | undefined} html
+ * @returns {string} */
 export function marcarTermos(html) {
   const pedacos = String(html ?? "").split(/(<[^>]*>)/);
   let dentro = 0;
+  /** @type {{ i: number, texto: string, norm: string, usado: [number, number][] }[]} */
   const textos = [];
   pedacos.forEach((p, i) => {
     if (p.startsWith("<")) {
@@ -122,6 +138,7 @@ export function marcarTermos(html) {
     } else if (p && !dentro) textos.push({ i, texto: p, norm: simples(p), usado: [] });
   });
   /* Todas as ocorrências, das variantes mais longas às mais curtas, sem sobreposição; depois fica a 1ª (no texto) de cada termo. */
+  /** @type {Marca[]} */
   const aceitas = [];
   for (const b of BUSCAS) {
     for (const t of textos) {
@@ -134,6 +151,7 @@ export function marcarTermos(html) {
   }
   aceitas.sort((x, y) => x.i - y.i || x.a - y.a);
   const feitos = new Set();
+  /** @type {Map<number, Marca[]>} */
   const marcas = new Map();
   for (const m of aceitas) {
     if (feitos.has(m.id)) continue;
@@ -154,11 +172,12 @@ export function marcarTermos(html) {
 }
 
 /* O texto vem de HTML já escapado; termo() escapa de novo, então devolve as entidades ao normal antes. */
-const desfazer = (s) => s.replace(/&(amp|lt|gt|quot|#39);/g, (_, e) => ({ amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'" }[e]));
+const desfazer = (/** @type {string} */ s) => s.replace(/&(amp|lt|gt|quot|#39);/g, (_, e) => ({ amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'" }[e]));
 
 let contador = 0;
 const ligadas = new WeakSet();
 
+/** @param {HTMLElement} botao */
 function alternar(botao) {
   const aberta = botao.getAttribute("aria-controls");
   const existente = aberta && document.getElementById(aberta);
@@ -182,18 +201,19 @@ function alternar(botao) {
 }
 
 /* Um ouvinte de clique delegado para todos os "?" da página (inclusive os criados depois). */
+/** @param {Pick<Document, "addEventListener">} [raiz] */
 export function ligarGlossario(raiz = document) {
   if (!raiz || ligadas.has(raiz)) return;
   ligadas.add(raiz);
   raiz.addEventListener("click", (ev) => {
-    const alvo = ev.target;
+    const alvo = /** @type {Element} */ (ev.target);
     if (!alvo?.closest) return;
-    const botao = alvo.closest(".termo");
+    const botao = /** @type {HTMLElement} */ (alvo.closest(".termo"));
     if (botao) return alternar(botao);
     const fechar = alvo.closest(".definicao .fechar");
     if (fechar) {
       const caixa = fechar.closest(".definicao");
-      const dono = document.querySelector(`[aria-controls="${caixa.id}"]`);
+      const dono = /** @type {HTMLElement} */ (document.querySelector(`[aria-controls="${caixa.id}"]`));
       if (dono) alternar(dono); else caixa.remove();
     }
   });

@@ -65,7 +65,7 @@ def linha_norma(numero, ano, autoria, unid):
 
 def test_coletor_junta_etapas_e_contratos():
     c = Coletor(base=None, registro={})
-    assert [nome for nome, _ in c.etapas()][:5] == ["deputados", "presença", "normas", "proposições", "pautas e atas"]
+    assert [nome for nome, _ in c.etapas()][:4] == ["deputados", "presença", "proposições", "pautas e atas"]
     assert c.CHAVE == "estaduais-rj" and c.UF == "RJ" and c.RENOVAR_COMPLETA_DIAS == 7
     assert {d["nome"] for d in c.CONTRATOS} >= {"estadual_rj_presenca", "estadual_rj_normas", "estadual_rj_proposicoes", "estadual_rj_pautas"}
 

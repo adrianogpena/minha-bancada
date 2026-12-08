@@ -5,6 +5,7 @@ from coleta.base import RAIZ
 from coleta.federal import leis
 from coleta.federal.leis import legado
 from nucleo.armazem import Armazem
+from nucleo.esquemas import Proposicao
 
 PAGINA = (RAIZ / "tests" / "fixtures" / "leis" / "lexml_lei_9250.html").read_text(encoding="utf-8")
 HOJE = date(2026, 12, 2)
@@ -12,12 +13,8 @@ TEXTO = "Altera a Lei nº 9.250, de 26 de dezembro de 1995, e a Lei nº 8.112, d
 
 
 def preparar(tmp_path):
-    dados = tmp_path / "dados"
-    dados.mkdir()
-    (dados / "proposicoes_detalhe.json").write_text(json.dumps({"1": {"ementa": TEXTO}}), encoding="utf-8")
-    c = leis.Coletor(base=tmp_path / "base", hoje=HOJE, registro={})
-    c.dados = dados
-    return c
+    Armazem(tmp_path / "base").gravar("camara-proposicoes", [Proposicao(fonte_id="camara-proposicoes.teste", id_fonte="1", url="https://x", casa="camara", ementa=TEXTO)])
+    return leis.Coletor(base=tmp_path / "base", hoje=HOJE, registro={})
 
 
 class Resp:

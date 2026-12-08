@@ -256,11 +256,12 @@ def item_norma(r: dict) -> dict:
 
 
 def normas(c) -> None:
-    """Normas de cada ano desde 2023 (ano encerrado não é lido de novo). A data só está no documento da norma: lida uma vez, das mais
-    novas para as mais antigas, até `DATAS_POR_EXECUCAO` por execução."""
+    """Normas de cada ano desde 2023 (ano encerrado não é lido de novo), começando pelo ano lido há mais tempo: se o prazo acabar,
+    o que ficou de fora vem primeiro na próxima. A data só está no documento da norma: lida uma vez, das mais novas para as mais
+    antigas, até `DATAS_POR_EXECUCAO` por execução."""
     deputados = comum.deputados(c)
     datas_lidas = 0
-    for ano in range(ANO_INICIAL, c.hoje.year + 1):
+    for ano in sorted(range(ANO_INICIAL, c.hoje.year + 1), key=lambda a: comum.coletado_em(c.armazem, "normas", a) or ""):
         if ano < c.hoje.year - 1 and comum.arquivo_gravado(c, "normas", ano):
             continue
         antes = {r["id_fonte"]: item_norma(r) for r in c.armazem.ler(c.CHAVE, "norma", ano)}

@@ -2,8 +2,7 @@
 que também aponta o texto no Senado e na Câmara.
 
 Quais leis: as citadas (com data completa) na ementa e na ementa detalhada das proposições da Câmara e nas matérias do Senado
-(`nucleo.regras_leis` extrai a citação e monta a URN). Os textos vêm de `dados/` (proposicoes_cadastro/*.json, proposicoes_detalhe.json e
-senado_autorias.json) até o armazém ter as proposições.
+(`nucleo.regras_leis` extrai a citação e monta a URN). Os textos vêm das proposições da Câmara e do Senado guardadas na base.
 
 Grava `Lei` (um por lei citada, sem ano): `id_fonte` = id da lei (`nucleo.ids.gerar_id("lei", "lexml", urn)`, o mesmo do coletor antigo), `nome` =
 rótulo ("Lei nº 9.250/1995"), `url` = página no LexML e, em `detalhes`, urn, ementa, senado, camara (páginas da norma no Senado e na Câmara que o
@@ -17,37 +16,31 @@ GRAVAR_A_CADA leis e ao fim (também quando o prazo acaba).
 """
 
 import html
-import json
 import re
 from datetime import timedelta
 from pathlib import Path
 
-from coleta.base import RAIZ, PrazoEsgotado
+from coleta.base import PrazoEsgotado
 from coleta.base import Coletor as Base
 from nucleo import regras_leis
+from nucleo.armazem import Armazem
 from nucleo.esquemas import Lei
 
 FONTE_ID = "leis.lexml_norma"
-DADOS = RAIZ / "dados"
+PASTAS_PROPOSICOES = ("camara-proposicoes", "senado")
 ORCAMENTO_LEIS = 400
 RENOVAR_VAZIAS_DIAS = 14
 FALHAS_SEGUIDAS = 3   # falhas seguidas que encerram a coleta do dia: o LexML fora do ar gasta cerca de 2 min por lei; o resto fica para amanhã
 GRAVAR_A_CADA = 50
 
 
-def _ler(arq: Path):
-    return json.loads(arq.read_text(encoding="utf-8")) if arq.exists() else {}
-
-
-def textos_citantes(dados: Path = DADOS) -> list[str]:
+def textos_citantes(base: Path) -> list[str]:
     """Ementas e ementas detalhadas onde uma lei pode estar citada."""
+    armazem = Armazem(base)
     saida = []
-    for arq in sorted((dados / "proposicoes_cadastro").glob("*.json")):
-        saida += [lin[2] for lin in (_ler(arq) or {}).values() if len(lin) > 2 and lin[2]]
-    for det in (_ler(dados / "proposicoes_detalhe.json") or {}).values():
-        saida += [det.get(c) for c in ("ementa", "ementaDetalhada") if det.get(c)]
-    for itens in (_ler(dados / "senado_autorias.json") or {}).values():
-        saida += [i.get("ementa") for i in itens if i.get("ementa")]
+    for pasta in PASTAS_PROPOSICOES:
+        for p in armazem.ler(pasta, "proposicao"):
+            saida += [x for x in (p.get("ementa"), (p.get("detalhes") or {}).get("ementaDetalhada")) if x]
     return saida
 
 
@@ -79,7 +72,6 @@ def registro(ident: str, rotulo: str, urn: str, extras: dict) -> Lei:
 class Coletor(Base):
     CHAVE = "leis"
     CONTRATOS = []
-    dados = DADOS
     orcamento = ORCAMENTO_LEIS
 
     def etapas(self):
@@ -93,7 +85,7 @@ class Coletor(Base):
 
     def leis(self) -> dict[str, Lei]:
         cache = {r.id_fonte: r for r in self.armazem.ler_modelos(self.CHAVE, Lei)}
-        achadas = citadas(textos_citantes(self.dados))
+        achadas = citadas(textos_citantes(self.base))
         fila = self.fila(achadas, cache)
         print(f"Leis citadas: {len(achadas)}, no cache: {len(achadas.keys() & cache.keys())}; consultando {len(fila)}")
         novas: list[Lei] = []

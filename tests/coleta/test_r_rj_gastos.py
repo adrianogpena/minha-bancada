@@ -86,7 +86,7 @@ def linha_contrato(numero, valor, cnpj="10479861000158", objeto="LOCAÇÃO DE VE
 
 def test_coletor_registra_contratos_e_etapas_de_gastos():
     c = Coletor(base=None, registro={})
-    assert [nome for nome, _ in c.etapas()][-2:] == ["emendas", "contratos e atas de registro"]
+    assert [nome for nome, _ in c.etapas()][-3:] == ["emendas", "contratos e atas de registro", "normas"]
     for d in c.CONTRATOS[-2:]:
         falhas, _ = d["html"](amostra(d["nome"]))
         assert falhas == [], d["nome"]

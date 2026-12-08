@@ -23,7 +23,9 @@ class Coletor(Base):
     CONTRATOS = [*CONTRATOS_LEGISLATIVO, *CONTRATOS_GASTOS]
 
     def etapas(self):
-        return [
+        etapas = [
             *legislativo.etapas(self),   # deputados vem primeiro: as demais leem os deputados
             *gastos.etapas(self),   # as emendas leem os deputados; os contratos não
         ]
+        # normas por último: as buscas de um ano passam de 10 min e, antes das outras, gastavam o prazo todo
+        return sorted(etapas, key=lambda e: e[0] == "normas")

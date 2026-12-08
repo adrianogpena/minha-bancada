@@ -84,9 +84,11 @@ def lidos(c, entidade, ano=None):
 
 def test_coletor_junta_etapas_e_contratos():
     c = Coletor(base=None, registro={})
-    assert [nome for nome, _ in c.etapas()] == ["deputados", "pautas e atas", "proposições", "normas", "votações", "presença", "concluir"]
+    assert [nome for nome, _ in c.etapas()] == ["deputados", "pautas e atas", "proposições", "normas", "votações", "presença", "diárias", "contratos e atas",
+                                                  "remuneração", "gabinete", "regras do ressarcimento", "fontes vazias", "concluir"]
     assert c.CHAVE == "estaduais-pr" and c.UF == "PR" and c.RENOVAR_COMPLETA_DIAS == 14
-    assert {d["nome"] for d in c.CONTRATOS} == {f"estadual_pr_{n}" for n in ("deputados", "presenca", "proposicoes", "votacoes", "pautas", "normas")}
+    assert {d["nome"] for d in c.CONTRATOS} == {f"estadual_pr_{n}" for n in ("deputados", "presenca", "proposicoes", "votacoes", "pautas", "normas",
+                                                                              "remuneracao", "diarias", "gabinete", "orgao")}
 
 
 def test_fontes_dos_registros_existem_no_cadastro():

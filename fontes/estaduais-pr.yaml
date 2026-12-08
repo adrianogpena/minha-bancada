@@ -23,7 +23,9 @@ fontes:
   tipo: REST
   endpoints:
   - https://transparencia.assembleia.pr.leg.br/api/remuneracao/meses?ano=2026
-  entidades: []
+  - https://transparencia.assembleia.pr.leg.br/api/remuneracao/recente
+  - https://transparencia.assembleia.pr.leg.br/legislacao/atos-normativos-proprios/ressarcimento-atividade-parlamentar
+  entidades: [despesa, servidor, regra_ressarcimento, coleta_arquivo]
   conexoes: 2
   pausa: 1.2
   situacao: ativa
@@ -56,7 +58,8 @@ fontes:
   tipo: REST
   endpoints:
   - https://transparencia.assembleia.pr.leg.br/api/diarias/meses?ano=2026
-  entidades: []
+  - https://transparencia.assembleia.pr.leg.br/api/diarias?ano=2026&mes=10
+  entidades: [despesa, coleta_arquivo]
   conexoes: 2
   pausa: 1.2
   situacao: ativa
@@ -221,7 +224,8 @@ fontes:
   tipo: REST
   endpoints:
   - https://transparencia.assembleia.pr.leg.br/compras-e-licitacoes/contratos/contratos
-  entidades: []
+  - https://transparencia.assembleia.pr.leg.br/compras-e-licitacoes/contratos/contratos?ano=2026&page=1
+  entidades: [contrato, coleta_arquivo]
   conexoes: 2
   pausa: 1.2
   situacao: ativa
@@ -232,7 +236,8 @@ fontes:
   tipo: REST
   endpoints:
   - https://transparencia.assembleia.pr.leg.br/api/atas-adesao/meses?ano=2026
-  entidades: []
+  - https://transparencia.assembleia.pr.leg.br/api/atas-adesao?ano=2026
+  entidades: [contrato]
   conexoes: 2
   pausa: 1.2
   situacao: ativa
@@ -243,7 +248,8 @@ fontes:
   tipo: REST
   endpoints:
   - https://transparencia.assembleia.pr.leg.br/api/atas-registro-preco/meses?ano=2026
-  entidades: []
+  - https://transparencia.assembleia.pr.leg.br/api/atas-registro-preco?ano=2026
+  entidades: [contrato]
   conexoes: 2
   pausa: 1.2
   situacao: ativa

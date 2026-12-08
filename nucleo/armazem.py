@@ -2,6 +2,7 @@
 
 Layout: `raiz/<pasta>/<entidade>/<ano|sem-ano>.jsonl`, uma linha por registro (`model_dump(mode="json", exclude_none=True)`,
 `ensure_ascii=False`, `sort_keys=True`), linhas ordenadas por `chave` (`fonte_id|id_fonte`), para o diff do git valer como auditoria.
+Arquivo acima de `LIMITE_BYTES` continua em `<ano>.2.jsonl`, `<ano>.3.jsonl`..., na mesma ordem.
 Estado da coleta de uma pasta: `raiz/<pasta>/_estado.json`. Versão do esquema: `raiz/versao_esquema` (inteiro).
 """
 
@@ -16,6 +17,7 @@ from nucleo.esquemas.base import Registro
 
 VERSAO_ESQUEMA = 1
 SEM_ANO = "sem-ano"
+LIMITE_BYTES = 45 * 1024 * 1024  # o GitHub avisa acima de 50 MB e recusa acima de 100 MB
 
 M = TypeVar("M", bound=Registro)
 
@@ -42,15 +44,39 @@ class Armazem:
     def caminho(self, pasta: str, entidade: str, ano: int | None = None) -> Path:
         return self.raiz / pasta / entidade / f"{SEM_ANO if ano is None else ano}.jsonl"
 
+    def _partes(self, caminho: Path) -> list[Path]:
+        """O arquivo e as continuações `<ano>.2.jsonl`, `<ano>.3.jsonl`... que existem."""
+        partes = [caminho] if caminho.exists() else []
+        n = 2
+        while (parte := caminho.with_name(f"{caminho.stem}.{n}.jsonl")).exists():
+            partes.append(parte)
+            n += 1
+        return partes
+
     def _ler_arquivo(self, caminho: Path) -> list[dict]:
-        if not caminho.exists():
-            return []
-        with caminho.open(encoding="utf-8") as f:
-            return [json.loads(linha) for linha in f if linha.strip()]
+        itens = []
+        for parte in self._partes(caminho):
+            with parte.open(encoding="utf-8") as f:
+                itens.extend(json.loads(linha) for linha in f if linha.strip())
+        return itens
 
     def _gravar_arquivo(self, caminho: Path, itens: dict[str, dict]) -> None:
-        linhas = [_linha(itens[c]) for c in sorted(itens)]
-        _escrever(caminho, "".join(linha + "\n" for linha in linhas))
+        blocos: list[list[str]] = [[]]
+        tamanho = 0
+        for c in sorted(itens):
+            linha = _linha(itens[c]) + "\n"
+            bytes_ = len(linha.encode("utf-8"))
+            if blocos[-1] and tamanho + bytes_ > LIMITE_BYTES:
+                blocos.append([])
+                tamanho = 0
+            blocos[-1].append(linha)
+            tamanho += bytes_
+        nomes = [caminho] + [caminho.with_name(f"{caminho.stem}.{n}.jsonl") for n in range(2, len(blocos) + 1)]
+        sobras = [p for p in self._partes(caminho) if p not in nomes]
+        for nome, bloco in zip(nomes, blocos):
+            _escrever(nome, "".join(bloco))
+        for sobra in sobras:
+            sobra.unlink()
 
     def gravar(self, pasta: str, registros: Iterable[Registro]) -> int:
         """Agrupa por entidade e ano e junta com o arquivo existente pela chave (o novo substitui). Devolve quantos gravou."""
@@ -76,8 +102,9 @@ class Armazem:
         caminho = self.caminho(pasta, entidade, ano)
         if itens:
             self._gravar_arquivo(caminho, itens)
-        elif caminho.exists():
-            caminho.unlink()
+        else:
+            for parte in self._partes(caminho):
+                parte.unlink()
         return len(itens)
 
     def ler(self, pasta: str, entidade: str, ano: int | None = None) -> Iterator[dict]:

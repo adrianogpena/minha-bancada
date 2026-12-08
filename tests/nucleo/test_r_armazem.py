@@ -90,3 +90,15 @@ def test_estado_e_versao(tmp_path):
     a.salvar_versao_esquema()
     assert a.versao_esquema() == modulo.VERSAO_ESQUEMA
     assert (tmp_path / "versao_esquema").read_text().strip() == "1"
+
+
+def test_arquivo_grande_continua_em_partes(tmp_path, monkeypatch):
+    monkeypatch.setattr(modulo, "LIMITE_BYTES", 1)
+    a = Armazem(tmp_path)
+    a.gravar("camara", [desp("1", 2024), desp("2", 2024), desp("3", 2024)])
+    pasta = tmp_path / "camara" / "despesa"
+    assert sorted(p.name for p in pasta.iterdir()) == ["2024.2.jsonl", "2024.3.jsonl", "2024.jsonl"]
+    assert a.anos("camara", "despesa") == [2024]
+    assert [d["id_fonte"] for d in a.ler("camara", "despesa")] == ["1", "2", "3"]
+    a.substituir("camara", "despesa", 2024, [desp("4", 2024)])
+    assert [p.name for p in pasta.iterdir()] == ["2024.jsonl"]

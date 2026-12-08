@@ -12,7 +12,7 @@ fontes:
   tipo: HTML
   endpoints:
   - https://portalelegis.alesc.sc.gov.br
-  entidades: []
+  entidades: [sessao, presenca, proposicao, tramitacao, coleta_arquivo]
   conexoes: 2
   pausa: 0.0
   situacao: ativa
@@ -23,7 +23,7 @@ fontes:
   tipo: HTML
   endpoints:
   - https://transparencia.alesc.sc.gov.br/deputados?ano=&mes=
-  entidades: []
+  entidades: [parlamentar, despesa, servidor, contrato, coleta_arquivo]
   conexoes: 2
   pausa: 0.0
   situacao: ativa
@@ -34,7 +34,7 @@ fontes:
   tipo: HTML
   endpoints:
   - https://leis.alesc.sc.gov.br/alesc/regulamentacao-interna
-  entidades: []
+  entidades: [norma]
   conexoes: 2
   pausa: 0.0
   situacao: ativa

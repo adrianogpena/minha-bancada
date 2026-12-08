@@ -6,13 +6,24 @@ frequencia: diaria
 brasil: false
 prazo_min: 25
 fontes:
+- id: estaduais-ms.ms_tse
+  nome: ms_tse
+  host: divulgacandcontas.tse.jus.br
+  tipo: REST
+  endpoints:
+  - https://divulgacandcontas.tse.jus.br/divulga/#/home
+  entidades: [parlamentar]
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: eleitos de 2022 (cargo DEPUTADO ESTADUAL), lidos da base do coletor do TSE
 - id: estaduais-ms.ms_transparencia
   nome: ms_transparencia
   host: transparencia2.al.ms.gov.br
   tipo: HTML
   endpoints:
   - https://transparencia2.al.ms.gov.br
-  entidades: []
+  entidades: [despesa, coleta_arquivo]
   conexoes: 2
   pausa: 0.7
   situacao: ativa
@@ -23,7 +34,7 @@ fontes:
   tipo: HTML
   endpoints:
   - https://al.ms.gov.br/Pauta
-  entidades: []
+  entidades: [sessao, coleta_arquivo]
   conexoes: 2
   pausa: 0.7
   situacao: ativa
@@ -34,7 +45,7 @@ fontes:
   tipo: HTML
   endpoints:
   - https://www.transparencia.al.ms.gov.br/pages/index.php/gerdocumento/1201
-  entidades: []
+  entidades: [despesa, sessao, contrato, regra_ressarcimento, coleta_arquivo]
   conexoes: 2
   pausa: 0.7
   situacao: ativa

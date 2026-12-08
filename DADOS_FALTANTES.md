@@ -11,91 +11,34 @@ Roteiro do que procurar: fontes que não conseguimos acessar e dados que temos e
 
 ## 1. Endpoints sem acesso
 
-"Rede" = desta rede (saída em Portugal: a CDN responde do ponto de Lisboa); "Actions" = `testar-hosts.yml` de 2026-11-13 (run 43412347819); "BR" = nós brasileiros do check-host.net em 2026-12-01 e, onde indicado, uma VM da Magalu Cloud em São Paulo (IP `201.23.76.48`, AS272432) em 2026-12-04, com `curl` de 20 s (ver `docs/plano_saida_brasil.md`). `sapl.al.ap.leg.br` e `sapl.cl.df.gov.br` não resolvem DNS nem do Brasil. Datas diferentes vêm indicadas.
+<!-- gerado: inicio -->
+Gerado do registro (`fontes/*.yaml`): fontes com situação diferente de ativa e hosts sem coletor que só respondem a IP brasileiro. "BR" = só responde do Brasil.
 
-**Bloqueio geográfico (2026-12-01).** Quase todo "sem resposta" é bloqueio de IP estrangeiro: os mesmos hosts respondem 200 ou 302 dos dois nós do Brasil e dão timeout dos nós de Portugal, EUA e Alemanha. Os sites estão no ar; falta só coletar com saída no Brasil (ver `docs/plano_saida_brasil.md`). Enquanto isso, continuam como ✖ na matriz do `DADOS_POR_ESTADO.md`.
-
-### 1.1 Só respondem a IP brasileiro
-
-| Host | Área | O que teria | BR | Fora do Brasil | Próximo passo |
+| Fonte | Host | Área | Situação | BR | Detalhe |
 |---|---|---|---|---|---|
-| `www.al.ap.leg.br`, `www.al.ap.gov.br` | Assembleia AP | tudo (sem coletor) | 200 em `br1`, timeout em `br2`; VM Magalu (2026-12-04): 200 em `www.al.ap.gov.br` e `www.al.ap.leg.br` (0,6 a 0,8 s) | timeout; `sapl.al.ap.leg.br` e `transparencia.al.ap.leg.br` não resolvem; Wayback 403 | levantar as rotas pela saída no Brasil |
-| `www.al.ma.leg.br`, `sistemas.al.ma.leg.br/transparencia/` | Assembleia MA | tudo (sem coletor) | 301 e 302; VM Magalu: 200 nos dois hosts (0,8 a 1 s) | timeout | levantar as rotas pela saída no Brasil |
-| `www.al.es.gov.br`, `www3.al.es.gov.br/observatorio/` | Assembleia ES | proposições, salário, viagens, presença (`/Transparencia`, `/DadosAbertos/Remuneracao`), Observatório | 200; VM Magalu: 200 nos dois hosts (0,6 a 1,3 s) | timeout | idem |
-| `www.al.rs.gov.br` (e `ww2.`) | Assembleia RS | proposições, votações, presença, verba, folha | 200; VM Magalu: `www.al.rs.gov.br` dá 200 só com um redirecionamento (428 bytes) para o **portal novo `ww4.al.rs.gov.br`** (200, 185 KB, 1,7 s); `ww2.al.rs.gov.br` dá 403 (IIS) também do Brasil | timeout; `al.rs.gov.br` e `dados.al.rs.gov.br` não resolvem | idem |
-| `aleselegis.al.se.leg.br` | Assembleia SE | proposições, votações, presença | 200; VM Magalu: 200 (1,3 s) | timeout | idem |
-| `www.al.mt.gov.br` | Assembleia MT | presença, votações, proposições | 200; VM Magalu: 200 (5 s) | timeout, salvo um nó dos EUA (`us1`, por isso respondia no Actions) | idem; o Actions pode falhar conforme a máquina |
-| `alegodigital.al.go.leg.br/spl/`, `portal.al.go.leg.br/deputados` | Assembleia GO | projetos de lei, trâmites (`requerimentos/<id>/tramitacao`) | 200 e 302; VM Magalu: 200 nos dois hosts (0,3 a 1,4 s) | timeout (a falha de TLS no Actions era o mesmo bloqueio) | idem |
-| `camara.rio`, `www.cmbh.mg.gov.br`, `www.camarapoa.rs.gov.br` | Câmaras de RJ, BH e Porto Alegre | projetos do prefeito | 200; VM Magalu: BH e Porto Alegre 200 (0,1 e 0,6 s); `camara.rio` 200 pelo túnel, mas na VM o `curl` dá erro de certificado (cadeia incompleta, código 60) | timeout | idem |
-| `albalegis.nopapercloud.com.br` | Assembleia BA | votações, presença depois de 18/06/2025, API de dados abertos | 200; VM Magalu: 200 (0,2 s), pelo túnel 1,6 s | Cloudflare 403 | o 403 é regra geográfica, não desafio a robô: do Brasil é acesso comum; idem |
-| `sapl.al.rr.leg.br` (`/api/parlamentares/...`) | Assembleia RR | proposições e votações | 200 em `br1`, 403 em `br2`; VM Magalu: 200 na página e na API; 300 requisições seguidas a 1 s de pausa, 300 com 200 (o 403 do `br2` era a faixa dele, não regra geral de datacenter) | 403 | idem; ver se o 403 do `br2` é por IP de datacenter |
-
-### 1.2 Sem resposta por outro motivo
-
-| Host | Área | O que teria | Situação | Próximo passo |
-|---|---|---|---|---|
-| `api.queridodiario.org.br` | Diários municipais | salário de vereador | timeout daqui; 200 em todos os nós do check-host (2026-12-01) | decidido não fazer por ora |
-
-Responderam daqui em 2026-12-01 e saíram da lista: `www.almg.gov.br` e `dadosabertos.almg.gov.br` (MG), `servicodados.ibge.gov.br`, `dados.rs.gov.br` (diárias do RS), `dados.ba.gov.br`, Planalto (`ccivil_03/.../D11401.htm`).
-
-### 1.3 Bloqueio de WAF, Cloudflare ou 403
-
-| Host | Área | O que teria | Situação | Próximo passo |
-|---|---|---|---|---|
-| `transparencia.assembleia.pr.leg.br/api/dispensas` | Assembleia PR | dispensas de licitação | 404 em todos os nós (2026-12-01): a rota mudou | achar o caminho novo pela página |
-| Pautas do PR (listagem) | Assembleia PR | "na pauta desta semana" | 403 desde 2026-11-09, também no Actions | retestar; dados parados |
-| Tribunais superiores e TCU | Tribunais superiores e TCU | lista oficial de ministros | 2026-12-01: STF (`verTexto.asp?servico=sobreStfComposicao...`) dá 200 sem os nomes no HTML; TCU (`/institucional/ministros/`) é página montada por JavaScript; TST: desafio do AWS WAF em todo nó; `www.tse.jus.br`: 403 daqui, irregular nos nós | seguem pela Wikipédia; o Wikidata foi testado e descartado (ver `URLS_SEM_ACESSO.md`) |
-| `www.in.gov.br` (busca, `leiturajornal`, base de dados) | DOU | nomeação e exoneração de ministros, atos assinados, ministros anteriores | "Request Rejected" daqui (2026-12-01); 200 em `br1`, `br2` e `pt1` sem conferir o corpo; VM Magalu (2026-12-04): sem "Request Rejected", raiz 200, mas `/leiturajornal` e `/consulta/-/buscar/dou` dão 404 (rota) | achar a rota certa pela saída no Brasil; senão INLABS (cadastro do usuário) |
-| `divulgacandcontas.tse.jus.br` | TSE | só link | 403 a cliente automatizado | nada (funciona no navegador) |
-| Câmaras de Cuiabá, São Luís e Vitória | Câmaras das capitais | projetos do prefeito | "Request Rejected" ou 403 (Cloudflare), também com Firefox automatizado | retestar pela saída no Brasil; senão pedir à Casa |
-
-URLs que já têm alternativa em uso (DF, STJ, STM, e-Agendas, ObrasGov): `URLS_SEM_ACESSO.md`.
-
-### 1.4 Captcha, login ou token
-
-| Host | Área | O que teria | Situação | Próximo passo |
-|---|---|---|---|---|
-| `api-transparencia.al.rn.leg.br` | Assembleia RN | cota (CEAP), gabinete, remuneração, verba, regras | token Bearer embutido no JS do site | aguarda decisão do usuário |
-| `consultas.assembleia.pr.leg.br` (ressarcimento), `/api/rreo`, `/api/gestao_fiscal` | Assembleia PR | ressarcimento por deputado, RREO, gestão fiscal | reCAPTCHA / 403 | e-SIC da ALEP; não contornar |
-| `sgpl.consulta.al.ms.gov.br` | Assembleia MS | proposições e votações | captcha | pedir à Casa |
-| `legis.alepe.pe.gov.br` | Assembleia PE | presença, votações nominais | só com login | não são públicas |
-| Curitiba (SPL II), Campo Grande, Florianópolis | Câmaras das capitais | projetos do prefeito | CAPTCHA no login ou desafio reCAPTCHA | pedir à Casa |
-| Teresina (`protocolo.cmteresina.pi.gov.br`) | Câmara da capital | projetos do prefeito | pede número do processo e senha; transparência 404 | — |
-| INLABS (`inlabs.in.gov.br`) | DOU | atos de ministros | cadastro do usuário | depende do usuário |
-| `dados.gov.br` (CKAN) | catálogo federal | descoberta de bases | 401 (token) | só serve para descobrir bases |
-| `docigp.alerj.rj.gov.br/transparencia` | Assembleia RJ | verba de gabinete por deputado | aplicação com login e consulta, não explorada | explorar no Firefox; senão LAI |
-
-### 1.5 Só em PDF, painel ou quadro (sem arquivo de dados)
-
-| Onde | Área | O que teria | Situação | Próximo passo |
-|---|---|---|---|---|
-| ALBA, `ALBA_ECV_Deputados.pdf` | Assembleia BA | remuneração | PDF com o subsídio único | ler o PDF ou pedir CSV (e-SIC) |
-| ALERJ, transparência `/119`, `/66`, `/73`, `/33` | Assembleia RJ | diárias, viagens, folha, benefícios | só PDF | ler os PDFs (como já se faz com os contratos `/118`) |
-| ALERJ, `/134` | Assembleia RJ | execução das emendas impositivas | painéis Data Studio e Power BI | inspecionar os XHR do painel |
-| Alese, `.../despesas/diarias/` e folha de 2023-2024 | Assembleia SE | diárias; remuneração de 2023-2024 | PDF sem separador confiável; folha antiga com outro layout | parser próprio por layout |
-| Alese, emendas; RS, painel de diárias | Assembleias SE e RS | emendas (SE); diárias detalhadas (RS) | Power BI | inspecionar os XHR; RS manda pedir pela LAI |
-| Alesp, `/sessao-plenaria/?tab=votacoes` | Assembleia SP | votações nominais | PDF por sessão | extrair o texto dos PDFs |
-| Alece, `/pagina/transparencia-e-rastreabilidade-de-emendas` | Assembleia CE | emendas | quadro consolidado da LOA, sem arquivo | e-SIC |
-| ALMG | Assembleia MG | remuneração | subsídio fixo e PDFs mensais agregados | e-SIC |
-| ALEMS, contratos (`gerdocumento/1230` a `1236`) | Assembleia MS | fornecedor e valor dos contratos | PDFs escaneados, OCR com erros, vários CNPJs por arquivo; PNCP vazio para o CNPJ | fica só o link |
-
-### 1.6 A fonte responde, mas vem quebrada ou vazia
-
-| Endpoint | Área | Situação | Próximo passo |
-|---|---|---|---|
-| `transparencia.assembleia.pr.leg.br/api/presenca/mensal` | Assembleia PR | 404 em todo mês testado (2026-10-31) | retestar |
-| `webservices.assembleia.pr.leg.br/api/public/proposicao/{código}` | Assembleia PR | HTTP 200 com `ORA-00942` (`sucesso:false`): sem trâmites | revisar a cada trimestre |
-| PR `/api/ressarcimento`, `/api/passagens`, `/api/cartoes`, `/api/estoque` | Assembleia PR | vazios ou sem deputado; o coletor avisa (`avisar_publicados`) quando passarem a trazer | esperar o aviso |
-| PR `tramites` das proposições | Assembleia PR | vazio nas 3.621 proposições de 2026 | — |
-| `almt.eloweb.net` `/verbas`, `/cotas-parlamentares`, `/emendas-parlamentares`; `/servidores` | Assembleia MT | vazios; `/servidores` 404 no Actions (rota mudou ou pede parâmetro); a API respondeu daqui em 2026-11-30 | regravar amostras (`contrato_apis.py --gravar estadual_mt_gabinete` e os outros) |
-| SAPL da Câmara de Recife | Câmara da capital | 503 (manutenção) | se voltar, uma linha em `CAMARAS` |
-| SAPL de Aracaju (`190.15.122.10:8080/sapl`) | Câmara da capital | 503 na pesquisa | — |
-| Câmaras de Belém, Maceió, Macapá, Porto Velho, Fortaleza, Manaus, Palmas | Câmaras das capitais | sem autor do Executivo, lista incompleta, sem API ou sem dados atuais (`capitais_sem_dados.md`) | — |
-| SAPL de AL e TO | Assembleias AL e TO | não registram votos nominais (`votacoes.json` vazio) | atas das sessões ou e-SIC |
-| SAPL de AL, PI e TO (autor Executivo) | Governo AL, PI e TO | nenhuma matéria do governador encontrada (`governo_<ano>.json` vazio) | conferir como o SAPL registra o autor Executivo nessas Casas |
-| Alego, `/api/transparencia/requerimentos` e `remuneracoes` | Assembleia GO | requerimentos só até 2023; remuneração vazia antes de 2026 | — |
-| ALEMS, `/consulta-diarias` | Assembleia MS | 2021-2026 só "Não houve despesa" | — |
-| Portal da Transparência `/servidores?orgaoServidorExercicio=`, `/convenios` | Ministérios | vazios (filtro a conferir) | conferir filtros |
+| camara.rio | `camara.rio` | outros | ativa | sim | só responde a IP do Brasil (HOSTS_SO_BRASIL) |
+| sistemas.al.ma.leg.br | `sistemas.al.ma.leg.br` | outros | ativa | sim | só responde a IP do Brasil (HOSTS_SO_BRASIL) |
+| www.al.ap.gov.br | `www.al.ap.gov.br` | outros | ativa | sim | só responde a IP do Brasil (HOSTS_SO_BRASIL) |
+| www.al.ap.leg.br | `www.al.ap.leg.br` | outros | ativa | sim | só responde a IP do Brasil (HOSTS_SO_BRASIL) |
+| www.al.ma.leg.br | `www.al.ma.leg.br` | outros | ativa | sim | só responde a IP do Brasil (HOSTS_SO_BRASIL) |
+| www.camarapoa.rs.gov.br | `www.camarapoa.rs.gov.br` | outros | ativa | sim | só responde a IP do Brasil (HOSTS_SO_BRASIL) |
+| www.cmbh.mg.gov.br | `www.cmbh.mg.gov.br` | outros | ativa | sim | só responde a IP do Brasil (HOSTS_SO_BRASIL) |
+| www.in.gov.br | `www.in.gov.br` | outros | ativa | sim | só responde a IP do Brasil (HOSTS_SO_BRASIL) |
+| ba_dados_emendas | `dados.ba.gov.br` | BA | instavel | sim | SSLError: HTTPSConnectionPool(host='dados.ba.gov.br', port=443): Max retries exceeded with url: /dataset/emend |
+| mg_site | `www.almg.gov.br` | MG | instavel | — | ConnectTimeout: HTTPSConnectionPool(host='www.almg.gov.br', port=443): Max retries exceeded with url: /transparencia |
+| mg_dadosabertos | `dadosabertos.almg.gov.br` | MG | instavel | — | ConnectTimeout: HTTPSConnectionPool(host='dadosabertos.almg.gov.br', port=443): Max retries exceeded with url: /api/ |
+| mt_site | `www.al.mt.gov.br` | MT | instavel | sim | ConnectTimeout: HTTPSConnectionPool(host='www.al.mt.gov.br', port=443): Max retries exceeded with url: / (Caused by |
+| rr_sapl | `sapl.al.rr.leg.br` | RR | bloqueada | sim | HTTP 403 |
+| rs_dados_diarias | `dados.rs.gov.br` | RS | instavel | sim | ReadTimeout: HTTPSConnectionPool(host='dados.rs.gov.br', port=443): Read timed out. (read timeout=60) |
+| se_legis | `aleselegis.al.se.leg.br` | SE | instavel | sim | ConnectTimeout: HTTPSConnectionPool(host='aleselegis.al.se.leg.br', port=443): Max retries exceeded with url: /spl/p |
+| tse_divulgacandcontas | `divulgacandcontas.tse.jus.br` | outros | bloqueada | — | HTTP 403 |
+| ibge_municipios | `servicodados.ibge.gov.br` | outros | instavel | — | ConnectTimeout: HTTPSConnectionPool(host='servicodados.ibge.gov.br', port=443): Max retries exceeded with url: /api/ |
+| ibge_malha_estado | `servicodados.ibge.gov.br` | outros | instavel | — | ConnectTimeout: HTTPSConnectionPool(host='servicodados.ibge.gov.br', port=443): Max retries exceeded with url: /api/ |
+| ibge_malha_pais | `servicodados.ibge.gov.br` | outros | instavel | — | ConnectTimeout: HTTPSConnectionPool(host='servicodados.ibge.gov.br', port=443): Max retries exceeded with url: /api/ |
+| pr_t_presenca_mensal | `transparencia.assembleia.pr.leg.br` | outros | instavel | — | HTTP 404 |
+| pr_t_rreo | `transparencia.assembleia.pr.leg.br` | outros | bloqueada | — | HTTP 403 |
+| pr_t_gestao_fiscal | `transparencia.assembleia.pr.leg.br` | outros | bloqueada | — | HTTP 403 |
+<!-- gerado: fim -->
 
 ## 2. Assembleias: dados por tipo e UFs onde faltam
 

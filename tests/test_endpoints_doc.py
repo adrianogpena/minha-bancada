@@ -17,10 +17,12 @@ def hosts(texto: str) -> set[str]:
 
 def test_todo_host_usado_esta_em_endpoints_md():
     listados = hosts((RAIZ / "ENDPOINTS.md").read_text(encoding="utf-8"))
-    codigo = [*RAIZ.glob("scripts/*.py"), *RAIZ.glob("site/assets/*.js"), *RAIZ.glob("site/*.html")]
+    codigo = [*RAIZ.glob("scripts/*.py"), *RAIZ.glob("site/assets/*.js"), *RAIZ.glob("site/*.html"),
+              *RAIZ.glob("coleta/**/*.py"), *(a for a in RAIZ.glob("infra/**/*") if a.suffix in (".py", ".sh", ".js", ".yaml", ".yml", ".toml", ".json"))]
     faltando = {}
     for arq in codigo:
-        if arq.name in ("testar_endpoints.py",):
+        # sondas: consultam hosts só para testar se respondem
+        if arq.name in ("testar_endpoints.py", "testar_hosts.sh"):
             continue
         for h in hosts(arq.read_text(encoding="utf-8")) - listados - IGNORAR:
             faltando.setdefault(h, arq.relative_to(RAIZ).as_posix())

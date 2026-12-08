@@ -1,16 +1,20 @@
 {
  "avisos": [
-  "camara-proposicoes: tramitacoes: prazo esgotado; sem rodar: temas, votacoes-proposicoes, votacoes, orientacoes"
+  "votos: 404 Client Error: Not Found for url: https://dadosabertos.camara.leg.br/api/v2/votacoes/1514259-26/votos",
+  "votos: 404 Client Error: Not Found for url: https://dadosabertos.camara.leg.br/api/v2/votacoes/381206-75/votos",
+  "votos: 404 Client Error: Not Found for url: https://dadosabertos.camara.leg.br/api/v2/votacoes/388915-46/votos",
+  "votos: 404 Client Error: Not Found for url: https://dadosabertos.camara.leg.br/api/v2/votacoes/2283910-43/votos",
+  "votos: 404 Client Error: Not Found for url: https://dadosabertos.camara.leg.br/api/v2/votacoes/2198607-24/votos",
+  "tramitação de proposição: HTTPSConnectionPool(host='dadosabertos.camara.leg.br', port=443): Max retries exceeded with url: /api/v2/proposicoes/2436538/relacionadas (Caused by ResponseError('too many 429 error responses'))"
  ],
- "duracao_s": 1501.8,
- "etapas_falhas": [
-  "tramitacoes"
- ],
+ "duracao_s": 905.1,
+ "etapas_falhas": [],
  "registros": {
   "consulta_deputado": 512,
-  "partido_ex_deputado": 134,
-  "proposicao": 16471,
-  "tramitacao": 21952
+  "proposicao": 36130,
+  "tramitacao": 39049,
+  "votacao": 170,
+  "voto": 3918
  },
  "ultima_leitura": "2026-12-08"
 }

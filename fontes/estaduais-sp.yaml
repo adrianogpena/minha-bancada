@@ -145,8 +145,46 @@ fontes:
   tipo: HTML
   endpoints:
   - https://www.al.sp.gov.br/alesp/contratos/detalhe/?detContrato=34494620f2524439b93eb453de874dc9
-  entidades: []
+  entidades:
+  - contrato
   conexoes: 2
   pausa: 0.1
   situacao: ativa
-  detalhe: HTTP 200, text/html
+  detalhe: HTTP 200, text/html (latin-1). Tabela "Contrato" com contratada e CNPJ, vigência, valor total e documentos; a tabela "Informações Financeiras" não é lida
+- id: estaduais-sp.sp_verba
+  nome: sp_verba
+  host: www.al.sp.gov.br
+  tipo: REST
+  endpoints:
+  - https://www.al.sp.gov.br/repositorioDados/deputados/despesas_gabinetes_2025.xml
+  entidades:
+  - despesa
+  conexoes: 2
+  pausa: 0.1
+  situacao: ativa
+  detalhe: HTTP 200, application/xml. Verba de gabinete por ano (matrícula, mês, tipo, fornecedor, CNPJ, valor)
+- id: estaduais-sp.sp_folha
+  nome: sp_folha
+  host: www.al.sp.gov.br
+  tipo: HTML
+  endpoints:
+  - https://www.al.sp.gov.br/alesp/folha-de-pagamento-deputados/
+  - https://www.al.sp.gov.br/repositorio/folha-de-pagamento/folha-deputados-2026-08.html
+  entidades:
+  - despesa
+  conexoes: 2
+  pausa: 0.1
+  situacao: ativa
+  detalhe: HTTP 200, text/html (latin-1). Índice dos meses e tabela do mês (nome civil, bruto, tributos, líquido)
+- id: estaduais-sp.sp_regras
+  nome: sp_regras
+  host: www.al.sp.gov.br
+  tipo: HTML
+  endpoints:
+  - https://www.al.sp.gov.br/deputado/contas/
+  entidades:
+  - regra_ressarcimento
+  conexoes: 2
+  pausa: 0.1
+  situacao: ativa
+  detalhe: HTTP 200, text/html (latin-1). Página de prestação de contas; os links /norma?id= são os textos legais da verba

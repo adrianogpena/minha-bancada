@@ -62,13 +62,18 @@ def link_ata(r: dict) -> str | None:
     return f"{SITE}/atas/{m[1]}/{m[3]}/{int(m[2])}/{int(m[4])}" if m else None
 
 
+def compactar(texto: str | None) -> str | None:
+    """Espaços compactados; vazio vira None."""
+    return " ".join((texto or "").split()) or None
+
+
 def nome_sem_cpf(nome: str | None) -> str | None:
-    return re.sub(r"\s*\b\d{11}\b", "", nome) if nome else nome
+    return compactar(re.sub(r"\s*\b\d{11}\b", "", nome)) if nome else nome
 
 
 def objeto_limpo(texto: str | None) -> str | None:
-    """Tira o prefixo "[LICITANET] - " (o sistema de licitação que enviou o registro)."""
-    return re.sub(r"^(?:\s*\[LICITANET\]\s*-\s*)+", "", texto) if texto else texto
+    """Tira o prefixo "[LICITANET] - " (o sistema de licitação que enviou o registro) e compacta os espaços."""
+    return compactar(re.sub(r"^(?:\s*\[LICITANET\]\s*-\s*)+", "", texto)) if texto else texto
 
 
 def numero_do_contrato(r: dict) -> str | None:
@@ -106,7 +111,7 @@ def itens_do_orgao(fonte_id: str, contratos: list[dict], atas: list[dict] = (), 
             continue
         itens.append(Contrato(
             fonte_id=fonte_id, id_fonte=r["numeroControlePNCPAta"], url=link_ata(r) or SITE, tipo="ata",
-            numero=str(r["numeroAtaRegistroPreco"]) if r.get("numeroAtaRegistroPreco") else None, objeto=r.get("objetoContratacao"),
+            numero=str(r["numeroAtaRegistroPreco"]) if r.get("numeroAtaRegistroPreco") else None, objeto=compactar(r.get("objetoContratacao")),
             inicio=_data(r.get("vigenciaInicio")), fim=_data(r.get("vigenciaFim")), ano=ano or r.get("anoAta"),
             detalhes={k: v for k, v in {"situacao": "Cancelada" if r.get("cancelado") else None,
                                         "assinatura": _data(r.get("dataAssinatura")),

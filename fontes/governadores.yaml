@@ -4,4 +4,81 @@ grupo: governadores
 frequencia: diaria
 brasil: false
 prazo_min: 25
-fontes: []
+fontes:
+- id: governadores.sapl_PB
+  nome: sapl_PB
+  host: sapl.al.pb.leg.br
+  tipo: SAPL
+  endpoints:
+  - https://sapl.al.pb.leg.br/api/materia/materialegislativa/?page_size=100
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: —
+- id: governadores.sapl_AM
+  nome: sapl_AM
+  host: sapl.al.am.leg.br
+  tipo: SAPL
+  endpoints:
+  - https://sapl.al.am.leg.br/api/materia/materialegislativa/?page_size=100
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: —
+- id: governadores.sapl_AL
+  nome: sapl_AL
+  host: sapl.al.al.leg.br
+  tipo: SAPL
+  endpoints:
+  - https://sapl.al.al.leg.br/api/materia/materialegislativa/?page_size=100
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: —
+- id: governadores.sapl_RO
+  nome: sapl_RO
+  host: sapl.al.ro.leg.br
+  tipo: SAPL
+  endpoints:
+  - https://sapl.al.ro.leg.br/api/materia/materialegislativa/?page_size=100
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: —
+- id: governadores.sapl_AC
+  nome: sapl_AC
+  host: sapl.al.ac.leg.br
+  tipo: SAPL
+  endpoints:
+  - https://sapl.al.ac.leg.br/api/materia/materialegislativa/?page_size=100
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: —
+- id: governadores.sapl_PI
+  nome: sapl_PI
+  host: sapl.al.pi.leg.br
+  tipo: SAPL
+  endpoints:
+  - https://sapl.al.pi.leg.br/api/materia/materialegislativa/?page_size=100
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: —
+- id: governadores.sapl_TO
+  nome: sapl_TO
+  host: sapl.al.to.leg.br
+  tipo: SAPL
+  endpoints:
+  - https://sapl.al.to.leg.br/api/materia/materialegislativa/?page_size=100
+  entidades: []
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: —

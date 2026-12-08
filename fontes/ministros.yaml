@@ -71,3 +71,47 @@ fontes:
   pausa: 0.0
   situacao: ativa
   detalhe: —
+- id: ministros.camara_arquivo_temas
+  nome: camara_arquivo_temas
+  host: dadosabertos.camara.leg.br
+  tipo: HTML
+  endpoints:
+  - https://dadosabertos.camara.leg.br/arquivos/proposicoesTemas/json/proposicoesTemas-2026.json
+  entidades: []
+  conexoes: 6
+  pausa: 0.0
+  situacao: ativa
+  detalhe: —
+- id: ministros.camara_tramitacoes
+  nome: camara_tramitacoes
+  host: dadosabertos.camara.leg.br
+  tipo: REST
+  endpoints:
+  - https://dadosabertos.camara.leg.br/api/v2/proposicoes/{id}/tramitacoes
+  entidades: []
+  conexoes: 6
+  pausa: 0.0
+  situacao: ativa
+  detalhe: —
+- id: ministros.camara_historico
+  nome: camara_historico
+  host: dadosabertos.camara.leg.br
+  tipo: REST
+  endpoints:
+  - https://dadosabertos.camara.leg.br/api/v2/deputados/{id}/historico
+  entidades: []
+  conexoes: 6
+  pausa: 0.0
+  situacao: ativa
+  detalhe: —
+- id: ministros.senado_atuais
+  nome: senado_atuais
+  host: legis.senado.leg.br
+  tipo: REST
+  endpoints:
+  - https://legis.senado.leg.br/dadosabertos/senador/lista/atual.json
+  entidades: []
+  conexoes: 6
+  pausa: 0.0
+  situacao: ativa
+  detalhe: —

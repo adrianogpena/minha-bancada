@@ -1,0 +1,7 @@
+name = "minha-bancada"
+pages_build_output_dir = "site"
+compatibility_date = "2026-12-01"
+
+[[r2_buckets]]
+binding = "DADOS"
+bucket_name = "minha-bancada-dados"

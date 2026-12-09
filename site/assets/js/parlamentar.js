@@ -114,7 +114,7 @@ export function montarParlamentar(alvo, c) {
     const partes = [`Sim ${pl.sim || 0}`, `Não ${pl.nao || 0}`, `Abstenção ${pl.abstencao || 0}`];
     if (pl.obstrucao) partes.push(`Obstrução ${pl.obstrucao}`);
     if (pl.secreto) partes.push(`Voto secreto ${pl.secreto}`);
-    if (pl.art17) partes.push(`Presidente (art. 51) ${pl.art17}`);
+    if (pl.art17) partes.push(`${c.rotuloPresidente || VOTOS.art17.rotulo} ${pl.art17}`);
     if (pl.outro) partes.push(`Outros ${pl.outro}`);
     if (v.ausentes) partes.push(`Sem voto registrado ${v.ausentes}`);
     return partes.join(" · ");

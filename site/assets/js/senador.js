@@ -139,6 +139,7 @@ export async function montarSenador(alvo, p, nome, ficha) {
     ? `Ainda não coletamos os bens declarados em ${p.eleicao.ano}, ano em que este senador foi eleito (a coleta de bens começa em 2022).`
     : "Não achamos a candidatura deste senador com os bens declarados ao TSE.";
   montarParlamentar(alvo, {
+    rotuloPresidente: "Presidente (art. 51 RISF)",
     nome, fichas: [`politico.html?f=senado&i=${p.id}`], foto: { nome, foto: p.foto }, antes: sen.ministro ? await avisoLicenca(sen.ministro, "senador") : "", painelEleicao: painelEleicaoDe(p, nome),
     subtitulo: `<span class="selo">${esc(p.partido || "")}/${esc(p.uf)}</span> ${esc(p.cargo)}${p.participacao && p.participacao !== "Titular" ? `, ${esc(p.participacao.toLowerCase())}` : ""}`,
     painelPerfil: perfilPadrao({

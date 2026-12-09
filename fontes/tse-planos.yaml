@@ -1,0 +1,31 @@
+chave: tse-planos
+coletor: coleta.tse.planos
+grupo: tse
+frequencia: diaria
+brasil: false
+prazo_min: 25
+fontes:
+- id: tse-planos.tse_proposta_governo
+  nome: tse_proposta_governo
+  host: cdn.tse.jus.br
+  tipo: ZIP
+  endpoints:
+  - https://cdn.tse.jus.br/estatistica/sead/odsele/proposta_governo/proposta_governo_2026_BR.zip
+  entidades:
+  - plano_governo
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/zip, 17.4 MB
+- id: tse-planos.tse_consulta_cand
+  nome: tse_consulta_cand
+  host: cdn.tse.jus.br
+  tipo: ZIP
+  endpoints:
+  - https://cdn.tse.jus.br/estatistica/sead/odsele/consulta_cand/consulta_cand_2026.zip
+  entidades:
+  - plano_governo
+  conexoes: 2
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/zip

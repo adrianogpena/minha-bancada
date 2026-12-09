@@ -506,3 +506,14 @@ details.detalhes li { display: list-item; padding: 4px 0; border: 0; }
 .voto-card .acoes { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 4px; font-size: 14px; }
 .voto-card .acoes a, .voto-card .acoes button { min-height: var(--alvo); display: inline-flex; align-items: center; }
 .voto-card .acoes button { font: 700 14px var(--texto); background: none; border: 0; color: var(--marca); padding: 0; cursor: pointer; text-decoration: underline; }
+
+/* Plano de governo e relação de cada proposta com os eixos */
+.plano-governo { margin: 0 0 18px; }
+.plano-governo h3 { margin: 0 0 6px; font-size: 17px; }
+.eixos-plano { margin: 6px 0 10px; padding-left: 26px; }
+.eixos-plano li { padding: 2px 0; }
+.eixos-plano .pagina { color: var(--tinta-suave); font-size: 13px; white-space: nowrap; }
+.relacao-plano { font-size: 14px; color: var(--tinta-suave); margin: 6px 0 0; }
+.relacao-plano ul.etapas-texto { margin-top: 2px; }
+.filtro-propostas { margin: 12px 0 4px; }
+.contagem-propostas { margin: 0 0 8px; font-size: 14px; color: var(--tinta-suave); min-height: 1em; }

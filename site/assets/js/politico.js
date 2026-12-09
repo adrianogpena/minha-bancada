@@ -6,7 +6,8 @@ import { linksRedes, fonteRedesTse, divulgaUrl, linhaNoCargoAte, linhaSubsidio, 
 import { arquivoTse, fontes, UFS, carregarAposentadoria, carregarInabilitacoes, TCU_INABILITADOS } from "./apis.js";
 import { linkPolitico } from "./mapa.js";
 import { marcarTermos } from "./glossario.js";
-import { EXECUTIVOS, casaLegislativa, itemGoverno, LEGENDA_PRESIDENTE, legendaGoverno, AVISO_PRESIDENTE, AVISO_PROPOSTAS_PRESIDENTE, avisoGovernoPropostas, avisoGoverno, itemExecutivo } from "./executivo.js";
+import { EXECUTIVOS, casaLegislativa, itemGoverno, LEGENDA_PRESIDENTE, legendaGoverno, AVISO_PRESIDENTE, AVISO_PROPOSTAS_PRESIDENTE, avisoGovernoPropostas, avisoGoverno, itemExecutivoComPlano } from "./executivo.js";
+import { painelPlano, filtroPropostas, ligarFiltroPropostas } from "./plano.js";
 import { painelEleicaoDe } from "./eleicao.js";
 import { montarSenador, painelAposentadoria } from "./senador.js";
 import { montarEstadual } from "./estadual.js";
@@ -122,6 +123,10 @@ export async function paginaPolitico() {
   let enviados = [];
   if (presidente) { try { enviados = await carregar("dados/executivo.json"); } catch { /* sem dados: cai no texto padrão */ } }
   const comDados = presidente && enviados.length > 0;
+  /* Plano de governo da candidatura de 2026 (de quem foi eleito presidente): serve à ficha de 2026 e à do cargo atual. */
+  /** @type {import("./plano.js").PlanoGoverno | null} */
+  let plano = null;
+  if (p.cargoTse === "PRESIDENTE" && p.pessoa) { try { plano = (await carregar("dados/plano_governo.json"))[p.pessoa] || null; } catch { /* sem dados: sem o quadro do plano */ } }
   /* Governador em exercício: o que enviou à Assembleia, quando ela usa um sistema que já coletamos. */
   let governo = null;
   if (p.cargoTse === "GOVERNADOR" && p.estado === "atual" && /^[A-Z]{2}$/.test(p.uf || "")) {
@@ -174,10 +179,11 @@ export async function paginaPolitico() {
         ${fontes([casa.link].filter(Boolean))}</section>`;
 
   const painelPropostas = `<section class="painel"><div class="painel-titulo"><h2>Propostas</h2></div>
-      ${comDados ? `<p>Projetos de lei, leis complementares, emendas à Constituição e medidas provisórias enviados por ${esc(nome)} ao Congresso desde 2023: <b>${enviados.length}</b>. As propostas de campanha ficam no plano de governo da candidatura no TSE.</p><p>${esc(nome)} é o <b>autor</b> de todos: são propostas do Poder Executivo. Cada item mostra o que ele fez e o que o Congresso fez depois.</p>${LEGENDA_PRESIDENTE}<div id="lista-enviados"></div>${AVISO_PROPOSTAS_PRESIDENTE}` : ""}
+      ${plano ? painelPlano(plano, nome) : ""}
+      ${comDados ? `<p>Projetos de lei, leis complementares, emendas à Constituição e medidas provisórias enviados por ${esc(nome)} ao Congresso desde 2023: <b>${enviados.length}</b>. As propostas de campanha ficam no plano de governo da candidatura no TSE.</p><p>${esc(nome)} é o <b>autor</b> de todos: são propostas do Poder Executivo. Cada item mostra o que ele fez e o que o Congresso fez depois.</p>${LEGENDA_PRESIDENTE}${filtroPropostas(plano)}<div id="lista-enviados"></div>${AVISO_PROPOSTAS_PRESIDENTE}` : ""}
       ${comGoverno ? `<p>Projetos de lei, leis complementares, ${prefeito ? "emendas à Lei Orgânica" : "emendas à Constituição"}, medidas provisórias e mensagens enviados por ${esc(nome)} ${orgao} desde ${prefeito ? 2025 : 2023}: <b>${enviadosGov.length}</b>. As propostas de campanha ficam no plano de governo da candidatura no TSE.</p><p>${esc(nome)} é o <b>autor</b> de todos: são propostas do Executivo. Cada item mostra o que ${prefeito ? "o prefeito" : "o governador"} fez e o que ${prefeito ? "a Câmara" : "a Assembleia"} fez depois.</p>${legendaGoverno(prefeito)}<div id="lista-enviados-gov"></div>${avisoGovernoPropostas(prefeito)}` : ""}
       ${doVice ? `<p>${esc(p.cargo)} não apresenta projetos à Assembleia. Os projetos enviados pelo governo, e os vetos, estão na página de <a href="${esc(linkPolitico(doVice.gov))}">${esc(doVice.gov.n)}</a>.</p>` : ""}
-      ${comDados || comGoverno || doVice ? "" : executivo
+      ${comDados || comGoverno || doVice || plano ? "" : executivo
         ? `<p>As propostas de ${esc(nome)} estão no plano de governo registrado na candidatura, quando o candidato o apresentou ao TSE. Ele fica na página da candidatura, junto com as certidões e a prestação de contas.</p>`
         : `<p>Ainda não temos os projetos apresentados por ${esc(nome)} ${esc(casa.em)}. A lista de autoria e a tramitação ficam no site oficial da casa.</p>
            <p>As propostas de campanha, quando registradas, ficam na página da candidatura no TSE.</p>`}
@@ -212,8 +218,10 @@ export async function paginaPolitico() {
     listaPaginada($("#lista-enviados-gov"), enviadosGov, itemGoverno(prefeito), 15);
   }
   if (comDados) {
-    listaPaginada($("#lista-sancoes"), aprovados, itemExecutivo, 15, "Nenhum projeto virou lei ainda.");
-    listaPaginada($("#lista-enviados"), enviados, itemExecutivo, 15);
+    listaPaginada($("#lista-sancoes"), aprovados, itemExecutivoComPlano(plano), 15, "Nenhum projeto virou lei ainda.");
+    const desenharEnviados = (/** @type {typeof enviados} */ lista) => listaPaginada($("#lista-enviados"), lista, itemExecutivoComPlano(plano), 15, "Nenhuma proposta com esse filtro.");
+    desenharEnviados(enviados);
+    ligarFiltroPropostas(alvo, enviados, plano, desenharEnviados);
   }
 
   if (p.fonte === "tse") montarPatrimonio(alvo, p);

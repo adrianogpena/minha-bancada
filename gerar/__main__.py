@@ -5,7 +5,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from gerar import fatias, legado, principal, saude
+from gerar import fatias, legado, plano_governo, principal, saude
 from nucleo import fontes
 
 REGISTRO = Path(__file__).resolve().parent.parent / "fontes"
@@ -32,6 +32,7 @@ def main(argv=None) -> int:
         with tempfile.TemporaryDirectory(prefix="mb_arvore_") as tmp:
             arvore = legado.montar_arvore(args.base, Path(tmp) / "dados")
             principal.main(arvore, args.saida)
+    print(f"Planos de governo: {plano_governo.salvar(args.base, args.saida)}")
     datar(args.saida / "meta.json", saude.gerar(args.base, fontes.carregar(REGISTRO), args.saida))
     manifesto = fatias.fatiar(args.saida)
     print(f"{len(manifesto)} pastas em fatias")

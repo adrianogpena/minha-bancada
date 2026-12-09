@@ -2,6 +2,14 @@
 
 Só mudanças de comportamento: o que o site ou a coleta passa a fazer diferente. De onde vem cada dado está no registro (`fontes/*.yaml`, `ENDPOINTS.md`). As entradas anteriores à reconstrução estão em `docs/historico_changelog.md`.
 
+## Plano de governo do presidente e relação com o que ele enviou ao Congresso (2026-12-09)
+
+- Nova coleta `tse-planos`: o plano de governo que cada candidato a presidente de 2026 registrou no TSE (link da candidatura, número de páginas e os eixos do sumário do PDF). O PDF não é copiado.
+- Na aba Propostas do presidente (ficha de 2026 e do cargo atual) aparece o quadro "Plano de governo registrado em 2026", com os 13 eixos e a página de cada um.
+- Cada projeto e medida provisória que o presidente enviou ao Congresso mostra o eixo do plano que trata do mesmo assunto: pelo tema oficial da Câmara (grau 1) e, nos créditos extraordinários, pelo ministério ou órgão beneficiado (grau 2), com os dois quando forem diferentes. O site só indica por onde começar a ler: não diz se o ato segue ou contraria o plano. Tema ou órgão sem eixo correspondente aparece como "sem relação direta registrada".
+- A lista de propostas enviadas ganha um filtro: busca por texto (ementa, tipo e número, tema oficial e ministério beneficiado) e por eixo do plano, para ver todas as que tratam do mesmo assunto.
+- Só o plano de 2026 entra por enquanto, ligado a todos os atos de 2023 em diante. O plano de 2022 ainda não foi coletado.
+
 ## Layout padrão do político: ministros e deputados estaduais (2026-12-09)
 
 - Ministros e deputados estaduais seguem o mesmo layout dos demais: abas Perfil, Patrimônio, Quem o elegeu?, Votações e Propostas, e no Perfil as seções Ficha, Trajetória, Gastos e benefícios, Emendas parlamentares e Atuação. Seção sem informação continua na página e diz por que não temos o dado. A aba "Perfil e bens" do deputado estadual virou "Perfil" e os bens foram para a aba Patrimônio. O ministro mantém as abas Prestação de contas, Viagens e Agenda; Votações e Propostas explicam que ministro não vota nem propõe.

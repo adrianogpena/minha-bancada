@@ -2,6 +2,7 @@
 /* Poder Executivo: casas legislativas, etapas dos projetos, legendas e avisos. */
 import { esc, data, urlSegura } from "./util.js";
 import { linkTramitacao, UFS } from "./apis.js";
+import { relacaoComPlano } from "./plano.js";
 
 /** Campos da ficha que dizem a qual Casa o cargo responde.
  * @typedef {{ cargoTse?: string, fonte?: string, uf?: string, municipio?: string, ue?: string }} FichaCargo */
@@ -162,12 +163,15 @@ export const avisoGovernoPropostas = (prefeito) => avisoDados(["Propostas anteri
 export const avisoGoverno = (prefeito) => avisoDados(["O trecho exato que foi vetado: o arquivo ligado em \"Texto\" é a mensagem de veto, quando a Casa o publica.",
   `Se ${prefeito ? "a Câmara" : "a Assembleia"} manteve ou derrubou cada veto.`, "A data da sanção e o número da lei, salvo quando o sistema da Casa informa.",
   "Decretos.", "A situação vem do sistema de cada Casa e pode estar desatualizada ou incompleta."]);
-/** @type {(x: PropostaPresidente) => string} */
-export const itemExecutivo = (x) => {
+/** @type {(x: PropostaPresidente, plano?: import("./plano.js").PlanoGoverno | null) => string} */
+export const itemExecutivo = (x, plano) => {
   const d = desfechoExecutivo(x);
   return `<li><span class="quando">${esc(TIPOS_EXECUTIVO[x.tipo] || x.tipo)} ${esc(x.numero)}/${esc(x.ano)}</span>
     <span class="voto ${d.classe}">${esc(d.rotulo)}</span>
     <span class="texto">${esc(x.ementa)}</span>
     <div class="texto"><ul class="etapas-texto">${etapasExecutivo(x).map((t) => `<li>${t}</li>`).join("")}</ul>
-      <a href="proposicao.html?k=c-${encodeURIComponent(x.id)}">Página no Minha Bancada</a> · <a href="${esc(linkTramitacao(x.id))}" rel="noopener">Tramitação</a>${urlSegura(x.inteiroTeor) ? ` · <a href="${esc(x.inteiroTeor)}" rel="noopener">Texto original</a>` : ""}</div></li>`;
+      <a href="proposicao.html?k=c-${encodeURIComponent(x.id)}">Página no Minha Bancada</a> · <a href="${esc(linkTramitacao(x.id))}" rel="noopener">Tramitação</a>${urlSegura(x.inteiroTeor) ? ` · <a href="${esc(x.inteiroTeor)}" rel="noopener">Texto original</a>` : ""}</div>
+    ${typeof plano === "object" ? relacaoComPlano(x, plano) : ""}</li>`;
 };
+/** @type {(plano: import("./plano.js").PlanoGoverno | null) => (x: PropostaPresidente) => string} */
+export const itemExecutivoComPlano = (plano) => (x) => itemExecutivo(x, plano);

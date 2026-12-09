@@ -15,6 +15,10 @@ Só mudanças de comportamento: o que o site ou a coleta passa a fazer diferente
 
 - A página genérica do político (Presidente, governadores, prefeitos, candidatos) segue o mesmo layout dos deputados e senadores: abas Perfil, Patrimônio, Quem o elegeu?, Votações e Propostas, com as mesmas seções no Perfil. Seção sem informação continua na página com o aviso de que não temos o dado. Os bens declarados saíram da aba "Perfil e bens" (agora "Perfil") e foram para a aba Patrimônio.
 
+## Mesa Diretora da Câmara nas páginas dos deputados (2026-12-09)
+
+- A página de quem ocupa um cargo da Mesa que não é a Presidência (1º e 2º Vice-Presidentes, 1º ao 4º Secretários, 1º ao 4º Suplentes) ganha faixa no topo, selo ao lado do partido e, no perfil, a explicação do cargo: como é escolhido, mandato, o que faz, o que a Mesa decide em conjunto e limites. A lista dos 11 ocupantes atuais, cada um com link para sua página, aparece nessas páginas e na do Presidente. Quem já ocupou o cargo mostra só uma nota com o período.
+
 ## Presidência da Câmara em destaque (2026-12-09)
 
 - A página do deputado que preside a Câmara (Mesa Diretora, cargo Presidente, sem data de fim) ganha uma faixa no topo, um selo "Presidente da Câmara" ao lado do partido e, no perfil, a explicação do cargo: como é eleito, mandato, o que faz a mais, o que não pode e o que significa o rótulo "Art. 17 (presidência)" nas votações. Quem já presidiu mostra só uma nota com o período. A lista de deputados também mostra o selo.

@@ -126,8 +126,8 @@ input:focus, select:focus { border-color: var(--marca); outline: none; box-shado
 .faixa-presidencia .faixa-titulo { font: 800 20px/1.2 var(--display); margin-bottom: 4px; }
 .faixa-presidencia.passada { border-left-width: 3px; background: none; border: 1px solid var(--linha); border-left: 3px solid var(--marca); font-size: 15px; }
 .selo-presidente { display: inline-block; font-weight: 700; border: 2px solid var(--marca); color: var(--tinta); padding: 0 8px; border-radius: 4px; font-size: 14px; white-space: nowrap; }
-#presidencia-camara details { border-top: 1px solid var(--linha); padding: 8px 0; }
-#presidencia-camara summary { cursor: pointer; font-weight: 700; }
+#presidencia-camara details, #mesa-camara details { border-top: 1px solid var(--linha); padding: 8px 0; }
+#presidencia-camara summary, #mesa-camara summary { cursor: pointer; font-weight: 700; }
 /* layout padrão do político: seção sem informação e rótulo de grupo */
 .sem-dado { border: 1px dashed var(--linha); border-radius: var(--raio); padding: 4px 16px 12px; margin-top: 22px; }
 .sem-dado .aviso-dados { margin: 0 0 6px; }

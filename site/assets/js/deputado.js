@@ -8,7 +8,7 @@ import { CAMARA_API, TIPOS_PROJETO, linkTramitacao, linkParlamentar, fontes, tem
 import { montarParlamentar, painelCoautoria } from "./parlamentar.js";
 import { avisoLicenca } from "./ministros.js";
 import { painelEleicao } from "./eleicao.js";
-import { presidenciaDaCamara, faixaPresidencia, painelPresidencia } from "./presidencia-camara.js";
+import { presidenciaDaCamara, faixaPresidencia, painelPresidencia, cargoDaMesa, faixaMesa, painelMesa } from "./presidencia-camara.js";
 import { perfilPadrao, painelPatrimonio, montarPatrimonio } from "./layout-politico.js";
 import { carregarEmendas, painelEmendas } from "./emendas.js";
 
@@ -41,6 +41,7 @@ import { carregarEmendas, painelEmendas } from "./emendas.js";
  *   eventos?: { total: number, porAno?: Record<string, number>, recentes: EventoDeputado[] },
  *   coautoria?: { parceiros?: [number | string, number][] },
  *   temas?: [string, number, number, number][],
+ *   mesa?: { cargo: string, id: number | string, nome: string }[],
  *   orgaos?: { sigla: string, nome: string, cargo?: string, inicio?: string, fim?: string }[],
  *   frentes?: { id: number | string, titulo: string }[] | null,
  *   areaComissoes?: { sigla: string, projetos: number, aprovados: number, temas: string[] }[],
@@ -288,7 +289,7 @@ export async function paginaDeputado() {
   const meus = new Map(dep.votos.map((v) => [v.id, v.voto]));
   const desp = dep.despesas;
   const emendas = await carregarEmendas(dep.pessoa);
-  const presidencia = presidenciaDaCamara(dep.orgaos);
+  const presidencia = presidenciaDaCamara(dep.orgaos), cargoMesa = cargoDaMesa(dep.orgaos);
   const fichaHtml = `
     <h2>Ficha</h2>
     <dl class="ficha">
@@ -314,15 +315,15 @@ export async function paginaDeputado() {
     gastos: { html: gastosHtml },
     emendas: { html: painelEmendas(emendas) },
     atuacao: { html: painelTematico(dep) + coautoriaDeputado(dep, lista) },
-  }, { excecoes: painelPresidencia(presidencia) });
+  }, { excecoes: painelPresidencia(presidencia, dep.mesa) + painelMesa(cargoMesa, dep.mesa) });
   const motivoBens = dep.eleicao
     ? "O TSE não trouxe os bens declarados nesta candidatura."
     : "Não achamos a candidatura de 2022 deste deputado (por exemplo, quando assumiu como suplente), então não há bens declarados ligados ao mandato.";
   montarParlamentar(alvo, {
-    nome: dep.nome, fichas: [`dep:${dep.id}`], foto: dep, antes: faixaPresidencia(presidencia) + (dep.ministro ? await avisoLicenca(dep.ministro, "deputado federal") : ""),
+    nome: dep.nome, fichas: [`dep:${dep.id}`], foto: dep, antes: faixaPresidencia(presidencia) + faixaMesa(cargoMesa) + (dep.ministro ? await avisoLicenca(dep.ministro, "deputado federal") : ""),
     painelEleicao: painelEleicao(dep.nome, dep.eleicao, { suplente: /suplente/i.test(dep.condicao || ""), condicao: dep.condicao, cargoTse: "DEPUTADO FEDERAL",
       fontes: [["Cadastro do deputado (API da Câmara)", `${CAMARA_API}/deputados/${encodeURIComponent(dep.id)}`]] }),
-    subtitulo: `<span class="selo">${esc(dep.partido)}/${esc(dep.uf)}</span> ${presidencia?.atual ? '<span class="selo-presidente">Presidente da Câmara</span> ' : ""}${dep.situacao ? esc(dep.situacao) : ""}`,
+    subtitulo: `<span class="selo">${esc(dep.partido)}/${esc(dep.uf)}</span> ${presidencia?.atual ? '<span class="selo-presidente">Presidente da Câmara</span> ' : ""}${cargoMesa?.atual ? `<span class="selo-presidente">${esc(cargoMesa.cargo)} da Mesa</span> ` : ""}${dep.situacao ? esc(dep.situacao) : ""}`,
     painelPerfil, rotuloPerfil: "Perfil",
     painelPatrimonio: painelPatrimonio(dep.eleicao?.bens ? dep.eleicao : null, motivoBens), montarPatrimonio: (/** @type {HTMLElement} */ a) => montarPatrimonio(a, dep.eleicao),
     linhaDoTempo: votacoes.filter(temResultado).map((v) => ({ ...v, voto: meus.get(v.id) || "ausente" })), // mais recente primeiro

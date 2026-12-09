@@ -9,8 +9,8 @@ SQ = "280000000001"
 EIXOS = [{"numero": n, "titulo": f"Eixo {n}", "pagina": 10 + n} for n in range(1, 7)]
 
 
-def plano(sq, situacao, eixos=EIXOS, nome="ANA UM", cargo="PRESIDENTE", uf="BR"):
-    return PlanoGoverno(fonte_id=FONTE_ID, id_fonte=sq, ano=2026, url=f"https://tse/{sq}", cargo=cargo, uf=uf, nome=nome,
+def plano(sq, situacao, eixos=EIXOS, nome="ANA UM", cargo="PRESIDENTE", uf="BR", ano=2026, ue=None):
+    return PlanoGoverno(fonte_id=FONTE_ID, id_fonte=sq, ano=ano, url=f"https://tse/{sq}", cargo=cargo, uf=uf, ue=ue, nome=nome,
                         situacao=situacao, detalhes={"paginas": 40, "eixos": eixos})
 
 
@@ -73,3 +73,22 @@ def test_plano_do_governador_eleito_vai_sem_relacoes(tmp_path):
     gov = dados["pes_gov"]
     assert (gov["cargo"], gov["uf"], gov["nome"], len(gov["eixos"])) == ("GOVERNADOR", "SP", "GUTO", 6)
     assert "relacoes" not in gov
+
+
+def test_prefeito_eleito_vai_para_o_arquivo_da_uf_pelo_municipio(tmp_path):
+    base, saida = montar(tmp_path, [plano("10001", "ELEITO", nome="EVA", cargo="PREFEITO", uf="AC", ano=2024, ue="01023", eixos=[]),
+                                    plano("10002", "ELEITO", nome="IVO", cargo="PREFEITO", uf="AC", ano=2024, ue="01040", eixos=[]),
+                                    plano("10003", "NÃO ELEITO", cargo="PREFEITO", uf="AC", ano=2024, ue="01023")])
+    (saida / "p" / "t" / "2024").mkdir(parents=True)
+    (saida / "p" / "t" / "2024" / "01023.json").write_text(json.dumps({"10001": {"pessoa": "pes_eva"}, "10003": {"pessoa": "pes_x"}}), encoding="utf-8")
+    (saida / "plano_governo").mkdir()
+    (saida / "plano_governo" / "XX.json").write_text("{}", encoding="utf-8")
+
+    assert plano_governo.salvar(base, saida) == 1
+
+    dados = json.loads((saida / "plano_governo" / "AC.json").read_text(encoding="utf-8"))
+    assert set(dados) == {"pes_eva"}
+    assert (dados["pes_eva"]["cargo"], dados["pes_eva"]["ano"], dados["pes_eva"]["nome"]) == ("PREFEITO", 2024, "EVA")
+    assert "relacoes" not in dados["pes_eva"]
+    assert not (saida / "plano_governo" / "XX.json").exists()
+    assert not (saida / "plano_governo.json").exists()

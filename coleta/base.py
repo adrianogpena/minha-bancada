@@ -167,6 +167,21 @@ class Coletor:
     def baixar(self, url: str, **kw) -> bytes:
         return self.get(url, **kw).content
 
+    def tamanho_remoto(self, url: str, **kw) -> int:
+        """Tamanho em bytes de um arquivo remoto, por pedido de faixa (`Range`); levanta se o servidor não aceitar faixas."""
+        r = self.get(url, headers={"Range": "bytes=0-0"}, **kw)
+        total = r.headers.get("Content-Range", "").rpartition("/")[2]
+        if r.status_code != 206 or not total.isdigit():
+            raise RuntimeError(f"{url}: o servidor não aceita leitura por faixa")
+        return int(total)
+
+    def faixa(self, url: str, inicio: int, fim: int, **kw) -> bytes:
+        """Bytes de `inicio` a `fim` (inclusive) de um arquivo remoto."""
+        r = self.get(url, headers={"Range": f"bytes={inicio}-{fim}"}, **kw)
+        if r.status_code != 206:
+            raise RuntimeError(f"{url}: o servidor devolveu o arquivo inteiro em vez da faixa pedida")
+        return r.content
+
     # ------------------------------------------------------------------ estado
 
     def _completa_vencida(self) -> bool:

@@ -1,4 +1,4 @@
-"""Registro do coletor tse-planos: o plano de governo que cada candidato a presidente e a governador registrou no TSE."""
+"""Registro do coletor tse-planos: o plano de governo que cada candidato a presidente, governador e prefeito registrou no TSE."""
 
 from nucleo.esquemas.base import Registro
 
@@ -14,6 +14,8 @@ class PlanoGoverno(Registro):
     ENTIDADE = "plano_governo"
     cargo: str
     uf: str
+    ue: str | None = None   # unidade eleitoral (código do município), só no prefeito
+    municipio: str | None = None
     nome: str | None = None
     partido: str | None = None
     situacao: str | None = None

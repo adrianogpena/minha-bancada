@@ -53,26 +53,39 @@ def coletor(tmp_path, monkeypatch):
                   cand(SQG, "GUTO", "ELEITO", cargo="GOVERNADOR", uf="SP")]
     chamadas = []
 
+    def servidor(url):
+        caminho = tmp_path / "servidor" / url.rsplit("/", 1)[-1]
+        caminho.parent.mkdir(parents=True, exist_ok=True)
+        uf = url.rsplit("_", 1)[-1][:2]
+        with zipfile.ZipFile(caminho, "w") as z:
+            z.writestr(f"{uf}/leiame.pdf", b"l")
+            if uf == "BR":
+                z.writestr("BR/2026BR280000000001_01.pdf", b"x")
+                z.writestr("BR/2026BR280000000002_01.pdf", b"y")
+                z.writestr("BR/2026BR280000000009_01.pdf", b"z")
+            if uf == "SP":
+                z.writestr(f"SP/2026SP{SQG}_02.pdf", b"anexo")
+                z.writestr(f"SP/2026SP{SQG}_01.pdf", b"x")
+        return caminho.read_bytes()
+
     def baixar(url, **kw):
         chamadas.append(url)
         caminho = tmp_path / "servidor" / url.rsplit("/", 1)[-1]
-        if "consulta_cand" in url:
-            zip_csv(caminho, {"consulta_cand_2026_BRASIL.csv": candidatos})
-        else:
-            uf = url.rsplit("_", 1)[-1][:2]
-            caminho.parent.mkdir(parents=True, exist_ok=True)
-            with zipfile.ZipFile(caminho, "w") as z:
-                z.writestr(f"{uf}/leiame.pdf", b"l")
-                if uf == "BR":
-                    z.writestr("BR/2026BR280000000001_01.pdf", b"x")
-                    z.writestr("BR/2026BR280000000002_01.pdf", b"y")
-                    z.writestr("BR/2026BR280000000009_01.pdf", b"z")
-                if uf == "SP":
-                    z.writestr(f"SP/2026SP{SQG}_02.pdf", b"anexo")
-                    z.writestr(f"SP/2026SP{SQG}_01.pdf", b"x")
+        caminho.parent.mkdir(parents=True, exist_ok=True)
+        zip_csv(caminho, {"consulta_cand_2026_BRASIL.csv": candidatos})
         return caminho.read_bytes()
 
+    def tamanho_remoto(url, **kw):
+        if url not in chamadas:
+            chamadas.append(url)
+        return len(servidor(url))
+
+    def faixa(url, ini, fim, **kw):
+        return servidor(url)[ini:fim + 1]
+
     monkeypatch.setattr(c, "baixar", baixar)
+    monkeypatch.setattr(c, "tamanho_remoto", tamanho_remoto)
+    monkeypatch.setattr(c, "faixa", faixa)
     monkeypatch.setattr(leitura, "ler_pdf", lambda b: (10, leitura.eixos_do_sumario(SUMARIO) if b == b"x" else []))
     c.chamadas = chamadas
     return c
@@ -95,7 +108,6 @@ def test_grava_um_plano_por_candidato_com_resultado_do_ultimo_turno(coletor):
     assert (guto["cargo"], guto["uf"], guto["situacao"], guto["url"].split("/")[-2]) == ("GOVERNADOR", "SP", "ELEITO", "SP")
     assert (guto["detalhes"]["partes"], guto["detalhes"]["paginas"], len(guto["detalhes"]["eixos"])) == (2, 20, 6)
     assert guto["detalhes"]["arquivo"].endswith("_01.pdf")
-    assert any("sequencial 280000000009" in a for a in coletor.avisos)
     assert not list((coletor.cache).glob("*.zip"))
 
 
@@ -103,7 +115,7 @@ def test_ano_ja_gravado_nao_baixa_de_novo(coletor):
     coletor.planos()
     coletor.salvar_estado()
     seguinte = pacote.Coletor(base=coletor.base, anos=[2026], cache=coletor.cache, hoje=HOJE, registro={})
-    seguinte.baixar = coletor.baixar
+    seguinte.baixar, seguinte.tamanho_remoto, seguinte.faixa = coletor.baixar, coletor.tamanho_remoto, coletor.faixa
     coletor.chamadas.clear()
     seguinte.planos()
     assert coletor.chamadas == []
@@ -114,7 +126,7 @@ def test_versao_nova_refaz(coletor, monkeypatch):
     coletor.chamadas.clear()
     monkeypatch.setattr(pacote, "VERSAO", pacote.VERSAO + 1)
     coletor.planos()
-    assert len(coletor.chamadas) == len(pacote.UFS) + 1
+    assert len(coletor.chamadas) == 2 + 1   # consulta_cand, BR e SP (só as UFs com candidato)
 
 
 def test_sem_candidato_a_presidente_avisa_e_nao_grava(tmp_path, monkeypatch):
@@ -124,3 +136,41 @@ def test_sem_candidato_a_presidente_avisa_e_nao_grava(tmp_path, monkeypatch):
     c.planos()
     assert ler(c) == {}
     assert any("nenhum candidato a presidente" in a for a in c.avisos)
+
+
+def test_arquivo_remoto_le_so_o_pedido(tmp_path):
+    caminho = tmp_path / "z.zip"
+    with zipfile.ZipFile(caminho, "w") as z:
+        z.writestr("AC/2024AC10000000001_01.pdf", b"a" * 100000)
+        z.writestr("AC/2024AC10000000002_01.pdf", b"b" * 100000)
+    dados = caminho.read_bytes()
+    pedidos = []
+
+    def buscar(ini, fim):
+        pedidos.append((ini, fim))
+        return dados[ini:fim + 1]
+
+    remoto = leitura.ArquivoRemoto(len(dados), buscar)
+    achados = list(leitura.planos_do_zip(remoto, {"10000000002"}))
+    assert [(sq, len(c)) for sq, _, c in achados] == [("10000000002", 100000)]
+    assert sum(fim - ini + 1 for ini, fim in pedidos) < len(dados) * 0.6
+
+
+def test_prefeito_so_do_eleito_com_o_municipio(tmp_path, monkeypatch):
+    c = pacote.Coletor(base=tmp_path / "base", anos=[2024], cache=tmp_path / "cache", hoje=HOJE, registro={})
+    linhas = [{**cand("10000000001", "EVA", "ELEITO", cargo="PREFEITO", uf="AC"), "SG_UE": "01023", "NM_UE": "PORTO ACRE"},
+              {**cand("10000000002", "OTO", "NÃO ELEITO", cargo="PREFEITO", uf="AC"), "SG_UE": "01023", "NM_UE": "PORTO ACRE"}]
+    monkeypatch.setattr(c, "baixar", lambda url, **kw: (zip_csv(tmp_path / "x.zip", {"consulta_cand_2024_BRASIL.csv": linhas}), (tmp_path / "x.zip").read_bytes())[1])
+    pedidos = []
+    with zipfile.ZipFile(tmp_path / "ac.zip", "w") as z:
+        z.writestr("AC/2024AC10000000001_01.pdf", b"x")
+        z.writestr("AC/2024AC10000000002_01.pdf", b"y")
+    dados = (tmp_path / "ac.zip").read_bytes()
+    monkeypatch.setattr(c, "tamanho_remoto", lambda url, **kw: len(dados))
+    monkeypatch.setattr(c, "faixa", lambda url, ini, fim, **kw: (pedidos.append(url), dados[ini:fim + 1])[1])
+    monkeypatch.setattr(leitura, "ler_pdf", lambda b: (30, []))
+    c.planos()
+    planos = list(c.armazem.ler("tse-planos", "plano_governo", 2024))
+    assert [(p["id_fonte"], p["cargo"], p["uf"], p["ue"], p["municipio"], p["situacao"]) for p in planos] == [
+        ("10000000001", "PREFEITO", "AC", "01023", "PORTO ACRE", "ELEITO")]
+    assert all(u.endswith("proposta_governo_2024_AC.zip") for u in pedidos)

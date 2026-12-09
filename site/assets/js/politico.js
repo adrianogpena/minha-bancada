@@ -123,10 +123,12 @@ export async function paginaPolitico() {
   let enviados = [];
   if (presidente) { try { enviados = await carregar("dados/executivo.json"); } catch { /* sem dados: cai no texto padrão */ } }
   const comDados = presidente && enviados.length > 0;
-  /* Plano de governo da candidatura de 2026 (de quem foi eleito presidente ou governador): serve à ficha de 2026 e à do cargo atual. */
+  /* Plano de governo da candidatura (de quem foi eleito presidente ou governador em 2026, ou prefeito em 2024): serve à ficha de 2026 e à do cargo atual. */
   /** @type {import("./plano.js").PlanoGoverno | null} */
   let plano = null;
-  if ((p.cargoTse === "PRESIDENTE" || p.cargoTse === "GOVERNADOR") && p.pessoa) { try { plano = (await carregar("dados/plano_governo.json"))[p.pessoa] || null; } catch { /* sem dados: sem o quadro do plano */ } }
+  /* O prefeito eleito em 2024 fica no arquivo da UF dele: são milhares. */
+  const arquivoPlano = p.cargoTse === "PREFEITO" && p.uf ? `dados/plano_governo/${p.uf}.json` : p.cargoTse === "PRESIDENTE" || p.cargoTse === "GOVERNADOR" ? "dados/plano_governo.json" : "";
+  if (arquivoPlano && p.pessoa) { try { plano = (await carregar(arquivoPlano))[p.pessoa] || null; } catch { /* sem dados: sem o quadro do plano */ } }
   /* Governador em exercício: o que enviou à Assembleia, quando ela usa um sistema que já coletamos. */
   let governo = null;
   if (p.cargoTse === "GOVERNADOR" && p.estado === "atual" && /^[A-Z]{2}$/.test(p.uf || "")) {

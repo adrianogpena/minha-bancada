@@ -2,6 +2,11 @@
 
 Só mudanças de comportamento: o que o site ou a coleta passa a fazer diferente. De onde vem cada dado está no registro (`fontes/*.yaml`, `ENDPOINTS.md`). As entradas anteriores à reconstrução estão em `docs/historico_changelog.md`.
 
+## Plano de governo dos prefeitos eleitos (2026-12-09)
+
+- A coleta `tse-planos` passa a ler o plano de governo de cada prefeito eleito em 2024 (ZIPs municipais do TSE, 10 GB com todos os candidatos). Ela lê cada ZIP por faixa (`Range`): baixa só o índice e os PDFs dos eleitos. Se o prazo da coleta acabar no meio, guarda as UFs já lidas e continua na próxima.
+- Na aba Propostas do prefeito eleito aparece o quadro "Plano de governo registrado em 2024" com o link da candidatura no TSE e o número de páginas; os eixos só aparecem quando o PDF tem sumário numerado. Os planos de prefeito ficam em `dados/plano_governo/<UF>.json`, um arquivo por UF.
+
 ## Plano de governo dos governadores eleitos (2026-12-09)
 
 - A coleta `tse-planos` passa a ler também o plano de governo de cada candidato a governador de 2026 (os 27 ZIPs estaduais do TSE). Candidatura com mais de um PDF vale como um plano só: as páginas somam e o sumário é o do primeiro PDF.

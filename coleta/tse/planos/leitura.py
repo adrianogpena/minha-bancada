@@ -40,12 +40,53 @@ def eixos_do_sumario(texto: str) -> list[dict]:
     return eixos if len(eixos) >= MINIMO_EIXOS and paginas == sorted(set(paginas)) else []
 
 
-def planos_do_zip(caminho: Path):
-    """(sequencial, nome do arquivo, bytes do PDF) de cada plano; ignora o `leiame.pdf`."""
-    with zipfile.ZipFile(caminho) as z:
+class ArquivoRemoto(io.RawIOBase):
+    """Arquivo só de leitura que busca cada trecho pedido por `buscar(inicio, fim)` (fim inclusive); serve para o `zipfile` ler um ZIP remoto
+    sem baixá-lo inteiro: o índice no fim do arquivo e só os PDFs pedidos."""
+
+    def __init__(self, tamanho: int, buscar, janela: int = 4096):
+        self.tamanho, self.buscar, self.janela = tamanho, buscar, janela
+        self.posicao = 0
+        self._trecho = (0, b"")
+
+    def readable(self) -> bool:
+        return True
+
+    def seekable(self) -> bool:
+        return True
+
+    def tell(self) -> int:
+        return self.posicao
+
+    def seek(self, deslocamento: int, de: int = io.SEEK_SET) -> int:
+        base = {io.SEEK_SET: 0, io.SEEK_CUR: self.posicao, io.SEEK_END: self.tamanho}[de]
+        self.posicao = max(0, base + deslocamento)
+        return self.posicao
+
+    def read(self, n: int = -1) -> bytes:
+        n = self.tamanho - self.posicao if n is None or n < 0 else min(n, self.tamanho - self.posicao)
+        if n <= 0:
+            return b""
+        ini, dados = self._trecho
+        if not (ini <= self.posicao and self.posicao + n <= ini + len(dados)):
+            fim = min(self.tamanho, self.posicao + max(n, self.janela)) - 1
+            ini, dados = self._trecho = (self.posicao, self.buscar(self.posicao, fim))
+        desde = self.posicao - ini
+        self.posicao += n
+        return dados[desde:desde + n]
+
+    def readinto(self, b) -> int:
+        dados = self.read(len(b))
+        b[:len(dados)] = dados
+        return len(dados)
+
+
+def planos_do_zip(origem: Path | io.RawIOBase, quais: set[str] | None = None):
+    """(sequencial, nome do arquivo, bytes do PDF) de cada plano; ignora o `leiame.pdf`. `quais`: só esses sequenciais são lidos."""
+    with zipfile.ZipFile(origem) as z:
         for info in z.infolist():
             m = SEQUENCIAL.search(info.filename)
-            if m:
+            if m and (quais is None or m.group(1) in quais):
                 yield m.group(1), info.filename, z.read(info)
 
 

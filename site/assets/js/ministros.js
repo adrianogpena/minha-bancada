@@ -5,6 +5,7 @@ import { termo } from "./glossario.js";
 import { erro, listaPaginada, abas, ligarAbas, foto, itemFicha } from "./comum.js";
 import { fontes, CAMARA_API, SENADO_API, linkTramitacao, linkParlamentar } from "./apis.js";
 import { linkCF, semFonte } from "./ficha.js";
+import { perfilPadrao, painelPatrimonio, semDado } from "./layout-politico.js";
 import { abaEventos, painelEventos, montarEventos } from "./eventos.js";
 
 const PLANALTO = "https://www.gov.br/planalto/pt-br/conheca-a-presidencia/ministros-e-ministras";
@@ -233,11 +234,18 @@ export async function paginaMinistro() {
     ${c.nomeadoPor ? itemFicha(["Nomeado por", `${esc(c.nomeadoPor)}, presidente na data da posse ${fonteWikipedia(c)}`, true]) : ""}
     ${itemFicha(["No cargo até", c.atual ? semPrazo : `${esc(data(c.fim, true))} (último dia em que o nome constava na lista do Planalto) <span class="fonte-link"><span class="rotulo-fonte">Fonte</span> <a href="${PLANALTO}" rel="noopener">Ministros e Ministras (Planalto)</a></span>`, true])}`).join("");
 
-  const painelPerfil = `<h2>Ficha</h2>
+  const painelPerfil = perfilPadrao({
+    ficha: { html: `<h2>Ficha</h2>
     <dl class="ficha">${cargos}
       ${parl ? `<dt>Mandato</dt><dd>Licenciado do mandato de ${casaParl}: <a href="${paginaParl}">ver a página parlamentar</a></dd>` : ""}
     </dl>
-    ${fontes([["Ministros e Ministras (Planalto)", PLANALTO]])}`;
+    ${fontes([["Ministros e Ministras (Planalto)", PLANALTO]])}` },
+    trajetoria: { motivo: "O Planalto não publica profissão, ocupações anteriores nem mandatos do ministro." },
+    gastos: { motivo: "Ainda não coletamos gastos, cota ou benefícios do cargo de ministro. As viagens a serviço estão na aba Viagens." },
+    emendas: { motivo: "Ministro de Estado não apresenta emendas parlamentares." },
+    atuacao: { motivo: "A agenda e os pedidos do Congresso à pasta estão nas abas Agenda e Prestação de contas." },
+  });
+  const semVoto = "Ministro de Estado não vota nem apresenta projetos: esse é o papel dos parlamentares.";
 
   const painelEleicao = `<section class="painel"><div class="painel-titulo"><h2>Quem o elegeu?</h2></div>
     <p>${esc(m.nome)} não foi eleito para este cargo. Ministro de Estado é <b>indicado e nomeado pelo Presidente da República</b>, que também pode exonerá-lo.</p>
@@ -265,14 +273,20 @@ export async function paginaMinistro() {
     </section>
     <div class="abas-pagina" role="tablist" aria-label="Seções do perfil">
       <button type="button" role="tab" id="aba-perfil" aria-controls="painel-perfil" data-aba="perfil">Perfil</button>
+      <button type="button" role="tab" id="aba-patrimonio" aria-controls="painel-patrimonio" data-aba="patrimonio">Patrimônio</button>
       <button type="button" role="tab" id="aba-eleicao" aria-controls="painel-eleicao" data-aba="eleicao">Quem o elegeu?</button>
+      <button type="button" role="tab" id="aba-votacoes" aria-controls="painel-votacoes" data-aba="votacoes">Votações <small>0</small></button>
+      <button type="button" role="tab" id="aba-propostas" aria-controls="painel-propostas" data-aba="propostas">Propostas <small>0</small></button>
       ${abaEventos}
       <button type="button" role="tab" id="aba-contas" aria-controls="painel-contas" data-aba="contas">Prestação de contas <small>${numeroBr(m.cargos.reduce((n, c) => n + c.requerimentos.length, 0))}</small></button>
       <button type="button" role="tab" id="aba-viagens" aria-controls="painel-viagens" data-aba="viagens">Viagens <small>${numeroBr(nViagens)}</small></button>
       <button type="button" role="tab" id="aba-agenda" aria-controls="painel-agenda" data-aba="agenda">Agenda <small>${numeroBr(nAgenda)}</small></button>
     </div>
     <div role="tabpanel" id="painel-perfil" aria-labelledby="aba-perfil">${painelPerfil}</div>
+    <div role="tabpanel" id="painel-patrimonio" aria-labelledby="aba-patrimonio" hidden>${painelPatrimonio(null, "Ministro não é candidato por este cargo, então não há bens declarados ao TSE para ele aqui.")}</div>
     <div role="tabpanel" id="painel-eleicao" aria-labelledby="aba-eleicao" hidden>${painelEleicao}</div>
+    <div role="tabpanel" id="painel-votacoes" aria-labelledby="aba-votacoes" hidden>${semDado("Votações", semVoto)}</div>
+    <div role="tabpanel" id="painel-propostas" aria-labelledby="aba-propostas" hidden>${semDado("Propostas", semVoto)}</div>
     <div role="tabpanel" id="painel-contas" aria-labelledby="aba-contas" hidden>${painelContas}</div>
     <div role="tabpanel" id="painel-viagens" aria-labelledby="aba-viagens" hidden>${painelViagens}</div>
     <div role="tabpanel" id="painel-agenda" aria-labelledby="aba-agenda" hidden>${painelDaAgenda}</div>

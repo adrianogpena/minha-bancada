@@ -2,6 +2,10 @@
 
 Só mudanças de comportamento: o que o site ou a coleta passa a fazer diferente. De onde vem cada dado está no registro (`fontes/*.yaml`, `ENDPOINTS.md`). As entradas anteriores à reconstrução estão em `docs/historico_changelog.md`.
 
+## Layout padrão do político: ministros e deputados estaduais (2026-12-09)
+
+- Ministros e deputados estaduais seguem o mesmo layout dos demais: abas Perfil, Patrimônio, Quem o elegeu?, Votações e Propostas, e no Perfil as seções Ficha, Trajetória, Gastos e benefícios, Emendas parlamentares e Atuação. Seção sem informação continua na página e diz por que não temos o dado. A aba "Perfil e bens" do deputado estadual virou "Perfil" e os bens foram para a aba Patrimônio. O ministro mantém as abas Prestação de contas, Viagens e Agenda; Votações e Propostas explicam que ministro não vota nem propõe.
+
 ## Layout padrão do político: deputados e senadores (2026-12-09)
 
 - As páginas de deputado federal e de senador seguem o mesmo layout: abas Perfil, Patrimônio, Quem o elegeu?, Votações e Propostas. O Perfil tem sempre Ficha, Trajetória, Gastos e benefícios, Emendas parlamentares e Atuação, nessa ordem. Seção sem informação continua na página e diz que não temos o dado e por quê.

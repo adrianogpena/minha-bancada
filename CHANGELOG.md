@@ -2,6 +2,11 @@
 
 Só mudanças de comportamento: o que o site ou a coleta passa a fazer diferente. De onde vem cada dado está no registro (`fontes/*.yaml`, `ENDPOINTS.md`). As entradas anteriores à reconstrução estão em `docs/historico_changelog.md`.
 
+## Plano de governo dos governadores eleitos (2026-12-09)
+
+- A coleta `tse-planos` passa a ler também o plano de governo de cada candidato a governador de 2026 (os 27 ZIPs estaduais do TSE). Candidatura com mais de um PDF vale como um plano só: as páginas somam e o sumário é o do primeiro PDF.
+- Na aba Propostas do governador eleito aparece o quadro "Plano de governo registrado em 2026" com o link da candidatura no TSE e o número de páginas. Os eixos só aparecem quando o PDF tem sumário numerado com páginas (hoje, o do Ceará). Não há relação com projetos enviados à Assembleia.
+
 ## Plano de governo do presidente e relação com o que ele enviou ao Congresso (2026-12-09)
 
 - Nova coleta `tse-planos`: o plano de governo que cada candidato a presidente de 2026 registrou no TSE (link da candidatura, número de páginas e os eixos do sumário do PDF). O PDF não é copiado.

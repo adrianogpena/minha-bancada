@@ -9,14 +9,15 @@ from coleta.tse.planos import leitura
 
 HOJE = date(2026, 12, 9)
 SQ1, SQ2 = "280000000001", "280000000002"
+SQG = "250000000010"
 SUMARIO = ("ÍNDICE DIRETRIZES PARA O PROGRAMA ..... 6 1. FORTALECER A DEMOCRACIA E O ESTADO ........ 15 2. COMBATER AS DESIGUALDADES ......... 18 "
            "3. PROTEGER A VIDA COM UMA SEGURANÇA PÚBLICA ..... 26 4. GARANTIR O DIREITO À EDUCAÇÃO ...... 30 "
            "5. AMPLIAR O ACESSO À CUL TURA E AO ESPORTE ..... 40 6. DEFENDER A SOBERANIA DO BRASIL ........ 77")
-COLUNAS = ["SQ_CANDIDATO", "NR_TURNO", "DS_CARGO", "NM_CANDIDATO", "SG_PARTIDO", "DS_SIT_TOT_TURNO", "CD_ELEICAO"]
+COLUNAS = ["SQ_CANDIDATO", "NR_TURNO", "DS_CARGO", "NM_CANDIDATO", "SG_PARTIDO", "DS_SIT_TOT_TURNO", "CD_ELEICAO", "SG_UF"]
 
 
-def cand(sq, nome, sit, turno=1, cargo="PRESIDENTE"):
-    return dict(zip(COLUNAS, [sq, turno, cargo, nome, "ABC", sit, "6258"], strict=True))
+def cand(sq, nome, sit, turno=1, cargo="PRESIDENTE", uf="BR"):
+    return dict(zip(COLUNAS, [sq, turno, cargo, nome, "ABC", sit, "6258", uf], strict=True))
 
 
 def test_eixos_do_sumario_le_numero_titulo_e_pagina():
@@ -38,15 +39,18 @@ def test_planos_do_zip_ignora_leiame(tmp_path):
     caminho = tmp_path / "p.zip"
     with zipfile.ZipFile(caminho, "w") as z:
         z.writestr("BR/2026BR280002542548_01.pdf", b"pdf")
+        z.writestr("AC/2026AC10002532492_01.pdf", b"pdf")
         z.writestr("BR/leiame.pdf", b"outro")
-    assert [(sq, nome) for sq, nome, _ in leitura.planos_do_zip(caminho)] == [("280002542548", "BR/2026BR280002542548_01.pdf")]
+    assert [(sq, nome) for sq, nome, _ in leitura.planos_do_zip(caminho)] == [("280002542548", "BR/2026BR280002542548_01.pdf"),
+                                                                              ("10002532492", "AC/2026AC10002532492_01.pdf")]
 
 
 @pytest.fixture
 def coletor(tmp_path, monkeypatch):
     c = pacote.Coletor(base=tmp_path / "base", anos=[2026], cache=tmp_path / "cache", hoje=HOJE, registro={})
     candidatos = [cand(SQ1, "ANA UM", "2º TURNO"), cand(SQ1, "ANA UM", "ELEITO", turno=2), cand(SQ2, "BIA DOIS", "NÃO ELEITO"),
-                  cand("280000000003", "DEPUTADO", "ELEITO", cargo="DEPUTADO FEDERAL")]
+                  cand("280000000003", "DEPUTADO", "ELEITO", cargo="DEPUTADO FEDERAL"),
+                  cand(SQG, "GUTO", "ELEITO", cargo="GOVERNADOR", uf="SP")]
     chamadas = []
 
     def baixar(url, **kw):
@@ -55,12 +59,17 @@ def coletor(tmp_path, monkeypatch):
         if "consulta_cand" in url:
             zip_csv(caminho, {"consulta_cand_2026_BRASIL.csv": candidatos})
         else:
+            uf = url.rsplit("_", 1)[-1][:2]
             caminho.parent.mkdir(parents=True, exist_ok=True)
             with zipfile.ZipFile(caminho, "w") as z:
-                z.writestr("BR/2026BR280000000001_01.pdf", b"x")
-                z.writestr("BR/2026BR280000000002_01.pdf", b"y")
-                z.writestr("BR/2026BR280000000009_01.pdf", b"z")
-                z.writestr("BR/leiame.pdf", b"l")
+                z.writestr(f"{uf}/leiame.pdf", b"l")
+                if uf == "BR":
+                    z.writestr("BR/2026BR280000000001_01.pdf", b"x")
+                    z.writestr("BR/2026BR280000000002_01.pdf", b"y")
+                    z.writestr("BR/2026BR280000000009_01.pdf", b"z")
+                if uf == "SP":
+                    z.writestr(f"SP/2026SP{SQG}_02.pdf", b"anexo")
+                    z.writestr(f"SP/2026SP{SQG}_01.pdf", b"x")
         return caminho.read_bytes()
 
     monkeypatch.setattr(c, "baixar", baixar)
@@ -76,12 +85,16 @@ def ler(c):
 def test_grava_um_plano_por_candidato_com_resultado_do_ultimo_turno(coletor):
     coletor.planos()
     planos = ler(coletor)
-    assert set(planos) == {SQ1, SQ2}
+    assert set(planos) == {SQ1, SQ2, SQG}
     ana = planos[SQ1]
     assert (ana["cargo"], ana["uf"], ana["nome"], ana["situacao"]) == ("PRESIDENTE", "BR", "ANA UM", "ELEITO")
     assert ana["url"] == "https://divulgacandcontas.tse.jus.br/divulga/#/candidato/2026/6258/BR/280000000001"
     assert ana["detalhes"]["paginas"] == 10 and len(ana["detalhes"]["eixos"]) == 6
     assert planos[SQ2]["detalhes"]["eixos"] == []
+    guto = planos[SQG]
+    assert (guto["cargo"], guto["uf"], guto["situacao"], guto["url"].split("/")[-2]) == ("GOVERNADOR", "SP", "ELEITO", "SP")
+    assert (guto["detalhes"]["partes"], guto["detalhes"]["paginas"], len(guto["detalhes"]["eixos"])) == (2, 20, 6)
+    assert guto["detalhes"]["arquivo"].endswith("_01.pdf")
     assert any("sequencial 280000000009" in a for a in coletor.avisos)
     assert not list((coletor.cache).glob("*.zip"))
 
@@ -101,7 +114,7 @@ def test_versao_nova_refaz(coletor, monkeypatch):
     coletor.chamadas.clear()
     monkeypatch.setattr(pacote, "VERSAO", pacote.VERSAO + 1)
     coletor.planos()
-    assert len(coletor.chamadas) == 2
+    assert len(coletor.chamadas) == len(pacote.UFS) + 1
 
 
 def test_sem_candidato_a_presidente_avisa_e_nao_grava(tmp_path, monkeypatch):

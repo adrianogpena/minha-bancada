@@ -9,8 +9,8 @@ SQ = "280000000001"
 EIXOS = [{"numero": n, "titulo": f"Eixo {n}", "pagina": 10 + n} for n in range(1, 7)]
 
 
-def plano(sq, situacao, eixos=EIXOS, nome="ANA UM"):
-    return PlanoGoverno(fonte_id=FONTE_ID, id_fonte=sq, ano=2026, url=f"https://tse/{sq}", cargo="PRESIDENTE", uf="BR", nome=nome,
+def plano(sq, situacao, eixos=EIXOS, nome="ANA UM", cargo="PRESIDENTE", uf="BR"):
+    return PlanoGoverno(fonte_id=FONTE_ID, id_fonte=sq, ano=2026, url=f"https://tse/{sq}", cargo=cargo, uf=uf, nome=nome,
                         situacao=situacao, detalhes={"paginas": 40, "eixos": eixos})
 
 
@@ -59,3 +59,17 @@ def test_plano_sem_eixos_lidos_nao_liga_propostas(tmp_path):
     base, saida = montar(tmp_path, [plano(SQ, "ELEITO", eixos=[])])
     plano_governo.salvar(base, saida)
     assert json.loads((saida / "plano_governo.json").read_text(encoding="utf-8"))["pes_abc"]["relacoes"] == {}
+
+
+def test_plano_do_governador_eleito_vai_sem_relacoes(tmp_path):
+    base, saida = montar(tmp_path, [plano(SQ, "ELEITO"), plano("250000000010", "ELEITO", nome="GUTO", cargo="GOVERNADOR", uf="SP"),
+                                    plano("250000000011", "NÃO ELEITO", cargo="GOVERNADOR", uf="SP")])
+    (saida / "p" / "t" / "2026" / "SP.json").write_text(json.dumps({"250000000010": {"pessoa": "pes_gov"}, "250000000011": {"pessoa": "pes_x"}}), encoding="utf-8")
+
+    assert plano_governo.salvar(base, saida) == 2
+
+    dados = json.loads((saida / "plano_governo.json").read_text(encoding="utf-8"))
+    assert set(dados) == {"pes_abc", "pes_gov"}
+    gov = dados["pes_gov"]
+    assert (gov["cargo"], gov["uf"], gov["nome"], len(gov["eixos"])) == ("GOVERNADOR", "SP", "GUTO", 6)
+    assert "relacoes" not in gov

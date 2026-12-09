@@ -11,6 +11,7 @@ fontes:
   tipo: ZIP
   endpoints:
   - https://cdn.tse.jus.br/estatistica/sead/odsele/proposta_governo/proposta_governo_2026_BR.zip
+  - https://cdn.tse.jus.br/estatistica/sead/odsele/proposta_governo/proposta_governo_2026_SP.zip
   entidades:
   - plano_governo
   conexoes: 2

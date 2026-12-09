@@ -13,7 +13,7 @@ logging.getLogger("pypdf").setLevel(logging.ERROR)
 PAGINAS_DO_SUMARIO = 8
 MINIMO_EIXOS = 5   # menos que isso, o que parece sumário é outra lista numerada
 ITEM = re.compile(r"(?<![\d.])(\d{1,2})\.\s+([A-ZÀ-Ý][^.]*?)\s*\.{3,}\s*(\d{1,3})(?!\d)")
-SEQUENCIAL = re.compile(r"(\d{12})_\d+\.pdf$", re.I)
+SEQUENCIAL = re.compile(r"(\d{11,12})_\d+\.pdf$", re.I)   # 12 dígitos; 11 em alguns estados (AC)
 # letras soltas que o PDF deixa no meio de uma palavra ("CUL TURA")
 EMENDAS = {"CUL TURA": "CULTURA", "M ÚL TIPLAS": "MÚLTIPLAS", "MÚL TIPLAS": "MÚLTIPLAS"}
 

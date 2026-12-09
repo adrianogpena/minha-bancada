@@ -518,6 +518,13 @@ test("painelPlano lista os eixos do sumário com a página, escapa o texto e lig
   assert.doesNotMatch(painelPlano({ ...PLANO, eixos: [], paginas: null }, "Ana"), /<ol/);
 });
 
+test("painelPlano do governador diz o cargo e não promete a relação com projetos do Congresso", () => {
+  const html = painelPlano({ ...PLANO, cargo: "GOVERNADOR", uf: "SP", relacoes: undefined }, "Ana");
+  assert.match(html, /ao se candidatar a governador em 2026/);
+  assert.doesNotMatch(html, /enviou ao Congresso/);
+  assert.match(painelPlano(PLANO, "Ana"), /ao se candidatar a presidente/);
+});
+
 test("itemExecutivo traduz o desfecho do projeto do presidente, escapa a ementa e só liga texto seguro", () => {
   const base = { tipo: "PL", numero: 1, ano: 2025, id: 77, dataApresentacao: "2025-01-10", ementa: "<script>x</script>" };
   const vetado = itemExecutivo({ ...base, veto: "total", dataNorma: "2025-03-01", razoesVeto: "R <1>" });

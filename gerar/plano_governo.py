@@ -1,6 +1,6 @@
-"""site/dados/plano_governo.json: o plano de governo do candidato a presidente eleito e, para cada proposta que ele enviou ao Congresso,
-a que eixo do plano o assunto se liga (tema oficial da Câmara, grau 1; ministério ou órgão beneficiado, grau 2). Só mostra relação de
-assunto, sem dizer se o ato segue ou contraria o plano (regras em `nucleo.regras_plano`).
+"""site/dados/plano_governo.json: o plano de governo do candidato eleito a presidente e a governador (o do TSE, com os eixos do sumário) e,
+para o presidente, a que eixo do plano o assunto de cada proposta que ele enviou ao Congresso se liga (tema oficial da Câmara, grau 1;
+ministério ou órgão beneficiado, grau 2). Só mostra relação de assunto, sem dizer se o ato segue ou contraria o plano (regras em `nucleo.regras_plano`).
 
 Chave do arquivo: id da pessoa no núcleo (`pes_...`), que serve às fichas de 2022 e de 2026 do mesmo político.
 """
@@ -15,14 +15,22 @@ from nucleo.regras_ministerios import PASTAS
 ARQUIVO = "plano_governo.json"
 
 
-def _eleito(base: Path) -> dict | None:
-    eleitos = [r for r in Armazem(base).ler("tse-planos", "plano_governo")
-               if r.get("cargo") == "PRESIDENTE" and (r.get("situacao") or "").upper().startswith("ELEITO") and "NÃO" not in r["situacao"].upper()]
-    return max(eleitos, key=lambda r: r.get("ano") or 0) if eleitos else None
+CARGOS = ("PRESIDENTE", "GOVERNADOR")
 
 
-def _pessoa(saida: Path, ano: int, sequencial: str) -> str | None:
-    arquivo = saida / "p" / "t" / str(ano) / "BR.json"
+def _eleitos(base: Path) -> list[dict]:
+    """O plano mais recente de cada eleito (um por cargo e UF)."""
+    por_vaga: dict[tuple, dict] = {}
+    for r in Armazem(base).ler("tse-planos", "plano_governo"):
+        if r.get("cargo") in CARGOS and (r.get("situacao") or "").upper().startswith("ELEITO") and "NÃO" not in r["situacao"].upper():
+            vaga = (r["cargo"], r.get("uf"))
+            if vaga not in por_vaga or (r.get("ano") or 0) >= (por_vaga[vaga].get("ano") or 0):
+                por_vaga[vaga] = r
+    return list(por_vaga.values())
+
+
+def _pessoa(saida: Path, ano: int, uf: str, sequencial: str) -> str | None:
+    arquivo = saida / "p" / "t" / str(ano) / f"{uf}.json"
     if not arquivo.exists():
         return None
     ficha = json.loads(arquivo.read_text(encoding="utf-8")).get(sequencial)
@@ -47,15 +55,21 @@ def relacoes(base: Path) -> dict[str, dict]:
 
 
 def construir(base: Path, saida: Path) -> dict:
-    plano = _eleito(base)
-    if plano is None:
-        return {}
-    pessoa = _pessoa(saida, plano["ano"], plano["id_fonte"])
-    if pessoa is None:
-        return {}
-    d = plano.get("detalhes") or {}
-    return {pessoa: {"ano": plano["ano"], "sequencial": plano["id_fonte"], "nome": plano.get("nome"), "url": plano.get("url"),
-                     "paginas": d.get("paginas"), "eixos": d.get("eixos") or [], "relacoes": relacoes(base) if d.get("eixos") else {}}}
+    relacionadas = None
+    dados = {}
+    for plano in _eleitos(base):
+        pessoa = _pessoa(saida, plano["ano"], plano["uf"], plano["id_fonte"])
+        if pessoa is None:
+            continue
+        d = plano.get("detalhes") or {}
+        item = {"ano": plano["ano"], "cargo": plano["cargo"], "uf": plano["uf"], "sequencial": plano["id_fonte"], "nome": plano.get("nome"),
+                "url": plano.get("url"), "paginas": d.get("paginas"), "eixos": d.get("eixos") or []}
+        if plano["cargo"] == "PRESIDENTE":
+            if relacionadas is None:
+                relacionadas = relacoes(base)
+            item["relacoes"] = relacionadas if item["eixos"] else {}
+        dados[pessoa] = item
+    return dados
 
 
 def salvar(base: Path, saida: Path) -> int:

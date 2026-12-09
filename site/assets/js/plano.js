@@ -1,12 +1,12 @@
 // @ts-check
-/* Plano de governo do candidato a presidente e a que eixo dele se liga cada proposta enviada ao Congresso.
+/* Plano de governo do candidato a presidente ou a governador e, no caso do presidente, a que eixo dele se liga cada proposta enviada ao Congresso.
  * Só relação de assunto (tema oficial da Câmara e ministério beneficiado): não diz se o ato segue ou contraria o plano. */
 import { esc, semAcento, urlSegura } from "./util.js";
 import { fontes } from "./apis.js";
 
 /** @typedef {{ numero: number, titulo: string, pagina: number }} EixoPlano */
 /** @typedef {{ temas?: string[], eixosTema?: number[], orgaos?: string[], eixosOrgao?: number[] }} RelacaoPlano */
-/** @typedef {{ ano: number, nome?: string, url?: string, paginas?: number | null, eixos: EixoPlano[], relacoes: Record<string, RelacaoPlano> }} PlanoGoverno */
+/** @typedef {{ ano: number, cargo?: string, uf?: string, nome?: string, url?: string, paginas?: number | null, eixos: EixoPlano[], relacoes?: Record<string, RelacaoPlano> }} PlanoGoverno */
 
 /** @type {(eixos: EixoPlano[], numeros: number[]) => string} */
 const eixosEmTexto = (eixos, numeros) => numeros.map((n) => {
@@ -46,11 +46,11 @@ export function relacaoComPlano(x, plano) {
 export function painelPlano(plano, nome) {
   const eixos = plano.eixos || [];
   return `<section class="plano-governo"><h3>Plano de governo registrado em ${plano.ano}</h3>
-    <p>Plano de governo que ${esc(nome)} entregou ao TSE ao se candidatar a presidente em ${plano.ano}${plano.paginas ? `: um PDF de ${plano.paginas} páginas` : ""}.
+    <p>Plano de governo que ${esc(nome)} entregou ao TSE ao se candidatar a ${plano.cargo === "GOVERNADOR" ? "governador" : "presidente"} em ${plano.ano}${plano.paginas ? `: um PDF de ${plano.paginas} páginas` : ""}.
     ${eixos.length ? `O sumário dele tem ${eixos.length} eixos (a página é a do PDF):` : ""}</p>
     ${eixos.length ? `<ol class="eixos-plano">${eixos.map((e) => `<li value="${e.numero}">${esc(e.titulo)} <span class="pagina">p. ${e.pagina}</span></li>`).join("")}</ol>` : ""}
-    <p>Em cada projeto e medida provisória que ele enviou ao Congresso, mostramos o eixo do plano que trata do mesmo assunto. É só a indicação
-    de por onde começar a ler: se o ato segue ou contraria o plano, quem decide é quem lê.</p>
+    ${plano.relacoes ? `<p>Em cada projeto e medida provisória que ele enviou ao Congresso, mostramos o eixo do plano que trata do mesmo assunto. É só a indicação
+    de por onde começar a ler: se o ato segue ou contraria o plano, quem decide é quem lê.</p>` : ""}
     ${fontes([["Plano de governo no TSE (candidatura)", plano.url || ""]])}</section>`;
 }
 

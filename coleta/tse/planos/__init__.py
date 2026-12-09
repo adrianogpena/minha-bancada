@@ -1,7 +1,7 @@
-"""Coletor tse-planos: o plano de governo que cada candidato a presidente registrou no TSE.
+"""Coletor tse-planos: o plano de governo que cada candidato a presidente e a governador registrou no TSE.
 
-Fonte: ZIP `proposta_governo/proposta_governo_<ano>_BR.zip` dos dados abertos do TSE (um PDF por candidatura, nomeado com o sequencial) e
-`consulta_cand_<ano>.zip` (nome, partido e resultado). Os ZIPs vão para `cache/tse/` (env MB_CACHE, fora do git); na base ficam só o
+Fonte: um ZIP `proposta_governo/proposta_governo_<ano>_<UF>.zip` por UF (BR para presidente) dos dados abertos do TSE (PDFs nomeados com o
+sequencial; uma candidatura pode ter várias partes, `_01`, `_02`...) e `consulta_cand_<ano>.zip` (nome, partido e resultado). Os ZIPs vão para `cache/tse/` (env MB_CACHE, fora do git); na base ficam só o
 registro `plano_governo` de cada candidatura (link da ficha no TSE, páginas e eixos do sumário). O PDF em si não é copiado.
 
 Ano encerrado é lido uma vez; o ano em andamento é lido de novo na releitura completa e a cada DIAS_ENTRE_ATUALIZACOES dias.
@@ -21,9 +21,10 @@ from coleta.tse.planos.modelos import FONTE_ID, PlanoGoverno
 CHAVE = "tse-planos"
 CDN = os.environ.get("TSE_CDN", "https://cdn.tse.jus.br/estatistica/sead/odsele")
 ANOS = [2026]
-CARGO = "PRESIDENTE"
-UF = "BR"
-VERSAO = 1   # aumente quando mudar a leitura dos PDFs, para refazer os anos já gravados
+CARGOS = ("PRESIDENTE", "GOVERNADOR")
+UFS = ["BR", "AC", "AL", "AM", "AP", "BA", "CE", "DF", "ES", "GO", "MA", "MG", "MS", "MT", "PA", "PB", "PE", "PI", "PR", "RJ", "RN", "RO", "RR",
+       "RS", "SC", "SE", "SP", "TO"]
+VERSAO = 2   # aumente quando mudar a leitura dos PDFs, para refazer os anos já gravados
 ANO_EM_ANDAMENTO = 2026
 DIAS_ENTRE_ATUALIZACOES = 7
 
@@ -88,50 +89,81 @@ class Coletor(Base):
         if self.completa and all(list(self.armazem.ler(CHAVE, "plano_governo", a)) for a in self.anos):
             self.marcar_completa()
 
-    def candidatos(self, ano: int) -> dict[str, dict]:
-        """Sequencial -> linha do último turno de cada candidato a presidente."""
-        achados: dict[str, dict] = {}
+    def candidatos(self, ano: int) -> dict[str, dict[str, dict]]:
+        """UF do ZIP -> sequencial -> linha do último turno de cada candidato a presidente (UF `BR`) ou a governador."""
+        achados: dict[str, dict[str, dict]] = {}
         zip_cand = self._zip(f"{CDN}/consulta_cand/consulta_cand_{ano}.zip")
         try:
             for lin in linhas_csv(zip_cand):
-                if (lin.get("DS_CARGO") or "").strip().upper() != CARGO:
+                cargo = (lin.get("DS_CARGO") or "").strip().upper()
+                if cargo not in CARGOS:
                     continue
+                uf = "BR" if cargo == "PRESIDENTE" else (lin.get("SG_UF") or "").strip().upper()
                 sq = lin["SQ_CANDIDATO"].strip()
-                if sq not in achados or int(lin.get("NR_TURNO") or 1) >= int(achados[sq].get("NR_TURNO") or 1):
-                    achados[sq] = lin
+                por_uf = achados.setdefault(uf, {})
+                if sq not in por_uf or int(lin.get("NR_TURNO") or 1) >= int(por_uf[sq].get("NR_TURNO") or 1):
+                    por_uf[sq] = {**lin, "DS_CARGO": cargo}
         finally:
             zip_cand.unlink(missing_ok=True)
         return achados
 
-    def coletar_ano(self, ano: int) -> None:
-        candidatos = self.candidatos(ano)
-        if not candidatos:
-            raise RuntimeError(f"nenhum candidato a presidente em {ano}; algo mudou no arquivo do TSE")
-        zip_planos = self._zip(f"{CDN}/proposta_governo/proposta_governo_{ano}_{UF}.zip")
-        registros = []
+    def planos_da_uf(self, ano: int, uf: str, candidatos: dict[str, dict]) -> list[PlanoGoverno]:
+        zip_planos = self._zip(f"{CDN}/proposta_governo/proposta_governo_{ano}_{uf}.zip")
+        partes: dict[str, list[tuple[str, bytes]]] = {}
         try:
             for sq, arquivo, conteudo in leitura.planos_do_zip(zip_planos):
-                self.checar_prazo()
-                lin = candidatos.get(sq)
-                if lin is None:
-                    self.avisar(f"plano de governo {ano}: o sequencial {sq} não está na lista de candidatos")
-                    continue
-                try:
-                    paginas, eixos = leitura.ler_pdf(conteudo)
-                except Exception as e:  # noqa: BLE001
-                    self.avisar(f"plano de governo {ano}, {sq}: PDF ilegível ({e})")
-                    paginas, eixos = None, []
-                detalhes = {"arquivo": arquivo, "bytes": len(conteudo), "eixos": eixos, "versao": VERSAO, "coletadoEm": self.hoje.isoformat()}
-                if paginas:
-                    detalhes["paginas"] = paginas
-                resultado = (lin.get("DS_SIT_TOT_TURNO") or "").strip()
-                registros.append(PlanoGoverno(
-                    fonte_id=FONTE_ID, id_fonte=sq, ano=ano, cargo=CARGO, uf=UF, nome=(lin.get("NM_CANDIDATO") or "").strip() or None,
-                    partido=(lin.get("SG_PARTIDO") or "").strip() or None, situacao=None if resultado.startswith("#") else resultado or None, detalhes=detalhes,
-                    url=url_ficha(ano, {"eleicao": (lin.get("CD_ELEICAO") or "").strip(), "uf": UF, "sequencial": sq})))
+                partes.setdefault(sq, []).append((arquivo, conteudo))
         finally:
             zip_planos.unlink(missing_ok=True)
-        if not registros:
-            raise RuntimeError(f"o ZIP de {ano} não trouxe nenhum plano")
+        registros = []
+        for sq, arquivos in partes.items():
+            self.checar_prazo()
+            lin = candidatos.get(sq)
+            if lin is None:   # o ZIP de uma UF também traz planos de outros cargos (senador, prefeito...), que não coletamos
+                if uf == "BR":
+                    self.avisar(f"plano de governo {ano}: o sequencial {sq} não está na lista de candidatos a presidente")
+                continue
+            arquivos.sort()
+            paginas, eixos = None, []
+            for n, (arquivo, conteudo) in enumerate(arquivos):
+                try:
+                    pag, ei = leitura.ler_pdf(conteudo)
+                except Exception as e:  # noqa: BLE001
+                    self.avisar(f"plano de governo {ano}, {sq}: PDF {arquivo} ilegível ({e})")
+                    continue
+                paginas = (paginas or 0) + pag
+                if n == 0:
+                    eixos = ei   # o sumário e as páginas dos eixos são do primeiro PDF; os demais são anexos
+            detalhes = {"arquivo": arquivos[0][0], "bytes": sum(len(c) for _, c in arquivos), "eixos": eixos, "versao": VERSAO,
+                        "coletadoEm": self.hoje.isoformat()}
+            if len(arquivos) > 1:
+                detalhes["partes"] = len(arquivos)
+            if paginas:
+                detalhes["paginas"] = paginas
+            resultado = (lin.get("DS_SIT_TOT_TURNO") or "").strip()
+            registros.append(PlanoGoverno(
+                fonte_id=FONTE_ID, id_fonte=sq, ano=ano, cargo=lin["DS_CARGO"], uf=uf, nome=(lin.get("NM_CANDIDATO") or "").strip() or None,
+                partido=(lin.get("SG_PARTIDO") or "").strip() or None, situacao=None if resultado.startswith("#") else resultado or None,
+                detalhes=detalhes, url=url_ficha(ano, {"eleicao": (lin.get("CD_ELEICAO") or "").strip(), "uf": uf, "sequencial": sq})))
+        return registros
+
+    def coletar_ano(self, ano: int) -> None:
+        candidatos = self.candidatos(ano)
+        if not candidatos.get("BR"):
+            raise RuntimeError(f"nenhum candidato a presidente em {ano}; algo mudou no arquivo do TSE")
+        antigos = list(self.armazem.ler_modelos(CHAVE, PlanoGoverno, ano))
+        registros: list[PlanoGoverno] = []
+        for uf in UFS:
+            self.checar_prazo()
+            try:
+                achados = self.planos_da_uf(ano, uf, candidatos.get(uf, {}))
+            except PrazoEsgotado:
+                raise
+            except Exception as e:  # noqa: BLE001
+                self.avisar(f"planos de governo {ano} {uf}: {e}")
+                achados = [r for r in antigos if r.uf == uf]
+            registros += achados
+        if not any(r.uf == "BR" for r in registros):
+            raise RuntimeError(f"o ZIP de {ano} não trouxe nenhum plano de presidente")
         self.substituir("plano_governo", ano, registros)
-        print(f"Planos de governo {ano}: {len(registros)} candidatos a presidente")
+        print(f"Planos de governo {ano}: {len(registros)} candidatos a presidente e governador")

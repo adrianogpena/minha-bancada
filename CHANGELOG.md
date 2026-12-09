@@ -2,6 +2,13 @@
 
 Só mudanças de comportamento: o que o site ou a coleta passa a fazer diferente. De onde vem cada dado está no registro (`fontes/*.yaml`, `ENDPOINTS.md`). As entradas anteriores à reconstrução estão em `docs/historico_changelog.md`.
 
+## Calendário legislativo (2026-12-09)
+
+- Nova coleta `calendario`, diária: sessões e reuniões de comissão da Câmara (Plenário e comissões, com a pauta de cada evento) e reuniões de comissão do Senado (com os itens e o resultado), de 7 dias atrás a 60 dias à frente; na coleta completa, desde 1º de janeiro. A pauta é relida de 3 dias atrás a 14 dias à frente (até 500 por coleta); depois disso fica a última lida. Cada item guarda só o rótulo e o id da proposição; ementa e autores vêm do índice de proposições.
+- Nova página `calendario.html` (menu Atuação): grade do mês com a quantidade de compromissos e de votações por dia; ao escolher o dia, as votações nominais do Plenário (Câmara e Senado, com link para o placar) e a pauta de cada evento, com link para a proposição, ementa, relator e autores. Filtros por casa, por estado (projetos com algum autor do estado) e busca por proposição, assunto, órgão ou autor.
+- A grade do calendário separa os compromissos por casa (C e S), marca com ★ os dias de sessão deliberativa do Plenário da Câmara, destaca os feriados nacionais de data fixa e o recesso parlamentar (18 a 31 de julho e 23 de dezembro a 1º de fevereiro), cada um com a lei ou o artigo da Constituição como fonte no painel do dia, e, com um estado escolhido, destaca os dias com pauta de autor do estado. Há legenda abaixo da grade. Sexta-feira da Paixão, Carnaval e Corpus Christi não entram (a data muda e não é feriado nacional fixo por lei).
+- A pauta do Plenário do Senado ainda não aparece (só as comissões). Evento sem link da fonte mostra "Dado sem fonte".
+
 ## Plano de governo dos prefeitos eleitos (2026-12-09)
 
 - A coleta `tse-planos` passa a ler o plano de governo de cada prefeito eleito em 2024 (ZIPs municipais do TSE, 10 GB com todos os candidatos). Ela lê cada ZIP por faixa (`Range`): baixa só o índice e os PDFs dos eleitos. Se o prazo da coleta acabar no meio, guarda as UFs já lidas e continua na próxima.

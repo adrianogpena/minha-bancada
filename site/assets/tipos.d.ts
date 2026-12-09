@@ -303,6 +303,25 @@ export interface Partido {
   conhecido?: boolean | null;
 }
 
+export interface Pauta {
+  fonte_id: string;
+  id_fonte: string;
+  url?: string | null;
+  ano?: number | null;
+  detalhes?: Record<string, unknown>;
+  casa: string;
+  data?: string | null;
+  hora?: string | null;
+  tipo?: string | null;
+  orgao?: string | null;
+  orgao_nome?: string | null;
+  situacao?: string | null;
+  titulo?: string | null;
+  local?: string | null;
+  itens?: Record<string, unknown>[];
+  itens_em?: string | null;
+}
+
 export interface Pessoa {
   id: string;
   nome: string;

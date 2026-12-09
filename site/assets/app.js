@@ -17,6 +17,7 @@ const PAGINAS = {
   deputado: ["deputado", "paginaDeputado"],
   votacoes: ["votacoes", "paginaVotacoes"],
   votacao: ["votacoes", "paginaVotacao"],
+  calendario: ["calendario", "paginaCalendario"],
   proposicoes: ["proposicoes", "paginaProposicoes"],
   proposicao: ["proposicoes", "paginaProposicao"],
   fonte: ["fonte", "paginaFonte"],

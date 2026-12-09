@@ -27,6 +27,7 @@ Status de cada pacote (também repetido sob cada título; ao concluir um pacote,
 | 3.2 | Ministros dos tribunais superiores | Parcial |
 | 3.3 | Assembleia do Paraná: o que falta | Parcial |
 | 3.4 | Levar às outras Assembleias o que o PR coleta | Parcial |
+| 3.5 | Calendário legislativo: o que falta | Parcial |
 
 ## Nível 1: acabamentos
 
@@ -197,6 +198,21 @@ esforço, risco) em `docs/levantamento_estaduais/<UF>.md`. BA CE GO MS MT PA PE 
 **Observações transversais**
 - Contratos e atas do órgão (quando existem) não trazem CNPJ na maioria (BA, PE, GO, RR, SE, MS): só em SP, e via PNCP em RN. O vínculo a `nucleo/fornecedores` fica para depois, como no PR.
 - O job manual `.github/workflows/testar-hosts.yml` testa do Actions os hosts das Assembleias sem coletor. **Resultado de 2026-11-13** (run 43412347819): respondem do Actions **MG** (página da verba indenizatória 200; `dadosabertos.almg.gov.br/api/v2` 404 na raiz, testar uma rota), **MT** (`www.al.mt.gov.br` 200; `almt.eloweb.net/servidores` 404, a rota mudou ou exige parâmetro) e **RJ** (`alerjln1` 200). **RR** segue 403 no SAPL. Sem resposta (timeout) também do Actions: AP, DF, MA, ES, RS e SE (Alese Legis); GO alegodigital falha no TLS (curl 35); `sapl.al.ap.leg.br` e `sapl.cl.df.gov.br` não resolvem no DNS. Próximos possíveis: MG, MT e RJ pelo Actions; os outros dependem de outra rede ou de pedido à Casa.
+
+### 3.5 Calendário legislativo: o que falta
+
+**Status: Parcial.** Feito (ver `CHANGELOG.md`): pauta da Câmara (Plenário e comissões) e das comissões do Senado, votações nominais já feitas e filtro por casa, estado e busca. Ideias levantadas em 2026-12-09 e ainda não feitas:
+- **Pauta do Plenário do Senado** (sem endpoint aberto achado; `plenario/agenda/...` dá 404, `plenario/lista/votacao/{data}` está descontinuado). Procurar no portal `www25.senado.leg.br/web/atividade/plenario` ou na API nova `/dadosabertos/votacao`.
+- **Pautas das Assembleias**: PR, RJ, SP, MS e PA já têm a pauta coletada em `coleta/estaduais/*` (ver `ENDPOINTS.md`); ligar ao calendário e abrir o filtro por UF para elas. SAPL das demais: sessões e ordem do dia.
+- **Marcos do mandato**: posse, fim de mandato, troca de partido e mudança na Mesa Diretora, a partir de `mandato` e do histórico dos deputados.
+- **Calendário eleitoral do TSE**: filiação, convenções, registro de candidatura e turnos.
+- **Prazos de gastos**: fechamento mensal da cota parlamentar, publicação de emendas, prazos da LDO e da LOA.
+- **Aniversários dos políticos** (data de nascimento já está em `nucleo/esquemas`).
+- **Planos de governo**: metas com prazo, usando os eixos de `tse-planos`.
+- **Exportar `.ics`** e avisos por e-mail ou feed ("amanhã vota-se X"), reaproveitando `acompanhar/` (eventos, feeds e e-mails).
+- **Seguir políticos** (guardados no navegador) em vez de só filtrar por estado; filtrar também as votações por estado, pela autoria da proposição.
+- **Autoria no Senado**: itens sem proposição no índice (`k` ausente) ficam sem ementa e autores; coletar a matéria pelo código quando a agenda passar a trazê-lo.
+- **Histórico da pauta**: a pauta lida é a última antes da sessão; guardar o que mudou (adiada, retirada de pauta) como evento do Histórico.
 
 ## Pendências de cobertura do que já existe
 

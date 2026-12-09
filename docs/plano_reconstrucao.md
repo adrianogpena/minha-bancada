@@ -405,16 +405,15 @@ Na fase 9, o `CLAUDE.md` novo grava este fluxo no lugar das regras atuais de `de
 - **Domínio:** não há domínio próprio (o site está em `adrianogpena.github.io/minha-bancada/`). O novo site usa `*.pages.dev`; o Pages antigo ganha página de aviso com meta refresh; `feeds.py` passa a apontar para o endereço novo.
 - **Mapa de migração:** `docs/mapa_migracao.md` gerado por script na fase 2. Módulos `coleta/`, `nucleo/`, `gerar/`, `conferir/`; Python 3.12 (conferir o do CI).
 
-## Ainda em aberto (2026-12-05)
+## Ainda em aberto (2026-12-09)
 
-1. **R2 da Cloudflare (D2):** conferir se o R2 já está ativo na conta (meio de pagamento) e quanto o outro projeto usa dos 10 GB. Antes da fase 4.
-2. **Congelar recursos grandes na `develop` (fase 1.3):** ainda não combinado.
-3. **Fase 0, passo 6:** `cron` do `testar_hosts.sh` na VM e alerta se o túnel não abrir.
-4. **Fase 0, verificação:** conferir a impressão digital do host (`PROXY_BR_HOST_KEY`) com o log de boot do console e exercitar o passo do túnel numa coleta real (`ssh -f` sobrevive entre passos? `PROXY_BR` chega ao coletor por `GITHUB_ENV`?).
-5. **Hosts sem rota certa:** `www.al.mt.gov.br` (timeout direto e pelo proxy), `www.in.gov.br/leiturajornal`, `dadosabertos.almg.gov.br/api/v2` (404), `camara.rio` (certificado: `verify=` com o intermediário, sem desligar a verificação) e a confirmação do `ww4.al.rs.gov.br`.
-6. **Versão do Python:** 3.12, conferir a do CI.
-7. **Custo da VM:** decidido em 2026-12-05 manter até você retirar; conferir o faturamento no fim de janeiro de 2027.
-8. Textos de D3 e D10 abaixo ainda recomendam "repositório separado" (opção C); valem as **Escolhas** de cada uma.
+Troca feita em 2026-12-08. Resolvidos desde 2026-12-05: R2 ativo, congelamento da `develop` (sem sentido depois da troca), impressão digital do host e túnel numa coleta real (job `estaduais-es` de 2026-12-08), Python 3.12 no CI, remoção do worktree.
+
+1. **Pages antigo:** desligar a partir de 2026-12-15 (7 dias depois do aviso de mudança de endereço).
+2. **Fase 0, passo 6:** `cron` do `testar_hosts.sh` na VM e alerta se o túnel não abrir.
+3. **Hosts sem rota certa:** `www.al.mt.gov.br`, `www.in.gov.br/leiturajornal`, `www.almg.gov.br` e `dadosabertos.almg.gov.br/api/v2`, `camara.rio` (certificado: `verify=` com o intermediário, sem desligar a verificação) e `ww4.al.rs.gov.br`.
+4. **Custo da VM:** manter até você retirar; conferir o faturamento no fim de janeiro de 2027.
+5. Textos de D3 e D10 acima ainda recomendam "repositório separado" (opção C); valem as **Escolhas** de cada uma.
 
 ## Fontes consultadas (limites da Cloudflare)
 

@@ -7,7 +7,7 @@ import { listaParlamentares, metrica, celulaEmendas } from "./lista-parlamentare
 /** Quantas votações seguiu a orientação, de quantas.
  * @typedef {{ seguiu: number, total: number }} Taxa */
 /** Linha de dados/deputados.json.
- * @typedef {{ id: number | string, nome: string, partido: string, uf: string, partidosAntes?: string[], votou: number, votacoes: number,
+ * @typedef {{ id: number | string, nome: string, partido: string, uf: string, presidenteCamara?: boolean, partidosAntes?: string[], votou: number, votacoes: number,
  *   proposicoes: number, proprias: number, aprovadasProprias: number, autoriaColetada: number, suprapartidarios: number,
  *   fidelidade?: Taxa | null, governismo?: Taxa | null, gasto: number, empenhado?: number, pago?: number }} DeputadoLista */
 /** @typedef {{ rotulo: string, largo?: boolean, ordens?: string[], celula: (d: DeputadoLista, dica?: string) => string,
@@ -29,7 +29,7 @@ export const CONFIG_CAMARA = {
   plural: "deputados",
   rotuloNome: "Deputado",
   href: (d) => linkParlamentar("camara", d.id),
-  sub: (d) => `${esc(d.partido)}/${esc(d.uf)}${d.partidosAntes?.length ? ` <span class="troca" title="Passou por ${esc(d.partidosAntes.join(", "))} nesta legislatura (histórico da API da Câmara)">· trocou de partido</span>` : ""}`,
+  sub: (d) => `${esc(d.partido)}/${esc(d.uf)}${d.presidenteCamara ? ' <span class="selo-presidente" title="Preside a Câmara dos Deputados (Mesa Diretora, API da Câmara)">Presidente da Câmara</span>' : ""}${d.partidosAntes?.length ? ` <span class="troca" title="Passou por ${esc(d.partidosAntes.join(", "))} nesta legislatura (histórico da API da Câmara)">· trocou de partido</span>` : ""}`,
   colunas: [
     { rotulo: "Votou", celula: (d) => metrica(pct(d.votou, d.votacoes), "das votações") },
     { rotulo: "Proposições", largo: true, ordens: ["proposicoes"], celula: (d) => metrica(d.proposicoes, "apresentadas", { largo: true }) },

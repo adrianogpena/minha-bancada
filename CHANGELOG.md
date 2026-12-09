@@ -2,6 +2,10 @@
 
 Só mudanças de comportamento: o que o site ou a coleta passa a fazer diferente. De onde vem cada dado está no registro (`fontes/*.yaml`, `ENDPOINTS.md`). As entradas anteriores à reconstrução estão em `docs/historico_changelog.md`.
 
+## Presidência da Câmara em destaque (2026-12-09)
+
+- A página do deputado que preside a Câmara (Mesa Diretora, cargo Presidente, sem data de fim) ganha uma faixa no topo, um selo "Presidente da Câmara" ao lado do partido e, no perfil, a explicação do cargo: como é eleito, mandato, o que faz a mais, o que não pode e o que significa o rótulo "Art. 17 (presidência)" nas votações. Quem já presidiu mostra só uma nota com o período. A lista de deputados também mostra o selo.
+
 ## Verba do CE sem categoria falsa (2026-12-09)
 
 - A verba de desempenho dos deputados do Ceará deixa de usar o histórico do empenho como categoria (dava quase uma categoria por lançamento). A fonte não publica categoria: o gasto aparece como "sem detalhe" e o histórico continua na descrição do lançamento.

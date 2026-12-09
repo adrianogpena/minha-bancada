@@ -120,6 +120,15 @@ input:focus, select:focus { border-color: var(--marca); outline: none; box-shado
 .perfil .sub { color: var(--tinta-suave); margin: 0; }
 .selo { display: inline-block; font-weight: 700; background: var(--marca); color: var(--superficie); padding: 1px 9px; border-radius: 4px; font-size: 15px; }
 
+/* presidência da Câmara: faixa no topo da página, selo e blocos de explicação */
+.faixa-presidencia { border-left: 6px solid var(--marca); background: var(--marca-clara); border-radius: var(--raio); padding: 14px 16px; margin: 14px 0 0; }
+.faixa-presidencia p { margin: 0; }
+.faixa-presidencia .faixa-titulo { font: 800 20px/1.2 var(--display); margin-bottom: 4px; }
+.faixa-presidencia.passada { border-left-width: 3px; background: none; border: 1px solid var(--linha); border-left: 3px solid var(--marca); font-size: 15px; }
+.selo-presidente { display: inline-block; font-weight: 700; border: 2px solid var(--marca); color: var(--tinta); padding: 0 8px; border-radius: 4px; font-size: 14px; white-space: nowrap; }
+#presidencia-camara details { border-top: 1px solid var(--linha); padding: 8px 0; }
+#presidencia-camara summary { cursor: pointer; font-weight: 700; }
+
 /* painel de votos: o elemento central do site */
 .painel { background: var(--superficie); border: 1px solid var(--linha); border-radius: var(--raio); padding: 18px; margin-top: 22px; }
 .painel-titulo { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }

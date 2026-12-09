@@ -16,6 +16,7 @@ const { painelCoautoria } = js("parlamentar.js");
 const { linkParlamentar } = js("apis.js");
 const { filtrarLista, consultaDaLista, mediasPor, dicaComparativa, celulaEmendas, celulaDaColuna, metrica } = js("lista-parlamentares.js");
 const { CONFIG_CAMARA } = js("camara.js");
+const { presidenciaDaCamara, anoFimPrevisto, faixaPresidencia, painelPresidencia } = js("presidencia-camara.js");
 const { CONFIG_SENADO } = js("senado.js");
 const { agruparPeriodos, chaveDe, juntarDias, doPolitico, maisRecente } = js("historico.js");
 
@@ -368,4 +369,22 @@ test("agenda do ministro mostra data, hora, tipo, assunto e local escapados, a p
   assert.ok(!renderCompromisso({ ...v, horaInicio: "00:00" }).includes("00:00"));
   assert.ok(painelAgenda("Ana", 3).includes("dadosabertos-download.cgu.gov.br/dados_e-agendas/dados_e-agendas.zip") && painelAgenda("Ana", 3).includes('id="agenda"'));
   assert.ok(painelAgenda("Ana", 0).includes("Nenhum compromisso") && !painelAgenda("Ana", 0).includes('id="agenda"'));
+});
+
+test("presidenciaDaCamara acha a Presidência atual, a mais recente já encerrada ou nada", () => {
+  const mesa = (cargo, inicio, fim) => ({ sigla: "MESA", cargo, inicio, fim });
+  assert.deepEqual(presidenciaDaCamara([mesa("Presidente", "2025-02-01", null)]), { atual: true, inicio: "2025-02-01" });
+  assert.deepEqual(presidenciaDaCamara([mesa("Presidente", "2023-02-01", "2025-02-01"), mesa("Titular", "2023-02-01", null)]), { atual: false, inicio: "2023-02-01", fim: "2025-02-01" });
+  assert.equal(presidenciaDaCamara([mesa("1º Vice-Presidente", "2025-02-01", null), { sigla: "CCJC", cargo: "Presidente" }]), null);
+  assert.equal(presidenciaDaCamara(undefined), null);
+  assert.equal(anoFimPrevisto("2025-02-01"), 2027);
+});
+
+test("a faixa e o painel da Presidência aparecem só para quem presidiu a Câmara", () => {
+  assert.equal(faixaPresidencia(null), "");
+  assert.equal(painelPresidencia(null), "");
+  const atual = { atual: true, inicio: "2025-02-01" };
+  assert.ok(faixaPresidencia(atual).includes("Presidente da Câmara dos Deputados") && faixaPresidencia(atual).includes("fevereiro de 2027"));
+  assert.ok(painelPresidencia(atual).includes("art. 17, § 1º") || painelPresidencia(atual).includes("RICD art. 17, § 1º"));
+  assert.ok(faixaPresidencia({ atual: false, inicio: "2023-02-01", fim: "2025-02-01" }).includes("Foi Presidente"));
 });

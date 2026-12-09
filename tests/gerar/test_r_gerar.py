@@ -344,3 +344,11 @@ def test_blocos_por_data_usa_a_composicao_vigente_na_data():
     votos = [{"id": "a", "data": "2026-12-01", "descricao": "d", "voto": "sim"}]
     r = gerar.resumir_comportamento(votos, {"a": {"Bl UniPp...": "Sim"}}, "PP", na_data)
     assert r["partido"] == {"total": 1, "seguiu": 1}
+
+
+def test_preside_a_camara_so_com_mesa_presidente_sem_fim():
+    assert gerar.preside_a_camara([{"sigla": "MESA", "cargo": "Presidente", "inicio": "2025-02-01", "fim": None}])
+    assert not gerar.preside_a_camara([{"sigla": "MESA", "cargo": "Presidente", "fim": "2025-02-01"}])
+    assert not gerar.preside_a_camara([{"sigla": "MESA", "cargo": "1º Vice-Presidente"}])
+    assert not gerar.preside_a_camara([{"sigla": "CCJC", "cargo": "Presidente"}])
+    assert not gerar.preside_a_camara([])

@@ -8,6 +8,7 @@ import { CAMARA_API, TIPOS_PROJETO, linkTramitacao, linkParlamentar, fontes, tem
 import { montarParlamentar, painelCoautoria } from "./parlamentar.js";
 import { avisoLicenca } from "./ministros.js";
 import { painelEleicao } from "./eleicao.js";
+import { presidenciaDaCamara, faixaPresidencia, painelPresidencia } from "./presidencia-camara.js";
 import { carregarEmendas, painelEmendas } from "./emendas.js";
 
 /** Gastos da cota de um ano (deputado e senador).
@@ -286,7 +287,10 @@ export async function paginaDeputado() {
   const meus = new Map(dep.votos.map((v) => [v.id, v.voto]));
   const desp = dep.despesas;
   const emendas = await carregarEmendas(dep.pessoa);
+  const presidencia = presidenciaDaCamara(dep.orgaos);
   const painelPerfil = `
+    ${painelPresidencia(presidencia)}
+
     ${painelGastos(desp, "A cota paga despesas do mandato, como passagens, aluguel de escritório e divulgação.")}
     ${fontes([["Cota parlamentar (API da Câmara)", `${CAMARA_API}/deputados/${encodeURIComponent(dep.id)}/despesas?ano=${desp.ano}`], desp.limite ? ["Limite mensal da cota por estado (Câmara)", LIMITE_COTA_URL] : null, ["Portal da Câmara", `https://www.camara.leg.br/deputados/${encodeURIComponent(dep.id)}`]])}
 
@@ -315,10 +319,10 @@ export async function paginaDeputado() {
     ${fontes([["Cadastro do deputado (API da Câmara)", `${CAMARA_API}/deputados/${encodeURIComponent(dep.id)}`], ["Portal da Câmara", `https://www.camara.leg.br/deputados/${encodeURIComponent(dep.id)}`]])}`;
 
   montarParlamentar(alvo, {
-    nome: dep.nome, fichas: [`dep:${dep.id}`], foto: dep, antes: dep.ministro ? await avisoLicenca(dep.ministro, "deputado federal") : "",
+    nome: dep.nome, fichas: [`dep:${dep.id}`], foto: dep, antes: faixaPresidencia(presidencia) + (dep.ministro ? await avisoLicenca(dep.ministro, "deputado federal") : ""),
     painelEleicao: painelEleicao(dep.nome, dep.eleicao, { suplente: /suplente/i.test(dep.condicao || ""), condicao: dep.condicao, cargoTse: "DEPUTADO FEDERAL",
       fontes: [["Cadastro do deputado (API da Câmara)", `${CAMARA_API}/deputados/${encodeURIComponent(dep.id)}`]] }),
-    subtitulo: `<span class="selo">${esc(dep.partido)}/${esc(dep.uf)}</span> ${dep.situacao ? esc(dep.situacao) : ""}`,
+    subtitulo: `<span class="selo">${esc(dep.partido)}/${esc(dep.uf)}</span> ${presidencia?.atual ? '<span class="selo-presidente">Presidente da Câmara</span> ' : ""}${dep.situacao ? esc(dep.situacao) : ""}`,
     painelPerfil, rotuloPerfil: "Perfil e gastos",
     linhaDoTempo: votacoes.filter(temResultado).map((v) => ({ ...v, voto: meus.get(v.id) || "ausente" })), // mais recente primeiro
     painelComportamento: painelComportamento(dep) + painelPresencaDeputado(dep),

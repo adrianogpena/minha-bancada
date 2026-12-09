@@ -74,7 +74,8 @@ def test_vdp_itens():
     linhas = gastos.linhas_csv(amostra("estadual_ce_vdp")["csv"], "DEPUTADO")
     itens, sem_par = gastos.itens_vdp(linhas, {"DEP AGENOR NETO": "agenor-neto"}, "http://fonte")
     assert itens[0]["idDeputado"] == "agenor-neto" and itens[0]["mes"] == 10 and itens[0]["valor"] == 4000.0
-    assert itens[0]["categoria"].startswith("REFERE-SE A DISPONIBILIZACAO DO BENEFICIO ALIMENTACAO")
+    assert itens[0]["categoria"] is None
+    assert itens[0]["descricao"].startswith("REFERE-SE A DISPONIBILIZACAO DO BENEFICIO ALIMENTACAO")
     assert itens[0]["cnpj"] == "47866934000174" and itens[0]["fonte"] == "http://fonte" and itens[0]["fornecedor"] == "TICKET SERVICOS S/A"
     assert "AGENOR NETO" not in sem_par
 

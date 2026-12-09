@@ -16,7 +16,7 @@ Etapas (cada uma falha sozinha; a base grava o estado depois de cada uma), com o
   GABINETE_DIAS (não depende da releitura completa).
 
 Registros e `detalhes` (o que não tem campo no esquema, com as chaves do arquivo antigo):
-- `Despesa` tipo `verba` <- `verbas_<ano>.json` (`parlamentar` = idDeputado; `categoria`, `fornecedor`, `documento` = cnpj; `url` = a página do mês, de onde sai o
+- `Despesa` tipo `verba` <- `verbas_<ano>.json` (`parlamentar` = idDeputado; `fornecedor`, `documento` = cnpj; `url` = a página do mês, de onde sai o
   mês baixado; `id_fonte` = `verba|<idDeputado>|<mes>|<empenho>|<cnpj>|<valor>`, com `#2`... se repete; `detalhes`: ordem, empenho, descricao).
 - `Despesa` tipo `remuneracao` <- `remuneracao_<ano>.json` (`valor` = bruto; `id_fonte` = `remuneracao|<idDeputado>|<mes>`; `detalhes`: ordem, liquido, componentes).
 - `Despesa` tipo `diaria` <- `diarias_<ano>.json` (`data`; `id_fonte` = `diaria|<idDeputado>|<data>|<empenho>|<valor>`; `detalhes`: ordem, destino, motivo, empenho).
@@ -224,7 +224,7 @@ def itens_vdp(linhas: list[dict], ligacao: dict, fonte: str) -> tuple[list[dict]
         periodo = (linha.get("PERIODO") or "").split("/")
         achado = normalizar.documento(linha.get("CNPJ"))
         itens.append({"idDeputado": pid, "mes": int(periodo[0]) if periodo[0].isdigit() else None,
-                      "categoria": comum.compactar(linha.get("DESCRICAO")), "fornecedor": comum.compactar(linha.get("CREDOR")),
+                      "categoria": None, "fornecedor": comum.compactar(linha.get("CREDOR")),
                       "cnpj": achado[1] if achado else None, "valor": normalizar.valor_br(linha.get("VALOR")), "empenho": linha.get("EMPENHO") or None,
                       "descricao": " ".join((linha.get("DESCRICAO") or "").split()) or None, "fonte": fonte})
     return itens, sem_par

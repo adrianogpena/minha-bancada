@@ -128,6 +128,10 @@ input:focus, select:focus { border-color: var(--marca); outline: none; box-shado
 .selo-presidente { display: inline-block; font-weight: 700; border: 2px solid var(--marca); color: var(--tinta); padding: 0 8px; border-radius: 4px; font-size: 14px; white-space: nowrap; }
 #presidencia-camara details { border-top: 1px solid var(--linha); padding: 8px 0; }
 #presidencia-camara summary { cursor: pointer; font-weight: 700; }
+/* layout padrão do político: seção sem informação e rótulo de grupo */
+.sem-dado { border: 1px dashed var(--linha); border-radius: var(--raio); padding: 4px 16px 12px; margin-top: 22px; }
+.sem-dado .aviso-dados { margin: 0 0 6px; }
+.grupo-perfil { font: 700 13px var(--texto); text-transform: uppercase; letter-spacing: .08em; color: var(--tinta-suave); margin: 28px 0 -8px; }
 
 /* painel de votos: o elemento central do site */
 .painel { background: var(--superficie); border: 1px solid var(--linha); border-radius: var(--raio); padding: 18px; margin-top: 22px; }

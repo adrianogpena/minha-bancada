@@ -16,6 +16,7 @@ const { painelCoautoria } = js("parlamentar.js");
 const { linkParlamentar } = js("apis.js");
 const { filtrarLista, consultaDaLista, mediasPor, dicaComparativa, celulaEmendas, celulaDaColuna, metrica } = js("lista-parlamentares.js");
 const { CONFIG_CAMARA } = js("camara.js");
+const { perfilPadrao, painelPatrimonio, semDado, SECOES_PERFIL, ABAS } = js("layout-politico.js");
 const { presidenciaDaCamara, anoFimPrevisto, faixaPresidencia, painelPresidencia } = js("presidencia-camara.js");
 const { CONFIG_SENADO } = js("senado.js");
 const { agruparPeriodos, chaveDe, juntarDias, doPolitico, maisRecente } = js("historico.js");
@@ -387,4 +388,22 @@ test("a faixa e o painel da Presidência aparecem só para quem presidiu a Câma
   assert.ok(faixaPresidencia(atual).includes("Presidente da Câmara dos Deputados") && faixaPresidencia(atual).includes("fevereiro de 2027"));
   assert.ok(painelPresidencia(atual).includes("art. 17, § 1º") || painelPresidencia(atual).includes("RICD art. 17, § 1º"));
   assert.ok(faixaPresidencia({ atual: false, inicio: "2023-02-01", fim: "2025-02-01" }).includes("Foi Presidente"));
+});
+
+test("perfilPadrao mostra todas as seções na ordem, com aviso nas que não têm dado", () => {
+  const html = perfilPadrao({ ficha: { html: "<h2>Ficha</h2><p>x</p>" }, gastos: { html: "<p>g</p>" } }, { excecoes: "<p>EXC</p>" });
+  const ids = [...html.matchAll(/id="secao-(\w+)"/g)].map((m) => m[1]);
+  assert.deepEqual(ids, SECOES_PERFIL.map((s) => s.id));
+  assert.ok(html.startsWith("<p>EXC</p>"));
+  assert.equal((html.match(/Não temos esta informação/g) || []).length, 3);
+  assert.ok(html.includes("Ainda não coletamos profissão"));
+  assert.ok(perfilPadrao({}).includes("sem-dado"));
+});
+
+test("a aba Patrimônio vem logo depois do Perfil; sem bens mostra o motivo", () => {
+  assert.deepEqual(ABAS.map((a) => a.id).slice(0, 2), ["perfil", "patrimonio"]);
+  assert.ok(painelPatrimonio(null, "Sem candidatura.").includes("Sem candidatura."));
+  const com = painelPatrimonio({ ano: 2022, totalBens: 1500, bens: [["Casa", "RUA X", 1500]], patrimonio: null });
+  assert.ok(com.includes("Bens declarados em 2022") && com.includes("1 item") && com.includes('id="lista-bens"'));
+  assert.ok(semDado("T", "m").includes("<h2>T</h2>"));
 });

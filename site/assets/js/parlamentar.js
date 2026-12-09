@@ -8,6 +8,7 @@ import { faixaEtapasEstadual } from "./etapas.js";
 import { barraPlacar } from "./votacoes.js";
 import { LEGENDA_PROJETOS, avisoDados } from "./executivo.js";
 import { abaEventos, painelEventos, montarEventos } from "./eventos.js";
+import { painelPatrimonio } from "./layout-politico.js";
 import { semFonte } from "./ficha.js";
 
 /* Tabela "Com quem assina projetos" das duas Casas. `c` traz projetos e outroPartido; `linhas` são as células [parceiro, partido, projetos] já em HTML. */
@@ -90,18 +91,21 @@ export function montarParlamentar(alvo, c) {
     ${c.antes || ""}
     <div class="abas-pagina" role="tablist" aria-label="Seções do perfil">
       <button type="button" role="tab" id="aba-perfil" aria-controls="painel-perfil" data-aba="perfil">${esc(c.rotuloPerfil)}</button>
+      <button type="button" role="tab" id="aba-patrimonio" aria-controls="painel-patrimonio" data-aba="patrimonio">Patrimônio</button>
       <button type="button" role="tab" id="aba-eleicao" aria-controls="painel-eleicao" data-aba="eleicao">Quem o elegeu?</button>
       <button type="button" role="tab" id="aba-votacoes" aria-controls="painel-votacoes" data-aba="votacoes">Votações <small>${linhaDoTempo.length}</small></button>
       <button type="button" role="tab" id="aba-propostas" aria-controls="painel-propostas" data-aba="propostas">Propostas <small>${c.proposicoes.length}</small></button>
       ${abaEventos}
     </div>
     <div role="tabpanel" id="painel-perfil" aria-labelledby="aba-perfil">${c.painelPerfil}</div>
+    <div role="tabpanel" id="painel-patrimonio" aria-labelledby="aba-patrimonio" hidden>${c.painelPatrimonio || painelPatrimonio(null)}</div>
     <div role="tabpanel" id="painel-eleicao" aria-labelledby="aba-eleicao" hidden>${c.painelEleicao}</div>
     <div role="tabpanel" id="painel-votacoes" aria-labelledby="aba-votacoes" hidden>${painelVotacoes}</div>
     <div role="tabpanel" id="painel-propostas" aria-labelledby="aba-propostas" hidden>${painelPropostas}</div>
     ${painelEventos}`;
 
   ligarAbas(alvo);
+  c.montarPatrimonio?.(alvo);
   montarEventos(alvo, c.fichas);
 
   /* --- aba Votações --- */

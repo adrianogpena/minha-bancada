@@ -220,6 +220,8 @@ def eleitos_por_nome(cargo_tse: str) -> dict:
                 bloco["disputa"] = disputa_de(ano, e)
                 bloco["partidoVotos"] = partido_de(ano, e)
                 bloco["alianca"] = alianca_de(ano, e)
+                if e.get("bens"):  # 2014 e 2018 entram sem bens (ver coleta/tse/eleitos/leitura.py)
+                    bloco["bens"], bloco["totalBens"], bloco["patrimonio"] = e["bens"], e.get("totalBens"), patrimonio_de(e)
                 for n in (e.get("nome"), e.get("urna")):
                     achados[chave_nome(n, e["uf"])].append(bloco)
     return achados

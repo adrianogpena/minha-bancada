@@ -2,6 +2,11 @@
 
 Só mudanças de comportamento: o que o site ou a coleta passa a fazer diferente. De onde vem cada dado está no registro (`fontes/*.yaml`, `ENDPOINTS.md`). As entradas anteriores à reconstrução estão em `docs/historico_changelog.md`.
 
+## Layout padrão do político: deputados e senadores (2026-12-09)
+
+- As páginas de deputado federal e de senador seguem o mesmo layout: abas Perfil, Patrimônio, Quem o elegeu?, Votações e Propostas. O Perfil tem sempre Ficha, Trajetória, Gastos e benefícios, Emendas parlamentares e Atuação, nessa ordem. Seção sem informação continua na página e diz que não temos o dado e por quê.
+- Nova aba Patrimônio, com os bens declarados ao TSE na eleição do mandato (deputados eleitos em 2022; senadores de 2018 ainda sem bens coletados). A aba "Perfil e gastos" passa a se chamar "Perfil".
+
 ## Presidência da Câmara em destaque (2026-12-09)
 
 - A página do deputado que preside a Câmara (Mesa Diretora, cargo Presidente, sem data de fim) ganha uma faixa no topo, um selo "Presidente da Câmara" ao lado do partido e, no perfil, a explicação do cargo: como é eleito, mandato, o que faz a mais, o que não pode e o que significa o rótulo "Art. 17 (presidência)" nas votações. Quem já presidiu mostra só uma nota com o período. A lista de deputados também mostra o selo.

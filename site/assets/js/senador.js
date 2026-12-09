@@ -9,6 +9,7 @@ import { montarParlamentar, painelCoautoria } from "./parlamentar.js";
 import { avisoLicenca } from "./ministros.js";
 import { painelEleicaoDe } from "./eleicao.js";
 import { carregarEmendas, painelEmendas } from "./emendas.js";
+import { perfilPadrao, painelPatrimonio, montarPatrimonio } from "./layout-politico.js";
 
 /* Comparecimento do senador às votações nominais (gerar.py: categoria_presenca). */
 function painelPresenca(pr) {
@@ -134,28 +135,45 @@ export async function montarSenador(alvo, p, nome, ficha) {
   const linhaDoTempo = lista.filter((v) => temResultado(v) && meus.has(v.id)).map((v) => ({ ...v, voto: meus.get(v.id) }));
   const situacao = p.fimMandato ? `Mandato até ${data(p.fimMandato, true)}.` : "";
   const apiVotacao = (v) => `${SENADO_API}/votacao?dataInicio=${v.data.replaceAll("-", "")}&dataFim=${v.data.replaceAll("-", "")}`;
+  const motivoBens = p.eleicao?.ano && p.eleicao.ano < 2022
+    ? `Ainda não coletamos os bens declarados em ${p.eleicao.ano}, ano em que este senador foi eleito (a coleta de bens começa em 2022).`
+    : "Não achamos a candidatura deste senador com os bens declarados ao TSE.";
   montarParlamentar(alvo, {
     nome, fichas: [`politico.html?f=senado&i=${p.id}`], foto: { nome, foto: p.foto }, antes: sen.ministro ? await avisoLicenca(sen.ministro, "senador") : "", painelEleicao: painelEleicaoDe(p, nome),
     subtitulo: `<span class="selo">${esc(p.partido || "")}/${esc(p.uf)}</span> ${esc(p.cargo)}${p.participacao && p.participacao !== "Titular" ? `, ${esc(p.participacao.toLowerCase())}` : ""}`,
-    painelPerfil: `<p class="situacao">${esc(situacao)}</p>
+    painelPerfil: perfilPadrao({
+      ficha: { html: `
+      <p class="situacao">${esc(situacao)}</p>
       <h2>Ficha</h2>
       <dl class="ficha">${ficha.map(itemFicha).join("")}
         <dt>Onde atua</dt><dd>${esc(UFS[p.uf] || p.uf)}</dd>
         ${urlSegura(p.pagina) ? `<dt>Página oficial</dt><dd><a href="${esc(p.pagina)}" rel="noopener">Perfil no Senado Federal</a></dd>` : ""}
       </dl>
-      ${sen.presenca ? painelPresenca(sen.presenca) : ""}
+      ` },
+      trajetoria: { motivo: "O Senado não publica profissão, ocupações nem mandatos anteriores no cadastro do senador. Os mandatos no Senado estão em Atuação." },
+      gastos: { html: `
       ${sen.despesas ? painelGastos(sen.despesas, "A cota (CEAPS) reembolsa despesas do mandato, como passagens, aluguel de escritório e divulgação. Os valores são os reembolsados pelo Senado.")
         : `<p class="aviso">Os gastos da cota (CEAPS) não puderam ser carregados agora. Veja no <a href="https://www6g.senado.leg.br/transparencia/sen/${encodeURIComponent(p.id)}" rel="noopener">Portal da Transparência do Senado</a>.</p>`}
+
+
       ${sen.recursos ? painelRecursos(sen.recursos) : ""}
+      ` },
+      emendas: { html: `
       ${painelEmendas(emendas)}
-      ${painelAposentadoria(p.aposentadoria)}
+      ` },
+      atuacao: { html: `
+      ${sen.presenca ? painelPresenca(sen.presenca) : ""}
       ${sen.comissoes || sen.mandatos ? painelComissoesMandatos(sen, p.id) : ""}
       ${painelCargos(sen, p.id)}
       ${painelDiscursos(sen.discursos, p.id, nome)}
       ${coautoriaSenador(sen.coautoria)}
-      ${fontes([["Dados Abertos do Senado", `${SENADO_API}/senador/${encodeURIComponent(p.id)}`], sen.despesas ? ["Cota parlamentar (CEAPS)", `${SENADO_ADM_API}/senadores/despesas_ceaps/${sen.despesas.ano}`] : null, sen.recursos ? ["Recursos utilizados", `${SENADO_ADM_API}/senadores/${encodeURIComponent(p.id)}/recursos-utilizados?ano=${sen.recursos.ano}`] : null, sen.recursos?.escritorios ? ["Escritórios de apoio", `${SENADO_ADM_API}/senadores/escritorios-apoio`] : null, ["Portal da Transparência do Senado", `https://www6g.senado.leg.br/transparencia/sen/${encodeURIComponent(p.id)}`]])}`,
+
+      ${fontes([["Dados Abertos do Senado", `${SENADO_API}/senador/${encodeURIComponent(p.id)}`], sen.despesas ? ["Cota parlamentar (CEAPS)", `${SENADO_ADM_API}/senadores/despesas_ceaps/${sen.despesas.ano}`] : null, sen.recursos ? ["Recursos utilizados", `${SENADO_ADM_API}/senadores/${encodeURIComponent(p.id)}/recursos-utilizados?ano=${sen.recursos.ano}`] : null, sen.recursos?.escritorios ? ["Escritórios de apoio", `${SENADO_ADM_API}/senadores/escritorios-apoio`] : null, ["Portal da Transparência do Senado", `https://www6g.senado.leg.br/transparencia/sen/${encodeURIComponent(p.id)}`]])}
+      ` },
+    }, { excecoes: painelAposentadoria(p.aposentadoria) }),
     painelComportamento: painelPresencaAno(sen.presencaAno), painelRelatorias: painelRelatorias(sen.relatorias, p.id, nome),
-    rotuloPerfil: sen.despesas ? "Perfil e gastos" : "Perfil",
+    rotuloPerfil: "Perfil",
+    painelPatrimonio: painelPatrimonio(p.eleicao?.bens ? p.eleicao : null, motivoBens), montarPatrimonio: (/** @type {HTMLElement} */ a) => montarPatrimonio(a, p.eleicao),
     linhaDoTempo, proposicoes: sen.proposicoes, tipoProjeto: (x) => !!TIPOS_PROJETO[x.tipo],
     textoLegislatura: "como autor ou coautor desde 2019",
     papel: (x) => x.principal ? "<b>autor principal</b> (o primeiro a assinar)." : "<b>coautor</b> (assinou depois do autor principal).",

@@ -179,7 +179,7 @@ test("agruparFichas não mexe numa ficha que tem filho fora de dt e dd", () => {
 });
 
 test("moldura monta cabeçalho, menu com a página atual marcada, barra do celular e rodapé com a data da coleta", async () => {
-  await comPagina({}, { "dados/meta.json": { atualizadoEm: "2026-03-10T12:30:00-03:00" } }, async (dom) => {
+  await comPagina({}, { "dados/meta.json": { atualizadoEm: "2026-03-10" } }, async (dom) => {
     moldura("deputado");
     const topo = dom.corpo.innerHTML;
     assert.match(topo, /<header class="topo">/);
@@ -190,7 +190,7 @@ test("moldura monta cabeçalho, menu com a página atual marcada, barra do celul
     assert.doesNotMatch(topo, /<button type="button" class="mb-item" id="mb-mais"[^>]*aria-current/);
     assert.match(topo, /<footer class="rodape">/);
     await semEsperar();
-    assert.match(dom.el("#rodape").innerHTML, /Última atualização: \d{2}\/\d{2}\/\d{2}/);
+    assert.match(dom.el("#rodape").innerHTML, /Última atualização: 10 de março de 2026\./);
   });
 });
 

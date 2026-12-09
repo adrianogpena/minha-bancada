@@ -1,6 +1,6 @@
 // @ts-check
 /* Peças de interface usadas por várias páginas. */
-import { $, esc, carregar, urlSegura } from "./util.js";
+import { $, esc, carregar, data, urlSegura } from "./util.js";
 import { ligarGlossario } from "./glossario.js";
 
 /** @typedef {{ rotulo: string, cor: string }} TipoVoto */
@@ -220,7 +220,7 @@ export function moldura(pagina) {
       Projeto independente, sem vínculo com órgãos públicos ou partidos. Encontrou um erro? Confira sempre a fonte oficial.
     </div></footer>`);
   carregar("dados/meta.json").then((m) => {
-    if (m.atualizadoEm) $("#rodape").insertAdjacentHTML("beforeend", ` Última atualização: ${new Date(m.atualizadoEm).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit" })}.`);
+    if (m.atualizadoEm) $("#rodape").insertAdjacentHTML("beforeend", ` Última atualização: ${data(m.atualizadoEm, true)}.`);
   }).catch(() => {});
 }
 

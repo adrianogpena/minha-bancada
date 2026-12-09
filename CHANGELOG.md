@@ -19,6 +19,10 @@ Só mudanças de comportamento: o que o site ou a coleta passa a fazer diferente
 
 - A verba de desempenho dos deputados do Ceará deixa de usar o histórico do empenho como categoria (dava quase uma categoria por lançamento). A fonte não publica categoria: o gasto aparece como "sem detalhe" e o histórico continua na descrição do lançamento.
 
+## Data no rodapé (2026-12-08)
+
+- O rodapé volta a mostrar "Última atualização", agora só o dia, tirado da coleta mais recente registrada na base.
+
 ## Reconstrução do projeto (2026-12-08)
 
 - **Base em JSON Lines na branch `dados`.** A coleta grava registros tipados por entidade e ano (`python -m coleta`), só o robô commita na `dados`, e o código deixa de receber commits de dados.

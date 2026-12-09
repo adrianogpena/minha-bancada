@@ -32,6 +32,12 @@
   <button type="button" id="mes-hoje" class="mais">Hoje</button>
 </div>
 <p class="contagem" id="contagem" aria-live="polite">Carregando…</p>
+<div class="cal-atalhos">
+  <button type="button" id="prox-sessao">Próxima sessão deliberativa</button>
+  <button type="button" id="prox-achado" hidden>Próximo dia com resultado</button>
+  <button type="button" id="exp-mes" class="cal-ics">Exportar o mês (.ics)</button>
+</div>
+<p class="contagem" id="atalho-msg" role="status"></p>
 <div id="grade" class="cal-grade" role="group" aria-label="Dias do mês"></div>
 <ul class="cal-legenda">
   <li><i class="m-pauta"></i> compromissos da pauta (sessões e reuniões), com <b>C</b> para Câmara e <b>S</b> para Senado</li>
@@ -39,10 +45,19 @@
   <li><span class="cal-plen" aria-hidden="true">★</span> sessão deliberativa do Plenário da Câmara</li>
   <li><span class="amostra feriado"></span> feriado nacional</li>
   <li><span class="amostra recesso"></span> recesso parlamentar</li>
+  <li class="cal-legenda-busca" hidden><span class="amostra bancada"></span> dia com resultado da busca</li>
   <li class="cal-legenda-bancada" hidden><span class="amostra bancada"></span> dia com pauta de autor de <b></b></li>
 </ul>
 </div>
+<div class="cal-direita">
+<form class="cal-lista-filtros" aria-label="Filtros da lista do dia" onsubmit="return false">
+  <label class="campo">Tipo<select id="tipo"><option value="">Todos os tipos</option><option value="plenario">Plenário</option><option value="reuniao">Reuniões de comissão</option><option value="audiencia">Audiências e seminários</option><option value="outro">Outros</option></select></label>
+  <label class="campo">Situação<select id="sit"><option value="">Qualquer situação</option><option value="andamento">Em andamento</option><option value="prevista">Convocada ou agendada</option><option value="encerrada">Encerrada ou realizada</option><option value="cancelada">Cancelada ou suspensa</option></select></label>
+  <label class="campo">Agrupar por<select id="ord"><option value="">Hora</option><option value="casa">Casa</option><option value="orgao">Órgão</option></select></label>
+  <label class="cal-oculta"><input type="checkbox" id="oculta"> Ocultar eventos sem itens publicados</label>
+</form>
 <section id="dia" class="cal-dia" aria-live="polite"></section>
+</div>
 </div>
 <p class="dica">A pauta vem da <a href="https://dadosabertos.camara.leg.br">Câmara</a> e do <a href="https://www12.senado.leg.br/dados-abertos">Senado</a> e muda até a sessão: confira sempre a página do evento. A pauta do Plenário do Senado ainda não aparece (só as reuniões de comissão). O filtro de estado vale para a pauta: mostra os projetos com algum autor do estado escolhido; as votações aparecem todas.</p>
 </main>

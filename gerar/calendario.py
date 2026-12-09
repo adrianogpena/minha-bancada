@@ -11,7 +11,7 @@ res (resultado, no Senado), au (ids dos autores: deputados quando k é "c-…", 
 primeiro). Nome, partido e UF dos autores saem de deputados.json e senadores.json no navegador; a ementa e os autores de cada proposição
 ficam só no índice e nas fichas; aqui só o que a pauta precisa para ser lida sem abrir nada.
 
-Votação: id, c, d, h, p (proposição), ds (descrição), ok (1 aprovada, 0 rejeitada), pl (placar sim/não); o voto de cada político fica
+Votação: id, c, d, h, p (proposição), ds (descrição), ok (1 aprovada, 0 rejeitada), pl (placar sim/não/abstenção); o voto de cada político fica
 em votacao[_senado]. As nominais da Câmara vêm de votacoes.json; as do Senado, da base (placar de votacao_senado/<id>.json). Não acessa a internet.
 
 Lê `site/dados/proposicoes.json`, `proposicao/`, `votacoes.json` e `votacao_senado/` já gerados (rode depois de `principal` e antes de `fatias`).
@@ -78,7 +78,7 @@ def evento(r: dict, props: Proposicoes) -> dict:
 def votacoes_da_camara(saida: Path) -> list[dict]:
     lista = comum.ler(saida / "votacoes.json", []) or []
     return [{"id": v["id"], "c": "c", "d": v["data"], "h": v.get("hora"), "p": v.get("proposicao"), "ds": (v.get("descricao") or "")[:MAX_DESCRICAO],
-             "ok": v.get("aprovada"), "pl": {k: (v.get("placar") or {}).get(k, 0) for k in ("sim", "nao")}} for v in lista if v.get("data")]
+             "ok": v.get("aprovada"), "pl": {k: (v.get("placar") or {}).get(k, 0) for k in ("sim", "nao", "abstencao")}} for v in lista if v.get("data")]
 
 
 def votacoes_do_senado(armazem: Armazem, saida: Path) -> list[dict]:
@@ -92,7 +92,7 @@ def votacoes_do_senado(armazem: Armazem, saida: Path) -> list[dict]:
         placar = ficha.get("placar") or det.get("totais") or {}
         aprovada = det.get("aprovada") if det.get("aprovada") in (0, 1) else {"A": 1, "R": 0}.get(v.get("resultado") or "")
         lista.append({"id": v["id_fonte"], "c": "s", "d": v["data"], "h": det.get("hora"), "p": v.get("proposicao"), "ds": (v.get("descricao") or "")[:MAX_DESCRICAO],
-                      "ok": aprovada, "pl": {k: placar.get(k, 0) for k in ("sim", "nao")}})
+                      "ok": aprovada, "pl": {k: placar.get(k, 0) for k in ("sim", "nao", "abstencao")}})
     return lista
 
 

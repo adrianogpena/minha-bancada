@@ -55,7 +55,7 @@ def test_item_do_senado_liga_pelo_rotulo_sem_zeros_e_guarda_o_resultado(tmp_path
 def test_votacoes_das_duas_casas_com_placar(tmp_path):
     base, saida = montar(tmp_path)
     votos = calendario.construir(base, saida)["2026-12"]["votacoes"]
-    assert [(v["c"], v["d"], v["pl"], v["ok"]) for v in votos] == [("s", "2026-12-02", {"sim": 50, "nao": 10}, 1), ("c", "2026-12-04", {"sim": 465, "nao": 0}, 1)]
+    assert [(v["c"], v["d"], v["pl"], v["ok"]) for v in votos] == [("s", "2026-12-02", {"sim": 50, "nao": 10, "abstencao": 0}, 1), ("c", "2026-12-04", {"sim": 465, "nao": 0, "abstencao": 0}, 1)]
 
 
 def test_sem_nada_nao_grava(tmp_path):

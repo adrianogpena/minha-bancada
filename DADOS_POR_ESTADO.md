@@ -98,7 +98,7 @@ Sem coletor de Assembleia.
 
 ## MG
 
-Coletor `coleta.estaduais.mg`
+Coletor `coleta.estaduais.mg` (só responde do Brasil)
 
 | Fonte | Host | Situação | Entidades gravadas |
 |---|---|---|---|

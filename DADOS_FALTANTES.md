@@ -25,8 +25,8 @@ Gerado do registro (`fontes/*.yaml`): fontes com situação diferente de ativa e
 | www.cmbh.mg.gov.br | `www.cmbh.mg.gov.br` | outros | ativa | sim | só responde a IP do Brasil (HOSTS_SO_BRASIL) |
 | www.in.gov.br | `www.in.gov.br` | outros | ativa | sim | só responde a IP do Brasil (HOSTS_SO_BRASIL) |
 | ba_dados_emendas | `dados.ba.gov.br` | BA | instavel | sim | SSLError: HTTPSConnectionPool(host='dados.ba.gov.br', port=443): Max retries exceeded with url: /dataset/emend |
-| mg_site | `www.almg.gov.br` | MG | instavel | — | ConnectTimeout: HTTPSConnectionPool(host='www.almg.gov.br', port=443): Max retries exceeded with url: /transparencia |
-| mg_dadosabertos | `dadosabertos.almg.gov.br` | MG | instavel | — | ConnectTimeout: HTTPSConnectionPool(host='dadosabertos.almg.gov.br', port=443): Max retries exceeded with url: /api/ |
+| mg_site | `www.almg.gov.br` | MG | instavel | sim | ConnectTimeout: HTTPSConnectionPool(host='www.almg.gov.br', port=443): Max retries exceeded with url: /transparencia |
+| mg_dadosabertos | `dadosabertos.almg.gov.br` | MG | instavel | sim | ConnectTimeout: HTTPSConnectionPool(host='dadosabertos.almg.gov.br', port=443): Max retries exceeded with url: /api/ |
 | mt_site | `www.al.mt.gov.br` | MT | instavel | sim | ConnectTimeout: HTTPSConnectionPool(host='www.al.mt.gov.br', port=443): Max retries exceeded with url: / (Caused by |
 | rr_sapl | `sapl.al.rr.leg.br` | RR | bloqueada | sim | HTTP 403 |
 | rs_dados_diarias | `dados.rs.gov.br` | RS | instavel | sim | ReadTimeout: HTTPSConnectionPool(host='dados.rs.gov.br', port=443): Read timed out. (read timeout=60) |

@@ -26,6 +26,7 @@ from nucleo import categorias as regras_categorias_despesa
     ("C - MATERIAIS E SERVIÇOS DE MANUT E CONSERV DE VEÍCULOS ; PEDÁGIOS", "veiculos"),
     ("D - MATERIAIS E SERVIÇOS GRÁFICOS, DE CÓPIAS E REPRODUÇÃO DE DOCS", "graficos"),
     ("Imóvel de Apoio à Atividade Parlamentar (aluguel, condomínio, IPTU, água, telefone fixo e/ou móvel, energia elétrica)", "imovel"),
+    ("AQUISIÇÃO DE TOKENS E CERTIFICADOS DIGITAIS", "material"),
     ("Aquisição ou Locação de Software, serviços postais, assinatura de publicações, TV a cabo ou similar", "material"),
     ("REFERE-SE AO REEMBOLSO D DESPESAS INDENIZATORIAS CONFORME ATO NORMATIVO 343/2024 SEGURO DE VIDA EM SUBSTITUICAO A NE 006593", "outros"),
     ("REFERE-SE AO REEMBOLSO DE DESPESAS INDEDENIZATORIAS CONFORME ATO NORMATIVO 343/24 PROGRAMACAO E MANUTENCAO DE SITE", "material"),

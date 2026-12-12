@@ -42,7 +42,7 @@ REGRAS = [
                      "indenizacoes")),
     ("pessoal", ("verba de gabinete", "pessoal de gabinete")),
     ("diarias", ("diaria",)),
-    ("material", ("software", "licenca de uso", "manutencao de site", "programacao")),
+    ("material", ("software", "tokens e certificados digitais", "licenca de uso", "manutencao de site", "programacao")),
     ("locomocao", ("locomocao",)),
     ("imovel", ("imovel", "imoveis", "aluguel", "condominio", "iptu", "util.publica", "moradia", "coworking", "espaco compartilhado",
                 "manutencao de bens", "apoio atividade")),

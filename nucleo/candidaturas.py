@@ -135,12 +135,20 @@ def construir(bruto: Path, nucleo: dict) -> dict:
                        "comContas": sum(1 for c in candidaturas if "receitas" in c)}}
 
 
+CANDIDATURAS_POR_ARQUIVO = 30000  # mantém cada arquivo abaixo do limite de 20 MB do orçamento de tamanho
+
+
 def salvar_candidaturas(res: dict, saida: Path) -> None:
     por_ano = {}
     for c in res["candidaturas"]:
         por_ano.setdefault(c["eleicao"], []).append(Candidatura.de_dict(c).para_dict())
     for ano, lista in por_ano.items():
-        salvar(saida / "nucleo" / "candidaturas" / f"{ano}.json", lista)
+        partes = [lista[i:i + CANDIDATURAS_POR_ARQUIVO] for i in range(0, len(lista), CANDIDATURAS_POR_ARQUIVO)]
+        if len(partes) <= 1:
+            salvar(saida / "nucleo" / "candidaturas" / f"{ano}.json", lista)
+            continue
+        for n, parte in enumerate(partes, 1):
+            salvar(saida / "nucleo" / "candidaturas" / f"{ano}-{n}.json", parte)
     for ano, mapa in res["disputas"].items():
         salvar(saida / "nucleo" / "disputas" / f"{ano}.json", {i: Disputa.de_dict(d).para_dict() for i, d in mapa.items()})
     r = res["resumo"]

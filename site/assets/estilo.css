@@ -120,6 +120,19 @@ input:focus, select:focus { border-color: var(--marca); outline: none; box-shado
 .perfil .sub { color: var(--tinta-suave); margin: 0; }
 .selo { display: inline-block; font-weight: 700; background: var(--marca); color: var(--superficie); padding: 1px 9px; border-radius: 4px; font-size: 15px; }
 
+/* presidência da Câmara: faixa no topo da página, selo e blocos de explicação */
+.faixa-presidencia { border-left: 6px solid var(--marca); background: var(--marca-clara); border-radius: var(--raio); padding: 14px 16px; margin: 14px 0 0; }
+.faixa-presidencia p { margin: 0; }
+.faixa-presidencia .faixa-titulo { font: 800 20px/1.2 var(--display); margin-bottom: 4px; }
+.faixa-presidencia.passada { border-left-width: 3px; background: none; border: 1px solid var(--linha); border-left: 3px solid var(--marca); font-size: 15px; }
+.selo-presidente { display: inline-block; font-weight: 700; border: 2px solid var(--marca); color: var(--tinta); padding: 0 8px; border-radius: 4px; font-size: 14px; white-space: nowrap; }
+#presidencia-camara details, #mesa-camara details { border-top: 1px solid var(--linha); padding: 8px 0; }
+#presidencia-camara summary, #mesa-camara summary { cursor: pointer; font-weight: 700; }
+/* layout padrão do político: seção sem informação e rótulo de grupo */
+.sem-dado { border: 1px dashed var(--linha); border-radius: var(--raio); padding: 4px 16px 12px; margin-top: 22px; }
+.sem-dado .aviso-dados { margin: 0 0 6px; }
+.grupo-perfil { font: 700 13px var(--texto); text-transform: uppercase; letter-spacing: .08em; color: var(--tinta-suave); margin: 28px 0 -8px; }
+
 /* painel de votos: o elemento central do site */
 .painel { background: var(--superficie); border: 1px solid var(--linha); border-radius: var(--raio); padding: 18px; margin-top: 22px; }
 .painel-titulo { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
@@ -493,3 +506,83 @@ details.detalhes li { display: list-item; padding: 4px 0; border: 0; }
 .voto-card .acoes { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 4px; font-size: 14px; }
 .voto-card .acoes a, .voto-card .acoes button { min-height: var(--alvo); display: inline-flex; align-items: center; }
 .voto-card .acoes button { font: 700 14px var(--texto); background: none; border: 0; color: var(--marca); padding: 0; cursor: pointer; text-decoration: underline; }
+
+/* Plano de governo e relação de cada proposta com os eixos */
+.plano-governo { margin: 0 0 18px; }
+.plano-governo h3 { margin: 0 0 6px; font-size: 17px; }
+.eixos-plano { margin: 6px 0 10px; padding-left: 26px; }
+.eixos-plano li { padding: 2px 0; }
+.eixos-plano .pagina { color: var(--tinta-suave); font-size: 13px; white-space: nowrap; }
+.relacao-plano { font-size: 14px; color: var(--tinta-suave); margin: 6px 0 0; }
+.relacao-plano ul.etapas-texto { margin-top: 2px; }
+.filtro-propostas { margin: 12px 0 4px; }
+.contagem-propostas { margin: 0 0 8px; font-size: 14px; color: var(--tinta-suave); min-height: 1em; }
+
+/* calendário legislativo */
+.calendario-filtros { grid-template-columns: 1fr 1fr 2fr; }
+.cal-layout { display: grid; grid-template-columns: minmax(320px, 1fr) minmax(0, 1.2fr); gap: 28px; align-items: start; }
+.cal-painel { position: sticky; top: 12px; }
+.cal-direita { position: sticky; top: 12px; display: flex; flex-direction: column; max-height: calc(100vh - 24px); }
+.cal-lista-filtros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 10px; margin: 0 0 10px; }
+.cal-oculta { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; min-height: var(--alvo); font-size: 15px; cursor: pointer; }
+.cal-oculta input { width: 20px; height: 20px; }
+.cal-dia { flex: 1; min-height: 0; overflow-y: auto; padding-right: 4px; }
+.cal-grupo { margin: 18px 0 6px; font-size: 15px; text-transform: uppercase; letter-spacing: .05em; color: var(--tinta-suave); }
+.cal-selo { display: inline-block; font: 700 13px/1.6 var(--texto); padding: 0 8px; border-radius: 999px; border: 1.5px solid var(--tinta-suave); color: var(--tinta); white-space: nowrap; }
+.cal-selo.andamento { background: var(--marca); border-color: var(--marca); color: #fff; }
+.cal-selo.prevista { border-color: var(--sim); }
+.cal-selo.encerrada { color: var(--tinta-suave); }
+.cal-selo.cancelada, .cal-selo.rejeitada { border-color: var(--nao); color: var(--nao); text-decoration: line-through; }
+.cal-selo.rejeitada { text-decoration: none; }
+.cal-selo.aprovada { border-color: var(--sim); color: var(--sim); }
+.cal-evento:target { outline: 2px solid var(--foco); }
+.cal-mes { display: flex; align-items: center; gap: 8px; margin: 16px 0 4px; flex-wrap: wrap; }
+.cal-mes h2 { margin: 0; flex: 1; text-align: center; font-size: 22px; }
+.cal-mes button { min-width: var(--alvo); min-height: var(--alvo); font: 700 16px var(--texto); background: var(--superficie); color: var(--tinta); border: 1.5px solid var(--linha); border-radius: var(--raio); cursor: pointer; }
+.cal-mes button:disabled { opacity: .4; cursor: default; }
+.cal-mes .mais { margin: 0; padding: 0 14px; }
+.cal-grade { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 8px 0 20px; }
+.cal-semana { font-size: 13px; font-weight: 700; text-align: center; color: var(--tinta-suave); text-transform: uppercase; }
+.cal-dia-botao { min-height: var(--alvo); padding: 4px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; font: 400 15px var(--texto); background: var(--superficie); color: var(--tinta); border: 1.5px solid var(--linha); border-radius: var(--raio); cursor: pointer; text-align: left; }
+.cal-dia-botao:hover { border-color: var(--marca); }
+.cal-dia-botao[aria-pressed="true"] { background: var(--tinta); color: var(--papel); border-color: var(--tinta); }
+.cal-dia-botao.hoje b { text-decoration: underline; text-decoration-color: var(--foco); text-decoration-thickness: 3px; }
+.cal-marcas { display: flex; gap: 3px; flex-wrap: wrap; }
+.cal-marcas i { font: 700 13px var(--texto); font-style: normal; padding: 0 5px; border-radius: 4px; color: #fff; }
+.cal-marcas .m-pauta { background: var(--marca); }
+.cal-marcas .m-voto { background: var(--sim); }
+.cal-legenda { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 16px; margin: -8px 0 16px; padding: 0; font-size: 14px; color: var(--tinta-suave); }
+.cal-legenda li { display: flex; align-items: center; gap: 6px; }
+.cal-legenda li[hidden] { display: none; }
+.cal-legenda i { display: inline-block; width: 16px; height: 16px; border-radius: 4px; }
+.cal-legenda .m-pauta { background: var(--marca); }
+.cal-legenda .m-voto { background: var(--sim); }
+.cal-marcas small { font: 700 13px var(--texto); margin-right: 2px; opacity: .85; }
+.cal-num { display: flex; align-items: center; gap: 4px; }
+.cal-plen { color: var(--foco); font-size: 14px; line-height: 1; }
+.cal-dia-botao.feriado { border-style: dashed; border-color: var(--tinta-suave); }
+.cal-dia-botao.recesso { background-image: repeating-linear-gradient(135deg, transparent 0 6px, color-mix(in srgb, var(--tinta-suave) 22%, transparent) 6px 8px); }
+.cal-atalhos { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 4px; }
+.cal-atalhos button, .cal-ics { min-height: var(--alvo); padding: 0 14px; font: 700 14px var(--texto); background: var(--superficie); color: var(--tinta); border: 1.5px solid var(--linha); border-radius: var(--raio); cursor: pointer; }
+.cal-atalhos button:hover, .cal-ics:hover { border-color: var(--marca); }
+.cal-atalhos button[hidden] { display: none; }
+#atalho-msg { min-height: 21px; margin: 0 0 8px; }
+.cal-dia-botao.bancada, .cal-dia-botao.achou { border-color: var(--marca); box-shadow: inset 0 0 0 1px var(--marca); }
+.cal-dia-botao[aria-pressed="true"] .cal-plen { color: inherit; }
+.amostra { display: inline-block; width: 16px; height: 16px; border-radius: 4px; border: 1.5px solid var(--linha); background: var(--superficie); }
+.amostra.feriado { border-style: dashed; border-color: var(--tinta-suave); }
+.amostra.recesso { background-image: repeating-linear-gradient(135deg, transparent 0 4px, color-mix(in srgb, var(--tinta-suave) 40%, transparent) 4px 6px); }
+.amostra.bancada { border-color: var(--marca); box-shadow: inset 0 0 0 1px var(--marca); }
+.cal-aviso { margin: 0 0 8px; padding: 8px 12px; border-left: 4px solid var(--tinta-suave); background: var(--superficie); font-size: 15px; }
+.cal-dia h2 { font-size: 22px; margin: 0 0 8px; }
+.cal-secao { margin: 16px 0 6px; font-size: 17px; }
+.cal-evento { border: 1px solid var(--linha); border-radius: var(--raio); background: var(--superficie); padding: 10px 14px; margin: 0 0 12px; }
+.cal-evento summary { cursor: pointer; min-height: var(--alvo); display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; }
+.cal-evento .itens { margin-top: 6px; }
+@media (max-width: 760px) {
+  .calendario-filtros { grid-template-columns: 1fr; }
+  .cal-layout { grid-template-columns: 1fr; }
+  .cal-painel, .cal-direita { position: static; max-height: none; }
+  .cal-dia { overflow: visible; padding-right: 0; }
+  .cal-lista-filtros { grid-template-columns: 1fr; }
+}

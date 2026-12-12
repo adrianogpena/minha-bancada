@@ -8,6 +8,8 @@ import { CAMARA_API, TIPOS_PROJETO, linkTramitacao, linkParlamentar, fontes, tem
 import { montarParlamentar, painelCoautoria } from "./parlamentar.js";
 import { avisoLicenca } from "./ministros.js";
 import { painelEleicao } from "./eleicao.js";
+import { presidenciaDaCamara, faixaPresidencia, painelPresidencia, cargoDaMesa, faixaMesa, painelMesa } from "./presidencia-camara.js";
+import { perfilPadrao, painelPatrimonio, montarPatrimonio } from "./layout-politico.js";
 import { carregarEmendas, painelEmendas } from "./emendas.js";
 
 /** Gastos da cota de um ano (deputado e senador).
@@ -39,6 +41,7 @@ import { carregarEmendas, painelEmendas } from "./emendas.js";
  *   eventos?: { total: number, porAno?: Record<string, number>, recentes: EventoDeputado[] },
  *   coautoria?: { parceiros?: [number | string, number][] },
  *   temas?: [string, number, number, number][],
+ *   mesa?: { cargo: string, id: number | string, nome: string }[],
  *   orgaos?: { sigla: string, nome: string, cargo?: string, inicio?: string, fim?: string }[],
  *   frentes?: { id: number | string, titulo: string }[] | null,
  *   areaComissoes?: { sigla: string, projetos: number, aprovados: number, temas: string[] }[],
@@ -286,20 +289,8 @@ export async function paginaDeputado() {
   const meus = new Map(dep.votos.map((v) => [v.id, v.voto]));
   const desp = dep.despesas;
   const emendas = await carregarEmendas(dep.pessoa);
-  const painelPerfil = `
-    ${painelGastos(desp, "A cota paga despesas do mandato, como passagens, aluguel de escritório e divulgação.")}
-    ${fontes([["Cota parlamentar (API da Câmara)", `${CAMARA_API}/deputados/${encodeURIComponent(dep.id)}/despesas?ano=${desp.ano}`], desp.limite ? ["Limite mensal da cota por estado (Câmara)", LIMITE_COTA_URL] : null, ["Portal da Câmara", `https://www.camara.leg.br/deputados/${encodeURIComponent(dep.id)}`]])}
-
-    ${painelRecursosDeputado(dep)}
-
-    ${painelEmendas(emendas)}
-
-    ${painelTematico(dep)}
-
-    ${coautoriaDeputado(dep, lista)}
-
-    ${painelTrajetoria(dep)}
-
+  const presidencia = presidenciaDaCamara(dep.orgaos), cargoMesa = cargoDaMesa(dep.orgaos);
+  const fichaHtml = `
     <h2>Ficha</h2>
     <dl class="ficha">
       ${dep.nomeCivil ? `<dt>Nome civil</dt><dd>${esc(dep.nomeCivil)}</dd>` : ""}
@@ -313,13 +304,28 @@ export async function paginaDeputado() {
       ${(dep.redesSociais || []).filter((r) => urlSegura(r)).map((r) => `<dt>Rede social</dt><dd><span class="link-bloco"><a class="link-rede" href="${esc(r)}" rel="noopener">${esc(r.replace(/^https?:\/\/(www\.)?/, ""))}</a> <span class="fonte-link"><span class="rotulo-fonte">Fonte</span> <a href="${CAMARA_API}/deputados/${encodeURIComponent(dep.id)}" rel="noopener">cadastro na API da Câmara</a></span></span></dd>`).join("")}
     </dl>
     ${fontes([["Cadastro do deputado (API da Câmara)", `${CAMARA_API}/deputados/${encodeURIComponent(dep.id)}`], ["Portal da Câmara", `https://www.camara.leg.br/deputados/${encodeURIComponent(dep.id)}`]])}`;
+  const gastosHtml = `
+    ${painelGastos(desp, "A cota paga despesas do mandato, como passagens, aluguel de escritório e divulgação.")}
+    ${fontes([["Cota parlamentar (API da Câmara)", `${CAMARA_API}/deputados/${encodeURIComponent(dep.id)}/despesas?ano=${desp.ano}`], desp.limite ? ["Limite mensal da cota por estado (Câmara)", LIMITE_COTA_URL] : null, ["Portal da Câmara", `https://www.camara.leg.br/deputados/${encodeURIComponent(dep.id)}`]])}
 
+    ${painelRecursosDeputado(dep)}`;
+  const painelPerfil = perfilPadrao({
+    ficha: { html: fichaHtml },
+    trajetoria: { html: painelTrajetoria(dep), motivo: "A Câmara não publicou profissão, ocupações nem histórico deste deputado." },
+    gastos: { html: gastosHtml },
+    emendas: { html: painelEmendas(emendas) },
+    atuacao: { html: painelTematico(dep) + coautoriaDeputado(dep, lista) },
+  }, { excecoes: painelPresidencia(presidencia, dep.mesa) + painelMesa(cargoMesa, dep.mesa) });
+  const motivoBens = dep.eleicao
+    ? "O TSE não trouxe os bens declarados nesta candidatura."
+    : "Não achamos a candidatura de 2022 deste deputado (por exemplo, quando assumiu como suplente), então não há bens declarados ligados ao mandato.";
   montarParlamentar(alvo, {
-    nome: dep.nome, fichas: [`dep:${dep.id}`], foto: dep, antes: dep.ministro ? await avisoLicenca(dep.ministro, "deputado federal") : "",
+    nome: dep.nome, fichas: [`dep:${dep.id}`], foto: dep, antes: faixaPresidencia(presidencia) + faixaMesa(cargoMesa) + (dep.ministro ? await avisoLicenca(dep.ministro, "deputado federal") : ""),
     painelEleicao: painelEleicao(dep.nome, dep.eleicao, { suplente: /suplente/i.test(dep.condicao || ""), condicao: dep.condicao, cargoTse: "DEPUTADO FEDERAL",
       fontes: [["Cadastro do deputado (API da Câmara)", `${CAMARA_API}/deputados/${encodeURIComponent(dep.id)}`]] }),
-    subtitulo: `<span class="selo">${esc(dep.partido)}/${esc(dep.uf)}</span> ${dep.situacao ? esc(dep.situacao) : ""}`,
-    painelPerfil, rotuloPerfil: "Perfil e gastos",
+    subtitulo: `<span class="selo">${esc(dep.partido)}/${esc(dep.uf)}</span> ${presidencia?.atual ? '<span class="selo-presidente">Presidente da Câmara</span> ' : ""}${cargoMesa?.atual ? `<span class="selo-presidente">${esc(cargoMesa.cargo)} da Mesa</span> ` : ""}${dep.situacao ? esc(dep.situacao) : ""}`,
+    painelPerfil, rotuloPerfil: "Perfil",
+    painelPatrimonio: painelPatrimonio(dep.eleicao?.bens ? dep.eleicao : null, motivoBens), montarPatrimonio: (/** @type {HTMLElement} */ a) => montarPatrimonio(a, dep.eleicao),
     linhaDoTempo: votacoes.filter(temResultado).map((v) => ({ ...v, voto: meus.get(v.id) || "ausente" })), // mais recente primeiro
     painelComportamento: painelComportamento(dep) + painelPresencaDeputado(dep),
     relatorias, proposicoes: dep.proposicoes, tipoProjeto: (p) => !!TIPOS_PROJETO[p.tipo],

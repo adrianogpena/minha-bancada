@@ -269,7 +269,9 @@ class Coletor(Base):
                 proposicao, autoria = registros_.proposicao_e_autoria(sid, a, ordem)
                 proposicoes[a["id"]] = proposicao
                 autorias.append(autoria)
-        self._trocar(AutoriaSenador, autorias, lambda r: r.parlamentar not in lidos)
+        # só quem está em exercício e falhou mantém o que já se sabia; autoria de ex-senador sai, junto com a matéria
+        falharam = {s["id"] for s in senadores} - set(lidos)
+        self._trocar(AutoriaSenador, autorias, lambda r: r.parlamentar in falharam)
         # senador que falhou não pode apagar do armazém o que já se sabia sobre ele
         self._trocar(Proposicao, list(proposicoes.values()), (lambda r: True) if falhas else (lambda r: False))
         print(f"Autorias de {len(lidos)} senadores, falhas: {sum(falhas.values())}; matérias: {len(proposicoes)}")

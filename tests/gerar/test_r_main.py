@@ -5,6 +5,7 @@ import apoio_r_minimos as minimos
 from coleta import legado as coleta_legado
 from gerar import __main__ as cli
 from gerar import legado
+from nucleo.armazem import Armazem
 
 
 def test_montar_arvore_chama_a_ponte_e_copia_estaticos(tmp_path, monkeypatch):
@@ -21,12 +22,15 @@ def test_montar_arvore_chama_a_ponte_e_copia_estaticos(tmp_path, monkeypatch):
 def test_python_m_gerar_com_a_base_minima(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(coleta_legado, "exportar_tudo", lambda base, destino: minimos.montar_bruto(Path(destino)))
     saida = tmp_path / "site" / "dados"
+    armazem = Armazem(tmp_path / "base")
+    armazem.salvar_estado("senado", {"ultima_leitura": "2026-10-01"})
+    armazem.salvar_estado("camara-deputados", {"ultima_leitura": "2026-10-02"})
 
     assert cli.main(["--base", str(tmp_path / "base"), "--saida", str(saida)]) == 0
 
+    assert json.loads((saida / "meta.json").read_text(encoding="utf-8"))["atualizadoEm"] == "2026-10-02"
     fatiado = json.loads((saida / "fatias.json").read_text(encoding="utf-8"))
     assert fatiado["tramitacao"] == 1
-    assert (saida / "meta.json").exists()
     assert (saida / "deputados.json").exists()
     assert not (saida / "tramitacao" / "900.json").exists()
     assert (saida / "tramitacao" / "00.json").exists()

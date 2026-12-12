@@ -344,3 +344,19 @@ def test_blocos_por_data_usa_a_composicao_vigente_na_data():
     votos = [{"id": "a", "data": "2026-12-01", "descricao": "d", "voto": "sim"}]
     r = gerar.resumir_comportamento(votos, {"a": {"Bl UniPp...": "Sim"}}, "PP", na_data)
     assert r["partido"] == {"total": 1, "seguiu": 1}
+
+
+def test_preside_a_camara_so_com_mesa_presidente_sem_fim():
+    assert gerar.preside_a_camara([{"sigla": "MESA", "cargo": "Presidente", "inicio": "2025-02-01", "fim": None}])
+    assert not gerar.preside_a_camara([{"sigla": "MESA", "cargo": "Presidente", "fim": "2025-02-01"}])
+    assert not gerar.preside_a_camara([{"sigla": "MESA", "cargo": "1º Vice-Presidente"}])
+    assert not gerar.preside_a_camara([{"sigla": "CCJC", "cargo": "Presidente"}])
+    assert not gerar.preside_a_camara([])
+
+
+def test_mesa_atual_ordena_os_cargos_e_ignora_quem_saiu():
+    orgaos = {"2": [{"sigla": "MESA", "cargo": "2º Vice-Presidente", "inicio": "2025-02-01"}],
+              "1": [{"sigla": "MESA", "cargo": "Presidente", "inicio": "2025-02-01"}, {"sigla": "CCJC", "cargo": "Titular"}],
+              "3": [{"sigla": "MESA", "cargo": "1º Secretário", "inicio": "2023-02-01", "fim": "2025-02-01"}]}
+    deputados = {1: {"nome": "Ana"}, 2: {"nome": "Bia"}, 3: {"nome": "Caio"}}
+    assert gerar.mesa_atual(orgaos, deputados) == [{"cargo": "Presidente", "id": 1, "nome": "Ana"}, {"cargo": "2º Vice-Presidente", "id": 2, "nome": "Bia"}]

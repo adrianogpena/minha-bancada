@@ -18,6 +18,9 @@ Status (campo `situacao` do registro): ✅ OK (ativa) · ❌ ERRO (instável, fo
 | brasil-outros.www.camarapoa.rs.gov.br | outros | https://www.camarapoa.rs.gov.br/ | link de fonte (sem coletor) | ✅ OK | — | só responde a IP do Brasil (HOSTS_SO_BRASIL) |
 | brasil-outros.www.cmbh.mg.gov.br | outros | https://www.cmbh.mg.gov.br/ | link de fonte (sem coletor) | ✅ OK | — | só responde a IP do Brasil (HOSTS_SO_BRASIL) |
 | brasil-outros.www.in.gov.br | outros | https://www.in.gov.br/ | link de fonte (sem coletor) | ✅ OK | — | só responde a IP do Brasil (HOSTS_SO_BRASIL) |
+| calendario.camara_eventos | calendario | https://dadosabertos.camara.leg.br/api/v2/eventos?dataInicio=2026-12-08&dataFim=2026-12-15&itens=100 | coleta.federal.calendario | ✅ OK | — | HTTP 200, application/json |
+| calendario.camara_eventos (2) | calendario | https://dadosabertos.camara.leg.br/api/v2/eventos/80000/pauta | coleta.federal.calendario | ✅ OK | — | HTTP 200, application/json |
+| calendario.senado_agenda | calendario | https://legis.senado.leg.br/dadosabertos/comissao/agenda/20261209/20261216 | coleta.federal.calendario | ✅ OK | — | HTTP 200, application/json |
 | camara-deputados.camara_deputados | camara | https://dadosabertos.camara.leg.br/api/v2/deputados?itens=1 | coleta.camara.deputados | ✅ OK | — | HTTP 200, application/json |
 | camara-deputados.camara_deputado | camara | https://dadosabertos.camara.leg.br/api/v2/deputados/204379 | coleta.camara.deputados | ✅ OK | — | HTTP 200, application/json |
 | camara-deputados.camara_despesas | camara | https://dadosabertos.camara.leg.br/api/v2/deputados/204379/despesas?ano=2025&itens=1 | coleta.camara.deputados | ✅ OK | — | HTTP 200, application/json |
@@ -347,6 +350,11 @@ Status (campo `situacao` do registro): ✅ OK (ativa) · ❌ ERRO (instável, fo
 | tse-eleitos.tse_motivo_cassacao | tse | https://cdn.tse.jus.br/estatistica/sead/odsele/motivo_cassacao/motivo_cassacao_2024.zip | coleta.tse.eleitos | ✅ OK | — | HTTP 200, application/zip, 588 KB |
 | tse-eleitos.tse_fotos | tse | https://cdn.tse.jus.br/estatistica/sead/eleicoes/eleicoes2022/fotos/foto_cand2022_DF_div.zip | coleta.tse.eleitos | ✅ OK | — | HTTP 200, application/zip, 25.4 MB |
 | tse-eleitos.tse_fotos_2024 | tse | https://cdn.tse.jus.br/estatistica/sead/eleicoes/eleicoes2024/fotos/foto_cand2024_AC_div.zip | coleta.tse.eleitos | ✅ OK | — | HTTP 200, application/zip, 68.3 MB |
+| tse-planos.tse_proposta_governo | tse | https://cdn.tse.jus.br/estatistica/sead/odsele/proposta_governo/proposta_governo_2026_BR.zip | coleta.tse.planos | ✅ OK | — | HTTP 200, application/zip, 17.4 MB |
+| tse-planos.tse_proposta_governo (2) | tse | https://cdn.tse.jus.br/estatistica/sead/odsele/proposta_governo/proposta_governo_2026_SP.zip | coleta.tse.planos | ✅ OK | — | HTTP 200, application/zip, 17.4 MB |
+| tse-planos.tse_proposta_governo (3) | tse | https://cdn.tse.jus.br/estatistica/sead/odsele/proposta_governo/proposta_governo_2024_AC.zip | coleta.tse.planos | ✅ OK | — | HTTP 200, application/zip, 17.4 MB |
+| tse-planos.tse_consulta_cand | tse | https://cdn.tse.jus.br/estatistica/sead/odsele/consulta_cand/consulta_cand_2026.zip | coleta.tse.planos | ✅ OK | — | HTTP 200, application/zip |
+| tse-planos.tse_consulta_cand (2) | tse | https://cdn.tse.jus.br/estatistica/sead/odsele/consulta_cand/consulta_cand_2024.zip | coleta.tse.planos | ✅ OK | — | HTTP 200, application/zip |
 | vereadores-sapl.interlegis_sapl_cm | vereadores | https://www12.senado.leg.br/interlegis/orgaosatendidos?servico=SAPL&uf=MG&tipocasa=CM&p=1 | coleta.municipal.vereadores_sapl | ✅ OK | — | — |
 | vereadores-sapl.sapl_camara_vereadores | vereadores | https://sapl.alfenas.mg.leg.br/api/parlamentares/legislatura/?page_size=1 | coleta.municipal.vereadores_sapl | ✅ OK | — | — |
 | vereadores.tce_pe_vereadores | vereadores | https://sistemas.tce.pe.gov.br/DadosAbertos/ListaServidores!json?NomeCargo=VEREADOR&UnidadeJurisdicionadaTCE=2 | coleta.municipal.vereadores | ✅ OK | — | — |

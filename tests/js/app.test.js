@@ -16,6 +16,8 @@ const { painelCoautoria } = js("parlamentar.js");
 const { linkParlamentar } = js("apis.js");
 const { filtrarLista, consultaDaLista, mediasPor, dicaComparativa, celulaEmendas, celulaDaColuna, metrica } = js("lista-parlamentares.js");
 const { CONFIG_CAMARA } = js("camara.js");
+const { perfilPadrao, painelPatrimonio, semDado, SECOES_PERFIL, ABAS } = js("layout-politico.js");
+const { presidenciaDaCamara, anoFimPrevisto, faixaPresidencia, painelPresidencia, cargoDaMesa, faixaMesa, painelMesa, quadroDaMesa } = js("presidencia-camara.js");
 const { CONFIG_SENADO } = js("senado.js");
 const { agruparPeriodos, chaveDe, juntarDias, doPolitico, maisRecente } = js("historico.js");
 
@@ -368,4 +370,58 @@ test("agenda do ministro mostra data, hora, tipo, assunto e local escapados, a p
   assert.ok(!renderCompromisso({ ...v, horaInicio: "00:00" }).includes("00:00"));
   assert.ok(painelAgenda("Ana", 3).includes("dadosabertos-download.cgu.gov.br/dados_e-agendas/dados_e-agendas.zip") && painelAgenda("Ana", 3).includes('id="agenda"'));
   assert.ok(painelAgenda("Ana", 0).includes("Nenhum compromisso") && !painelAgenda("Ana", 0).includes('id="agenda"'));
+});
+
+test("presidenciaDaCamara acha a Presidência atual, a mais recente já encerrada ou nada", () => {
+  const mesa = (cargo, inicio, fim) => ({ sigla: "MESA", cargo, inicio, fim });
+  assert.deepEqual(presidenciaDaCamara([mesa("Presidente", "2025-02-01", null)]), { atual: true, inicio: "2025-02-01" });
+  assert.deepEqual(presidenciaDaCamara([mesa("Presidente", "2023-02-01", "2025-02-01"), mesa("Titular", "2023-02-01", null)]), { atual: false, inicio: "2023-02-01", fim: "2025-02-01" });
+  assert.equal(presidenciaDaCamara([mesa("1º Vice-Presidente", "2025-02-01", null), { sigla: "CCJC", cargo: "Presidente" }]), null);
+  assert.equal(presidenciaDaCamara(undefined), null);
+  assert.equal(anoFimPrevisto("2025-02-01"), 2027);
+});
+
+test("a faixa e o painel da Presidência aparecem só para quem presidiu a Câmara", () => {
+  assert.equal(faixaPresidencia(null), "");
+  assert.equal(painelPresidencia(null), "");
+  const atual = { atual: true, inicio: "2025-02-01" };
+  assert.ok(faixaPresidencia(atual).includes("Presidente da Câmara dos Deputados") && faixaPresidencia(atual).includes("fevereiro de 2027"));
+  assert.ok(painelPresidencia(atual).includes("art. 17, § 1º") || painelPresidencia(atual).includes("RICD art. 17, § 1º"));
+  assert.ok(faixaPresidencia({ atual: false, inicio: "2023-02-01", fim: "2025-02-01" }).includes("Foi Presidente"));
+});
+
+test("cargoDaMesa acha o cargo atual da Mesa que não é a Presidência, e a faixa e o painel explicam o cargo", () => {
+  const mesa = (cargo, inicio, fim) => ({ sigla: "MESA", cargo, inicio, fim });
+  assert.deepEqual(cargoDaMesa([mesa("1º Secretário", "2025-02-01", null)]), { cargo: "1º Secretário", atual: true, inicio: "2025-02-01", fim: undefined });
+  assert.equal(cargoDaMesa([mesa("1º Secretário", "2023-02-01", "2025-02-01")]).atual, false);
+  assert.equal(cargoDaMesa([mesa("Presidente", "2025-02-01", null), { sigla: "CCJC", cargo: "Titular" }]), null);
+  const membros = [{ cargo: "2º Vice-Presidente", id: 2, nome: "Bia" }, { cargo: "Presidente", id: 1, nome: "Ana" }];
+  assert.ok(quadroDaMesa(membros).indexOf("Ana") < quadroDaMesa(membros).indexOf("Bia") && quadroDaMesa(membros).includes("deputado.html?id=1"));
+  assert.equal(quadroDaMesa([]), "");
+  const vice = { cargo: "1º Vice-Presidente", atual: true, inicio: "2025-02-01" };
+  assert.ok(faixaMesa(vice).includes("1º Vice-Presidente da Mesa Diretora") && faixaMesa(vice).includes("fevereiro de 2027"));
+  assert.ok(painelMesa(vice, membros).includes("art. 18") && painelMesa(vice, membros).includes("Quem forma a Mesa hoje"));
+  assert.ok(painelMesa({ cargo: "3º Secretário", atual: true, inicio: "2025-02-01" }).includes("art. 19, § 3º"));
+  assert.ok(painelMesa({ cargo: "2º Suplente de Secretário", atual: true }).includes("art. 19-A"));
+  assert.ok(!painelMesa({ cargo: "2º Suplente de Secretário", atual: false, inicio: "2023-02-01", fim: "2025-02-01" }, membros).includes("Quem forma a Mesa hoje"));
+  assert.equal(painelMesa(null), "");
+  assert.ok(painelPresidencia({ atual: true, inicio: "2025-02-01" }, membros).includes("Quem forma a Mesa hoje"));
+});
+
+test("perfilPadrao mostra todas as seções na ordem, com aviso nas que não têm dado", () => {
+  const html = perfilPadrao({ ficha: { html: "<h2>Ficha</h2><p>x</p>" }, gastos: { html: "<p>g</p>" } }, { excecoes: "<p>EXC</p>" });
+  const ids = [...html.matchAll(/id="secao-(\w+)"/g)].map((m) => m[1]);
+  assert.deepEqual(ids, SECOES_PERFIL.map((s) => s.id));
+  assert.ok(html.startsWith("<p>EXC</p>"));
+  assert.equal((html.match(/Não temos esta informação/g) || []).length, 3);
+  assert.ok(html.includes("Ainda não coletamos profissão"));
+  assert.ok(perfilPadrao({}).includes("sem-dado"));
+});
+
+test("a aba Patrimônio vem logo depois do Perfil; sem bens mostra o motivo", () => {
+  assert.deepEqual(ABAS.map((a) => a.id).slice(0, 2), ["perfil", "patrimonio"]);
+  assert.ok(painelPatrimonio(null, "Sem candidatura.").includes("Sem candidatura."));
+  const com = painelPatrimonio({ ano: 2022, totalBens: 1500, bens: [["Casa", "RUA X", 1500]], patrimonio: null });
+  assert.ok(com.includes("Bens declarados em 2022") && com.includes("1 item") && com.includes('id="lista-bens"'));
+  assert.ok(semDado("T", "m").includes("<h2>T</h2>"));
 });

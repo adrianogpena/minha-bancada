@@ -75,10 +75,10 @@ test("montarSenador mostra o aviso de licença do ministro e omite quando não h
   assert.doesNotMatch(falha.html, /Licenciado<\/button>:/);
 });
 
-test("montarSenador com cota usa o rótulo Perfil e gastos e a fonte da CEAPS", async () => {
+test("montarSenador com cota usa o rótulo Perfil e a fonte da CEAPS", async () => {
   const despesas = { ano: 2025, total: 1000, porCategoria: [], fornecedores: [], maioresNotas: [] };
   const { html } = await render({ ...base, despesas });
-  assert.match(html, /id="aba-perfil"[^>]*>Perfil e gastos<\/button>/);
+  assert.match(html, /id="aba-perfil"[^>]*>Perfil<\/button>/);
   assert.match(html, /Gastos da cota parlamentar em 2025/);
   assert.doesNotMatch(html, /não puderam ser carregados agora/);
   assert.match(html, /despesas_ceaps\/2025/);

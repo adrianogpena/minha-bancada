@@ -347,6 +347,25 @@ def ordenar_orgaos(orgaos: list) -> list:
     return sorted(recentes, key=lambda o: bool(o.get("fim")))
 
 
+def preside_a_camara(orgaos: list) -> bool:
+    """Está hoje na Presidência da Câmara: Mesa Diretora, cargo Presidente, sem data de fim."""
+    return any(o.get("sigla") == "MESA" and o.get("cargo") == "Presidente" and not o.get("fim") for o in orgaos)
+
+
+CARGOS_DA_MESA = ["Presidente", "1º Vice-Presidente", "2º Vice-Presidente", "1º Secretário", "2º Secretário", "3º Secretário",
+                  "4º Secretário", "1º Suplente de Secretário", "2º Suplente de Secretário", "3º Suplente de Secretário",
+                  "4º Suplente de Secretário"]
+
+
+def mesa_atual(orgaos: dict, deputados: dict) -> list:
+    """Quem ocupa hoje cada cargo da Mesa Diretora da Câmara (sigla MESA, sem data de fim), na ordem dos cargos."""
+    nomes = {str(i): d["nome"] for i, d in deputados.items()}
+    membros = [{"cargo": o["cargo"], "id": int(did), "nome": nomes.get(str(did))}
+               for did, lista in orgaos.items() for o in lista
+               if o.get("sigla") == "MESA" and not o.get("fim") and o.get("cargo") in CARGOS_DA_MESA]
+    return sorted((m for m in membros if m["nome"]), key=lambda m: CARGOS_DA_MESA.index(m["cargo"]))
+
+
 # cota parlamentar mensal (CEAP) de cada UF, em reais: tabela "valores atuais" do guia para jornalistas da Câmara (verificada em 2026-10-22, sem data de vigência na página)
 LIMITE_COTA_UF = {
     "AC": 57359.87, "AL": 53164.36, "AM": 56151.46, "AP": 55929.26, "BA": 50965.29, "CE": 54879.34, "DF": 41612.55, "ES": 49160.15,
@@ -611,6 +630,8 @@ def main(bruto: Path | None = None, saida: Path | None = None):
     temas = ler(BRUTO / "proposicoes_temas.json", {}) or {}
     orgaos = ler(BRUTO / "orgaos_deputados.json", {}) or {}
     orientacoes = ler(BRUTO / "orientacoes.json", {}) or {}
+    mesa = mesa_atual(orgaos, deputados)
+    na_mesa = {str(m["id"]) for m in mesa}
     votacoes_projetos = ler(BRUTO / "proposicoes_votacoes.json", {}) or {}
     presenca = ler(BRUTO / "presenca_eventos.json", {}) or {}
     recursos_camara = (ler(BRUTO / "camara_recursos.json", {}) or {}).get("recursos", {})
@@ -707,6 +728,7 @@ def main(bruto: Path | None = None, saida: Path | None = None):
             "naturalidade": ", ".join(x for x in (d.get("municipioNascimento"), d.get("ufNascimento")) if x),
             "escolaridade": d.get("escolaridade"), "redesSociais": d.get("redesSociais", []),
             "proposicoes": proposicoes, "autoria": autoria, "coautoria": coautoria_dep.get(str(did)), "relatorias": relatorias.get(str(did), []),
+            **({"mesa": mesa} if str(did) in na_mesa else {}),
             "temas": resumir_temas(proposicoes), "orgaos": ordenar_orgaos(orgaos.get(str(did), [])),
             "areaComissoes": resumir_area_das_comissoes(proposicoes, orgaos.get(str(did), [])),
             "frentes": sorted(d["frentes"], key=lambda f: f["titulo"]) if d.get("frentes") is not None else None,
@@ -729,6 +751,7 @@ def main(bruto: Path | None = None, saida: Path | None = None):
         resumo_deps.append({
             "id": did, "nome": d["nome"], "partido": d["partido"], "uf": d["uf"],
             "foto": d.get("foto"), "proposicoes": len(d["proposicoes"]),
+            **({"presidenteCamara": True} if preside_a_camara(orgaos.get(str(did), [])) else {}),
             "gasto": total_gasto, "votou": votou, "votacoes": total_nominais,
             "proprias": autoria["proprias"], "aprovadasProprias": autoria["aprovadasProprias"],
             "suprapartidarios": autoria["suprapartidarios"], "autoriaColetada": autoria["autoriaColetada"],

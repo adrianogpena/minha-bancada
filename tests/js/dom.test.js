@@ -7,7 +7,8 @@ const comum = js("comum.js");
 const { filtrosNaUrl, botaoVoltar, listaPaginada, abas, rotularTabelas, agruparFichas, moldura, ligarAbas } = comum;
 const { montarEventos, abaEventos, painelEventos } = js("eventos.js");
 const { blocoCampanha, blocoDisputa, blocoPartido, blocoAlianca, blocoOndeVotou, blocoPatrimonioFontes, linksRedes } = js("ficha.js");
-const { casaLegislativa, itemGoverno, itemExecutivo } = js("executivo.js");
+const { casaLegislativa, itemGoverno, itemExecutivo, itemExecutivoComPlano } = js("executivo.js");
+const { relacaoComPlano, painelPlano, filtrarPropostas, filtroPropostas } = js("plano.js");
 const { svgMapa, desenharEleitorado } = js("mapa.js");
 const { painelGastos } = js("deputado.js");
 const { painelAposentadoria } = js("senador.js");
@@ -179,7 +180,7 @@ test("agruparFichas não mexe numa ficha que tem filho fora de dt e dd", () => {
 });
 
 test("moldura monta cabeçalho, menu com a página atual marcada, barra do celular e rodapé com a data da coleta", async () => {
-  await comPagina({}, { "dados/meta.json": { atualizadoEm: "2026-03-10T12:30:00-03:00" } }, async (dom) => {
+  await comPagina({}, { "dados/meta.json": { atualizadoEm: "2026-03-10" } }, async (dom) => {
     moldura("deputado");
     const topo = dom.corpo.innerHTML;
     assert.match(topo, /<header class="topo">/);
@@ -190,7 +191,7 @@ test("moldura monta cabeçalho, menu com a página atual marcada, barra do celul
     assert.doesNotMatch(topo, /<button type="button" class="mb-item" id="mb-mais"[^>]*aria-current/);
     assert.match(topo, /<footer class="rodape">/);
     await semEsperar();
-    assert.match(dom.el("#rodape").innerHTML, /Última atualização: \d{2}\/\d{2}\/\d{2}/);
+    assert.match(dom.el("#rodape").innerHTML, /Última atualização: 10 de março de 2026\./);
   });
 });
 
@@ -455,6 +456,79 @@ test("casaLegislativa identifica a casa pelo cargo e só dá link quando conhece
   assert.equal(casaLegislativa({ cargoTse: "PREFEITO", ue: "00000" }).link, null);
   assert.deepEqual(casaLegislativa({ cargoTse: "VEREADOR", municipio: "Santos" }), { quem: "", em: "na Câmara Municipal de Santos", link: null });
   assert.equal(casaLegislativa({ cargoTse: "DEPUTADO ESTADUAL", uf: "MG" }).em, "na Assembleia Legislativa (Minas Gerais)");
+});
+
+const PLANO = { ano: 2026, url: "https://tse.exemplo/ficha", paginas: 84, eixos: [
+  { numero: 4, titulo: "Garantir o direito à educação", pagina: 30 }, { numero: 5, titulo: "Fortalecer a saúde <b>", pagina: 34 }],
+relacoes: {
+  1: { temas: ["Educação"], eixosTema: [4] },
+  2: { temas: ["Finanças Públicas e Orçamento"], orgaos: ["Saúde"], eixosOrgao: [5] },
+  3: { temas: ["Educação"], eixosTema: [4], orgaos: ["Educação"], eixosOrgao: [4] },
+  4: { temas: ["Saúde"], eixosTema: [5], orgaos: ["Educação"], eixosOrgao: [4] },
+  5: { temas: ["Finanças Públicas e Orçamento"], orgaos: ["Casa Civil"] },
+  6: { temas: ["Homenagens e Datas Comemorativas"] } } };
+
+test("relacaoComPlano mostra o eixo pelo tema e pelo ministério, e diz quando é o mesmo eixo ou não há eixo", () => {
+  const tema = relacaoComPlano({ id: 1 }, PLANO);
+  assert.match(tema, /Pelo tema oficial<\/b> \(Educação\): eixo 4, “Garantir o direito à educação” \(p\. 30\)/);
+  assert.match(tema, /No plano de governo de 2026<\/b>:/);
+  assert.match(tema, /href="https:\/\/tse\.exemplo\/ficha" rel="noopener">Plano no TSE/);
+  assert.doesNotMatch(tema, /Ministério ou órgão/);
+  const orgao = relacaoComPlano({ id: "2" }, PLANO);
+  assert.match(orgao, /Ministério ou órgão beneficiado<\/b> \(Saúde\): eixo 5, “Fortalecer a saúde &lt;b&gt;” \(p\. 34\)/);
+  assert.doesNotMatch(orgao, /Pelo tema oficial/);
+  assert.match(relacaoComPlano({ id: 3 }, PLANO), /\(Educação\): o mesmo eixo do tema/);
+  const dois = relacaoComPlano({ id: 4 }, PLANO);
+  assert.match(dois, /Pelo tema oficial[\s\S]*eixo 5[\s\S]*Ministério ou órgão beneficiado[\s\S]*eixo 4/);
+  assert.match(relacaoComPlano({ id: 5 }, PLANO), /\(Casa Civil\): sem eixo correspondente no plano/);
+  assert.match(relacaoComPlano({ id: 6 }, PLANO), /sem relação direta registrada com um eixo \(tema oficial: Homenagens e Datas Comemorativas\)/);
+  assert.equal(relacaoComPlano({ id: 99 }, PLANO), "");
+  assert.equal(relacaoComPlano({ id: 1 }, null), "");
+});
+
+test("filtrarPropostas busca por texto e tema, e filtra pelo eixo do plano (tema ou ministério) ou pela falta dele", () => {
+  const itens = [1, 2, 3, 4, 5, 6].map((id) => ({ id, tipo: "MPV", numero: id, ano: 2026, ementa: id === 1 ? "Reforma da educação" : "Outra coisa" }));
+  const ids = (/** @type {any} */ f) => filtrarPropostas(itens, PLANO, f).map((x) => x.id);
+  assert.deepEqual(ids({}), [1, 2, 3, 4, 5, 6]);
+  assert.deepEqual(ids({ eixo: "4" }), [1, 3, 4]);
+  assert.deepEqual(ids({ eixo: "5" }), [2, 4]);
+  assert.deepEqual(ids({ eixo: "sem" }), [5, 6]);
+  assert.deepEqual(ids({ busca: "EDUCACAO" }), [1, 3, 4]);
+  assert.deepEqual(ids({ busca: "casa civil" }), [5]);
+  assert.deepEqual(ids({ busca: "mpv 3/2026" }), [3]);
+  assert.deepEqual(ids({ busca: "educação", eixo: "4" }), [1, 3, 4]);
+  assert.deepEqual(ids({ busca: "inexistente" }), []);
+  assert.deepEqual(filtrarPropostas(itens, null, { busca: "reforma" }).map((x) => x.id), [1]);
+  assert.match(filtroPropostas(PLANO), /<option value="5">5\. Fortalecer a saúde &lt;b&gt;<\/option>[\s\S]*value="sem"/);
+  assert.doesNotMatch(filtroPropostas(null), /eixo-propostas/);
+});
+
+test("itemExecutivoComPlano junta a relação ao item, e sem plano o item fica como era", () => {
+  const x = { tipo: "PL", numero: 1, ano: 2025, id: 1, dataApresentacao: "2025-01-10", ementa: "Ementa" };
+  assert.match(itemExecutivoComPlano(PLANO)(x), /Página no Minha Bancada[\s\S]*No plano de governo de 2026/);
+  assert.equal(itemExecutivoComPlano(null)(x), itemExecutivo(x));
+});
+
+test("painelPlano lista os eixos do sumário com a página, escapa o texto e liga à candidatura", () => {
+  const html = painelPlano(PLANO, "Ana <1>");
+  assert.match(html, /Ana &lt;1&gt; entregou ao TSE/);
+  assert.match(html, /PDF de 84 páginas/);
+  assert.match(html, /<li value="5">Fortalecer a saúde &lt;b&gt; <span class="pagina">p\. 34<\/span><\/li>/);
+  assert.match(html, /href="https:\/\/tse\.exemplo\/ficha"/);
+  assert.doesNotMatch(painelPlano({ ...PLANO, eixos: [], paginas: null }, "Ana"), /<ol/);
+});
+
+test("painelPlano do governador diz o cargo e não promete a relação com projetos do Congresso", () => {
+  const html = painelPlano({ ...PLANO, cargo: "GOVERNADOR", uf: "SP", relacoes: undefined }, "Ana");
+  assert.match(html, /ao se candidatar a governador em 2026/);
+  assert.doesNotMatch(html, /enviou ao Congresso/);
+  assert.match(painelPlano(PLANO, "Ana"), /ao se candidatar a presidente/);
+});
+
+test("painelPlano do prefeito diz o cargo e o ano da candidatura", () => {
+  const html = painelPlano({ ...PLANO, ano: 2024, cargo: "PREFEITO", uf: "AC", relacoes: undefined, eixos: [] }, "Eva");
+  assert.match(html, /ao se candidatar a prefeito em 2024/);
+  assert.doesNotMatch(html, /<ol/);
 });
 
 test("itemExecutivo traduz o desfecho do projeto do presidente, escapa a ementa e só liga texto seguro", () => {

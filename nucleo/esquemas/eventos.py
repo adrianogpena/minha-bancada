@@ -43,3 +43,25 @@ class DiaEventos(Registro):
     depois: str | None = None
     locais: dict[str, str] = {}
     cobertura: dict[str, dict[str, Any]] = {}
+
+
+class Pauta(Registro):
+    """Um compromisso do calendário legislativo: sessão do Plenário ou reunião de comissão, com os itens da pauta.
+
+    `id_fonte` é o id do evento na Casa. Cada item da pauta guarda só o rótulo ("PL 123/2025") e, quando a fonte traz, o id da
+    proposição na Casa (`prop`); ementa e autores saem da proposição, no `gerar`. `itens_em` é o dia em que a pauta foi lida (a pauta
+    muda até a sessão; depois dela não é lida de novo).
+    """
+
+    ENTIDADE = "pauta"
+    casa: str
+    data: DataISO = None
+    hora: str | None = None
+    tipo: str | None = None
+    orgao: str | None = None
+    orgao_nome: str | None = None
+    situacao: str | None = None
+    titulo: str | None = None
+    local: str | None = None
+    itens: list[dict[str, Any]] = []
+    itens_em: DataISO = None

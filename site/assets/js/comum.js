@@ -1,6 +1,6 @@
 // @ts-check
 /* Peças de interface usadas por várias páginas. */
-import { $, esc, carregar, urlSegura } from "./util.js";
+import { $, esc, carregar, data, urlSegura } from "./util.js";
 import { ligarGlossario } from "./glossario.js";
 
 /** @typedef {{ rotulo: string, cor: string }} TipoVoto */
@@ -138,9 +138,9 @@ function menuItem(atual) {
 
 /* Navegação do modo celular (estilo em mobile.css; no computador fica escondida): barra inferior + folha "Mais". */
 /** @type {LinkMenu[]} */
-const BARRA_MOBILE = [["index.html", "Políticos", "inicio"], ["camara.html", "Câmara", "camara"], ["votacoes.html", "Votações", "votacoes"], ["historico.html", "Histórico", "historico"]];
+const BARRA_MOBILE = [["index.html", "Políticos", "inicio"], ["camara.html", "Câmara", "camara"], ["votacoes.html", "Votações", "votacoes"], ["calendario.html", "Calendário", "calendario"]];
 /** @type {LinkMenu[]} */
-const MAIS_MOBILE = [["senado.html", "Senado", "senado"], ["assembleia.html", "Assembleias", "assembleia"], ["proposicoes.html", "Proposições", "proposicoes"], ["ministerios.html", "Ministérios", "ministerios"], ["tribunais.html", "Tribunais", "tribunais"], ["informado.html", "Fique informado", "informado"], ["sobre.html", "Sobre os dados", "sobre"], ["mapa-dados.html", "Mapa dos dados", "mapadados"]];
+const MAIS_MOBILE = [["historico.html", "Histórico", "historico"], ["senado.html", "Senado", "senado"], ["assembleia.html", "Assembleias", "assembleia"], ["proposicoes.html", "Proposições", "proposicoes"], ["ministerios.html", "Ministérios", "ministerios"], ["tribunais.html", "Tribunais", "tribunais"], ["informado.html", "Fique informado", "informado"], ["sobre.html", "Sobre os dados", "sobre"], ["mapa-dados.html", "Mapa dos dados", "mapadados"]];
 
 /** @param {string} atual */
 function barraMobile(atual) {
@@ -203,7 +203,7 @@ export function moldura(pagina) {
   /** @type {ItemMenu[]} */
   const links = [
     ["Políticos", [["index.html", "Buscar políticos", "inicio"], ["camara.html", "Câmara", "camara"], ["senado.html", "Senado", "senado"], ["assembleia.html", "Assembleias", "assembleia"], ["ministerios.html", "Ministérios", "ministerios"], ["tribunais.html", "Tribunais", "tribunais"]]],
-    ["Atuação", [["proposicoes.html", "Proposições", "proposicoes"], ["votacoes.html", "Votações", "votacoes"]]],
+    ["Atuação", [["calendario.html", "Calendário", "calendario"], ["proposicoes.html", "Proposições", "proposicoes"], ["votacoes.html", "Votações", "votacoes"]]],
     ["historico.html", "Histórico", "historico"], ["informado.html", "Fique informado", "informado"],
     ["Dados", [["sobre.html", "Sobre os dados", "sobre"], ["mapa-dados.html", "Mapa dos dados", "mapadados"]]]];
   const atual = { fornecedores: "camara", coautoria: "camara", deputado: "camara", votacao: "votacoes", proposicao: "proposicoes", politico: "inicio", semnome: "inicio", ministro: "ministerios", fonte: "sobre" }[pagina] || pagina;
@@ -220,7 +220,7 @@ export function moldura(pagina) {
       Projeto independente, sem vínculo com órgãos públicos ou partidos. Encontrou um erro? Confira sempre a fonte oficial.
     </div></footer>`);
   carregar("dados/meta.json").then((m) => {
-    if (m.atualizadoEm) $("#rodape").insertAdjacentHTML("beforeend", ` Última atualização: ${new Date(m.atualizadoEm).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit" })}.`);
+    if (m.atualizadoEm) $("#rodape").insertAdjacentHTML("beforeend", ` Última atualização: ${data(m.atualizadoEm, true)}.`);
   }).catch(() => {});
 }
 

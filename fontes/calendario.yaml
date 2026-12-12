@@ -1,0 +1,30 @@
+chave: calendario
+coletor: coleta.federal.calendario
+grupo: calendario
+frequencia: diaria
+brasil: false
+prazo_min: 25
+fontes:
+- id: calendario.camara_eventos
+  nome: camara_eventos
+  host: dadosabertos.camara.leg.br
+  tipo: REST
+  endpoints:
+  - https://dadosabertos.camara.leg.br/api/v2/eventos?dataInicio=2026-12-08&dataFim=2026-12-15&itens=100
+  - https://dadosabertos.camara.leg.br/api/v2/eventos/80000/pauta
+  entidades: [pauta]
+  conexoes: 6
+  pausa: 0.0
+  situacao: ativa
+  detalhe: HTTP 200, application/json
+- id: calendario.senado_agenda
+  nome: senado_agenda
+  host: legis.senado.leg.br
+  tipo: REST
+  endpoints:
+  - https://legis.senado.leg.br/dadosabertos/comissao/agenda/20261209/20261216
+  entidades: [pauta]
+  conexoes: 2
+  pausa: 0.3
+  situacao: ativa
+  detalhe: HTTP 200, application/json

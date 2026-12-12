@@ -1,16 +1,18 @@
 // @ts-check
 /* Ficha de um político (TSE ou Senado). */
-import { $, esc, reais, reaisCentavos, data, param, carregar, urlSegura } from "./util.js";
+import { $, esc, data, param, carregar, urlSegura } from "./util.js";
 import { itemFicha, foto, listaPaginada, erro, ligarAbas } from "./comum.js";
-import { linksRedes, fonteRedesTse, divulgaUrl, linhaNoCargoAte, linhaSubsidio, blocoPatrimonioFontes, completarEleicao } from "./ficha.js";
+import { linksRedes, fonteRedesTse, divulgaUrl, linhaNoCargoAte, linhaSubsidio, completarEleicao } from "./ficha.js";
 import { arquivoTse, fontes, UFS, carregarAposentadoria, carregarInabilitacoes, TCU_INABILITADOS } from "./apis.js";
 import { linkPolitico } from "./mapa.js";
 import { marcarTermos } from "./glossario.js";
-import { EXECUTIVOS, casaLegislativa, itemGoverno, LEGENDA_PRESIDENTE, legendaGoverno, AVISO_PRESIDENTE, AVISO_PROPOSTAS_PRESIDENTE, avisoGovernoPropostas, avisoGoverno, itemExecutivo } from "./executivo.js";
+import { EXECUTIVOS, casaLegislativa, itemGoverno, LEGENDA_PRESIDENTE, legendaGoverno, AVISO_PRESIDENTE, AVISO_PROPOSTAS_PRESIDENTE, avisoGovernoPropostas, avisoGoverno, itemExecutivoComPlano } from "./executivo.js";
+import { painelPlano, filtroPropostas, ligarFiltroPropostas } from "./plano.js";
 import { painelEleicaoDe } from "./eleicao.js";
 import { montarSenador, painelAposentadoria } from "./senador.js";
 import { montarEstadual } from "./estadual.js";
 import { carregarEmendas, painelEmendas } from "./emendas.js";
+import { perfilPadrao, painelPatrimonio, montarPatrimonio } from "./layout-politico.js";
 import { abaEventos, painelEventos, montarEventos } from "./eventos.js";
 
 /* Inabilitação do TCU: a fonte não traz CPF, então a ligação é só por nome completo e UF do caso; o processo deixa conferir se é a mesma pessoa. */
@@ -90,7 +92,6 @@ export async function paginaPolitico() {
     if (montado) return;
   }
 
-  const bens = p.bens || [];
   const executivo = EXECUTIVOS.has(p.cargoTse);
   const casa = /** @type {{ quem: string, em: string, link: [string, string] | null }} */ (casaLegislativa(p));
   const divulga = divulgaUrl(p);
@@ -98,32 +99,36 @@ export async function paginaPolitico() {
   const fonteTse = divulga ? [["Candidatura no DivulgaCandContas (TSE)", divulga]] : [];
 
   const fichas = fichasEventos(p);
-  const painelPerfil = `
-    <p class="situacao">${situacao}</p>
-    ${urlSegura(p.paginaAtual, true) ? `<p class="aviso">Já tem mandato hoje. <a href="${esc(p.paginaAtual)}">Ver votos, projetos e gastos do mandato atual</a>.</p>` : ""}
-    ${p.fonte === "senado" ? `<p class="aviso">Os votos e projetos deste senador não puderam ser carregados agora. Veja no ${urlSegura(p.pagina) ? `<a href="${esc(p.pagina)}" rel="noopener">perfil oficial no Senado</a>` : "perfil oficial no Senado"}.</p>` : ""}
-
+  const fichaHtml = `
     <h2>Ficha</h2>
     <dl class="ficha">${ficha.map(itemFicha).join("")}
       <dt>Onde atua</dt><dd>${esc(local)}</dd>
     </dl>
-    ${p.fonte === "tse" ? fontes([...fonteTse, ["Dados de candidatos (TSE)", arquivoTse("consulta_cand", p)]]) : ""}
+    ${p.fonte === "tse" ? fontes([...fonteTse, ["Dados de candidatos (TSE)", arquivoTse("consulta_cand", p)]])
+    : `<p class="fonte"><span class="rotulo-fonte">Fonte</span> <a href="https://legis.senado.leg.br/dadosabertos">Dados Abertos do Senado Federal</a>.${p.fimMandato ? ` Mandato até ${data(p.fimMandato, true)}.` : ""}</p>`}
     ${painelAposentadoria(p.aposentadoria)}
-    ${avisoInabilitacao(p.inabilitacoes, p.uf)}
-    ${painelEmendas(p.emendas)}
-
-    ${p.fonte === "tse" ? `
-    <h2>Bens declarados em ${esc(p.ano)}</h2>
-    <p>Total: <b>${reaisCentavos(p.totalBens)}</b>${bens.length ? `, em ${bens.length} ${bens.length === 1 ? "item" : "itens"}` : ""}. Valores informados pelo próprio candidato ao registrar a candidatura.</p>
-    <div id="lista-bens"></div>
-    ${blocoPatrimonioFontes(p, fonteTse)}`
-    : `<p class="fonte"><span class="rotulo-fonte">Fonte</span> <a href="https://legis.senado.leg.br/dadosabertos">Dados Abertos do Senado Federal</a>.${p.fimMandato ? ` Mandato até ${data(p.fimMandato, true)}.` : ""}</p>`}`;
+    ${avisoInabilitacao(p.inabilitacoes, p.uf)}`;
+  const excecoes = `
+    <p class="situacao">${situacao}</p>
+    ${urlSegura(p.paginaAtual, true) ? `<p class="aviso">Já tem mandato hoje. <a href="${esc(p.paginaAtual)}">Ver votos, projetos e gastos do mandato atual</a>.</p>` : ""}
+    ${p.fonte === "senado" ? `<p class="aviso">Os votos e projetos deste senador não puderam ser carregados agora. Veja no ${urlSegura(p.pagina) ? `<a href="${esc(p.pagina)}" rel="noopener">perfil oficial no Senado</a>` : "perfil oficial no Senado"}.</p>` : ""}`;
+  const painelPerfil = perfilPadrao({
+    ficha: { html: fichaHtml },
+    emendas: { html: painelEmendas(p.emendas) },
+  }, { excecoes });
+  const painelBens = painelPatrimonio(p.fonte === "tse" ? p : null);
 
   /* Para estes cargos ainda não temos votos nem projetos coletados; as abas dizem isso e levam à fonte oficial. */
   const presidente = p.cargoTse === "PRESIDENTE" && p.estado === "atual";
   let enviados = [];
   if (presidente) { try { enviados = await carregar("dados/executivo.json"); } catch { /* sem dados: cai no texto padrão */ } }
   const comDados = presidente && enviados.length > 0;
+  /* Plano de governo da candidatura (de quem foi eleito presidente ou governador em 2026, ou prefeito em 2024): serve à ficha de 2026 e à do cargo atual. */
+  /** @type {import("./plano.js").PlanoGoverno | null} */
+  let plano = null;
+  /* O prefeito eleito em 2024 fica no arquivo da UF dele: são milhares. */
+  const arquivoPlano = p.cargoTse === "PREFEITO" && p.uf ? `dados/plano_governo/${p.uf}.json` : p.cargoTse === "PRESIDENTE" || p.cargoTse === "GOVERNADOR" ? "dados/plano_governo.json" : "";
+  if (arquivoPlano && p.pessoa) { try { plano = (await carregar(arquivoPlano))[p.pessoa] || null; } catch { /* sem dados: sem o quadro do plano */ } }
   /* Governador em exercício: o que enviou à Assembleia, quando ela usa um sistema que já coletamos. */
   let governo = null;
   if (p.cargoTse === "GOVERNADOR" && p.estado === "atual" && /^[A-Z]{2}$/.test(p.uf || "")) {
@@ -176,10 +181,11 @@ export async function paginaPolitico() {
         ${fontes([casa.link].filter(Boolean))}</section>`;
 
   const painelPropostas = `<section class="painel"><div class="painel-titulo"><h2>Propostas</h2></div>
-      ${comDados ? `<p>Projetos de lei, leis complementares, emendas à Constituição e medidas provisórias enviados por ${esc(nome)} ao Congresso desde 2023: <b>${enviados.length}</b>. As propostas de campanha ficam no plano de governo da candidatura no TSE.</p><p>${esc(nome)} é o <b>autor</b> de todos: são propostas do Poder Executivo. Cada item mostra o que ele fez e o que o Congresso fez depois.</p>${LEGENDA_PRESIDENTE}<div id="lista-enviados"></div>${AVISO_PROPOSTAS_PRESIDENTE}` : ""}
+      ${plano ? painelPlano(plano, nome) : ""}
+      ${comDados ? `<p>Projetos de lei, leis complementares, emendas à Constituição e medidas provisórias enviados por ${esc(nome)} ao Congresso desde 2023: <b>${enviados.length}</b>. As propostas de campanha ficam no plano de governo da candidatura no TSE.</p><p>${esc(nome)} é o <b>autor</b> de todos: são propostas do Poder Executivo. Cada item mostra o que ele fez e o que o Congresso fez depois.</p>${LEGENDA_PRESIDENTE}${filtroPropostas(plano)}<div id="lista-enviados"></div>${AVISO_PROPOSTAS_PRESIDENTE}` : ""}
       ${comGoverno ? `<p>Projetos de lei, leis complementares, ${prefeito ? "emendas à Lei Orgânica" : "emendas à Constituição"}, medidas provisórias e mensagens enviados por ${esc(nome)} ${orgao} desde ${prefeito ? 2025 : 2023}: <b>${enviadosGov.length}</b>. As propostas de campanha ficam no plano de governo da candidatura no TSE.</p><p>${esc(nome)} é o <b>autor</b> de todos: são propostas do Executivo. Cada item mostra o que ${prefeito ? "o prefeito" : "o governador"} fez e o que ${prefeito ? "a Câmara" : "a Assembleia"} fez depois.</p>${legendaGoverno(prefeito)}<div id="lista-enviados-gov"></div>${avisoGovernoPropostas(prefeito)}` : ""}
       ${doVice ? `<p>${esc(p.cargo)} não apresenta projetos à Assembleia. Os projetos enviados pelo governo, e os vetos, estão na página de <a href="${esc(linkPolitico(doVice.gov))}">${esc(doVice.gov.n)}</a>.</p>` : ""}
-      ${comDados || comGoverno || doVice ? "" : executivo
+      ${comDados || comGoverno || doVice || plano ? "" : executivo
         ? `<p>As propostas de ${esc(nome)} estão no plano de governo registrado na candidatura, quando o candidato o apresentou ao TSE. Ele fica na página da candidatura, junto com as certidões e a prestação de contas.</p>`
         : `<p>Ainda não temos os projetos apresentados por ${esc(nome)} ${esc(casa.em)}. A lista de autoria e a tramitação ficam no site oficial da casa.</p>
            <p>As propostas de campanha, quando registradas, ficam na página da candidatura no TSE.</p>`}
@@ -194,13 +200,15 @@ export async function paginaPolitico() {
       </div>
     </section>
     <div class="abas-pagina" role="tablist" aria-label="Seções do perfil">
-      <button type="button" role="tab" id="aba-perfil" aria-controls="painel-perfil" data-aba="perfil">Perfil e bens</button>
+      <button type="button" role="tab" id="aba-perfil" aria-controls="painel-perfil" data-aba="perfil">Perfil</button>
+      <button type="button" role="tab" id="aba-patrimonio" aria-controls="painel-patrimonio" data-aba="patrimonio">Patrimônio</button>
       <button type="button" role="tab" id="aba-eleicao" aria-controls="painel-eleicao" data-aba="eleicao">Quem o elegeu?</button>
       <button type="button" role="tab" id="aba-votacoes" aria-controls="painel-votacoes" data-aba="votacoes">${comDados ? "Sanções e vetos" : comGoverno ? "Vetos" : "Votações"}</button>
       <button type="button" role="tab" id="aba-propostas" aria-controls="painel-propostas" data-aba="propostas">Propostas</button>
       ${fichas.length ? abaEventos : ""}
     </div>
     <div role="tabpanel" id="painel-perfil" aria-labelledby="aba-perfil">${painelPerfil}</div>
+    <div role="tabpanel" id="painel-patrimonio" aria-labelledby="aba-patrimonio" hidden>${painelBens}</div>
     <div role="tabpanel" id="painel-eleicao" aria-labelledby="aba-eleicao" hidden>${painelEleicaoDe(p, nome)}</div>
     <div role="tabpanel" id="painel-votacoes" aria-labelledby="aba-votacoes" hidden>${painelVotacoes}</div>
     <div role="tabpanel" id="painel-propostas" aria-labelledby="aba-propostas" hidden>${painelPropostas}</div>
@@ -212,13 +220,11 @@ export async function paginaPolitico() {
     listaPaginada($("#lista-enviados-gov"), enviadosGov, itemGoverno(prefeito), 15);
   }
   if (comDados) {
-    listaPaginada($("#lista-sancoes"), aprovados, itemExecutivo, 15, "Nenhum projeto virou lei ainda.");
-    listaPaginada($("#lista-enviados"), enviados, itemExecutivo, 15);
+    listaPaginada($("#lista-sancoes"), aprovados, itemExecutivoComPlano(plano), 15, "Nenhum projeto virou lei ainda.");
+    const desenharEnviados = (/** @type {typeof enviados} */ lista) => listaPaginada($("#lista-enviados"), lista, itemExecutivoComPlano(plano), 15, "Nenhuma proposta com esse filtro.");
+    desenharEnviados(enviados);
+    ligarFiltroPropostas(alvo, enviados, plano, desenharEnviados);
   }
 
-  if (p.fonte === "tse") {
-    listaPaginada($("#lista-bens"), bens, ([tipo, desc, valor]) => `<li>
-      <span class="quando"><b>${esc(tipo)}</b></span><b>${reais(valor)}</b>
-      ${desc ? `<span class="texto">${esc(desc.charAt(0) + desc.slice(1).toLowerCase())}</span>` : ""}</li>`, 10, "Nenhum bem declarado.");
-  }
+  if (p.fonte === "tse") montarPatrimonio(alvo, p);
 }

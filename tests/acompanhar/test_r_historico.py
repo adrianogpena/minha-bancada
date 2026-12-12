@@ -235,7 +235,7 @@ def test_ministros_troca_pedidos_resposta_prazo_convocacao_e_licenca(repo):
     repo.salvar("dados/ministros/planalto.json", planalto("B"))
     repo.salvar("dados/ministros/camara_2026.json", {"itens": {
         "100": ric(1, remessa="2025-12-20", prazoFim="2026-01-03"), "101": ric(2, remessa="2025-12-20", prazoFim="2026-01-10", resposta="2026-01-04"),
-        "102": {**req, "situacao": "Aprovado", "dataStatus": "2026-01-04"}, "103": ric(3, dataApresentacao="2026-01-04")}})
+        "102": {**req, "situacao": "Aprovado", "dataStatus": "2026-01-04"}, "103": ric(3, dataApresentacao="2026-01-04", autores=[[1, "Fulana"], [None, "Comissão"]])}})
     repo.salvar("dados/ministros/senado_2026.json", {"itens": {
         "900": {"identificacao": "RQS 9/2026", "tipoConteudo": "Convocação de autoridades", "ementa": "Convoca o Ministro da Saúde", "autoria": "Senador X (PT/BA)",
                 "dataApresentacao": "2026-01-01", "deliberacao": "Aprovado", "dataDeliberacao": "2026-01-04"},
@@ -252,7 +252,7 @@ def test_ministros_troca_pedidos_resposta_prazo_convocacao_e_licenca(repo):
     vencido, = por(ev, titulo="RIC 1/2026", categoria="ministro")
     assert vencido["mudanca"][1] == "Prazo vencido sem resposta" and vencido["dataDoAto"] == "2026-01-03"
     novo, = por(ev, titulo="RIC 3/2026", categoria="ministro")
-    assert novo["relevancia"] == 1 and novo["resumo"] == "Pedido ao ministério: Saúde" and novo["politicos"][0]["codigo"] == "dep:1"
+    assert novo["relevancia"] == 1 and novo["resumo"] == "Pedido ao ministério: Saúde" and [p["codigo"] for p in novo["politicos"]][:2] == ["dep:1", "min:saude"]
     convocacao, = por(ev, titulo="REQ 5/2026", categoria="ministro")
     assert convocacao["relevancia"] == 3 and convocacao["resumo"] == "Convocação ou convite a ministro aprovado"
     senado_aprovado, = por(ev, titulo="RQS 9/2026", categoria="ministro")

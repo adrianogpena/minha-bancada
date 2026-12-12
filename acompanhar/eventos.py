@@ -328,7 +328,7 @@ def ministros_camara(ctx: Contexto, antes: Arvore, depois: Arvore, hoje: str, on
     for f in arquivos_:
         for m in historico_ministros.pedidos_camara((a.get(f) or {}).get("itens", {}), (b.get(f) or {}).get("itens", {}), hoje, ontem):
             y = m["item"]
-            autores = [ctx.deputado(int(i)) for i, _ in y.get("autores", [])]
+            autores = [ctx.deputado(int(i)) for i, _ in y.get("autores", []) if i is not None]
             saida.append(_evento_pedido(m, ctx, autores, fontes_camara(m["id"], y.get("inteiroTeor")), next((p["uf"] for p in autores if p.get("uf")), None)))
     return saida
 

@@ -1,17 +1,19 @@
 {
  "avisos": [],
  "completaEm": "2026-12-08",
- "duracao_s": 12.8,
+ "duracao_s": 16.6,
  "etapas_falhas": [],
  "recursos": {
-  "contratos": "2026-12-04T15:52:30.409867",
+  "contratos": "2026-12-10T17:40:28.433471",
   "gabinete": "2026-10|2026-11-24T20:08:51.797228",
   "licitacoes": "2026-11-11T18:58:46.489918"
  },
  "registros": {
-  "coleta_arquivo": 2,
+  "coleta_arquivo": 5,
+  "contrato": 238,
+  "despesa": 305,
   "parlamentar": 24,
-  "proposicao": 1173
+  "proposicao": 1176
  },
- "ultima_leitura": "2026-12-08"
+ "ultima_leitura": "2026-12-12"
 }

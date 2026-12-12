@@ -5,8 +5,8 @@
   "estaduais-rj: contratos e atas de registro: HTTPSConnectionPool(host='transparencia.alerj.rj.gov.br', port=443): Max retries exceeded with url: /section/report/118 (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1011)')))",
   "estaduais-rj: normas: prazo esgotado"
  ],
- "completaEm": "2026-12-08",
- "duracao_s": 1511.8,
+ "completaEm": "2026-12-12",
+ "duracao_s": 1511.0,
  "etapas_falhas": [
   "emendas",
   "contratos e atas de registro",
@@ -18,9 +18,9 @@
   "norma": 815,
   "parlamentar": 70,
   "presenca": 413,
-  "proposicao": 77041,
-  "sessao": 717,
+  "proposicao": 77186,
+  "sessao": 725,
   "vista_deputado": 560
  },
- "ultima_leitura": "2026-12-08"
+ "ultima_leitura": "2026-12-12"
 }

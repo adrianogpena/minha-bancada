@@ -1,13 +1,13 @@
 {
  "avisos": [
-  "tcu: inabilitados: 404 Client Error:  for url: https://contas.tcu.gov.br/ords/condenacao/consulta/inabilitados?limit=500&offset=0",
-  "tcu: inidoneos: 404 Client Error:  for url: https://contas.tcu.gov.br/ords/condenacao/consulta/inidoneos?limit=500&offset=0"
+  "tcu: inabilitados: HTTPSConnectionPool(host='contas.tcu.gov.br', port=443): Max retries exceeded with url: /ords/condenacao/consulta/inabilitados?limit=500&offset=0 (Caused by NewConnectionError(\"HTTPSConnection(host='contas.tcu.gov.br', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable\"))",
+  "tcu: inidoneos: HTTPSConnectionPool(host='contas.tcu.gov.br', port=443): Max retries exceeded with url: /ords/condenacao/consulta/inidoneos?limit=500&offset=0 (Caused by NewConnectionError(\"HTTPSConnection(host='contas.tcu.gov.br', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable\"))"
  ],
- "duracao_s": 3.6,
+ "duracao_s": 129.4,
  "etapas_falhas": [
   "inabilitados",
   "inidoneos"
  ],
  "registros": {},
- "ultima_leitura": "2026-12-08"
+ "ultima_leitura": "2026-12-12"
 }

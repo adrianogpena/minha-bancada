@@ -1,20 +1,19 @@
 {
  "avisos": [
-  "pessoal-gabinete do deputado 220640 (portal): HTTPSConnectionPool(host='www.camara.leg.br', port=443): Max retries exceeded with url: /deputados/220640/pessoal-gabinete (Caused by ResponseError('too many 500 error responses'))",
-  "pessoal-gabinete do deputado 220641 (portal): HTTPSConnectionPool(host='www.camara.leg.br', port=443): Max retries exceeded with url: /deputados/220641/pessoal-gabinete (Caused by ResponseError('too many 500 error responses'))",
-  "pessoal-gabinete do deputado 220642 (portal): HTTPSConnectionPool(host='www.camara.leg.br', port=443): Max retries exceeded with url: /deputados/220642/pessoal-gabinete (Caused by ResponseError('too many 500 error responses'))",
-  "pessoal-gabinete do deputado 220643 (portal): HTTPSConnectionPool(host='www.camara.leg.br', port=443): Max retries exceeded with url: /deputados/220643/pessoal-gabinete (Caused by ResponseError('too many 500 error responses'))"
+  "pessoal-gabinete do deputado 178954 (portal): HTTPSConnectionPool(host='www.camara.leg.br', port=443): Max retries exceeded with url: /deputados/178954/pessoal-gabinete (Caused by ResponseError('too many 500 error responses'))",
+  "pessoal-gabinete do deputado 178962 (portal): HTTPSConnectionPool(host='www.camara.leg.br', port=443): Max retries exceeded with url: /deputados/178962/pessoal-gabinete (Caused by ResponseError('too many 500 error responses'))",
+  "pessoal-gabinete do deputado 178963 (portal): HTTPSConnectionPool(host='www.camara.leg.br', port=443): Max retries exceeded with url: /deputados/178963/pessoal-gabinete (Caused by ResponseError('too many 500 error responses'))"
  ],
  "completaEm": "2026-12-08",
- "duracao_s": 632.2,
+ "duracao_s": 631.4,
  "etapas_falhas": [],
  "registros": {
   "bloco": 7,
-  "despesa": 129903,
-  "orgao_deputado": 13449,
-  "parlamentar": 512,
-  "presenca": 583,
-  "recursos_deputado": 512
+  "despesa": 131582,
+  "orgao_deputado": 13433,
+  "parlamentar": 513,
+  "presenca": 584,
+  "recursos_deputado": 513
  },
- "ultima_leitura": "2026-12-08"
+ "ultima_leitura": "2026-12-12"
 }

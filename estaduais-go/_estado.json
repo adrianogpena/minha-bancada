@@ -3,17 +3,17 @@
   "GO: votos ligados a Sem Nome (18): ['AMILTON FILHO', 'Amilton Filho', 'DEL. EDUARDO PRADO', 'DELEGADA FERNANDA', 'DRª. ZELI', 'Del. Eduardo Prado', 'Delegada Fernanda', 'ELIEL JUNIOR', 'Eliel Junior', 'GIVAGO VALADARES', 'Givago Valadares', 'LEO PORTILHO']"
  ],
  "completaEm": "2026-12-08",
- "duracao_s": 125.2,
+ "duracao_s": 125.6,
  "etapas_falhas": [],
  "registros": {
   "coleta_arquivo": 8,
   "contrato": 254,
   "despesa": 1253,
   "parlamentar": 41,
-  "proposicao": 1653,
+  "proposicao": 1692,
   "regra_ressarcimento": 1,
-  "votacao": 1653,
-  "voto": 68700
+  "votacao": 1692,
+  "voto": 69586
  },
- "ultima_leitura": "2026-12-08"
+ "ultima_leitura": "2026-12-12"
 }

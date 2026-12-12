@@ -97,3 +97,12 @@ def test_salvar_candidaturas_por_ano(tmp_path):
     assert [c["id"] for c in lido] == sorted(C.id_candidatura(2022, n) for n in (1, 2, 3, 4))
     assert {(c["eleicao"], c["sequencial"]) for c in lido} == {(2022, str(n)) for n in (1, 2, 3, 4)}
     assert C.id_disputa(2022, "GOVERNADOR", "SP") in json.loads((tmp_path / "saida" / "nucleo" / "disputas" / "2022.json").read_text(encoding="utf-8"))
+
+
+def test_salvar_candidaturas_divide_ano_grande(tmp_path, monkeypatch):
+    res, _ = rodar(tmp_path)
+    monkeypatch.setattr(C, "CANDIDATURAS_POR_ARQUIVO", 3)
+    C.salvar_candidaturas(res, tmp_path / "saida")
+    pasta = tmp_path / "saida" / "nucleo" / "candidaturas"
+    ids = [c["id"] for n in (1, 2) for c in json.loads((pasta / f"2022-{n}.json").read_text(encoding="utf-8"))]
+    assert sorted(ids) == sorted(C.id_candidatura(2022, n) for n in (1, 2, 3, 4)) and not (pasta / "2022.json").exists()

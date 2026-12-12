@@ -3,7 +3,7 @@ coletor: coleta.estaduais.mg
 uf: MG
 grupo: estaduais
 frequencia: diaria
-brasil: false
+brasil: true
 prazo_min: 25
 fontes:
 - id: estaduais-mg.mg_site

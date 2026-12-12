@@ -458,6 +458,17 @@ def test_autorias_coautoria_vira_uma_materia_so_e_falha_individual_nao_apaga(tmp
     assert sorted(p["id_fonte"] for p in c.armazem.ler("senado", "proposicao")) == ["111"]
 
 
+def test_autorias_de_ex_senador_saem_com_as_materias(tmp_path):
+    c = coletor(tmp_path)
+    com_senadores(c, [{"id": "1", "nome": "A", "uf": "AC"}, {"id": "2", "nome": "B", "uf": "SP"}])
+    rotear(c, {"/processo": [processo_s(111, "PL 10/2024")]})
+    c.autorias()
+    com_senadores(c, [{"id": "2", "nome": "B", "uf": "SP"}])
+    c.autorias()
+    assert sorted(a["id_fonte"] for a in c.armazem.ler("senado", "autoria")) == ["2|111"]
+    assert sorted(p["id_fonte"] for p in c.armazem.ler("senado", "proposicao")) == ["111"]
+
+
 def com_materia(c, atualizado):
     proposicao, autoria = proposicao_e_autoria("581", {"id": "176328", "processo": 9127383, "tipo": "PLP", "numero": "299", "ano": 2026, "atualizadoEm": atualizado,
                                                       "principal": True}, 0)

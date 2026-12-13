@@ -1,10 +1,8 @@
 {
  "avisos": [
-  "plano de governo 2024, 60002390931: PDF CE/2024CE60002390931_01.pdf ilegível (Cannot read an empty file)",
-  "plano de governo 2024, 130002262477: PDF MG/2024MG130002262477_01.pdf ilegível (Reached maximum number of tokens per stream.)",
   "tse-planos: planos: prazo esgotado"
  ],
- "duracao_s": 1500.1,
+ "duracao_s": 1500.5,
  "etapas_falhas": [
   "planos"
  ],
@@ -23,13 +21,21 @@
     "MG",
     "MS",
     "MT",
-    "PA"
+    "PA",
+    "PB",
+    "PE",
+    "PI",
+    "PR",
+    "RJ",
+    "RN",
+    "RO",
+    "RR"
    ],
    "versao": 3
   }
  },
  "registros": {
-  "plano_governo": 2535
+  "plano_governo": 3880
  },
  "ultima_leitura": "2026-12-12"
 }

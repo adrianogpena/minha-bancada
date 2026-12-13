@@ -1,7 +1,7 @@
 {
  "avisos": [],
  "completaEm": "2026-12-08",
- "duracao_s": 16.6,
+ "duracao_s": 111.6,
  "etapas_falhas": [],
  "recursos": {
   "contratos": "2026-12-10T17:40:28.433471",
@@ -9,9 +9,7 @@
   "licitacoes": "2026-11-11T18:58:46.489918"
  },
  "registros": {
-  "coleta_arquivo": 5,
-  "contrato": 238,
-  "despesa": 305,
+  "coleta_arquivo": 2,
   "parlamentar": 24,
   "proposicao": 1176
  },

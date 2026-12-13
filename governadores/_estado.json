@@ -1,6 +1,6 @@
 {
  "avisos": [],
- "duracao_s": 125.9,
+ "duracao_s": 128.5,
  "etapas_falhas": [],
  "governo": {
   "AC/2023": "2026-12-08",
@@ -33,7 +33,7 @@
   "TO/2026": "2026-12-12"
  },
  "registros": {
-  "proposicao": 4094
+  "proposicao": 4109
  },
  "ultima_leitura": "2026-12-12"
 }

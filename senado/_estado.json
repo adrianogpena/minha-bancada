@@ -1,7 +1,7 @@
 {
  "avisos": [],
  "completaEm": "2026-12-08",
- "duracao_s": 473.1,
+ "duracao_s": 314.2,
  "etapas_falhas": [],
  "registros": {
   "aposentado": 59,
@@ -17,5 +17,5 @@
   "votacao": 210,
   "voto": 17010
  },
- "ultima_leitura": "2026-12-12"
+ "ultima_leitura": "2026-12-13"
 }

@@ -1,19 +1,15 @@
 {
- "avisos": [
-  "ministros: gabinete: HTTPSConnectionPool(host='pt.wikipedia.org', port=443): Max retries exceeded with url: /w/api.php?action=parse&page=Lista+de+membros+do+gabinete+de+Lula+%282023%E2%80%93presente%29&prop=wikitext&format=json&formatversion=2&redirects=1 (Caused by ResponseError('too many 429 error responses'))"
- ],
- "duracao_s": 75.2,
- "etapas_falhas": [
-  "gabinete"
- ],
+ "avisos": [],
+ "duracao_s": 36.6,
+ "etapas_falhas": [],
  "lidos": [
   "senado-2026",
   "senado-2025"
  ],
  "registros": {
-  "ministro": 117,
+  "ministro": 234,
   "parlamentar": 8,
   "proposicao": 21172
  },
- "ultima_leitura": "2026-12-12"
+ "ultima_leitura": "2026-12-13"
 }

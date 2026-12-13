@@ -4,20 +4,18 @@
   "estaduais-pa: presença: HTTPSConnectionPool(host='alepa.pa.gov.br', port=443): Read timed out. (read timeout=60)",
   "estaduais-pa: votações: HTTPSConnectionPool(host='alepa.pa.gov.br', port=443): Max retries exceeded with url: /Legislativo/VotacoesNominais (Caused by ReadTimeoutError(\"HTTPSConnectionPool(host='alepa.pa.gov.br', port=443): Read timed out. (read timeout=30)\"))",
   "PA: pautas e atas 2025: HTTPSConnectionPool(host='alepa.pa.gov.br', port=443): Max retries exceeded with url: /Legislativo/Pautas (Caused by ReadTimeoutError(\"HTTPSConnectionPool(host='alepa.pa.gov.br', port=443): Read timed out. (read timeout=30)\"))",
-  "PA: pautas e atas 2026: HTTPSConnectionPool(host='alepa.pa.gov.br', port=443): Max retries exceeded with url: /Legislativo/Pautas (Caused by ReadTimeoutError(\"HTTPSConnectionPool(host='alepa.pa.gov.br', port=443): Read timed out. (read timeout=30)\"))",
-  "estaduais-pa: verba e gabinete: prazo esgotado; sem rodar: diárias, servidores de gabinete, remuneração, contratos e licitações, concluir"
+  "PA: pautas e atas 2026: HTTPSConnectionPool(host='alepa.pa.gov.br', port=443): Max retries exceeded with url: /Legislativo/Atas (Caused by ReadTimeoutError(\"HTTPSConnectionPool(host='alepa.pa.gov.br', port=443): Read timed out. (read timeout=30)\"))",
+  "estaduais-pa: normas: prazo esgotado; sem rodar: verba e gabinete, diárias, servidores de gabinete, remuneração, contratos e licitações, concluir"
  ],
- "duracao_s": 1500.2,
+ "duracao_s": 1500.9,
  "etapas_falhas": [
   "deputados",
   "presença",
   "votações",
-  "verba e gabinete"
+  "normas"
  ],
  "registros": {
-  "coleta_arquivo": 3,
-  "despesa": 1206,
-  "norma": 2563
+  "mes_pautas": 12
  },
- "ultima_leitura": "2026-12-12"
+ "ultima_leitura": "2026-12-13"
 }

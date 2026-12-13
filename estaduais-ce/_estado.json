@@ -1,7 +1,7 @@
 {
  "avisos": [],
  "completaEm": "2026-12-08",
- "duracao_s": 217.4,
+ "duracao_s": 168.8,
  "etapas_falhas": [],
  "registros": {
   "coleta_arquivo": 14,
@@ -12,5 +12,5 @@
   "regra_ressarcimento": 1,
   "tramitacao": 23655
  },
- "ultima_leitura": "2026-12-12"
+ "ultima_leitura": "2026-12-13"
 }

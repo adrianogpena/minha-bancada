@@ -3,7 +3,7 @@
   "GO: votos ligados a Sem Nome (18): ['AMILTON FILHO', 'Amilton Filho', 'DEL. EDUARDO PRADO', 'DELEGADA FERNANDA', 'DRª. ZELI', 'Del. Eduardo Prado', 'Delegada Fernanda', 'ELIEL JUNIOR', 'Eliel Junior', 'GIVAGO VALADARES', 'Givago Valadares', 'LEO PORTILHO']"
  ],
  "completaEm": "2026-12-08",
- "duracao_s": 121.9,
+ "duracao_s": 128.4,
  "etapas_falhas": [],
  "registros": {
   "coleta_arquivo": 8,
@@ -15,5 +15,5 @@
   "votacao": 1692,
   "voto": 69586
  },
- "ultima_leitura": "2026-12-12"
+ "ultima_leitura": "2026-12-13"
 }

@@ -1,10 +1,11 @@
 {
  "avisos": [
-  "planos de governo 2024: 403 Client Error: Forbidden for url: https://cdn.tse.jus.br/estatistica/sead/odsele/consulta_cand/consulta_cand_2024.zip",
-  "planos de governo 2026: 403 Client Error: Forbidden for url: https://cdn.tse.jus.br/estatistica/sead/odsele/consulta_cand/consulta_cand_2026.zip"
+  "tse-planos: planos: prazo esgotado"
  ],
- "duracao_s": 0.3,
- "etapas_falhas": [],
+ "duracao_s": 1500.2,
+ "etapas_falhas": [
+  "planos"
+ ],
  "planosParcial": {
   "2024": {
    "ufs": [
@@ -28,11 +29,16 @@
     "RJ",
     "RN",
     "RO",
-    "RR"
+    "RR",
+    "RS",
+    "SC",
+    "SE"
    ],
    "versao": 3
   }
  },
- "registros": {},
- "ultima_leitura": "2026-12-13"
+ "registros": {
+  "plano_governo": 4736
+ },
+ "ultima_leitura": "2026-12-15"
 }

@@ -3,11 +3,11 @@
  "duracao_s": 133.7,
  "etapas_falhas": [],
  "registros": {
-  "coleta_arquivo": 3,
+  "coleta_arquivo": 5,
   "despesa": 47283,
   "parlamentar": 77,
-  "proposicao": 6345,
-  "tramitacao": 13293
+  "proposicao": 21389,
+  "tramitacao": 35722
  },
- "ultima_leitura": "2026-12-13"
+ "ultima_leitura": "2026-12-15"
 }

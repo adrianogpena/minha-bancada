@@ -1,16 +1,16 @@
 {
  "avisos": [],
  "completaEm": "2026-12-08",
- "duracao_s": 168.8,
+ "duracao_s": 207.1,
  "etapas_falhas": [],
  "registros": {
   "coleta_arquivo": 14,
-  "contrato": 373,
+  "contrato": 374,
   "despesa": 2743,
   "parlamentar": 51,
   "proposicao": 6057,
   "regra_ressarcimento": 1,
   "tramitacao": 23655
  },
- "ultima_leitura": "2026-12-13"
+ "ultima_leitura": "2026-12-15"
 }

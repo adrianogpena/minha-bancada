@@ -1,21 +1,28 @@
 {
  "avisos": [
-  "estaduais-pa: deputados: HTTPSConnectionPool(host='alepa.pa.gov.br', port=443): Max retries exceeded with url: /Transparencia/FrequenciaSessoes (Caused by ReadTimeoutError(\"HTTPSConnectionPool(host='alepa.pa.gov.br', port=443): Read timed out. (read timeout=30)\"))",
-  "estaduais-pa: presença: HTTPSConnectionPool(host='alepa.pa.gov.br', port=443): Read timed out. (read timeout=60)",
-  "estaduais-pa: votações: HTTPSConnectionPool(host='alepa.pa.gov.br', port=443): Max retries exceeded with url: /Legislativo/VotacoesNominais (Caused by ReadTimeoutError(\"HTTPSConnectionPool(host='alepa.pa.gov.br', port=443): Read timed out. (read timeout=30)\"))",
-  "PA: pautas e atas 2025: HTTPSConnectionPool(host='alepa.pa.gov.br', port=443): Max retries exceeded with url: /Legislativo/Pautas (Caused by ReadTimeoutError(\"HTTPSConnectionPool(host='alepa.pa.gov.br', port=443): Read timed out. (read timeout=30)\"))",
-  "PA: pautas e atas 2026: HTTPSConnectionPool(host='alepa.pa.gov.br', port=443): Max retries exceeded with url: /Legislativo/Atas (Caused by ReadTimeoutError(\"HTTPSConnectionPool(host='alepa.pa.gov.br', port=443): Read timed out. (read timeout=30)\"))",
-  "estaduais-pa: normas: prazo esgotado; sem rodar: verba e gabinete, diárias, servidores de gabinete, remuneração, contratos e licitações, concluir"
+  "estaduais-pa: verba e gabinete: HTTPSConnectionPool(host='sigep.alepa.pa.gov.br', port=443): Max retries exceeded with url: /transp/frame_verbagabinete.php (Caused by ConnectTimeoutError(<HTTPSConnection(host='sigep.alepa.pa.gov.br', port=443) at 0x7f4999fccad0>, 'Connection to sigep.alepa.pa.gov.br timed out. (connect timeout=15)'))",
+  "estaduais-pa: servidores de gabinete: sigep.alepa.pa.gov.br não aceitou conexão antes nesta coleta",
+  "estaduais-pa: remuneração: sigep.alepa.pa.gov.br não aceitou conexão antes nesta coleta"
  ],
- "duracao_s": 1500.9,
+ "duracao_s": 1327.9,
  "etapas_falhas": [
-  "deputados",
-  "presença",
-  "votações",
-  "normas"
+  "verba e gabinete",
+  "servidores de gabinete",
+  "remuneração"
  ],
  "registros": {
-  "mes_pautas": 12
+  "coleta_arquivo": 64,
+  "contrato": 125,
+  "despesa": 2640,
+  "mes_pautas": 48,
+  "mes_votacoes": 47,
+  "norma": 2563,
+  "parlamentar": 41,
+  "presenca": 9840,
+  "proposicao": 2,
+  "sessao": 174,
+  "votacao": 2,
+  "voto": 82
  },
- "ultima_leitura": "2026-12-13"
+ "ultima_leitura": "2026-12-15"
 }

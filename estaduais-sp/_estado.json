@@ -6,7 +6,7 @@
   "SP: verba 2025: HTTPSConnectionPool(host='www.al.sp.gov.br', port=443): Max retries exceeded with url: /repositorioDados/deputados/despesas_gabinetes_2025.xml (Caused by ResponseError('too many 503 error responses'))",
   "SP: verba 2026: HTTPSConnectionPool(host='www.al.sp.gov.br', port=443): Max retries exceeded with url: /repositorioDados/deputados/despesas_gabinetes_2026.xml (Caused by ResponseError('too many 503 error responses'))"
  ],
- "duracao_s": 454.4,
+ "duracao_s": 517.3,
  "etapas_falhas": [
   "deputados",
   "proposições"
@@ -15,13 +15,13 @@
   "coleta_arquivo": 13,
   "contrato": 1066,
   "despesa": 939,
-  "norma": 568,
-  "norma_vista": 568,
+  "norma": 574,
+  "norma_vista": 574,
   "parlamentar": 94,
   "presenca": 1031,
   "regra_ressarcimento": 1,
-  "sessao": 1541,
-  "sessao_lida": 648
+  "sessao": 1549,
+  "sessao_lida": 649
  },
- "ultima_leitura": "2026-12-13"
+ "ultima_leitura": "2026-12-15"
 }

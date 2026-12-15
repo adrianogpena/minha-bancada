@@ -1,6 +1,6 @@
 {
  "avisos": [],
- "duracao_s": 36.6,
+ "duracao_s": 52.0,
  "etapas_falhas": [],
  "lidos": [
   "senado-2026",
@@ -9,7 +9,7 @@
  "registros": {
   "ministro": 234,
   "parlamentar": 8,
-  "proposicao": 21172
+  "proposicao": 21174
  },
- "ultima_leitura": "2026-12-13"
+ "ultima_leitura": "2026-12-15"
 }

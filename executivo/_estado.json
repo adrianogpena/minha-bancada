@@ -1,25 +1,9 @@
 {
- "avisos": [
-  "executivo: PL de 2023: HTTPSConnectionPool(host='dadosabertos.camara.leg.br', port=443): Max retries exceeded with url: /api/v2/proposicoes?itens=100&autor=Poder+Executivo&siglaTipo=PL&ano=2023 (Caused by ConnectTimeoutError(<HTTPSConnection(host='dadosabertos.camara.leg.br', port=443) at 0x7f8cf5f4e3c0>, 'Connection to dadosabertos.camara.leg.br timed out. (connect timeout=15)'))",
-  "executivo: PLP de 2023: dadosabertos.camara.leg.br não aceitou conexão antes nesta coleta",
-  "executivo: PEC de 2023: dadosabertos.camara.leg.br não aceitou conexão antes nesta coleta",
-  "executivo: MPV de 2023: dadosabertos.camara.leg.br não aceitou conexão antes nesta coleta",
-  "executivo: PL de 2024: dadosabertos.camara.leg.br não aceitou conexão antes nesta coleta",
-  "executivo: PLP de 2024: dadosabertos.camara.leg.br não aceitou conexão antes nesta coleta",
-  "executivo: PEC de 2024: dadosabertos.camara.leg.br não aceitou conexão antes nesta coleta",
-  "executivo: MPV de 2024: dadosabertos.camara.leg.br não aceitou conexão antes nesta coleta",
-  "executivo: PL de 2025: dadosabertos.camara.leg.br não aceitou conexão antes nesta coleta",
-  "executivo: PLP de 2025: dadosabertos.camara.leg.br não aceitou conexão antes nesta coleta",
-  "executivo: PEC de 2025: dadosabertos.camara.leg.br não aceitou conexão antes nesta coleta",
-  "executivo: MPV de 2025: dadosabertos.camara.leg.br não aceitou conexão antes nesta coleta",
-  "executivo: PL de 2026: dadosabertos.camara.leg.br não aceitou conexão antes nesta coleta",
-  "executivo: PLP de 2026: dadosabertos.camara.leg.br não aceitou conexão antes nesta coleta",
-  "executivo: PEC de 2026: dadosabertos.camara.leg.br não aceitou conexão antes nesta coleta",
-  "executivo: MPV de 2026: dadosabertos.camara.leg.br não aceitou conexão antes nesta coleta",
-  "executivo: nada coletado; arquivo anterior mantido"
- ],
- "duracao_s": 192.7,
+ "avisos": [],
+ "duracao_s": 42.8,
  "etapas_falhas": [],
- "registros": {},
- "ultima_leitura": "2026-12-13"
+ "registros": {
+  "proposicao": 83
+ },
+ "ultima_leitura": "2026-12-15"
 }

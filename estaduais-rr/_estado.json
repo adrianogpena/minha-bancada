@@ -1,14 +1,17 @@
 {
- "avisos": [],
+ "avisos": [
+  "estaduais-rr: deputados: SOCKSHTTPSConnectionPool(host='al.rr.leg.br', port=443): Read timed out."
+ ],
  "completaEm": "2026-12-08",
- "duracao_s": 170.3,
- "etapas_falhas": [],
+ "duracao_s": 258.8,
+ "etapas_falhas": [
+  "deputados"
+ ],
  "registros": {
-  "coleta_arquivo": 9,
-  "contrato": 210,
+  "coleta_arquivo": 7,
+  "contrato": 133,
   "despesa": 940,
-  "parlamentar": 25,
   "servidor": 1657
  },
- "ultima_leitura": "2026-12-13"
+ "ultima_leitura": "2026-12-15"
 }

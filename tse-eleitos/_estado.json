@@ -1,11 +1,12 @@
 {
  "avisos": [],
  "completaEm": "2026-12-08",
- "duracao_s": 617.8,
+ "duracao_s": 76.0,
  "etapas_falhas": [],
  "registros": {
-  "eleito": 1650,
-  "marca": 1
+  "eleito": 1646,
+  "marca": 2,
+  "mesma_pessoa": 57
  },
- "ultima_leitura": "2026-12-13"
+ "ultima_leitura": "2026-12-15"
 }

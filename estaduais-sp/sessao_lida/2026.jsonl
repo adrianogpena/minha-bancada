@@ -278,10 +278,10 @@
 {"ano": 2026, "detalhes": {}, "fonte_id": "estaduais-sp.sp_legis_sessoes", "id_fonte": "24211", "lida_em": "2026-12-16"}
 {"ano": 2026, "detalhes": {}, "fonte_id": "estaduais-sp.sp_legis_sessoes", "id_fonte": "24212", "lida_em": "2026-12-16"}
 {"ano": 2026, "detalhes": {}, "fonte_id": "estaduais-sp.sp_legis_sessoes", "id_fonte": "24214", "lida_em": "2026-12-16"}
-{"ano": 2026, "detalhes": {}, "fonte_id": "estaduais-sp.sp_legis_sessoes", "id_fonte": "24215", "lida_em": "2026-12-16"}
+{"ano": 2026, "detalhes": {}, "falha_em": "2026-12-16", "fonte_id": "estaduais-sp.sp_legis_sessoes", "id_fonte": "24215", "lida_em": "2026-12-16"}
 {"ano": 2026, "detalhes": {}, "fonte_id": "estaduais-sp.sp_legis_sessoes", "id_fonte": "24216", "lida_em": "2026-12-16"}
 {"ano": 2026, "detalhes": {}, "fonte_id": "estaduais-sp.sp_legis_sessoes", "id_fonte": "24217", "lida_em": "2026-12-16"}
-{"ano": 2026, "detalhes": {}, "fonte_id": "estaduais-sp.sp_legis_sessoes", "id_fonte": "24218", "lida_em": "2026-12-16"}
+{"ano": 2026, "detalhes": {}, "falha_em": "2026-12-16", "fonte_id": "estaduais-sp.sp_legis_sessoes", "id_fonte": "24218", "lida_em": "2026-12-16"}
 {"ano": 2026, "detalhes": {}, "fonte_id": "estaduais-sp.sp_legis_sessoes", "id_fonte": "24219", "lida_em": "2026-12-16"}
 {"ano": 2026, "detalhes": {}, "fonte_id": "estaduais-sp.sp_legis_sessoes", "id_fonte": "24220", "lida_em": "2026-12-16"}
 {"ano": 2026, "detalhes": {}, "fonte_id": "estaduais-sp.sp_legis_sessoes", "id_fonte": "24221", "lida_em": "2026-12-16"}
@@ -309,3 +309,5 @@
 {"ano": 2026, "detalhes": {}, "fonte_id": "estaduais-sp.sp_legis_sessoes", "id_fonte": "24243", "lida_em": "2026-12-16"}
 {"ano": 2026, "detalhes": {}, "fonte_id": "estaduais-sp.sp_legis_sessoes", "id_fonte": "24244", "lida_em": "2026-12-16"}
 {"ano": 2026, "detalhes": {}, "fonte_id": "estaduais-sp.sp_legis_sessoes", "id_fonte": "24245", "lida_em": "2026-12-16"}
+{"ano": 2026, "detalhes": {}, "fonte_id": "estaduais-sp.sp_legis_sessoes", "id_fonte": "24246", "lida_em": "2026-12-16"}
+{"ano": 2026, "detalhes": {}, "fonte_id": "estaduais-sp.sp_legis_sessoes", "id_fonte": "24248", "lida_em": "2026-12-16"}

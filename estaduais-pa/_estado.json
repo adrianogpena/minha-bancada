@@ -1,21 +1,22 @@
 {
  "avisos": [
-  "estaduais-pa: verba e gabinete: HTTPSConnectionPool(host='sigep.alepa.pa.gov.br', port=443): Max retries exceeded with url: /transp/frame_verbagabinete.php (Caused by ConnectTimeoutError(<HTTPSConnection(host='sigep.alepa.pa.gov.br', port=443) at 0x7f06caeda6f0>, 'Connection to sigep.alepa.pa.gov.br timed out. (connect timeout=15)'))",
-  "estaduais-pa: diárias: prazo esgotado; sem rodar: servidores de gabinete, remuneração, contratos e licitações, concluir"
+  "estaduais-pa: normas: prazo esgotado; sem rodar: verba e gabinete, diárias, servidores de gabinete, remuneração, contratos e licitações, concluir"
  ],
- "duracao_s": 1500.2,
+ "duracao_s": 1500.8,
  "etapas_falhas": [
-  "verba e gabinete",
-  "diárias"
+  "normas"
  ],
  "registros": {
-  "coleta_arquivo": 52,
+  "coleta_arquivo": 51,
   "mes_pautas": 48,
   "mes_votacoes": 47,
-  "norma": 2563,
+  "norma": 1273,
   "parlamentar": 41,
-  "presenca": 9840,
-  "sessao": 177
+  "presenca": 8241,
+  "proposicao": 3,
+  "sessao": 175,
+  "votacao": 3,
+  "voto": 123
  },
  "ultima_leitura": "2026-12-16"
 }

@@ -1,44 +1,14 @@
 {
  "avisos": [
-  "tse-planos: planos: prazo esgotado"
+  "plano de governo 2026, 40002532272: PDF AM/2026AM40002532272_03.pdf ilegível (Reached maximum number of tokens per stream.)",
+  "plano de governo 2026, 260002547415: PDF SE/2026SE260002547415_01.pdf ilegível (More than one /FontFile found in {'/Ascent': 800, '/CIDSet': IndirectObject(279, 0, 139643019623936), '/CapHeight': 621, '/Descent': -500, '/Flags': 6, '/FontBBox': IndirectObject(352, 0, 139643019623936), '/FontFile2': IndirectObject(282, 0, 139643019623936), '/FontFile3': IndirectObject(280, 0, 139643019623936), '/FontName': '/PCRQVJ+CIDFont+F6', '/ItalicAngle': 0, '/StemV': IndirectObject(356, 0, 139643019623936), '/Type': '/FontDescriptor'})"
  ],
- "duracao_s": 1500.2,
- "etapas_falhas": [
-  "planos"
- ],
- "planosParcial": {
-  "2024": {
-   "ufs": [
-    "AC",
-    "AL",
-    "AM",
-    "AP",
-    "BA",
-    "CE",
-    "ES",
-    "GO",
-    "MA",
-    "MG",
-    "MS",
-    "MT",
-    "PA",
-    "PB",
-    "PE",
-    "PI",
-    "PR",
-    "RJ",
-    "RN",
-    "RO",
-    "RR",
-    "RS",
-    "SC",
-    "SE"
-   ],
-   "versao": 3
-  }
- },
+ "completaEm": "2026-12-16",
+ "duracao_s": 810.7,
+ "etapas_falhas": [],
+ "planosParcial": {},
  "registros": {
-  "plano_governo": 4736
+  "plano_governo": 5719
  },
- "ultima_leitura": "2026-12-15"
+ "ultima_leitura": "2026-12-16"
 }

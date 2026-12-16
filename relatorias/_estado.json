@@ -1,11 +1,23 @@
 {
  "avisos": [
-  "relatorias: STJ segunda-secao 20240229.json: Expecting ',' delimiter: line 24 column 1 (char 592)"
+  "relatorias: TCU: HTTPSConnectionPool(host='dados-abertos.apps.tcu.gov.br', port=443): Max retries exceeded with url: /api/acordao/recupera-acordaos?inicio=0&quantidade=1000 (Caused by NewConnectionError(\"HTTPSConnection(host='dados-abertos.apps.tcu.gov.br', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable\"))",
+  "relatorias: STJ corte-especial: 403 Client Error: Forbidden for url: https://dadosabertos.web.stj.jus.br/api/3/action/package_show?id=espelhos-de-acordaos-corte-especial",
+  "relatorias: STJ primeira-secao: 403 Client Error: Forbidden for url: https://dadosabertos.web.stj.jus.br/api/3/action/package_show?id=espelhos-de-acordaos-primeira-secao",
+  "relatorias: STJ segunda-secao: 403 Client Error: Forbidden for url: https://dadosabertos.web.stj.jus.br/api/3/action/package_show?id=espelhos-de-acordaos-segunda-secao",
+  "relatorias: STJ terceira-secao: 403 Client Error: Forbidden for url: https://dadosabertos.web.stj.jus.br/api/3/action/package_show?id=espelhos-de-acordaos-terceira-secao",
+  "relatorias: STJ primeira-turma: 403 Client Error: Forbidden for url: https://dadosabertos.web.stj.jus.br/api/3/action/package_show?id=espelhos-de-acordaos-primeira-turma",
+  "relatorias: STJ segunda-turma: 403 Client Error: Forbidden for url: https://dadosabertos.web.stj.jus.br/api/3/action/package_show?id=espelhos-de-acordaos-segunda-turma",
+  "relatorias: STJ terceira-turma: 403 Client Error: Forbidden for url: https://dadosabertos.web.stj.jus.br/api/3/action/package_show?id=espelhos-de-acordaos-terceira-turma",
+  "relatorias: STJ quarta-turma: 403 Client Error: Forbidden for url: https://dadosabertos.web.stj.jus.br/api/3/action/package_show?id=espelhos-de-acordaos-quarta-turma",
+  "relatorias: STJ quinta-turma: 403 Client Error: Forbidden for url: https://dadosabertos.web.stj.jus.br/api/3/action/package_show?id=espelhos-de-acordaos-quinta-turma",
+  "relatorias: STJ sexta-turma: 403 Client Error: Forbidden for url: https://dadosabertos.web.stj.jus.br/api/3/action/package_show?id=espelhos-de-acordaos-sexta-turma"
  ],
- "duracao_s": 29.1,
- "etapas_falhas": [],
+ "duracao_s": 72.3,
+ "etapas_falhas": [
+  "TCU"
+ ],
  "registros": {
-  "ministro_tribunal": 4100
+  "ministro_tribunal": 2050
  },
- "ultima_leitura": "2026-12-15"
+ "ultima_leitura": "2026-12-16"
 }

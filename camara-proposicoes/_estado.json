@@ -1,13 +1,13 @@
 {
  "avisos": [],
- "duracao_s": 845.1,
+ "duracao_s": 840.7,
  "etapas_falhas": [],
  "registros": {
   "consulta_deputado": 513,
-  "proposicao": 37267,
-  "tramitacao": 27812,
-  "votacao": 141,
-  "voto": 6436
+  "proposicao": 37483,
+  "tramitacao": 35008,
+  "votacao": 105,
+  "voto": 6610
  },
- "ultima_leitura": "2026-12-15"
+ "ultima_leitura": "2026-12-16"
 }

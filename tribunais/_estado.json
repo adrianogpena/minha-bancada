@@ -1,13 +1,15 @@
 {
  "avisos": [
+  "tribunais: STF: HTTPSConnectionPool(host='pt.wikipedia.org', port=443): Max retries exceeded with url: /w/api.php?action=parse&prop=text&format=json&formatversion=2&redirects=1&page=Supremo_Tribunal_Federal (Caused by ResponseError('too many 429 error responses'))",
   "tribunais: STM: STM: só 0 ministros reconhecidos no site oficial; mantendo a lista anterior"
  ],
- "duracao_s": 13.2,
+ "duracao_s": 62.3,
  "etapas_falhas": [
+  "STF",
   "STM"
  ],
  "registros": {
-  "ministro_tribunal": 535
+  "ministro_tribunal": 428
  },
- "ultima_leitura": "2026-12-15"
+ "ultima_leitura": "2026-12-16"
 }

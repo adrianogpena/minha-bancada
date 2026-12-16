@@ -8,11 +8,11 @@
   "estaduais-pe: gabinete: dadosabertos.alepe.pe.gov.br não aceitou conexão antes nesta coleta",
   "estaduais-pe: contratos do órgão: dadosabertos.alepe.pe.gov.br não aceitou conexão antes nesta coleta"
  ],
- "duracao_s": 149.0,
+ "duracao_s": 157.3,
  "etapas_falhas": [
   "gabinete",
   "contratos do órgão"
  ],
  "registros": {},
- "ultima_leitura": "2026-12-15"
+ "ultima_leitura": "2026-12-16"
 }

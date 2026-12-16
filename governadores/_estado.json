@@ -1,12 +1,12 @@
 {
  "avisos": [
-  "governadores: governo AM: HTTPSConnectionPool(host='sapl.al.am.leg.br', port=443): Max retries exceeded with url: /api/base/autor/?page=1&page_size=100 (Caused by ConnectTimeoutError(<HTTPSConnection(host='sapl.al.am.leg.br', port=443) at 0x7fe7de6caff0>, 'Connection to sapl.al.am.leg.br timed out. (connect timeout=15)'))",
-  "governadores: governo AL: HTTPSConnectionPool(host='sapl.al.al.leg.br', port=443): Max retries exceeded with url: /api/base/autor/?page=1&page_size=100 (Caused by ConnectTimeoutError(<HTTPSConnection(host='sapl.al.al.leg.br', port=443) at 0x7fe7de6c8b60>, 'Connection to sapl.al.al.leg.br timed out. (connect timeout=15)'))",
-  "governadores: governo RO: HTTPSConnectionPool(host='sapl.al.ro.leg.br', port=443): Max retries exceeded with url: /api/base/autor/?page=1&page_size=100 (Caused by ConnectTimeoutError(<HTTPSConnection(host='sapl.al.ro.leg.br', port=443) at 0x7fe7de6ca240>, 'Connection to sapl.al.ro.leg.br timed out. (connect timeout=15)'))",
-  "governadores: governo AC: HTTPSConnectionPool(host='sapl.al.ac.leg.br', port=443): Max retries exceeded with url: /api/base/autor/?page=1&page_size=100 (Caused by ConnectTimeoutError(<HTTPSConnection(host='sapl.al.ac.leg.br', port=443) at 0x7fe7de6cb230>, 'Connection to sapl.al.ac.leg.br timed out. (connect timeout=15)'))",
-  "governadores: governo PI: HTTPSConnectionPool(host='sapl.al.pi.leg.br', port=443): Max retries exceeded with url: /api/base/autor/?page=1&page_size=100 (Caused by ConnectTimeoutError(<HTTPSConnection(host='sapl.al.pi.leg.br', port=443) at 0x7fe7de66cfe0>, 'Connection to sapl.al.pi.leg.br timed out. (connect timeout=15)'))"
+  "governadores: governo AM: HTTPSConnectionPool(host='sapl.al.am.leg.br', port=443): Max retries exceeded with url: /api/base/autor/?page=1&page_size=100 (Caused by ConnectTimeoutError(<HTTPSConnection(host='sapl.al.am.leg.br', port=443) at 0x7f65fdc26ed0>, 'Connection to sapl.al.am.leg.br timed out. (connect timeout=15)'))",
+  "governadores: governo AL: HTTPSConnectionPool(host='sapl.al.al.leg.br', port=443): Max retries exceeded with url: /api/base/autor/?page=1&page_size=100 (Caused by ConnectTimeoutError(<HTTPSConnection(host='sapl.al.al.leg.br', port=443) at 0x7f65fdc24830>, 'Connection to sapl.al.al.leg.br timed out. (connect timeout=15)'))",
+  "governadores: governo RO: HTTPSConnectionPool(host='sapl.al.ro.leg.br', port=443): Max retries exceeded with url: /api/base/autor/?page=1&page_size=100 (Caused by ConnectTimeoutError(<HTTPSConnection(host='sapl.al.ro.leg.br', port=443) at 0x7f65fdc26270>, 'Connection to sapl.al.ro.leg.br timed out. (connect timeout=15)'))",
+  "governadores: governo AC: HTTPSConnectionPool(host='sapl.al.ac.leg.br', port=443): Max retries exceeded with url: /api/base/autor/?page=1&page_size=100 (Caused by ConnectTimeoutError(<HTTPSConnection(host='sapl.al.ac.leg.br', port=443) at 0x7f65fdc24a10>, 'Connection to sapl.al.ac.leg.br timed out. (connect timeout=15)'))",
+  "governadores: governo PI: HTTPSConnectionPool(host='sapl.al.pi.leg.br', port=443): Max retries exceeded with url: /api/base/autor/?page=1&page_size=100 (Caused by ConnectTimeoutError(<HTTPSConnection(host='sapl.al.pi.leg.br', port=443) at 0x7f65fdc242f0>, 'Connection to sapl.al.pi.leg.br timed out. (connect timeout=15)'))"
  ],
- "duracao_s": 578.6,
+ "duracao_s": 412.1,
  "etapas_falhas": [
   "governo AM",
   "governo AL",
@@ -30,7 +30,7 @@
   "PB/2023": "2026-12-15",
   "PB/2024": "2026-12-15",
   "PB/2025": "2026-12-15",
-  "PB/2026": "2026-12-15",
+  "PB/2026": "2026-12-16",
   "PI/2023": "2026-12-08",
   "PI/2024": "2026-12-08",
   "PI/2025": "2026-12-08",
@@ -42,10 +42,10 @@
   "TO/2023": "2026-12-15",
   "TO/2024": "2026-12-15",
   "TO/2025": "2026-12-15",
-  "TO/2026": "2026-12-15"
+  "TO/2026": "2026-12-16"
  },
  "registros": {
-  "proposicao": 5234
+  "proposicao": 1176
  },
- "ultima_leitura": "2026-12-15"
+ "ultima_leitura": "2026-12-16"
 }

@@ -1,13 +1,19 @@
 {
- "avisos": [],
- "duracao_s": 839.9,
+ "avisos": [
+  "votos: 404 Client Error: Not Found for url: https://dadosabertos.camara.leg.br/api/v2/votacoes/2541085-19/votos",
+  "votos: 404 Client Error: Not Found for url: https://dadosabertos.camara.leg.br/api/v2/votacoes/2526910-21/votos",
+  "votos: 404 Client Error: Not Found for url: https://dadosabertos.camara.leg.br/api/v2/votacoes/2497660-32/votos",
+  "votos: 404 Client Error: Not Found for url: https://dadosabertos.camara.leg.br/api/v2/votacoes/2543191-31/votos",
+  "votos: 404 Client Error: Not Found for url: https://dadosabertos.camara.leg.br/api/v2/votacoes/2527110-23/votos"
+ ],
+ "duracao_s": 924.6,
  "etapas_falhas": [],
  "registros": {
   "consulta_deputado": 513,
-  "proposicao": 38097,
-  "tramitacao": 40123,
-  "votacao": 91,
-  "voto": 2067
+  "proposicao": 38539,
+  "tramitacao": 36118,
+  "votacao": 965,
+  "voto": 4502
  },
- "ultima_leitura": "2026-12-16"
+ "ultima_leitura": "2026-12-17"
 }

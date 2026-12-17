@@ -1,22 +1,24 @@
 {
  "avisos": [
-  "estaduais-pa: normas: prazo esgotado; sem rodar: verba e gabinete, diárias, servidores de gabinete, remuneração, contratos e licitações, concluir"
+  "PA: remuneração 2026-10 sem linha de deputado para: JOÃO PINGARILHO",
+  "PA: remuneração 2026-11 sem linha de deputado para: JOÃO PINGARILHO"
  ],
- "duracao_s": 1500.8,
- "etapas_falhas": [
-  "normas"
- ],
+ "duracao_s": 1486.6,
+ "etapas_falhas": [],
  "registros": {
-  "coleta_arquivo": 51,
+  "coleta_arquivo": 71,
+  "contrato": 125,
+  "despesa": 8841,
   "mes_pautas": 48,
   "mes_votacoes": 47,
-  "norma": 1273,
+  "norma": 2566,
   "parlamentar": 41,
-  "presenca": 8241,
-  "proposicao": 3,
-  "sessao": 175,
-  "votacao": 3,
-  "voto": 123
+  "presenca": 7503,
+  "proposicao": 5,
+  "servidor": 2154,
+  "sessao": 176,
+  "votacao": 5,
+  "voto": 205
  },
- "ultima_leitura": "2026-12-16"
+ "ultima_leitura": "2026-12-17"
 }

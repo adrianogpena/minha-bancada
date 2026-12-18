@@ -1,19 +1,19 @@
 {
  "avisos": [
-  "votos: 404 Client Error: Not Found for url: https://dadosabertos.camara.leg.br/api/v2/votacoes/2541085-19/votos",
-  "votos: 404 Client Error: Not Found for url: https://dadosabertos.camara.leg.br/api/v2/votacoes/2526910-21/votos",
   "votos: 404 Client Error: Not Found for url: https://dadosabertos.camara.leg.br/api/v2/votacoes/2497660-32/votos",
-  "votos: 404 Client Error: Not Found for url: https://dadosabertos.camara.leg.br/api/v2/votacoes/2543191-31/votos",
-  "votos: 404 Client Error: Not Found for url: https://dadosabertos.camara.leg.br/api/v2/votacoes/2527110-23/votos"
+  "votos: 404 Client Error: Not Found for url: https://dadosabertos.camara.leg.br/api/v2/votacoes/2527346-22/votos",
+  "votos: 404 Client Error: Not Found for url: https://dadosabertos.camara.leg.br/api/v2/votacoes/2526910-21/votos",
+  "votos: 404 Client Error: Not Found for url: https://dadosabertos.camara.leg.br/api/v2/votacoes/2527110-23/votos",
+  "votos: 404 Client Error: Not Found for url: https://dadosabertos.camara.leg.br/api/v2/votacoes/2541085-19/votos"
  ],
- "duracao_s": 924.6,
+ "duracao_s": 750.1,
  "etapas_falhas": [],
  "registros": {
   "consulta_deputado": 513,
-  "proposicao": 38539,
-  "tramitacao": 36118,
-  "votacao": 965,
+  "proposicao": 35945,
+  "tramitacao": 34439,
+  "votacao": 963,
   "voto": 4502
  },
- "ultima_leitura": "2026-12-17"
+ "ultima_leitura": "2026-12-18"
 }

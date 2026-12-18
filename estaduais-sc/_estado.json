@@ -2,18 +2,18 @@
  "avisos": [
   "estaduais-sc: regras da cota: seção de gabinetes parlamentares sem ato sobre as cotas; mantém o arquivo anterior"
  ],
- "duracao_s": 253.7,
+ "duracao_s": 364.8,
  "etapas_falhas": [
   "regras da cota"
  ],
  "registros": {
   "coleta_arquivo": 13,
   "contrato": 322,
-  "despesa": 31366,
+  "despesa": 31455,
   "parlamentar": 40,
   "presenca": 1659,
   "proposicao": 2285,
-  "tramitacao": 35746
+  "tramitacao": 35942
  },
- "ultima_leitura": "2026-12-17"
+ "ultima_leitura": "2026-12-18"
 }

@@ -1,21 +1,16 @@
 {
- "avisos": [
-  "CE: diárias 2026: HTTPSConnectionPool(host='transparencia.al.ce.gov.br', port=443): Max retries exceeded with url: /despesas/despesas-diarias?ano=2026&export=csv (Caused by ReadTimeoutError(\"HTTPSConnectionPool(host='transparencia.al.ce.gov.br', port=443): Read timed out. (read timeout=90)\"))",
-  "estaduais-ce: gabinete: HTTPSConnectionPool(host='transparencia.al.ce.gov.br', port=443): Max retries exceeded with url: /gestao-de-pessoas/pessoal (Caused by ReadTimeoutError(\"HTTPSConnectionPool(host='transparencia.al.ce.gov.br', port=443): Read timed out. (read timeout=20)\"))"
- ],
+ "avisos": [],
  "completaEm": "2026-12-08",
- "duracao_s": 536.5,
- "etapas_falhas": [
-  "gabinete"
- ],
+ "duracao_s": 217.5,
+ "etapas_falhas": [],
  "registros": {
-  "coleta_arquivo": 13,
+  "coleta_arquivo": 14,
   "contrato": 374,
-  "despesa": 2746,
+  "despesa": 2747,
   "parlamentar": 51,
   "proposicao": 6081,
   "regra_ressarcimento": 1,
-  "tramitacao": 23834
+  "tramitacao": 23975
  },
- "ultima_leitura": "2026-12-17"
+ "ultima_leitura": "2026-12-18"
 }

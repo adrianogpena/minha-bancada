@@ -4,16 +4,16 @@
   "BA: verba 2025 sem deputado atual (5): ['Alan Sanches', 'Fabíola Mansur', 'Marcelino Galo', 'Marcone Amaral', 'Radiovaldo Costa']",
   "BA: verba 2026 sem deputado atual (5): ['Alan Sanches', 'Fabíola Mansur', 'Marcelino Galo', 'Marcone Amaral', 'Radiovaldo Costa']"
  ],
- "duracao_s": 317.5,
+ "duracao_s": 283.8,
  "etapas_falhas": [],
  "registros": {
   "coleta_arquivo": 20,
-  "contrato": 185,
-  "despesa": 7992,
+  "contrato": 186,
+  "despesa": 7991,
   "emenda": 3992,
   "parlamentar": 63,
   "regra_ressarcimento": 1,
-  "transferencia": 3772
+  "transferencia": 3795
  },
- "ultima_leitura": "2026-12-17"
+ "ultima_leitura": "2026-12-18"
 }

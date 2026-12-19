@@ -1,8 +1,11 @@
 {
  "avisos": [],
  "completaEm": "2026-12-08",
- "duracao_s": 2.3,
+ "duracao_s": 581.1,
  "etapas_falhas": [],
- "registros": {},
- "ultima_leitura": "2026-12-18"
+ "registros": {
+  "eleito": 1682,
+  "marca": 1
+ },
+ "ultima_leitura": "2026-12-19"
 }

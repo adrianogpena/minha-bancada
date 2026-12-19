@@ -1,10 +1,14 @@
 {
- "avisos": [],
- "duracao_s": 110.5,
- "etapas_falhas": [],
+ "avisos": [
+  "vereadores: PE: HTTPSConnectionPool(host='sistemas.tce.pe.gov.br', port=443): Max retries exceeded with url: /DadosAbertos/ListaServidores!json?NomeCargo=VEREADOR (Caused by ResponseError('too many 503 error responses'))"
+ ],
+ "duracao_s": 351.7,
+ "etapas_falhas": [
+  "PE"
+ ],
  "registros": {
-  "coleta_arquivo": 3,
-  "parlamentar": 6716
+  "coleta_arquivo": 2,
+  "parlamentar": 4521
  },
- "ultima_leitura": "2026-12-18"
+ "ultima_leitura": "2026-12-19"
 }

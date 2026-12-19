@@ -1,14 +1,17 @@
 {
- "avisos": [],
+ "avisos": [
+  "RR: contratos no PNCP 2025: SOCKSHTTPSConnectionPool(host='pncp.gov.br', port=443): Max retries exceeded with url: /api/consulta/v1/contratos?dataInicial=20250101&dataFinal=20251231&pagina=1&tamanhoPagina=500&cnpjOrgao=34808220000168 (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'pncp.gov.br'. (_ssl.c:1011)\")))",
+  "RR: contratos no PNCP 2026: SOCKSHTTPSConnectionPool(host='pncp.gov.br', port=443): Max retries exceeded with url: /api/consulta/v1/contratos?dataInicial=20260101&dataFinal=20261231&pagina=1&tamanhoPagina=500&cnpjOrgao=34808220000168 (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'pncp.gov.br'. (_ssl.c:1011)\")))"
+ ],
  "completaEm": "2026-12-08",
- "duracao_s": 313.4,
+ "duracao_s": 131.6,
  "etapas_falhas": [],
  "registros": {
-  "coleta_arquivo": 9,
-  "contrato": 210,
+  "coleta_arquivo": 7,
+  "contrato": 130,
   "despesa": 940,
   "parlamentar": 25,
   "servidor": 1657
  },
- "ultima_leitura": "2026-12-18"
+ "ultima_leitura": "2026-12-19"
 }

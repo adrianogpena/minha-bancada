@@ -1,22 +1,15 @@
 {
- "avisos": [
-  "camara-deputados: deputados: HTTPSConnectionPool(host='dadosabertos.camara.leg.br', port=443): Max retries exceeded with url: /api/v2/deputados?ordem=ASC&ordenarPor=nome&itens=100 (Caused by ConnectTimeoutError(<HTTPSConnection(host='dadosabertos.camara.leg.br', port=443) at 0x7f0cc7c40aa0>, 'Connection to dadosabertos.camara.leg.br timed out. (connect timeout=15)'))",
-  "recursos de deputado (portal): HTTPSConnectionPool(host='www.camara.leg.br', port=443): Max retries exceeded with url: /deputados/62881 (Caused by ConnectTimeoutError(<HTTPSConnection(host='www.camara.leg.br', port=443) at 0x7f0cc798f230>, 'Connection to www.camara.leg.br timed out. (connect timeout=15)'))",
-  "recursos de deputado (portal): www.camara.leg.br não aceitou conexão antes nesta coleta",
-  "recursos de deputado (portal): www.camara.leg.br não aceitou conexão antes nesta coleta",
-  "recursos de deputado (portal): www.camara.leg.br não aceitou conexão antes nesta coleta",
-  "recursos de deputado (portal): www.camara.leg.br não aceitou conexão antes nesta coleta",
-  "camara-deputados: orgaos: dadosabertos.camara.leg.br não aceitou conexão antes nesta coleta",
-  "camara-deputados: blocos: dadosabertos.camara.leg.br não aceitou conexão antes nesta coleta",
-  "presença em eventos de 2026: dadosabertos.camara.leg.br não aceitou conexão antes nesta coleta"
- ],
+ "avisos": [],
  "completaEm": "2026-12-08",
- "duracao_s": 387.1,
- "etapas_falhas": [
-  "deputados",
-  "orgaos",
-  "blocos"
- ],
- "registros": {},
- "ultima_leitura": "2026-12-18"
+ "duracao_s": 679.4,
+ "etapas_falhas": [],
+ "registros": {
+  "bloco": 7,
+  "despesa": 134806,
+  "orgao_deputado": 13439,
+  "parlamentar": 513,
+  "presenca": 584,
+  "recursos_deputado": 513
+ },
+ "ultima_leitura": "2026-12-19"
 }

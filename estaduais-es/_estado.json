@@ -1,10 +1,12 @@
 {
  "avisos": [],
- "duracao_s": 1.2,
+ "duracao_s": 5.6,
  "etapas_falhas": [],
  "parcial": {},
  "registros": {
+  "coleta_arquivo": 2,
+  "despesa": 3,
   "parlamentar": 30
  },
- "ultima_leitura": "2026-12-19"
+ "ultima_leitura": "2026-12-20"
 }

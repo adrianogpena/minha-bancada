@@ -1,9 +1,12 @@
 {
- "avisos": [],
- "duracao_s": 45.5,
+ "avisos": [
+  "lei Lei nº 7.210/1994: HTTPSConnectionPool(host='www.lexml.gov.br', port=443): Max retries exceeded with url: /urn/urn:lex:br:federal:lei:1994-07-11;7210 (Caused by ConnectTimeoutError(<HTTPSConnection(host='www.lexml.gov.br', port=443) at 0x7fde3bf97c20>, 'Connection to www.lexml.gov.br timed out. (connect timeout=15)'))",
+  "lei Lei nº 3.688/1941: www.lexml.gov.br não aceitou conexão antes nesta coleta",
+  "lei Lei nº 6.075/1973: www.lexml.gov.br não aceitou conexão antes nesta coleta",
+  "LexML: 3 falhas seguidas; o resto das leis fica para a próxima coleta"
+ ],
+ "duracao_s": 78.9,
  "etapas_falhas": [],
- "registros": {
-  "lei": 71
- },
- "ultima_leitura": "2026-12-19"
+ "registros": {},
+ "ultima_leitura": "2026-12-20"
 }

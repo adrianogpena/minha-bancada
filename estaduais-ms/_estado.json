@@ -3,7 +3,7 @@
   "MS: CEAP sem deputado eleito em 2022 (2): ['Gleice Jane Barbosa', 'Neno Razuk']"
  ],
  "completaEm": "2026-12-08",
- "duracao_s": 30.4,
+ "duracao_s": 30.2,
  "etapas_falhas": [],
  "registros": {
   "coleta_arquivo": 7,
@@ -13,5 +13,5 @@
   "regra_ressarcimento": 1,
   "sessao": 411
  },
- "ultima_leitura": "2026-12-19"
+ "ultima_leitura": "2026-12-20"
 }

@@ -1,49 +1,25 @@
 {
  "avisos": [
-  "estaduais-rn: deputados: HTTPSConnectionPool(host='api-transparencialegislativa.al.rn.leg.br', port=443): Max retries exceeded with url: /elegis-api-transp-legislativa/parlamentar (Caused by ConnectTimeoutError(<HTTPSConnection(host='api-transparencialegislativa.al.rn.leg.br', port=443) at 0x7f8983c308c0>, 'Connection to api-transparencialegislativa.al.rn.leg.br timed out. (connect timeout=15)'))",
-  "RN: projetos de Cristiane Dantas: api-transparencialegislativa.al.rn.leg.br não aceitou conexão antes nesta coleta",
-  "RN: projetos de Divaneide Basílio: api-transparencialegislativa.al.rn.leg.br não aceitou conexão antes nesta coleta",
-  "RN: projetos de Eudiane Macedo: api-transparencialegislativa.al.rn.leg.br não aceitou conexão antes nesta coleta",
-  "RN: projetos de Isolda Dantas: api-transparencialegislativa.al.rn.leg.br não aceitou conexão antes nesta coleta",
-  "RN: projetos de Terezinha Maia: api-transparencialegislativa.al.rn.leg.br não aceitou conexão antes nesta coleta",
-  "RN: projetos de Adjuto Dias: api-transparencialegislativa.al.rn.leg.br não aceitou conexão antes nesta coleta",
-  "RN: projetos de Coronel Azevedo: api-transparencialegislativa.al.rn.leg.br não aceitou conexão antes nesta coleta",
-  "RN: projetos de Dr. Bernardo: api-transparencialegislativa.al.rn.leg.br não aceitou conexão antes nesta coleta",
-  "RN: projetos de Dr. Kerginaldo: api-transparencialegislativa.al.rn.leg.br não aceitou conexão antes nesta coleta",
-  "RN: projetos de Ezequiel Ferreira: api-transparencialegislativa.al.rn.leg.br não aceitou conexão antes nesta coleta",
-  "RN: projetos de Francisco do PT: api-transparencialegislativa.al.rn.leg.br não aceitou conexão antes nesta coleta",
-  "RN: projetos de Galeno Torquato: api-transparencialegislativa.al.rn.leg.br não aceitou conexão antes nesta coleta",
-  "RN: projetos de Gustavo Carvalho: api-transparencialegislativa.al.rn.leg.br não aceitou conexão antes nesta coleta",
-  "RN: projetos de Hermano Morais: api-transparencialegislativa.al.rn.leg.br não aceitou conexão antes nesta coleta",
-  "RN: projetos de Ivanilson Oliveira: api-transparencialegislativa.al.rn.leg.br não aceitou conexão antes nesta coleta",
-  "RN: projetos de José Dias: api-transparencialegislativa.al.rn.leg.br não aceitou conexão antes nesta coleta",
-  "RN: projetos de Kleber Rodrigues: api-transparencialegislativa.al.rn.leg.br não aceitou conexão antes nesta coleta",
-  "RN: projetos de Luiz Eduardo: api-transparencialegislativa.al.rn.leg.br não aceitou conexão antes nesta coleta",
-  "RN: projetos de Neilton Diógenes: api-transparencialegislativa.al.rn.leg.br não aceitou conexão antes nesta coleta",
-  "RN: projetos de Nelter Queiroz: api-transparencialegislativa.al.rn.leg.br não aceitou conexão antes nesta coleta",
-  "RN: projetos de Taveira Júnior: api-transparencialegislativa.al.rn.leg.br não aceitou conexão antes nesta coleta",
-  "RN: projetos de Tomba Farias: api-transparencialegislativa.al.rn.leg.br não aceitou conexão antes nesta coleta",
-  "RN: projetos de Ubaldo Fernandes: api-transparencialegislativa.al.rn.leg.br não aceitou conexão antes nesta coleta",
-  "RN: projetos de Vivaldo Costa: api-transparencialegislativa.al.rn.leg.br não aceitou conexão antes nesta coleta",
-  "RN: a API respondeu erro na tramitação de 3 projetos (tentados de novo na próxima coleta)",
-  "estaduais-rn: presença: api-transparencialegislativa.al.rn.leg.br não aceitou conexão antes nesta coleta",
+  "RN: a API respondeu erro em 212 sessões plenárias (ids 791 a 2466), fora da presença",
   "estaduais-rn: votações: api-transparencialegislativa.al.rn.leg.br não aceitou conexão antes nesta coleta",
-  "RN: contratos e atas de registro 2025: HTTPSConnectionPool(host='pncp.gov.br', port=443): Max retries exceeded with url: /api/consulta/v1/contratos?dataInicial=20250101&dataFinal=20251231&pagina=1&tamanhoPagina=500&cnpjOrgao=08493371000164 (Caused by ConnectTimeoutError(<HTTPSConnection(host='pncp.gov.br', port=443) at 0x7f8983b22480>, 'Connection to pncp.gov.br timed out. (connect timeout=15)'))",
-  "RN: contratos e atas de registro 2026: pncp.gov.br não aceitou conexão antes nesta coleta",
-  "estaduais-rn: pautas e atas: api-transparencialegislativa.al.rn.leg.br não aceitou conexão antes nesta coleta",
+  "RN: contratos e atas de registro 2025: HTTPSConnectionPool(host='pncp.gov.br', port=443): Max retries exceeded with url: /api/consulta/v1/contratos?dataInicial=20250101&dataFinal=20251231&pagina=1&tamanhoPagina=500&cnpjOrgao=08493371000164 (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'pncp.gov.br'. (_ssl.c:1011)\")))",
+  "RN: contratos e atas de registro 2026: HTTPSConnectionPool(host='pncp.gov.br', port=443): Max retries exceeded with url: /api/consulta/v1/contratos?dataInicial=20260101&dataFinal=20261231&pagina=1&tamanhoPagina=500&cnpjOrgao=08493371000164 (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'pncp.gov.br'. (_ssl.c:1011)\")))",
   "estaduais-rn: normas: api-transparencialegislativa.al.rn.leg.br não aceitou conexão antes nesta coleta"
  ],
  "completaEm": "2026-12-08",
- "duracao_s": 152.7,
+ "duracao_s": 1352.4,
  "etapas_falhas": [
-  "deputados",
-  "presença",
   "votações",
-  "pautas e atas",
   "normas"
  ],
  "registros": {
-  "coleta_arquivo": 5
+  "coleta_arquivo": 10,
+  "falha": 212,
+  "parlamentar": 24,
+  "presenca": 72,
+  "sessao": 853,
+  "tramitacao": 8472,
+  "visto": 498
  },
- "ultima_leitura": "2026-12-19"
+ "ultima_leitura": "2026-12-20"
 }

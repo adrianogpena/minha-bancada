@@ -1,9 +1,7 @@
 {
  "avisos": [],
- "duracao_s": 20.5,
+ "duracao_s": 2.1,
  "etapas_falhas": [],
- "registros": {
-  "viagem": 3771
- },
- "ultima_leitura": "2026-12-19"
+ "registros": {},
+ "ultima_leitura": "2026-12-20"
 }

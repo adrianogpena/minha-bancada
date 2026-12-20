@@ -1,7 +1,7 @@
 {
  "avisos": [],
  "completaEm": "2026-12-08",
- "duracao_s": 679.4,
+ "duracao_s": 478.0,
  "etapas_falhas": [],
  "registros": {
   "bloco": 7,
@@ -11,5 +11,5 @@
   "presenca": 584,
   "recursos_deputado": 513
  },
- "ultima_leitura": "2026-12-19"
+ "ultima_leitura": "2026-12-20"
 }

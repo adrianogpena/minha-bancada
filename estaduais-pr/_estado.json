@@ -8,7 +8,7 @@
   "estaduais-pr: remuneração: 403 Client Error: Forbidden for url: https://transparencia.assembleia.pr.leg.br/api/remuneracao?t=deputado+estadual&mes=11&ano=2026&page=1&search=&searchType=nome",
   "estaduais-pr: fontes vazias: 403 Client Error: Forbidden for url: https://transparencia.assembleia.pr.leg.br/api/ressarcimento"
  ],
- "duracao_s": 132.0,
+ "duracao_s": 131.1,
  "etapas_falhas": [
   "deputados",
   "remuneração",
@@ -22,5 +22,5 @@
   "regra_ressarcimento": 1,
   "servidor": 1
  },
- "ultima_leitura": "2026-12-20"
+ "ultima_leitura": "2026-12-21"
 }

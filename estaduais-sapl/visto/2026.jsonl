@@ -589,6 +589,7 @@
 {"ano": 2026, "arquivo": "materias", "detalhes": {}, "dia": "2026-12-19", "fonte_id": "estaduais-sapl.sapl_estadual_AL", "id_fonte": "materias|16289", "item": "16289"}
 {"ano": 2026, "arquivo": "materias", "detalhes": {}, "dia": "2026-12-19", "fonte_id": "estaduais-sapl.sapl_estadual_AL", "id_fonte": "materias|16290", "item": "16290"}
 {"ano": 2026, "arquivo": "materias", "detalhes": {}, "dia": "2026-12-19", "fonte_id": "estaduais-sapl.sapl_estadual_AL", "id_fonte": "materias|16291", "item": "16291"}
+{"ano": 2026, "arquivo": "materias", "detalhes": {}, "dia": "2026-12-21", "fonte_id": "estaduais-sapl.sapl_estadual_AL", "id_fonte": "materias|16292", "item": "16292"}
 {"ano": 2026, "arquivo": "materias", "detalhes": {}, "dia": "2026-11-29", "fonte_id": "estaduais-sapl.sapl_estadual_AM", "id_fonte": "materias|180125", "item": "180125"}
 {"ano": 2026, "arquivo": "materias", "detalhes": {}, "dia": "2026-11-29", "fonte_id": "estaduais-sapl.sapl_estadual_AM", "id_fonte": "materias|180126", "item": "180126"}
 {"ano": 2026, "arquivo": "materias", "detalhes": {}, "dia": "2026-11-29", "fonte_id": "estaduais-sapl.sapl_estadual_AM", "id_fonte": "materias|180127", "item": "180127"}
@@ -2817,6 +2818,13 @@
 {"ano": 2026, "arquivo": "materias", "detalhes": {}, "dia": "2026-12-15", "fonte_id": "estaduais-sapl.sapl_estadual_RO", "id_fonte": "materias|59082", "item": "59082"}
 {"ano": 2026, "arquivo": "materias", "detalhes": {}, "dia": "2026-12-16", "fonte_id": "estaduais-sapl.sapl_estadual_RO", "id_fonte": "materias|59103", "item": "59103"}
 {"ano": 2026, "arquivo": "materias", "detalhes": {}, "dia": "2026-12-16", "fonte_id": "estaduais-sapl.sapl_estadual_RO", "id_fonte": "materias|59104", "item": "59104"}
+{"ano": 2026, "arquivo": "materias", "detalhes": {}, "dia": "2026-12-21", "fonte_id": "estaduais-sapl.sapl_estadual_RO", "id_fonte": "materias|59124", "item": "59124"}
+{"ano": 2026, "arquivo": "materias", "detalhes": {}, "dia": "2026-12-21", "fonte_id": "estaduais-sapl.sapl_estadual_RO", "id_fonte": "materias|59127", "item": "59127"}
+{"ano": 2026, "arquivo": "materias", "detalhes": {}, "dia": "2026-12-21", "fonte_id": "estaduais-sapl.sapl_estadual_RO", "id_fonte": "materias|59128", "item": "59128"}
+{"ano": 2026, "arquivo": "materias", "detalhes": {}, "dia": "2026-12-21", "fonte_id": "estaduais-sapl.sapl_estadual_RO", "id_fonte": "materias|59129", "item": "59129"}
+{"ano": 2026, "arquivo": "materias", "detalhes": {}, "dia": "2026-12-21", "fonte_id": "estaduais-sapl.sapl_estadual_RO", "id_fonte": "materias|59130", "item": "59130"}
+{"ano": 2026, "arquivo": "materias", "detalhes": {}, "dia": "2026-12-21", "fonte_id": "estaduais-sapl.sapl_estadual_RO", "id_fonte": "materias|59131", "item": "59131"}
+{"ano": 2026, "arquivo": "materias", "detalhes": {}, "dia": "2026-12-21", "fonte_id": "estaduais-sapl.sapl_estadual_RO", "id_fonte": "materias|59132", "item": "59132"}
 {"ano": 2026, "arquivo": "materias", "detalhes": {}, "dia": "2026-11-29", "fonte_id": "estaduais-sapl.sapl_estadual_TO", "id_fonte": "materias|13695", "item": "13695"}
 {"ano": 2026, "arquivo": "materias", "detalhes": {}, "dia": "2026-12-17", "fonte_id": "estaduais-sapl.sapl_estadual_TO", "id_fonte": "materias|13696", "item": "13696"}
 {"ano": 2026, "arquivo": "materias", "detalhes": {}, "dia": "2026-11-29", "fonte_id": "estaduais-sapl.sapl_estadual_TO", "id_fonte": "materias|13699", "item": "13699"}
@@ -3005,7 +3013,7 @@
 {"ano": 2026, "arquivo": "materias", "detalhes": {}, "dia": "2026-12-12", "fonte_id": "estaduais-sapl.sapl_estadual_TO", "id_fonte": "materias|14409", "item": "14409"}
 {"ano": 2026, "arquivo": "materias", "detalhes": {}, "dia": "2026-11-29", "fonte_id": "estaduais-sapl.sapl_estadual_TO", "id_fonte": "materias|14490", "item": "14490"}
 {"ano": 2026, "arquivo": "materias", "detalhes": {}, "dia": "2026-11-29", "fonte_id": "estaduais-sapl.sapl_estadual_TO", "id_fonte": "materias|14504", "item": "14504"}
-{"ano": 2026, "arquivo": "materias", "detalhes": {}, "dia": "2026-11-29", "fonte_id": "estaduais-sapl.sapl_estadual_TO", "id_fonte": "materias|14505", "item": "14505"}
+{"ano": 2026, "arquivo": "materias", "detalhes": {}, "dia": "2026-12-21", "fonte_id": "estaduais-sapl.sapl_estadual_TO", "id_fonte": "materias|14505", "item": "14505"}
 {"ano": 2026, "arquivo": "materias", "detalhes": {}, "dia": "2026-12-12", "fonte_id": "estaduais-sapl.sapl_estadual_TO", "id_fonte": "materias|14506", "item": "14506"}
 {"ano": 2026, "arquivo": "materias", "detalhes": {}, "dia": "2026-11-29", "fonte_id": "estaduais-sapl.sapl_estadual_TO", "id_fonte": "materias|14507", "item": "14507"}
 {"ano": 2026, "arquivo": "materias", "detalhes": {}, "dia": "2026-11-29", "fonte_id": "estaduais-sapl.sapl_estadual_TO", "id_fonte": "materias|14533", "item": "14533"}

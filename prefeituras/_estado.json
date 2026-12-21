@@ -1,23 +1,15 @@
 {
  "avisos": [
-  "prefeituras: AC: HTTPSConnectionPool(host='sapl.riobranco.ac.leg.br', port=443): Max retries exceeded with url: /api/base/autor/?page=1&page_size=100 (Caused by ConnectTimeoutError(<HTTPSConnection(host='sapl.riobranco.ac.leg.br', port=443) at 0x7f3a6b6d6f90>, 'Connection to sapl.riobranco.ac.leg.br timed out. (connect timeout=15)'))",
-  "prefeituras: RR: HTTPSConnectionPool(host='sapl.boavista.rr.leg.br', port=443): Max retries exceeded with url: /api/base/autor/?page=1&page_size=100 (Caused by ConnectTimeoutError(<HTTPSConnection(host='sapl.boavista.rr.leg.br', port=443) at 0x7f3a6c29de80>, 'Connection to sapl.boavista.rr.leg.br timed out. (connect timeout=15)'))",
-  "prefeituras: RN: HTTPSConnectionPool(host='sapl.natal.rn.leg.br', port=443): Max retries exceeded with url: /api/base/autor/?page=1&page_size=100 (Caused by ConnectTimeoutError(<HTTPSConnection(host='sapl.natal.rn.leg.br', port=443) at 0x7f3a6b6d5910>, 'Connection to sapl.natal.rn.leg.br timed out. (connect timeout=15)'))",
-  "prefeituras: PB: HTTPSConnectionPool(host='sapl.joaopessoa.pb.leg.br', port=443): Max retries exceeded with url: /api/base/autor/?page=1&page_size=100 (Caused by ConnectTimeoutError(<HTTPSConnection(host='sapl.joaopessoa.pb.leg.br', port=443) at 0x7f3a6b6d6b40>, 'Connection to sapl.joaopessoa.pb.leg.br timed out. (connect timeout=15)'))",
   "prefeituras: GO: HTTPSConnectionPool(host='suap.camaragyn.go.gov.br', port=443): Max retries exceeded with url: /camara/consulta_publica/?classificacao=PL&interessado=Prefeito&ano=2025&page=1 (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1011)')))"
  ],
- "duracao_s": 397.3,
+ "duracao_s": 296.5,
  "etapas_falhas": [
-  "AC",
-  "RR",
-  "RN",
-  "PB",
   "GO"
  ],
  "registros": {
-  "coleta_arquivo": 2,
-  "proposicao": 1090,
+  "coleta_arquivo": 6,
+  "proposicao": 3300,
   "visto": 929
  },
- "ultima_leitura": "2026-12-20"
+ "ultima_leitura": "2026-12-21"
 }

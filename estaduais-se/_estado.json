@@ -1,13 +1,13 @@
 {
  "avisos": [
-  "SE: verbas 2026-05 (PDF 191403): PDF 191403 é do pagamento (2026, 4), a aba diz 2026-05",
-  "SE: contratos no PNCP 2025: SOCKSHTTPSConnectionPool(host='pncp.gov.br', port=443): Max retries exceeded with url: /api/consulta/v1/contratos?dataInicial=20250101&dataFinal=20251231&pagina=1&tamanhoPagina=500&cnpjOrgao=13170840000144 (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'pncp.gov.br'. (_ssl.c:1011)\")))",
-  "SE: contratos no PNCP 2026: SOCKSHTTPSConnectionPool(host='pncp.gov.br', port=443): Max retries exceeded with url: /api/consulta/v1/contratos?dataInicial=20260101&dataFinal=20261231&pagina=1&tamanhoPagina=500&cnpjOrgao=13170840000144 (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'pncp.gov.br'. (_ssl.c:1011)\")))"
+  "SE: verbas 2026-05 (PDF 191403): PDF 191403 é do pagamento (2026, 4), a aba diz 2026-05"
  ],
- "duracao_s": 69.1,
+ "duracao_s": 153.8,
  "etapas_falhas": [],
  "registros": {
+  "coleta_arquivo": 2,
+  "contrato": 132,
   "parlamentar": 24
  },
- "ultima_leitura": "2026-12-20"
+ "ultima_leitura": "2026-12-21"
 }

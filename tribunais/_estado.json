@@ -2,22 +2,22 @@
  "avisos": [
   "tribunais: STF: HTTPSConnectionPool(host='pt.wikipedia.org', port=443): Max retries exceeded with url: /w/api.php?action=parse&prop=text&format=json&formatversion=2&redirects=1&page=Supremo_Tribunal_Federal (Caused by ResponseError('too many 429 error responses'))",
   "STJ: Wikipédia falhou (HTTPSConnectionPool(host='pt.wikipedia.org', port=443): Max retries exceeded with url: /w/api.php?action=parse&prop=text&format=json&formatversion=2&redirects=1&page=Superior_Tribunal_de_Justi%C3%A7a (Caused by ResponseError('too many 429 error responses'))); mantendo os campos da coleta anterior",
-  "tribunais: STJ: 403 Client Error: Forbidden for url: https://www.stj.jus.br/web/verMinistrosSTJ?parametro=1",
   "tribunais: TST: HTTPSConnectionPool(host='pt.wikipedia.org', port=443): Max retries exceeded with url: /w/api.php?action=parse&prop=text&format=json&formatversion=2&redirects=1&page=Tribunal_Superior_do_Trabalho (Caused by ResponseError('too many 429 error responses'))",
   "tribunais: TSE: HTTPSConnectionPool(host='pt.wikipedia.org', port=443): Max retries exceeded with url: /w/api.php?action=parse&prop=text&format=json&formatversion=2&redirects=1&page=Tribunal_Superior_Eleitoral (Caused by ResponseError('too many 429 error responses'))",
   "STM: Wikipédia falhou (HTTPSConnectionPool(host='pt.wikipedia.org', port=443): Max retries exceeded with url: /w/api.php?action=parse&prop=text&format=json&formatversion=2&redirects=1&page=Superior_Tribunal_Militar (Caused by ResponseError('too many 429 error responses'))); mantendo os campos da coleta anterior",
   "tribunais: STM: STM: só 0 ministros reconhecidos no site oficial; mantendo a lista anterior",
   "tribunais: TCU: HTTPSConnectionPool(host='pt.wikipedia.org', port=443): Max retries exceeded with url: /w/api.php?action=parse&prop=text&format=json&formatversion=2&redirects=1&page=Tribunal_de_Contas_da_Uni%C3%A3o (Caused by ResponseError('too many 429 error responses'))"
  ],
- "duracao_s": 181.3,
+ "duracao_s": 182.4,
  "etapas_falhas": [
   "STF",
-  "STJ",
   "TST",
   "TSE",
   "STM",
   "TCU"
  ],
- "registros": {},
- "ultima_leitura": "2026-12-20"
+ "registros": {
+  "ministro_tribunal": 107
+ },
+ "ultima_leitura": "2026-12-21"
 }

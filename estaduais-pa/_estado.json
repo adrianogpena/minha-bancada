@@ -1,21 +1,19 @@
 {
  "avisos": [
-  "estaduais-pa: remuneração: prazo esgotado; sem rodar: contratos e licitações, concluir"
+  "estaduais-pa: verba e gabinete: prazo esgotado; sem rodar: diárias, servidores de gabinete, remuneração, contratos e licitações, concluir"
  ],
  "duracao_s": 1500.6,
  "etapas_falhas": [
-  "remuneração"
+  "verba e gabinete"
  ],
  "registros": {
-  "coleta_arquivo": 61,
-  "despesa": 7961,
+  "coleta_arquivo": 52,
   "mes_pautas": 48,
   "mes_votacoes": 47,
   "norma": 2566,
   "parlamentar": 41,
   "presenca": 9840,
-  "servidor": 2154,
   "sessao": 178
  },
- "ultima_leitura": "2026-12-20"
+ "ultima_leitura": "2026-12-21"
 }

@@ -1,17 +1,27 @@
 {
- "avisos": [],
+ "avisos": [
+  "estaduais-df: verbas: HTTPSConnectionPool(host='dados.cl.df.gov.br', port=443): Max retries exceeded with url: /api/3/action/package_show?id=verbas-indenizatorias (Caused by ConnectTimeoutError(<HTTPSConnection(host='dados.cl.df.gov.br', port=443) at 0x7f6d3f025490>, 'Connection to dados.cl.df.gov.br timed out. (connect timeout=15)'))",
+  "estaduais-df: gabinete: dados.cl.df.gov.br não aceitou conexão antes nesta coleta",
+  "estaduais-df: contratos do órgão: dados.cl.df.gov.br não aceitou conexão antes nesta coleta",
+  "estaduais-df: licitações: dados.cl.df.gov.br não aceitou conexão antes nesta coleta",
+  "DF: proposições 2025: ple.cl.df.gov.br não aceitou conexão antes nesta coleta; mantém o arquivo anterior",
+  "DF: proposições 2026: ple.cl.df.gov.br não aceitou conexão antes nesta coleta; mantém o arquivo anterior"
+ ],
  "completaEm": "2026-12-08",
- "duracao_s": 11.0,
- "etapas_falhas": [],
+ "duracao_s": 285.6,
+ "etapas_falhas": [
+  "verbas",
+  "gabinete",
+  "contratos do órgão",
+  "licitações"
+ ],
  "recursos": {
   "contratos": "2026-12-17T17:46:45.289142",
   "gabinete": "2026-10|2026-11-24T20:08:51.797228",
   "licitacoes": "2026-11-11T18:58:46.489918"
  },
  "registros": {
-  "coleta_arquivo": 2,
-  "parlamentar": 24,
-  "proposicao": 1177
+  "parlamentar": 24
  },
- "ultima_leitura": "2026-12-20"
+ "ultima_leitura": "2026-12-21"
 }

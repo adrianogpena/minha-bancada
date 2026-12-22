@@ -1,47 +1,24 @@
 {
  "avisos": [
-  "estaduais-rn: deputados: HTTPSConnectionPool(host='api-transparencialegislativa.al.rn.leg.br', port=443): Max retries exceeded with url: /elegis-api-transp-legislativa/parlamentar (Caused by ConnectTimeoutError(<HTTPSConnection(host='api-transparencialegislativa.al.rn.leg.br', port=443) at 0x7fe6a3e24a70>, 'Connection to api-transparencialegislativa.al.rn.leg.br timed out. (connect timeout=15)'))",
-  "RN: projetos de Cristiane Dantas: api-transparencialegislativa.al.rn.leg.br não aceitou conexão antes nesta coleta",
-  "RN: projetos de Divaneide Basílio: api-transparencialegislativa.al.rn.leg.br não aceitou conexão antes nesta coleta",
-  "RN: projetos de Eudiane Macedo: api-transparencialegislativa.al.rn.leg.br não aceitou conexão antes nesta coleta",
-  "RN: projetos de Isolda Dantas: api-transparencialegislativa.al.rn.leg.br não aceitou conexão antes nesta coleta",
-  "RN: projetos de Terezinha Maia: api-transparencialegislativa.al.rn.leg.br não aceitou conexão antes nesta coleta",
-  "RN: projetos de Adjuto Dias: api-transparencialegislativa.al.rn.leg.br não aceitou conexão antes nesta coleta",
-  "RN: projetos de Coronel Azevedo: api-transparencialegislativa.al.rn.leg.br não aceitou conexão antes nesta coleta",
-  "RN: projetos de Dr. Bernardo: api-transparencialegislativa.al.rn.leg.br não aceitou conexão antes nesta coleta",
-  "RN: projetos de Dr. Kerginaldo: api-transparencialegislativa.al.rn.leg.br não aceitou conexão antes nesta coleta",
-  "RN: projetos de Ezequiel Ferreira: api-transparencialegislativa.al.rn.leg.br não aceitou conexão antes nesta coleta",
-  "RN: projetos de Francisco do PT: api-transparencialegislativa.al.rn.leg.br não aceitou conexão antes nesta coleta",
-  "RN: projetos de Galeno Torquato: api-transparencialegislativa.al.rn.leg.br não aceitou conexão antes nesta coleta",
-  "RN: projetos de Gustavo Carvalho: api-transparencialegislativa.al.rn.leg.br não aceitou conexão antes nesta coleta",
-  "RN: projetos de Hermano Morais: api-transparencialegislativa.al.rn.leg.br não aceitou conexão antes nesta coleta",
-  "RN: projetos de Ivanilson Oliveira: api-transparencialegislativa.al.rn.leg.br não aceitou conexão antes nesta coleta",
-  "RN: projetos de José Dias: api-transparencialegislativa.al.rn.leg.br não aceitou conexão antes nesta coleta",
-  "RN: projetos de Kleber Rodrigues: api-transparencialegislativa.al.rn.leg.br não aceitou conexão antes nesta coleta",
-  "RN: projetos de Luiz Eduardo: api-transparencialegislativa.al.rn.leg.br não aceitou conexão antes nesta coleta",
-  "RN: projetos de Neilton Diógenes: api-transparencialegislativa.al.rn.leg.br não aceitou conexão antes nesta coleta",
-  "RN: projetos de Nelter Queiroz: api-transparencialegislativa.al.rn.leg.br não aceitou conexão antes nesta coleta",
-  "RN: projetos de Taveira Júnior: api-transparencialegislativa.al.rn.leg.br não aceitou conexão antes nesta coleta",
-  "RN: projetos de Tomba Farias: api-transparencialegislativa.al.rn.leg.br não aceitou conexão antes nesta coleta",
-  "RN: projetos de Ubaldo Fernandes: api-transparencialegislativa.al.rn.leg.br não aceitou conexão antes nesta coleta",
-  "RN: projetos de Vivaldo Costa: api-transparencialegislativa.al.rn.leg.br não aceitou conexão antes nesta coleta",
-  "estaduais-rn: presença: api-transparencialegislativa.al.rn.leg.br não aceitou conexão antes nesta coleta",
-  "estaduais-rn: votações: api-transparencialegislativa.al.rn.leg.br não aceitou conexão antes nesta coleta",
-  "estaduais-rn: pautas e atas: api-transparencialegislativa.al.rn.leg.br não aceitou conexão antes nesta coleta",
-  "estaduais-rn: normas: api-transparencialegislativa.al.rn.leg.br não aceitou conexão antes nesta coleta"
+  "RN: a API respondeu erro em 212 sessões plenárias (ids 791 a 2466), fora da presença",
+  "RN: a API respondeu erro no detalhe de 95 votações de plenário",
+  "estaduais-rn: normas: prazo esgotado; sem rodar: completa"
  ],
  "completaEm": "2026-12-08",
- "duracao_s": 232.0,
+ "duracao_s": 1500.3,
  "etapas_falhas": [
-  "deputados",
-  "presença",
-  "votações",
-  "pautas e atas",
   "normas"
  ],
  "registros": {
-  "coleta_arquivo": 7,
-  "contrato": 676
+  "coleta_arquivo": 14,
+  "contrato": 676,
+  "falha": 212,
+  "parlamentar": 24,
+  "presenca": 72,
+  "proposicao": 2305,
+  "sessao": 853,
+  "tramitacao": 48641,
+  "visto": 1772
  },
- "ultima_leitura": "2026-12-21"
+ "ultima_leitura": "2026-12-22"
 }

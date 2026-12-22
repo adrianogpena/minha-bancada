@@ -8,7 +8,7 @@
   "tribunais: STM: STM: só 0 ministros reconhecidos no site oficial; mantendo a lista anterior",
   "tribunais: TCU: HTTPSConnectionPool(host='pt.wikipedia.org', port=443): Max retries exceeded with url: /w/api.php?action=parse&prop=text&format=json&formatversion=2&redirects=1&page=Tribunal_de_Contas_da_Uni%C3%A3o (Caused by ResponseError('too many 429 error responses'))"
  ],
- "duracao_s": 182.4,
+ "duracao_s": 182.1,
  "etapas_falhas": [
   "STF",
   "TST",
@@ -19,5 +19,5 @@
  "registros": {
   "ministro_tribunal": 107
  },
- "ultima_leitura": "2026-12-21"
+ "ultima_leitura": "2026-12-22"
 }

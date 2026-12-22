@@ -1,37 +1,11 @@
 {
- "avisos": [
-  "PR: prazo esgotado; as Câmaras já lidas ficam guardadas",
-  "SP: prazo esgotado; as Câmaras já lidas ficam guardadas",
-  "PE: prazo esgotado; as Câmaras já lidas ficam guardadas",
-  "BA: prazo esgotado; as Câmaras já lidas ficam guardadas",
-  "MT: prazo esgotado; as Câmaras já lidas ficam guardadas",
-  "PB: prazo esgotado; as Câmaras já lidas ficam guardadas",
-  "RS: prazo esgotado; as Câmaras já lidas ficam guardadas",
-  "RN: prazo esgotado; as Câmaras já lidas ficam guardadas",
-  "PI: prazo esgotado; as Câmaras já lidas ficam guardadas",
-  "RO: prazo esgotado; as Câmaras já lidas ficam guardadas",
-  "RJ: prazo esgotado; as Câmaras já lidas ficam guardadas",
-  "CE: prazo esgotado; as Câmaras já lidas ficam guardadas",
-  "TO: prazo esgotado; as Câmaras já lidas ficam guardadas",
-  "GO: prazo esgotado; as Câmaras já lidas ficam guardadas",
-  "SC: prazo esgotado; as Câmaras já lidas ficam guardadas",
-  "AM: prazo esgotado; as Câmaras já lidas ficam guardadas",
-  "ES: prazo esgotado; as Câmaras já lidas ficam guardadas",
-  "PA: prazo esgotado; as Câmaras já lidas ficam guardadas",
-  "MA: prazo esgotado; as Câmaras já lidas ficam guardadas",
-  "AC: prazo esgotado; as Câmaras já lidas ficam guardadas",
-  "MS: prazo esgotado; as Câmaras já lidas ficam guardadas",
-  "AP: prazo esgotado; as Câmaras já lidas ficam guardadas",
-  "AL: prazo esgotado; as Câmaras já lidas ficam guardadas",
-  "RR: prazo esgotado; as Câmaras já lidas ficam guardadas",
-  "SE: prazo esgotado; as Câmaras já lidas ficam guardadas"
- ],
- "duracao_s": 1547.3,
+ "avisos": [],
+ "duracao_s": 452.7,
  "etapas_falhas": [],
  "registros": {
   "coleta_arquivo": 26,
   "leitura": 29536,
-  "parlamentar": 266708
+  "parlamentar": 266732
  },
- "ultima_leitura": "2026-12-21"
+ "ultima_leitura": "2026-12-22"
 }

@@ -1,24 +1,22 @@
 {
- "avisos": [
-  "recursos de senador: 404 Client Error: Not Found for url: https://adm.senado.gov.br/adm-dadosabertos/api/v1/senadores/5900/recursos-utilizados?ano=2026"
- ],
- "completaEm": "2026-12-08",
- "duracao_s": 401.8,
+ "avisos": [],
+ "completaEm": "2026-12-22",
+ "duracao_s": 690.2,
  "etapas_falhas": [],
  "registros": {
   "aposentado": 59,
-  "atividade": 82,
-  "autoria": 40005,
+  "atividade": 81,
+  "autoria": 40042,
   "despesa": 19214,
-  "ficha": 82,
+  "ficha": 81,
   "legislatura_parlamentar": 3012,
   "legislaturas_meta": 2,
-  "parlamentar": 82,
-  "processo": 223,
-  "proposicao": 16195,
-  "recursos_senador": 82,
-  "votacao": 216,
-  "voto": 17496
+  "parlamentar": 81,
+  "processo": 1135,
+  "proposicao": 16224,
+  "recursos_senador": 81,
+  "votacao": 452,
+  "voto": 36612
  },
- "ultima_leitura": "2026-12-21"
+ "ultima_leitura": "2026-12-22"
 }

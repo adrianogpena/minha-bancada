@@ -1,15 +1,15 @@
 {
  "avisos": [],
  "completaEm": "2026-12-22",
- "duracao_s": 900.0,
+ "duracao_s": 794.3,
  "etapas_falhas": [],
  "registros": {
   "bloco": 7,
-  "despesa": 178406,
-  "orgao_deputado": 13439,
+  "despesa": 178721,
+  "orgao_deputado": 13440,
   "parlamentar": 513,
   "presenca": 584,
   "recursos_deputado": 513
  },
- "ultima_leitura": "2026-12-22"
+ "ultima_leitura": "2026-12-23"
 }

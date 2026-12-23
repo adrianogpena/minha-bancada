@@ -1,18 +1,17 @@
 {
  "avisos": [
-  "MS: CEAP sem deputado eleito em 2022 (2): ['Gleice Jane Barbosa', 'Neno Razuk']",
-  "MS: remuneração 2026-11: 1 de 24 deputados do PDF ficaram de fora (conta que não fecha ou nome sem par)"
+  "MS: CEAP sem deputado eleito em 2022 (2): ['Gleice Jane Barbosa', 'Neno Razuk']"
  ],
  "completaEm": "2026-12-22",
- "duracao_s": 39.1,
+ "duracao_s": 34.0,
  "etapas_falhas": [],
  "registros": {
-  "coleta_arquivo": 8,
+  "coleta_arquivo": 7,
   "contrato": 39,
-  "despesa": 13086,
+  "despesa": 6543,
   "parlamentar": 24,
   "regra_ressarcimento": 1,
   "sessao": 411
  },
- "ultima_leitura": "2026-12-22"
+ "ultima_leitura": "2026-12-23"
 }

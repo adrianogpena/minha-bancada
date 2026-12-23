@@ -1,6 +1,6 @@
 {
  "avisos": [
-  "PB: tramitação: HTTPSConnectionPool(host='sapl.al.pb.leg.br', port=443): Max retries exceeded with url: /api/materia/tramitacao/?materia=136324&page_size=100 (Caused by ConnectTimeoutError(<HTTPSConnection(host='sapl.al.pb.leg.br', port=443) at 0x7fb9d26d2c90>, 'Connection to sapl.al.pb.leg.br timed out. (connect timeout=15)'))",
+  "PB: tramitação: HTTPSConnectionPool(host='sapl.al.pb.leg.br', port=443): Max retries exceeded with url: /api/materia/tramitacao/?materia=136941&page_size=100 (Caused by ConnectTimeoutError(<HTTPSConnection(host='sapl.al.pb.leg.br', port=443) at 0x7f834110cb90>, 'Connection to sapl.al.pb.leg.br timed out. (connect timeout=15)'))",
   "PB: tramitação: sapl.al.pb.leg.br não aceitou conexão antes nesta coleta",
   "PB: tramitação: sapl.al.pb.leg.br não aceitou conexão antes nesta coleta",
   "PB: tramitação: sapl.al.pb.leg.br não aceitou conexão antes nesta coleta",
@@ -292,23 +292,32 @@
   "PB: tramitação: sapl.al.pb.leg.br não aceitou conexão antes nesta coleta",
   "PB: tramitação: sapl.al.pb.leg.br não aceitou conexão antes nesta coleta",
   "PB: tramitação: sapl.al.pb.leg.br não aceitou conexão antes nesta coleta",
-  "PB: tramitação: HTTPSConnectionPool(host='sapl.al.pb.leg.br', port=443): Max retries exceeded with url: /api/materia/tramitacao/?materia=136388&page_size=100 (Caused by ConnectTimeoutError(<HTTPSConnection(host='sapl.al.pb.leg.br', port=443) at 0x7fb9d26d25a0>, 'Connection to sapl.al.pb.leg.br timed out. (connect timeout=15)'))",
-  "PB: tramitação: HTTPSConnectionPool(host='sapl.al.pb.leg.br', port=443): Max retries exceeded with url: /api/materia/tramitacao/?materia=136322&page_size=100 (Caused by ConnectTimeoutError(<HTTPSConnection(host='sapl.al.pb.leg.br', port=443) at 0x7fb9d2681070>, 'Connection to sapl.al.pb.leg.br timed out. (connect timeout=15)'))",
-  "PB: tramitação: HTTPSConnectionPool(host='sapl.al.pb.leg.br', port=443): Max retries exceeded with url: /api/materia/tramitacao/?materia=136389&page_size=100 (Caused by ConnectTimeoutError(<HTTPSConnection(host='sapl.al.pb.leg.br', port=443) at 0x7fb9d26a2810>, 'Connection to sapl.al.pb.leg.br timed out. (connect timeout=15)'))",
+  "PB: tramitação: sapl.al.pb.leg.br não aceitou conexão antes nesta coleta",
+  "PB: tramitação: sapl.al.pb.leg.br não aceitou conexão antes nesta coleta",
+  "PB: tramitação: sapl.al.pb.leg.br não aceitou conexão antes nesta coleta",
+  "PB: tramitação: sapl.al.pb.leg.br não aceitou conexão antes nesta coleta",
+  "PB: tramitação: sapl.al.pb.leg.br não aceitou conexão antes nesta coleta",
+  "PB: tramitação: sapl.al.pb.leg.br não aceitou conexão antes nesta coleta",
+  "PB: tramitação: sapl.al.pb.leg.br não aceitou conexão antes nesta coleta",
+  "PB: tramitação: sapl.al.pb.leg.br não aceitou conexão antes nesta coleta",
+  "PB: tramitação: sapl.al.pb.leg.br não aceitou conexão antes nesta coleta",
+  "PB: tramitação: sapl.al.pb.leg.br não aceitou conexão antes nesta coleta",
+  "PB: tramitação: HTTPSConnectionPool(host='sapl.al.pb.leg.br', port=443): Max retries exceeded with url: /api/materia/tramitacao/?materia=136937&page_size=100 (Caused by ConnectTimeoutError(<HTTPSConnection(host='sapl.al.pb.leg.br', port=443) at 0x7f834110cd70>, 'Connection to sapl.al.pb.leg.br timed out. (connect timeout=15)'))",
+  "PB: tramitação: HTTPSConnectionPool(host='sapl.al.pb.leg.br', port=443): Max retries exceeded with url: /api/materia/tramitacao/?materia=136943&page_size=100 (Caused by ConnectTimeoutError(<HTTPSConnection(host='sapl.al.pb.leg.br', port=443) at 0x7f8342c3f800>, 'Connection to sapl.al.pb.leg.br timed out. (connect timeout=15)'))",
+  "PB: tramitação: HTTPSConnectionPool(host='sapl.al.pb.leg.br', port=443): Max retries exceeded with url: /api/materia/tramitacao/?materia=136942&page_size=100 (Caused by ConnectTimeoutError(<HTTPSConnection(host='sapl.al.pb.leg.br', port=443) at 0x7f8342c3fcb0>, 'Connection to sapl.al.pb.leg.br timed out. (connect timeout=15)'))",
   "PB: sapl.al.pb.leg.br não aceitou conexão antes nesta coleta",
-  "PB: sapl.al.pb.leg.br não aceitou conexão antes nesta coleta",
-  "AL: 404 Client Error: Not Found for url: https://sapl.al.al.leg.br/api/materia/unidadetramitacao/?page=1&page_size=100"
+  "PB: sapl.al.pb.leg.br não aceitou conexão antes nesta coleta"
  ],
- "duracao_s": 934.7,
+ "duracao_s": 549.0,
  "etapas_falhas": [],
  "registros": {
-  "coleta_arquivo": 18,
+  "coleta_arquivo": 10,
   "parlamentar": 219,
-  "proposicao": 13762,
-  "tramitacao": 90477,
-  "visto": 11872,
+  "proposicao": 7609,
+  "tramitacao": 46646,
+  "visto": 5814,
   "votacao": 157,
   "voto": 3486
  },
- "ultima_leitura": "2026-12-22"
+ "ultima_leitura": "2026-12-23"
 }

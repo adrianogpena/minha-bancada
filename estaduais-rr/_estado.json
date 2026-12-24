@@ -1,7 +1,7 @@
 {
  "avisos": [],
  "completaEm": "2026-12-22",
- "duracao_s": 351.4,
+ "duracao_s": 310.6,
  "etapas_falhas": [],
  "registros": {
   "coleta_arquivo": 9,
@@ -10,5 +10,5 @@
   "parlamentar": 25,
   "servidor": 1657
  },
- "ultima_leitura": "2026-12-23"
+ "ultima_leitura": "2026-12-24"
 }

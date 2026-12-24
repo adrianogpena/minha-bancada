@@ -1,35 +1,13 @@
 {
- "avisos": [
-  "camara-proposicoes: proposicoes: HTTPSConnectionPool(host='dadosabertos.camara.leg.br', port=443): Max retries exceeded with url: /api/v2/deputados?itens=100 (Caused by ConnectTimeoutError(<HTTPSConnection(host='dadosabertos.camara.leg.br', port=443) at 0x7f03e6d8bbc0>, 'Connection to dadosabertos.camara.leg.br timed out. (connect timeout=15)'))",
-  "detalhe de proposição: dadosabertos.camara.leg.br não aceitou conexão antes nesta coleta",
-  "detalhe de proposição: dadosabertos.camara.leg.br não aceitou conexão antes nesta coleta",
-  "detalhe de proposição: dadosabertos.camara.leg.br não aceitou conexão antes nesta coleta",
-  "detalhe de proposição: dadosabertos.camara.leg.br não aceitou conexão antes nesta coleta",
-  "detalhe de proposição: dadosabertos.camara.leg.br não aceitou conexão antes nesta coleta",
-  "autores de proposição: dadosabertos.camara.leg.br não aceitou conexão antes nesta coleta",
-  "autores de proposição: dadosabertos.camara.leg.br não aceitou conexão antes nesta coleta",
-  "camara-proposicoes: partidos: dadosabertos.camara.leg.br não aceitou conexão antes nesta coleta",
-  "temas das proposições de 2023: dadosabertos.camara.leg.br não aceitou conexão antes nesta coleta",
-  "temas das proposições de 2024: dadosabertos.camara.leg.br não aceitou conexão antes nesta coleta",
-  "temas das proposições de 2025: dadosabertos.camara.leg.br não aceitou conexão antes nesta coleta",
-  "temas das proposições de 2026: dadosabertos.camara.leg.br não aceitou conexão antes nesta coleta",
-  "votações das proposições de 2023: dadosabertos.camara.leg.br não aceitou conexão antes nesta coleta",
-  "votações das proposições de 2024: dadosabertos.camara.leg.br não aceitou conexão antes nesta coleta",
-  "votações das proposições de 2025: dadosabertos.camara.leg.br não aceitou conexão antes nesta coleta",
-  "votações das proposições de 2026: dadosabertos.camara.leg.br não aceitou conexão antes nesta coleta",
-  "votações de 2026-12-18 a 2026-12-23: dadosabertos.camara.leg.br não aceitou conexão antes nesta coleta",
-  "orientações das votações de 2026: dadosabertos.camara.leg.br não aceitou conexão antes nesta coleta",
-  "tramitação de proposição: dadosabertos.camara.leg.br não aceitou conexão antes nesta coleta",
-  "tramitação de proposição: dadosabertos.camara.leg.br não aceitou conexão antes nesta coleta",
-  "tramitação de proposição: dadosabertos.camara.leg.br não aceitou conexão antes nesta coleta",
-  "tramitação de proposição: dadosabertos.camara.leg.br não aceitou conexão antes nesta coleta",
-  "tramitação de proposição: dadosabertos.camara.leg.br não aceitou conexão antes nesta coleta"
- ],
- "duracao_s": 205.2,
- "etapas_falhas": [
-  "proposicoes",
-  "partidos"
- ],
- "registros": {},
- "ultima_leitura": "2026-12-23"
+ "avisos": [],
+ "duracao_s": 846.8,
+ "etapas_falhas": [],
+ "registros": {
+  "consulta_deputado": 513,
+  "proposicao": 38027,
+  "tramitacao": 26522,
+  "votacao": 76,
+  "voto": 808
+ },
+ "ultima_leitura": "2026-12-24"
 }

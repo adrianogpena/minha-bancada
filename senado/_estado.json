@@ -1,7 +1,7 @@
 {
  "avisos": [],
  "completaEm": "2026-12-22",
- "duracao_s": 721.7,
+ "duracao_s": 702.9,
  "etapas_falhas": [],
  "registros": {
   "aposentado": 59,
@@ -12,11 +12,11 @@
   "legislatura_parlamentar": 3012,
   "legislaturas_meta": 2,
   "parlamentar": 81,
-  "processo": 1820,
+  "processo": 1153,
   "proposicao": 16240,
   "recursos_senador": 81,
   "votacao": 216,
   "voto": 17496
  },
- "ultima_leitura": "2026-12-23"
+ "ultima_leitura": "2026-12-24"
 }

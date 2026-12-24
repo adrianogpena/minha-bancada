@@ -1,15 +1,22 @@
 {
  "avisos": [
+  "tribunais: STF: HTTPSConnectionPool(host='pt.wikipedia.org', port=443): Max retries exceeded with url: /w/api.php?action=parse&prop=text&format=json&formatversion=2&redirects=1&page=Supremo_Tribunal_Federal (Caused by ResponseError('too many 429 error responses'))",
+  "STJ: Wikipédia falhou (HTTPSConnectionPool(host='pt.wikipedia.org', port=443): Max retries exceeded with url: /w/api.php?action=parse&prop=text&format=json&formatversion=2&redirects=1&page=Superior_Tribunal_de_Justi%C3%A7a (Caused by ResponseError('too many 429 error responses'))); mantendo os campos da coleta anterior",
   "tribunais: TST: HTTPSConnectionPool(host='pt.wikipedia.org', port=443): Max retries exceeded with url: /w/api.php?action=parse&prop=text&format=json&formatversion=2&redirects=1&page=Tribunal_Superior_do_Trabalho (Caused by ResponseError('too many 429 error responses'))",
-  "tribunais: STM: STM: só 0 ministros reconhecidos no site oficial; mantendo a lista anterior"
+  "tribunais: TSE: HTTPSConnectionPool(host='pt.wikipedia.org', port=443): Max retries exceeded with url: /w/api.php?action=parse&prop=text&format=json&formatversion=2&redirects=1&page=Tribunal_Superior_Eleitoral (Caused by ResponseError('too many 429 error responses'))",
+  "tribunais: STM: STM: só 0 ministros reconhecidos no site oficial; mantendo a lista anterior",
+  "tribunais: TCU: HTTPSConnectionPool(host='pt.wikipedia.org', port=443): Max retries exceeded with url: /w/api.php?action=parse&prop=text&format=json&formatversion=2&redirects=1&page=Tribunal_de_Contas_da_Uni%C3%A3o (Caused by ResponseError('too many 429 error responses'))"
  ],
- "duracao_s": 74.0,
+ "duracao_s": 182.9,
  "etapas_falhas": [
+  "STF",
   "TST",
-  "STM"
+  "TSE",
+  "STM",
+  "TCU"
  ],
  "registros": {
-  "ministro_tribunal": 428
+  "ministro_tribunal": 107
  },
- "ultima_leitura": "2026-12-23"
+ "ultima_leitura": "2026-12-24"
 }

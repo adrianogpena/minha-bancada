@@ -1,12 +1,9 @@
 {
- "avisos": [
-  "lei Lei nº 11.892/2008: HTTPSConnectionPool(host='www.lexml.gov.br', port=443): Max retries exceeded with url: /urn/urn:lex:br:federal:lei:2008-12-28;11892 (Caused by ConnectTimeoutError(<HTTPSConnection(host='www.lexml.gov.br', port=443) at 0x7f9226461cd0>, 'Connection to www.lexml.gov.br timed out. (connect timeout=15)'))",
-  "lei Lei nº 5.172/1966: www.lexml.gov.br não aceitou conexão antes nesta coleta",
-  "lei Lei nº 7.116/1983: www.lexml.gov.br não aceitou conexão antes nesta coleta",
-  "LexML: 3 falhas seguidas; o resto das leis fica para a próxima coleta"
- ],
- "duracao_s": 77.0,
+ "avisos": [],
+ "duracao_s": 614.6,
  "etapas_falhas": [],
- "registros": {},
- "ultima_leitura": "2026-12-23"
+ "registros": {
+  "lei": 186
+ },
+ "ultima_leitura": "2026-12-24"
 }

@@ -4,7 +4,7 @@
   "GO: remuneração sem deputado em exercício (4): ['CRISTOVAO VAZ TORMIN', 'GEORGE MORAIS FERREIRA', 'JUNIO ALVES DE ARAUJO', 'LINCOLN GRAZIANI PEREIRA DA ROCHA TEJOTA']"
  ],
  "completaEm": "2026-12-22",
- "duracao_s": 142.8,
+ "duracao_s": 153.6,
  "etapas_falhas": [],
  "registros": {
   "coleta_arquivo": 8,
@@ -16,5 +16,5 @@
   "votacao": 1743,
   "voto": 70841
  },
- "ultima_leitura": "2026-12-23"
+ "ultima_leitura": "2026-12-24"
 }

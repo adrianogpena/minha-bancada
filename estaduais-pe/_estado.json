@@ -1,19 +1,17 @@
 {
  "avisos": [
-  "estaduais-pe: lista de deputados: ConnectTimeout: HTTPSConnectionPool(host='www.alepe.pe.gov.br', port=443): Max retries exceeded with url: /servicos/transparencia/dep/de",
-  "PE: usando a lista de deputados da coleta anterior",
-  "estaduais-pe: verbas: portal fora do ar; mantém os arquivos anteriores",
-  "estaduais-pe: proposições 2025: ConnectTimeout: HTTPSConnectionPool(host='dadosabertos.alepe.pe.gov.br', port=443): Max retries exceeded with url: /api/v1/proposicoes/p",
-  "estaduais-pe: proposições 2026: ConnectTimeout: dadosabertos.alepe.pe.gov.br não aceitou conexão antes nesta coleta",
-  "estaduais-pe: gabinete: dadosabertos.alepe.pe.gov.br não aceitou conexão antes nesta coleta",
-  "estaduais-pe: contratos do órgão: dadosabertos.alepe.pe.gov.br não aceitou conexão antes nesta coleta"
+  "PE: sem id na lista da legislatura (sem verba): Cayo Albino, Junior Matuto"
  ],
  "completaEm": "2026-12-21",
- "duracao_s": 156.8,
- "etapas_falhas": [
-  "gabinete",
-  "contratos do órgão"
- ],
- "registros": {},
- "ultima_leitura": "2026-12-24"
+ "duracao_s": 54.2,
+ "etapas_falhas": [],
+ "registros": {
+  "coleta_arquivo": 9,
+  "contrato": 227,
+  "despesa": 4851,
+  "parlamentar": 49,
+  "proposicao": 12911,
+  "servidor": 1289
+ },
+ "ultima_leitura": "2026-12-25"
 }

@@ -1,15 +1,19 @@
 {
  "avisos": [
+  "prefeituras: RR: HTTPSConnectionPool(host='sapl.boavista.rr.leg.br', port=443): Max retries exceeded with url: /api/base/autor/?page=1&page_size=100 (Caused by ResponseError('too many 429 error responses'))",
+  "prefeituras: PB: HTTPSConnectionPool(host='sapl.joaopessoa.pb.leg.br', port=443): Max retries exceeded with url: /api/base/autor/?page=1&page_size=100 (Caused by ResponseError('too many 429 error responses'))",
   "prefeituras: GO: HTTPSConnectionPool(host='suap.camaragyn.go.gov.br', port=443): Max retries exceeded with url: /camara/consulta_publica/?classificacao=PL&interessado=Prefeito&ano=2025&page=1 (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1011)')))"
  ],
- "duracao_s": 219.6,
+ "duracao_s": 127.4,
  "etapas_falhas": [
+  "RR",
+  "PB",
   "GO"
  ],
  "registros": {
-  "coleta_arquivo": 6,
-  "proposicao": 3330,
+  "coleta_arquivo": 4,
+  "proposicao": 2220,
   "visto": 929
  },
- "ultima_leitura": "2026-12-24"
+ "ultima_leitura": "2026-12-25"
 }

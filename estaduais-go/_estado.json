@@ -1,20 +1,27 @@
 {
  "avisos": [
-  "GO: votos ligados a Sem Nome (18): ['AMILTON FILHO', 'Amilton Filho', 'DEL. EDUARDO PRADO', 'DELEGADA FERNANDA', 'DRª. ZELI', 'Del. Eduardo Prado', 'Delegada Fernanda', 'ELIEL JUNIOR', 'Eliel Junior', 'GIVAGO VALADARES', 'Givago Valadares', 'LEO PORTILHO']",
-  "GO: remuneração sem deputado em exercício (4): ['CRISTOVAO VAZ TORMIN', 'GEORGE MORAIS FERREIRA', 'JUNIO ALVES DE ARAUJO', 'LINCOLN GRAZIANI PEREIRA DA ROCHA TEJOTA']"
+  "estaduais-go: deputados: SOCKSHTTPSConnectionPool(host='portal.al.go.leg.br', port=443): Max retries exceeded with url: /deputados/em-exercicio (Caused by ConnectTimeoutError(<SOCKSHTTPSConnection(host='portal.al.go.leg.br', port=443) at 0x7f5e5af437a0>, 'Connection to portal.al.go.leg.br timed out. (connect timeout=15)'))",
+  "estaduais-go: votações: SOCKSHTTPSConnectionPool(host='transparencia.al.go.leg.br', port=443): Max retries exceeded with url: /api/transparencia/votacoes.json?tipo=detalhes&ano=2025 (Caused by ConnectTimeoutError(<SOCKSHTTPSConnection(host='transparencia.al.go.leg.br', port=443) at 0x7f5e5af4d880>, 'Connection to transparencia.al.go.leg.br timed out. (connect timeout=15)'))",
+  "estaduais-go: verbas: transparencia.al.go.leg.br não aceitou conexão antes nesta coleta",
+  "estaduais-go: remuneração: transparencia.al.go.leg.br não aceitou conexão antes nesta coleta",
+  "estaduais-go: diárias: transparencia.al.go.leg.br não aceitou conexão antes nesta coleta",
+  "estaduais-go: contratos e atas: transparencia.al.go.leg.br não aceitou conexão antes nesta coleta",
+  "estaduais-go: regras da CEAP: transparencia.al.go.leg.br não aceitou conexão antes nesta coleta"
  ],
  "completaEm": "2026-12-22",
- "duracao_s": 153.6,
- "etapas_falhas": [],
+ "duracao_s": 144.2,
+ "etapas_falhas": [
+  "deputados",
+  "votações",
+  "verbas",
+  "remuneração",
+  "diárias",
+  "contratos e atas",
+  "regras da CEAP"
+ ],
  "registros": {
-  "coleta_arquivo": 8,
-  "contrato": 254,
-  "despesa": 1259,
-  "parlamentar": 41,
-  "proposicao": 1743,
-  "regra_ressarcimento": 1,
-  "votacao": 1743,
-  "voto": 70841
+  "coleta_arquivo": 1,
+  "despesa": 473
  },
- "ultima_leitura": "2026-12-24"
+ "ultima_leitura": "2026-12-25"
 }

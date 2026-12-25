@@ -1,18 +1,22 @@
 {
  "avisos": [
-  "estaduais-rj: normas: prazo esgotado"
+  "estaduais-rj: presença: HTTPConnectionPool(host='alerjln1.alerj.rj.gov.br', port=80): Max retries exceeded with url: /ordemdia.nsf/presint?OpenForm (Caused by ConnectTimeoutError(<HTTPConnection(host='alerjln1.alerj.rj.gov.br', port=80) at 0x7f2dd57503e0>, 'Connection to alerjln1.alerj.rj.gov.br timed out. (connect timeout=15)'))",
+  "estaduais-rj: proposições: alerjln1.alerj.rj.gov.br não aceitou conexão antes nesta coleta",
+  "estaduais-rj: pautas e atas: alerjln1.alerj.rj.gov.br não aceitou conexão antes nesta coleta",
+  "estaduais-rj: normas: alerjln1.alerj.rj.gov.br não aceitou conexão antes nesta coleta"
  ],
  "completaEm": "2026-12-18",
- "duracao_s": 1505.4,
+ "duracao_s": 94.1,
  "etapas_falhas": [
+  "presença",
+  "proposições",
+  "pautas e atas",
   "normas"
  ],
  "registros": {
-  "coleta_arquivo": 5,
-  "norma": 2427,
+  "coleta_arquivo": 1,
   "parlamentar": 70,
-  "presenca": 417,
-  "sessao": 740
+  "sessao": 433
  },
- "ultima_leitura": "2026-12-24"
+ "ultima_leitura": "2026-12-25"
 }

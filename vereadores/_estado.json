@@ -2,7 +2,7 @@
  "avisos": [
   "vereadores: PE: 404 Client Error: Not Found for url: https://sistemas.tce.pe.gov.br/DadosAbertos/ListaServidores!json?NomeCargo=VEREADOR"
  ],
- "duracao_s": 141.3,
+ "duracao_s": 102.3,
  "etapas_falhas": [
   "PE"
  ],
@@ -10,5 +10,5 @@
   "coleta_arquivo": 2,
   "parlamentar": 4524
  },
- "ultima_leitura": "2026-12-25"
+ "ultima_leitura": "2026-12-26"
 }

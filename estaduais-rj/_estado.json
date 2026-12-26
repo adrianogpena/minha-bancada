@@ -1,22 +1,22 @@
 {
  "avisos": [
-  "estaduais-rj: presença: HTTPConnectionPool(host='alerjln1.alerj.rj.gov.br', port=80): Max retries exceeded with url: /ordemdia.nsf/presint?OpenForm (Caused by ConnectTimeoutError(<HTTPConnection(host='alerjln1.alerj.rj.gov.br', port=80) at 0x7f2dd57503e0>, 'Connection to alerjln1.alerj.rj.gov.br timed out. (connect timeout=15)'))",
-  "estaduais-rj: proposições: alerjln1.alerj.rj.gov.br não aceitou conexão antes nesta coleta",
-  "estaduais-rj: pautas e atas: alerjln1.alerj.rj.gov.br não aceitou conexão antes nesta coleta",
-  "estaduais-rj: normas: alerjln1.alerj.rj.gov.br não aceitou conexão antes nesta coleta"
+  "RJ: busca de proposições no teto de 1000 linhas (pode faltar projeto antigo): Rosenverg Reis",
+  "estaduais-rj: normas: prazo esgotado"
  ],
- "completaEm": "2026-12-18",
- "duracao_s": 94.1,
+ "completaEm": "2026-12-26",
+ "duracao_s": 1516.7,
  "etapas_falhas": [
-  "presença",
-  "proposições",
-  "pautas e atas",
   "normas"
  ],
  "registros": {
-  "coleta_arquivo": 1,
+  "coleta_arquivo": 36,
+  "estado_proposicoes": 8,
+  "norma": 815,
   "parlamentar": 70,
-  "sessao": 433
+  "presenca": 417,
+  "proposicao": 78104,
+  "sessao": 740,
+  "vista_deputado": 560
  },
- "ultima_leitura": "2026-12-25"
+ "ultima_leitura": "2026-12-26"
 }

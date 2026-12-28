@@ -3,16 +3,16 @@
   "estaduais-rj: normas: prazo esgotado"
  ],
  "completaEm": "2026-12-26",
- "duracao_s": 1503.3,
+ "duracao_s": 1503.8,
  "etapas_falhas": [
   "normas"
  ],
  "registros": {
-  "coleta_arquivo": 4,
-  "norma": 1623,
+  "coleta_arquivo": 5,
+  "norma": 2438,
   "parlamentar": 70,
   "presenca": 417,
   "sessao": 740
  },
- "ultima_leitura": "2026-12-27"
+ "ultima_leitura": "2026-12-28"
 }

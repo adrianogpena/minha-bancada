@@ -1,24 +1,17 @@
 {
  "avisos": [
-  "CE: prazo esgotado; as Câmaras já lidas ficam guardadas",
-  "TO: prazo esgotado; as Câmaras já lidas ficam guardadas",
-  "GO: prazo esgotado; as Câmaras já lidas ficam guardadas",
-  "SC: prazo esgotado; as Câmaras já lidas ficam guardadas",
-  "AM: prazo esgotado; as Câmaras já lidas ficam guardadas",
-  "ES: prazo esgotado; as Câmaras já lidas ficam guardadas",
-  "PA: prazo esgotado; as Câmaras já lidas ficam guardadas",
-  "MA: prazo esgotado; as Câmaras já lidas ficam guardadas",
-  "MS: prazo esgotado; as Câmaras já lidas ficam guardadas",
-  "AP: prazo esgotado; as Câmaras já lidas ficam guardadas",
-  "AL: prazo esgotado; as Câmaras já lidas ficam guardadas",
-  "RR: prazo esgotado; as Câmaras já lidas ficam guardadas"
+  "PB: prazo esgotado; as Câmaras já lidas ficam guardadas",
+  "vereadores-sapl: RS: prazo esgotado; sem rodar: RN, PI, RO, RJ, CE, TO, GO, SC, AM, ES, PA, MA, AC, MS, AP, AL, RR, SE"
  ],
- "duracao_s": 1569.7,
- "etapas_falhas": [],
+ "duracao_s": 1501.4,
+ "etapas_falhas": [
+  "RS"
+ ],
  "registros": {
-  "coleta_arquivo": 26,
-  "leitura": 29536,
-  "parlamentar": 267098
+  "camara": 7952,
+  "coleta_arquivo": 14,
+  "leitura": 7952,
+  "parlamentar": 71995
  },
- "ultima_leitura": "2026-12-27"
+ "ultima_leitura": "2026-12-28"
 }

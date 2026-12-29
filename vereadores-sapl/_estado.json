@@ -1,17 +1,16 @@
 {
  "avisos": [
-  "PB: prazo esgotado; as Câmaras já lidas ficam guardadas",
-  "vereadores-sapl: RS: prazo esgotado; sem rodar: RN, PI, RO, RJ, CE, TO, GO, SC, AM, ES, PA, MA, AC, MS, AP, AL, RR, SE"
+  "vereadores-sapl: SE: prazo esgotado"
  ],
- "duracao_s": 1501.4,
+ "duracao_s": 1528.1,
  "etapas_falhas": [
-  "RS"
+  "SE"
  ],
  "registros": {
-  "camara": 7952,
-  "coleta_arquivo": 14,
-  "leitura": 7952,
-  "parlamentar": 71995
+  "camara": 20448,
+  "coleta_arquivo": 43,
+  "leitura": 28400,
+  "parlamentar": 257614
  },
- "ultima_leitura": "2026-12-28"
+ "ultima_leitura": "2026-12-29"
 }

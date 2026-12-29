@@ -1,12 +1,12 @@
 {
- "avisos": [
-  "ES: despesas 2026 não lidas por inteiro (range() arg 3 must not be zero); a próxima coleta continua do que já foi lido"
- ],
- "duracao_s": 2.6,
+ "avisos": [],
+ "duracao_s": 146.0,
  "etapas_falhas": [],
  "parcial": {},
  "registros": {
+  "coleta_arquivo": 2,
+  "despesa": 349,
   "parlamentar": 30
  },
- "ultima_leitura": "2026-12-28"
+ "ultima_leitura": "2026-12-29"
 }

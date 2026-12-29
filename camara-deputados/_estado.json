@@ -1,25 +1,17 @@
 {
  "avisos": [
-  "eventos de Carlos Zarattini: HTTPSConnectionPool(host='dadosabertos.camara.leg.br', port=443): Max retries exceeded with url: /api/v2/deputados/141398/eventos?ordem=DESC&ordenarPor=dataHoraInicio&dataInicio=2023-02-01&pagina=6&itens=100 (Caused by ResponseError('too many 504 error responses'))",
-  "eventos de Delegado Palumbo: HTTPSConnectionPool(host='dadosabertos.camara.leg.br', port=443): Max retries exceeded with url: /api/v2/deputados/220652/eventos?ordem=DESC&ordenarPor=dataHoraInicio&dataInicio=2023-02-01&pagina=4&itens=100 (Caused by ResponseError('too many 504 error responses'))",
-  "eventos de Dimas Fabiano: HTTPSConnectionPool(host='dadosabertos.camara.leg.br', port=443): Max retries exceeded with url: /api/v2/deputados/160599/eventos?ordem=DESC&ordenarPor=dataHoraInicio&dataInicio=2023-02-01&itens=100 (Caused by ResponseError('too many 504 error responses'))",
-  "eventos de Delegado Matheus Laiola: HTTPSConnectionPool(host='dadosabertos.camara.leg.br', port=443): Max retries exceeded with url: /api/v2/deputados/220701/eventos?ordem=DESC&ordenarPor=dataHoraInicio&dataInicio=2023-02-01&pagina=4&itens=100 (Caused by ResponseError('too many 504 error responses'))",
-  "eventos de Delegado Caveira: HTTPSConnectionPool(host='dadosabertos.camara.leg.br', port=443): Max retries exceeded with url: /api/v2/deputados/220673/eventos?ordem=DESC&ordenarPor=dataHoraInicio&dataInicio=2023-02-01&pagina=9&itens=100 (Caused by ResponseError('too many 504 error responses'))",
-  "eventos de Dr. Zacharias Calil: HTTPSConnectionPool(host='dadosabertos.camara.leg.br', port=443): Max retries exceeded with url: /api/v2/deputados/204412/eventos?ordem=DESC&ordenarPor=dataHoraInicio&dataInicio=2023-02-01&itens=100 (Caused by ResponseError('too many 504 error responses'))",
-  "eventos de Dr. Fernando Máximo: HTTPSConnectionPool(host='dadosabertos.camara.leg.br', port=443): Max retries exceeded with url: /api/v2/deputados/220610/eventos?ordem=DESC&ordenarPor=dataHoraInicio&dataInicio=2023-02-01&pagina=3&itens=100 (Caused by ResponseError('too many 504 error responses'))",
-  "eventos de Delegada Katarina: HTTPSConnectionPool(host='dadosabertos.camara.leg.br', port=443): Max retries exceeded with url: /api/v2/deputados/220561/eventos?ordem=DESC&ordenarPor=dataHoraInicio&dataInicio=2023-02-01&pagina=8&itens=100 (Caused by ResponseError('too many 504 error responses'))",
-  "eventos de Duda Ramos: HTTPSConnectionPool(host='dadosabertos.camara.leg.br', port=443): Max retries exceeded with url: /api/v2/deputados/220540/eventos?ordem=DESC&ordenarPor=dataHoraInicio&dataInicio=2023-02-01&pagina=2&itens=100 (Caused by ResponseError('too many 504 error responses'))"
+  "eventos de Dr. Zacharias Calil: HTTPSConnectionPool(host='dadosabertos.camara.leg.br', port=443): Max retries exceeded with url: /api/v2/deputados/204412/eventos?ordem=DESC&ordenarPor=dataHoraInicio&dataInicio=2023-02-01&pagina=6&itens=100 (Caused by ResponseError('too many 504 error responses'))"
  ],
  "completaEm": "2026-12-22",
- "duracao_s": 1055.1,
+ "duracao_s": 622.9,
  "etapas_falhas": [],
  "registros": {
   "bloco": 7,
-  "despesa": 179024,
+  "despesa": 179457,
   "orgao_deputado": 13440,
   "parlamentar": 514,
   "presenca": 584,
   "recursos_deputado": 513
  },
- "ultima_leitura": "2026-12-28"
+ "ultima_leitura": "2026-12-29"
 }

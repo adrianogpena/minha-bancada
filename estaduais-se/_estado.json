@@ -1,16 +1,15 @@
 {
  "avisos": [
-  "SE: verbas 2026-05 (PDF 191403): PDF 191403 é do pagamento (2026, 4), a aba diz 2026-05",
-  "SE: contratos no PNCP 2026: Expecting value: line 1 column 1 (char 0)"
+  "SE: verbas 2026-05 (PDF 191403): PDF 191403 é do pagamento (2026, 4), a aba diz 2026-05"
  ],
- "duracao_s": 231.6,
+ "duracao_s": 290.8,
  "etapas_falhas": [],
  "registros": {
-  "coleta_arquivo": 3,
-  "contrato": 73,
+  "coleta_arquivo": 4,
+  "contrato": 132,
   "despesa": 175,
   "parlamentar": 24,
   "servidor": 935
  },
- "ultima_leitura": "2026-12-28"
+ "ultima_leitura": "2026-12-29"
 }

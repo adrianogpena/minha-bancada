@@ -1,6 +1,11 @@
 {
  "avisos": [
-  "PB: tramitação: HTTPSConnectionPool(host='sapl.al.pb.leg.br', port=443): Max retries exceeded with url: /api/materia/tramitacao/?materia=140189&page_size=100 (Caused by ConnectTimeoutError(<HTTPSConnection(host='sapl.al.pb.leg.br', port=443) at 0x7f0e86278fe0>, 'Connection to sapl.al.pb.leg.br timed out. (connect timeout=15)'))",
+  "PB: tramitação: HTTPSConnectionPool(host='sapl.al.pb.leg.br', port=443): Max retries exceeded with url: /api/materia/tramitacao/?materia=140720&page_size=100 (Caused by ReadTimeoutError(\"HTTPSConnectionPool(host='sapl.al.pb.leg.br', port=443): Read timed out. (read timeout=60)\"))",
+  "PB: tramitação: HTTPSConnectionPool(host='sapl.al.pb.leg.br', port=443): Max retries exceeded with url: /api/materia/tramitacao/?materia=140901&page_size=100 (Caused by NewConnectionError(\"HTTPSConnection(host='sapl.al.pb.leg.br', port=443): Failed to establish a new connection: [Errno 111] Connection refused\"))",
+  "PB: tramitação: HTTPSConnectionPool(host='sapl.al.pb.leg.br', port=443): Max retries exceeded with url: /api/materia/tramitacao/?materia=140609&page_size=100 (Caused by NewConnectionError(\"HTTPSConnection(host='sapl.al.pb.leg.br', port=443): Failed to establish a new connection: [Errno 111] Connection refused\"))",
+  "PB: tramitação: HTTPSConnectionPool(host='sapl.al.pb.leg.br', port=443): Max retries exceeded with url: /api/materia/tramitacao/?materia=140722&page_size=100 (Caused by NewConnectionError(\"HTTPSConnection(host='sapl.al.pb.leg.br', port=443): Failed to establish a new connection: [Errno 111] Connection refused\"))",
+  "PB: tramitação: HTTPSConnectionPool(host='sapl.al.pb.leg.br', port=443): Max retries exceeded with url: /api/materia/tramitacao/?materia=140902&page_size=100 (Caused by NewConnectionError(\"HTTPSConnection(host='sapl.al.pb.leg.br', port=443): Failed to establish a new connection: [Errno 111] Connection refused\"))",
+  "PB: tramitação: HTTPSConnectionPool(host='sapl.al.pb.leg.br', port=443): Max retries exceeded with url: /api/materia/tramitacao/?materia=140903&page_size=100 (Caused by NewConnectionError(\"HTTPSConnection(host='sapl.al.pb.leg.br', port=443): Failed to establish a new connection: [Errno 111] Connection refused\"))",
   "PB: tramitação: sapl.al.pb.leg.br não aceitou conexão antes nesta coleta",
   "PB: tramitação: sapl.al.pb.leg.br não aceitou conexão antes nesta coleta",
   "PB: tramitação: sapl.al.pb.leg.br não aceitou conexão antes nesta coleta",
@@ -299,34 +304,29 @@
   "PB: tramitação: sapl.al.pb.leg.br não aceitou conexão antes nesta coleta",
   "PB: tramitação: sapl.al.pb.leg.br não aceitou conexão antes nesta coleta",
   "PB: tramitação: sapl.al.pb.leg.br não aceitou conexão antes nesta coleta",
-  "PB: tramitação: sapl.al.pb.leg.br não aceitou conexão antes nesta coleta",
-  "PB: tramitação: sapl.al.pb.leg.br não aceitou conexão antes nesta coleta",
-  "PB: tramitação: sapl.al.pb.leg.br não aceitou conexão antes nesta coleta",
-  "PB: tramitação: sapl.al.pb.leg.br não aceitou conexão antes nesta coleta",
-  "PB: tramitação: sapl.al.pb.leg.br não aceitou conexão antes nesta coleta",
-  "PB: tramitação: HTTPSConnectionPool(host='sapl.al.pb.leg.br', port=443): Max retries exceeded with url: /api/materia/tramitacao/?materia=140196&page_size=100 (Caused by ConnectTimeoutError(<HTTPSConnection(host='sapl.al.pb.leg.br', port=443) at 0x7f0e83c27560>, 'Connection to sapl.al.pb.leg.br timed out. (connect timeout=15)'))",
-  "PB: tramitação: HTTPSConnectionPool(host='sapl.al.pb.leg.br', port=443): Max retries exceeded with url: /api/materia/tramitacao/?materia=140190&page_size=100 (Caused by ConnectTimeoutError(<HTTPSConnection(host='sapl.al.pb.leg.br', port=443) at 0x7f0e83c26fc0>, 'Connection to sapl.al.pb.leg.br timed out. (connect timeout=15)'))",
-  "PB: tramitação: HTTPSConnectionPool(host='sapl.al.pb.leg.br', port=443): Max retries exceeded with url: /api/materia/tramitacao/?materia=140192&page_size=100 (Caused by ConnectTimeoutError(<HTTPSConnection(host='sapl.al.pb.leg.br', port=443) at 0x7f0e83c25250>, 'Connection to sapl.al.pb.leg.br timed out. (connect timeout=15)'))",
+  "PB: tramitação: HTTPSConnectionPool(host='sapl.al.pb.leg.br', port=443): Max retries exceeded with url: /api/materia/tramitacao/?materia=140904&page_size=100 (Caused by NewConnectionError(\"HTTPSConnection(host='sapl.al.pb.leg.br', port=443): Failed to establish a new connection: [Errno 111] Connection refused\"))",
+  "PB: tramitação: HTTPSConnectionPool(host='sapl.al.pb.leg.br', port=443): Max retries exceeded with url: /api/materia/tramitacao/?materia=140907&page_size=100 (Caused by NewConnectionError(\"HTTPSConnection(host='sapl.al.pb.leg.br', port=443): Failed to establish a new connection: [Errno 111] Connection refused\"))",
+  "PB: tramitação: HTTPSConnectionPool(host='sapl.al.pb.leg.br', port=443): Max retries exceeded with url: /api/materia/tramitacao/?materia=140910&page_size=100 (Caused by NewConnectionError(\"HTTPSConnection(host='sapl.al.pb.leg.br', port=443): Failed to establish a new connection: [Errno 111] Connection refused\"))",
   "PB: sapl.al.pb.leg.br não aceitou conexão antes nesta coleta",
   "PB: sapl.al.pb.leg.br não aceitou conexão antes nesta coleta",
   "estaduais-sapl: AM: HTTPSConnectionPool(host='sapl.al.am.leg.br', port=443): Max retries exceeded with url: /api/parlamentares/legislatura/?page_size=10 (Caused by ResponseError('too many 429 error responses'))",
   "estaduais-sapl: RO: HTTPSConnectionPool(host='sapl.al.ro.leg.br', port=443): Max retries exceeded with url: /api/parlamentares/legislatura/?page_size=10 (Caused by ResponseError('too many 429 error responses'))",
   "estaduais-sapl: PI: HTTPSConnectionPool(host='sapl.al.pi.leg.br', port=443): Max retries exceeded with url: /api/parlamentares/legislatura/?page_size=10 (Caused by ResponseError('too many 429 error responses'))"
  ],
- "duracao_s": 447.6,
+ "duracao_s": 378.3,
  "etapas_falhas": [
   "AM",
   "RO",
   "PI"
  ],
  "registros": {
-  "coleta_arquivo": 8,
+  "coleta_arquivo": 7,
   "parlamentar": 125,
-  "proposicao": 7054,
-  "tramitacao": 33447,
-  "visto": 5831,
+  "proposicao": 5774,
+  "tramitacao": 38439,
+  "visto": 4644,
   "votacao": 11,
   "voto": 165
  },
- "ultima_leitura": "2026-12-29"
+ "ultima_leitura": "2026-12-30"
 }

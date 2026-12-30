@@ -1,17 +1,18 @@
 {
  "avisos": [
-  "eventos de Dr. Zacharias Calil: HTTPSConnectionPool(host='dadosabertos.camara.leg.br', port=443): Max retries exceeded with url: /api/v2/deputados/204412/eventos?ordem=DESC&ordenarPor=dataHoraInicio&dataInicio=2023-02-01&pagina=6&itens=100 (Caused by ResponseError('too many 504 error responses'))"
+  "eventos de Dr. Zacharias Calil: HTTPSConnectionPool(host='dadosabertos.camara.leg.br', port=443): Max retries exceeded with url: /api/v2/deputados/204412/eventos?ordem=DESC&ordenarPor=dataHoraInicio&dataInicio=2023-02-01&itens=100 (Caused by ResponseError('too many 504 error responses'))",
+  "eventos de Roseana Sarney: HTTPSConnectionPool(host='dadosabertos.camara.leg.br', port=443): Max retries exceeded with url: /api/v2/deputados/73806/eventos?ordem=DESC&ordenarPor=dataHoraInicio&dataInicio=2023-02-01&itens=100 (Caused by ResponseError('too many 504 error responses'))"
  ],
  "completaEm": "2026-12-22",
- "duracao_s": 622.9,
+ "duracao_s": 552.0,
  "etapas_falhas": [],
  "registros": {
   "bloco": 7,
-  "despesa": 179457,
-  "orgao_deputado": 13440,
-  "parlamentar": 514,
+  "despesa": 180823,
+  "orgao_deputado": 13473,
+  "parlamentar": 515,
   "presenca": 584,
   "recursos_deputado": 513
  },
- "ultima_leitura": "2026-12-29"
+ "ultima_leitura": "2026-12-30"
 }

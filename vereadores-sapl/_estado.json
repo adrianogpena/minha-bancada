@@ -1,16 +1,12 @@
 {
- "avisos": [
-  "vereadores-sapl: SE: prazo esgotado"
- ],
- "duracao_s": 1528.1,
- "etapas_falhas": [
-  "SE"
- ],
+ "avisos": [],
+ "duracao_s": 423.4,
+ "etapas_falhas": [],
  "registros": {
-  "camara": 20448,
-  "coleta_arquivo": 43,
-  "leitura": 28400,
-  "parlamentar": 257614
+  "camara": 1136,
+  "coleta_arquivo": 27,
+  "leitura": 29536,
+  "parlamentar": 268190
  },
- "ultima_leitura": "2026-12-29"
+ "ultima_leitura": "2026-12-30"
 }

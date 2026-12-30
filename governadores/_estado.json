@@ -4,21 +4,21 @@
   "governadores: governo RO: HTTPSConnectionPool(host='sapl.al.ro.leg.br', port=443): Max retries exceeded with url: /api/base/autor/?page=1&page_size=100 (Caused by ResponseError('too many 429 error responses'))",
   "governadores: governo PI: HTTPSConnectionPool(host='sapl.al.pi.leg.br', port=443): Max retries exceeded with url: /api/base/autor/?page=1&page_size=100 (Caused by ResponseError('too many 429 error responses'))"
  ],
- "duracao_s": 294.9,
+ "duracao_s": 172.0,
  "etapas_falhas": [
   "governo AM",
   "governo RO",
   "governo PI"
  ],
  "governo": {
-  "AC/2023": "2026-12-23",
-  "AC/2024": "2026-12-23",
-  "AC/2025": "2026-12-23",
-  "AC/2026": "2026-12-29",
-  "AL/2023": "2026-12-23",
-  "AL/2024": "2026-12-23",
-  "AL/2025": "2026-12-23",
-  "AL/2026": "2026-12-29",
+  "AC/2023": "2026-12-30",
+  "AC/2024": "2026-12-30",
+  "AC/2025": "2026-12-30",
+  "AC/2026": "2026-12-30",
+  "AL/2023": "2026-12-30",
+  "AL/2024": "2026-12-30",
+  "AL/2025": "2026-12-30",
+  "AL/2026": "2026-12-30",
   "AM/2023": "2026-12-23",
   "AM/2024": "2026-12-23",
   "AM/2025": "2026-12-23",
@@ -26,7 +26,7 @@
   "PB/2023": "2026-12-29",
   "PB/2024": "2026-12-29",
   "PB/2025": "2026-12-29",
-  "PB/2026": "2026-12-29",
+  "PB/2026": "2026-12-30",
   "PI/2023": "2026-12-23",
   "PI/2024": "2026-12-23",
   "PI/2025": "2026-12-23",
@@ -38,10 +38,10 @@
   "TO/2023": "2026-12-29",
   "TO/2024": "2026-12-29",
   "TO/2025": "2026-12-29",
-  "TO/2026": "2026-12-29"
+  "TO/2026": "2026-12-30"
  },
  "registros": {
-  "proposicao": 6664
+  "proposicao": 6672
  },
- "ultima_leitura": "2026-12-29"
+ "ultima_leitura": "2026-12-30"
 }

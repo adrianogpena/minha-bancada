@@ -1,14 +1,11 @@
 {
  "avisos": [
   "RN: a API respondeu erro em 212 sessões plenárias (ids 791 a 2466), fora da presença",
-  "RN: a API respondeu erro no detalhe de 95 votações de plenário",
-  "estaduais-rn: normas: prazo esgotado; sem rodar: completa"
+  "RN: a API respondeu erro no detalhe de 95 votações de plenário"
  ],
  "completaEm": "2026-12-24",
- "duracao_s": 1500.5,
- "etapas_falhas": [
-  "normas"
- ],
+ "duracao_s": 1353.9,
+ "etapas_falhas": [],
  "registros": {
   "coleta_arquivo": 14,
   "contrato": 676,
@@ -16,8 +13,8 @@
   "parlamentar": 24,
   "presenca": 72,
   "sessao": 853,
-  "tramitacao": 24213,
-  "visto": 1109
+  "tramitacao": 48685,
+  "visto": 1104
  },
- "ultima_leitura": "2026-12-30"
+ "ultima_leitura": "2026-12-31"
 }

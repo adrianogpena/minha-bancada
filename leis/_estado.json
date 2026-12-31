@@ -1,9 +1,7 @@
 {
  "avisos": [],
- "duracao_s": 17.6,
+ "duracao_s": 3.8,
  "etapas_falhas": [],
- "registros": {
-  "lei": 12
- },
- "ultima_leitura": "2026-12-30"
+ "registros": {},
+ "ultima_leitura": "2026-12-31"
 }

@@ -7,13 +7,12 @@
   "normas"
  ],
  "registros": {
-  "coleta_arquivo": 51,
+  "coleta_arquivo": 50,
   "mes_pautas": 48,
   "mes_votacoes": 47,
-  "norma": 1273,
   "parlamentar": 41,
-  "presenca": 7298,
-  "sessao": 133
+  "presenca": 5863,
+  "sessao": 153
  },
- "ultima_leitura": "2026-12-30"
+ "ultima_leitura": "2026-12-31"
 }

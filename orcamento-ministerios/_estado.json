@@ -1,9 +1,11 @@
 {
- "avisos": [],
- "duracao_s": 101.7,
+ "avisos": [
+  "orçamento dos ministérios 2027: a API não devolveu nada; arquivo anterior mantido"
+ ],
+ "duracao_s": 73.9,
  "etapas_falhas": [],
  "registros": {
-  "orcamento_orgao": 511
+  "orcamento_orgao": 255
  },
- "ultima_leitura": "2026-12-31"
+ "ultima_leitura": "2027-01-01"
 }

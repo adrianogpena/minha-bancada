@@ -1,7 +1,9 @@
 {
- "avisos": [],
- "duracao_s": 2.2,
+ "avisos": [
+  "viagens 2027: nenhuma linha CNE-0001; arquivo anterior mantido"
+ ],
+ "duracao_s": 1.5,
  "etapas_falhas": [],
  "registros": {},
- "ultima_leitura": "2026-12-31"
+ "ultima_leitura": "2027-01-01"
 }

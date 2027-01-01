@@ -3,23 +3,23 @@
   "estaduais-sp: deputados: HTTPSConnectionPool(host='www.al.sp.gov.br', port=443): Max retries exceeded with url: /repositorioDados/deputados/deputados.xml (Caused by ResponseError('too many 503 error responses'))",
   "estaduais-sp: proposições: HTTPSConnectionPool(host='www.al.sp.gov.br', port=443): Max retries exceeded with url: /repositorioDados/processo_legislativo/proposituras.zip (Caused by ResponseError('too many 503 error responses'))",
   "SP: folha 2026-12: 404 Client Error: 404 for url: https://www.al.sp.gov.br/repositorio/folha-de-pagamento/folha-deputados-2026-12.html",
-  "SP: verba 2025: HTTPSConnectionPool(host='www.al.sp.gov.br', port=443): Max retries exceeded with url: /repositorioDados/deputados/despesas_gabinetes_2025.xml (Caused by ResponseError('too many 503 error responses'))",
-  "SP: verba 2026: HTTPSConnectionPool(host='www.al.sp.gov.br', port=443): Max retries exceeded with url: /repositorioDados/deputados/despesas_gabinetes_2026.xml (Caused by ResponseError('too many 503 error responses'))"
+  "SP: verba 2026: HTTPSConnectionPool(host='www.al.sp.gov.br', port=443): Max retries exceeded with url: /repositorioDados/deputados/despesas_gabinetes_2026.xml (Caused by ResponseError('too many 503 error responses'))",
+  "SP: verba 2027: HTTPSConnectionPool(host='www.al.sp.gov.br', port=443): Max retries exceeded with url: /repositorioDados/deputados/despesas_gabinetes_2027.xml (Caused by ResponseError('too many 503 error responses'))"
  ],
- "duracao_s": 495.2,
+ "duracao_s": 449.6,
  "etapas_falhas": [
   "deputados",
   "proposições"
  ],
  "registros": {
-  "coleta_arquivo": 12,
+  "coleta_arquivo": 13,
   "contrato": 1077,
   "norma": 575,
   "norma_vista": 575,
   "presenca": 1031,
   "regra_ressarcimento": 1,
-  "sessao": 1589,
-  "sessao_lida": 656
+  "sessao": 809,
+  "sessao_lida": 315
  },
- "ultima_leitura": "2026-12-31"
+ "ultima_leitura": "2027-01-01"
 }

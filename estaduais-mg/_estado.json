@@ -1,14 +1,14 @@
 {
  "avisos": [],
- "completaEm": "2026-12-18",
- "duracao_s": 163.0,
+ "completaEm": "2027-01-01",
+ "duracao_s": 197.2,
  "etapas_falhas": [],
  "registros": {
-  "coleta_arquivo": 3,
+  "coleta_arquivo": 5,
   "despesa": 48045,
   "parlamentar": 77,
-  "proposicao": 6616,
-  "tramitacao": 14017
+  "proposicao": 6687,
+  "tramitacao": 14108
  },
- "ultima_leitura": "2026-12-31"
+ "ultima_leitura": "2027-01-01"
 }

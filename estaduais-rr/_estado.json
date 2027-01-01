@@ -1,16 +1,16 @@
 {
  "avisos": [
-  "RR: contratos no PNCP 2025: SOCKSHTTPSConnectionPool(host='pncp.gov.br', port=443): Max retries exceeded with url: /api/consulta/v1/contratos?dataInicial=20250101&dataFinal=20251231&pagina=1&tamanhoPagina=500&cnpjOrgao=34808220000168 (Caused by ResponseError('too many 500 error responses'))"
+  "RR: verbas 2026-12: SOCKSHTTPSConnectionPool(host='transparencia.al.rr.leg.br', port=443): Max retries exceeded with url: /?wpdf_download=true&wpdf_id=f569a6b2-24bd-41dd-aece-176140b337a8-969928 (Caused by ResponseError('too many 500 error responses'))"
  ],
  "completaEm": "2026-12-22",
- "duracao_s": 306.5,
+ "duracao_s": 221.6,
  "etapas_falhas": [],
  "registros": {
-  "coleta_arquivo": 8,
-  "contrato": 163,
+  "coleta_arquivo": 7,
+  "contrato": 83,
   "despesa": 1124,
   "parlamentar": 25,
   "servidor": 1657
  },
- "ultima_leitura": "2026-12-31"
+ "ultima_leitura": "2027-01-01"
 }

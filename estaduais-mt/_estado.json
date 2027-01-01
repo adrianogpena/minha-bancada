@@ -1,15 +1,21 @@
 {
- "avisos": [],
+ "avisos": [
+  "MT: nenhum deputado ativo na API do portal",
+  "estaduais-mt: diárias: SOCKSHTTPSConnectionPool(host='almt.eloweb.net', port=443): Max retries exceeded with url: /portaltransparencia-api/api/diarias?entidade=1&exercicio=2027&page=0&size=500&dataInicial=2027-01-01&dataFinal=2027-12-31 (Caused by ResponseError('too many 500 error responses'))",
+  "estaduais-mt: gabinete: nenhum servidor ligado a gabinete de deputado; mantém o arquivo anterior",
+  "estaduais-mt: regras das diárias: grupo \"Legislações de Diárias\" não achado em /publicacoes; mantém o arquivo anterior"
+ ],
  "completaEm": "2026-12-22",
- "duracao_s": 54.7,
- "etapas_falhas": [],
+ "duracao_s": 44.0,
+ "etapas_falhas": [
+  "diárias",
+  "gabinete",
+  "regras das diárias"
+ ],
  "registros": {
-  "coleta_arquivo": 6,
-  "contrato": 104,
-  "despesa": 646,
-  "parlamentar": 24,
-  "regra_ressarcimento": 1,
-  "servidor": 1276
+  "coleta_arquivo": 5,
+  "contrato": 133,
+  "despesa": 324
  },
- "ultima_leitura": "2026-12-31"
+ "ultima_leitura": "2027-01-01"
 }

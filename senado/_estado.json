@@ -1,22 +1,24 @@
 {
- "avisos": [],
+ "avisos": [
+  "votações do Senado em 2027: 0 itens, nenhum com votos individuais",
+  "CEAPS 2027: resposta sem despesas; fica o que havia",
+  "recursos de senador: 404 Client Error: Not Found for url: https://adm.senado.gov.br/adm-dadosabertos/api/v1/senadores/6021/recursos-utilizados?ano=2027"
+ ],
  "completaEm": "2026-12-22",
- "duracao_s": 496.3,
+ "duracao_s": 330.3,
  "etapas_falhas": [],
  "registros": {
   "aposentado": 59,
   "atividade": 81,
-  "autoria": 40097,
-  "despesa": 19501,
+  "autoria": 39741,
   "ficha": 81,
   "legislatura_parlamentar": 3012,
   "legislaturas_meta": 2,
   "parlamentar": 81,
-  "processo": 519,
-  "proposicao": 16241,
-  "recursos_senador": 81,
-  "votacao": 216,
-  "voto": 17496
+  "proposicao": 16135,
+  "recursos_senador": 80,
+  "votacao": 88,
+  "voto": 7128
  },
- "ultima_leitura": "2026-12-31"
+ "ultima_leitura": "2027-01-01"
 }

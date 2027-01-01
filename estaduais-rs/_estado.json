@@ -1,11 +1,11 @@
 {
  "avisos": [],
- "duracao_s": 9.8,
+ "duracao_s": 4.8,
  "etapas_falhas": [],
  "registros": {
-  "coleta_arquivo": 2,
-  "despesa": 2962,
+  "coleta_arquivo": 1,
+  "despesa": 1456,
   "parlamentar": 55
  },
- "ultima_leitura": "2026-12-31"
+ "ultima_leitura": "2027-01-01"
 }

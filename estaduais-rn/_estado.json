@@ -4,17 +4,18 @@
   "RN: a API respondeu erro no detalhe de 95 votações de plenário"
  ],
  "completaEm": "2026-12-24",
- "duracao_s": 1353.9,
+ "duracao_s": 1273.5,
  "etapas_falhas": [],
  "registros": {
-  "coleta_arquivo": 14,
-  "contrato": 676,
+  "coleta_arquivo": 16,
+  "contrato": 459,
   "falha": 212,
   "parlamentar": 24,
   "presenca": 72,
+  "proposicao": 2305,
   "sessao": 853,
   "tramitacao": 48685,
-  "visto": 1104
+  "visto": 1163
  },
- "ultima_leitura": "2026-12-31"
+ "ultima_leitura": "2027-01-01"
 }

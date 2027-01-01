@@ -1,0 +1,4 @@
+{"ano": 2027, "coletado_em": "2027-01-01", "detalhes": {}, "fonte_id": "prefeituras.ba_salvador", "host": "cmsalvador.sys.inf.br/cl/prop_interna/", "id_fonte": "BA-2027", "uf": "BA"}
+{"ano": 2027, "coletado_em": "2027-01-01", "detalhes": {}, "fonte_id": "prefeituras.sapl_municipal_AC", "host": "sapl.riobranco.ac.leg.br", "id_fonte": "AC-2027", "uf": "AC"}
+{"ano": 2027, "coletado_em": "2027-01-01", "detalhes": {}, "fonte_id": "prefeituras.sapl_municipal_RN", "host": "sapl.natal.rn.leg.br", "id_fonte": "RN-2027", "uf": "RN"}
+{"ano": 2027, "coletado_em": "2027-01-01", "detalhes": {}, "fonte_id": "prefeituras.splegis_consulta", "host": "splegisconsulta.saopaulo.sp.leg.br", "id_fonte": "SP-2027", "uf": "SP"}

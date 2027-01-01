@@ -1,18 +1,18 @@
 {
  "avisos": [
+  "PA: nenhum deputado na página de frequência",
   "estaduais-pa: normas: prazo esgotado; sem rodar: verba e gabinete, diárias, servidores de gabinete, remuneração, contratos e licitações, concluir"
  ],
- "duracao_s": 1500.0,
+ "duracao_s": 1500.9,
  "etapas_falhas": [
   "normas"
  ],
  "registros": {
-  "coleta_arquivo": 50,
-  "mes_pautas": 48,
-  "mes_votacoes": 47,
-  "parlamentar": 41,
-  "presenca": 5863,
-  "sessao": 153
+  "coleta_arquivo": 51,
+  "mes_pautas": 26,
+  "mes_votacoes": 48,
+  "presenca": 1968,
+  "sessao": 92
  },
- "ultima_leitura": "2026-12-31"
+ "ultima_leitura": "2027-01-01"
 }

@@ -1,26 +1,31 @@
 {
  "avisos": [
-  "estaduais-pr: deputados: 403 Client Error: Forbidden for url: https://transparencia.assembleia.pr.leg.br/api/remuneracao?t=deputado+estadual&mes=12&ano=2026&page=1&search=&searchType=nome",
+  "PR: sem nome civil (sem diárias): ALEXANDRE CURI, GUGU BUENO, MARIA VICTORIA, FLÁVIA FRANCISCHINI, MOACYR FADEL, GILSON DE SOUZA, REQUIÃO FILHO, ALEXANDRE AMARO, GOURA, ADÃO LITRO, ADEMAR TRAIANO, ALISSON WANDSCHEER, ANA JÚLIA, ANIBELLI NETO, ARILSON MAROLDI CHIORATO, ARTAGÃO JÚNIOR, BATATINHA, CANTORA MARA LIMA, CLOARA PINHEIRO, COBRA REPÓRTER, CRISTINA SILVESTRI, DELEGADO JACOVÓS, DENIAN COUTO, DO CARMO, DOUTOR ANTENOR, DR. LEÔNIDAS, EVANDRO ARAÚJO, FABIO OLIVEIRA, GILBERTO RIBEIRO, HUSSEIN BAKRI, JAIRO TAMURA, LUCIANA RAFAGNIN, LUIS CORTI, LUIZ CLAUDIO ROMANELLI, LUIZ FERNANDO GUERRA, MABEL CANTO, MARCELO RANGEL, SECRETÁRIA MÁRCIA, MARCIO NUNES, MARCIO PACHECO, MARLI PAULINO, MATHEUS VERMELHO, MAURO MORAES, NEY LEPREVOST, PAULO GOMES, PEDRO PAULO BAZANA, PROFESSOR LEMOS, RENATO FREITAS, RICARDO ARRUDA, SAMUEL DANTAS, SOLDADO ADRIANO JOSÉ, TERCILIO TURINI, THIAGO BÜHRER, DELEGADO TITO BARICHELLO",
   "PR: pautas e atas 2026: 403 Client Error: Forbidden for url: https://transparencia.assembleia.pr.leg.br/plenario/pautas/ordem-do-dia/ajax?data_inicio=2026-01-01&data_fim=2026-12-31&page=1",
+  "PR: pautas e atas 2027: 403 Client Error: Forbidden for url: https://transparencia.assembleia.pr.leg.br/plenario/pautas/ordem-do-dia/ajax?data_inicio=2027-01-01&data_fim=2027-12-31&page=1",
   "PR: votações 2026: 403 Client Error: Forbidden for url: https://transparencia.assembleia.pr.leg.br/api/votacoes?ano=2026&mes=2&data=23&sessao=1673",
   "PR: diárias 2026: 403 Client Error: Forbidden for url: https://transparencia.assembleia.pr.leg.br/api/diarias?ano=2026&mes=1",
   "PR: contratos e atas 2026: 403 Client Error: Forbidden for url: https://transparencia.assembleia.pr.leg.br/api/atas-registro-preco?ano=2026",
-  "estaduais-pr: remuneração: 403 Client Error: Forbidden for url: https://transparencia.assembleia.pr.leg.br/api/remuneracao?t=deputado+estadual&mes=11&ano=2026&page=1&search=&searchType=nome",
-  "estaduais-pr: fontes vazias: 403 Client Error: Forbidden for url: https://transparencia.assembleia.pr.leg.br/api/ressarcimento"
+  "PR: contratos e atas 2027: 403 Client Error: Forbidden for url: https://transparencia.assembleia.pr.leg.br/api/atas-registro-preco?ano=2027",
+  "estaduais-pr: fontes vazias: 403 Client Error: Forbidden for url: https://transparencia.assembleia.pr.leg.br/api/passagens?ano=2027&mes=1"
  ],
- "duracao_s": 130.6,
+ "duracao_s": 141.1,
  "etapas_falhas": [
-  "deputados",
-  "remuneração",
   "fontes vazias"
  ],
  "registros": {
-  "coleta_arquivo": 4,
+  "coleta_arquivo": 9,
+  "despesa": 0,
+  "estado_sessao_votacao": 110,
+  "materia_votada": 687,
   "norma": 564,
+  "parlamentar": 54,
   "presenca": 2406,
   "proposicao": 4036,
   "regra_ressarcimento": 1,
-  "servidor": 1
+  "servidor": 1,
+  "votacao": 687,
+  "voto": 36650
  },
- "ultima_leitura": "2026-12-31"
+ "ultima_leitura": "2027-01-01"
 }

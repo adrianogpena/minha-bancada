@@ -1,22 +1,18 @@
 {
  "avisos": [
-  "RJ: busca de proposições no teto de 1000 linhas (pode faltar projeto antigo): Rosenverg Reis",
   "estaduais-rj: normas: prazo esgotado"
  ],
  "completaEm": "2027-01-01",
- "duracao_s": 1509.6,
+ "duracao_s": 1508.6,
  "etapas_falhas": [
   "normas"
  ],
  "registros": {
-  "coleta_arquivo": 45,
-  "estado_proposicoes": 8,
+  "coleta_arquivo": 4,
   "norma": 1624,
   "parlamentar": 70,
   "presenca": 417,
-  "proposicao": 78104,
-  "sessao": 321,
-  "vista_deputado": 560
+  "sessao": 321
  },
- "ultima_leitura": "2027-01-01"
+ "ultima_leitura": "2027-01-02"
 }

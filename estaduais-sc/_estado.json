@@ -3,7 +3,7 @@
   "estaduais-sc: remuneração: HTTPSConnectionPool(host='transparencia.alesc.sc.gov.br', port=443): Max retries exceeded with url: /deputados/contracheque/10230?ano=2027&mes=1 (Caused by ResponseError('too many 500 error responses'))",
   "estaduais-sc: regras da cota: seção de gabinetes parlamentares sem ato sobre as cotas; mantém o arquivo anterior"
  ],
- "duracao_s": 172.4,
+ "duracao_s": 163.6,
  "etapas_falhas": [
   "remuneração",
   "regras da cota"
@@ -17,5 +17,5 @@
   "proposicao": 773,
   "tramitacao": 11125
  },
- "ultima_leitura": "2027-01-01"
+ "ultima_leitura": "2027-01-02"
 }

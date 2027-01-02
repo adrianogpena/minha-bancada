@@ -3,14 +3,14 @@
   "temas das proposições de 2027: 404 Client Error: Not Found for url: https://dadosabertos.camara.leg.br/arquivos/proposicoesTemas/json/proposicoesTemas-2027.json",
   "votações das proposições de 2027: 404 Client Error: Not Found for url: https://dadosabertos.camara.leg.br/arquivos/votacoesProposicoes/json/votacoesProposicoes-2027.json"
  ],
- "duracao_s": 816.4,
+ "duracao_s": 814.2,
  "etapas_falhas": [],
  "registros": {
   "consulta_deputado": 513,
-  "proposicao": 35915,
-  "tramitacao": 26533,
+  "proposicao": 40233,
+  "tramitacao": 36563,
   "votacao": 76,
   "voto": 808
  },
- "ultima_leitura": "2027-01-01"
+ "ultima_leitura": "2027-01-02"
 }

@@ -1,9 +1,7 @@
 {
- "avisos": [
-  "RR: verbas 2026-12: SOCKSHTTPSConnectionPool(host='transparencia.al.rr.leg.br', port=443): Max retries exceeded with url: /?wpdf_download=true&wpdf_id=f569a6b2-24bd-41dd-aece-176140b337a8-969928 (Caused by ResponseError('too many 500 error responses'))"
- ],
+ "avisos": [],
  "completaEm": "2026-12-22",
- "duracao_s": 221.6,
+ "duracao_s": 217.9,
  "etapas_falhas": [],
  "registros": {
   "coleta_arquivo": 7,
@@ -12,5 +10,5 @@
   "parlamentar": 25,
   "servidor": 1657
  },
- "ultima_leitura": "2027-01-01"
+ "ultima_leitura": "2027-01-02"
 }

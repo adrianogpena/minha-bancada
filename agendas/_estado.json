@@ -1,9 +1,7 @@
 {
  "avisos": [],
- "duracao_s": 13.2,
+ "duracao_s": 0.8,
  "etapas_falhas": [],
- "registros": {
-  "agenda": 18936
- },
- "ultima_leitura": "2027-01-01"
+ "registros": {},
+ "ultima_leitura": "2027-01-02"
 }

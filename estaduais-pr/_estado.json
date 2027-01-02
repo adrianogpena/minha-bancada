@@ -9,7 +9,7 @@
   "PR: contratos e atas 2027: 403 Client Error: Forbidden for url: https://transparencia.assembleia.pr.leg.br/api/atas-registro-preco?ano=2027",
   "estaduais-pr: fontes vazias: 403 Client Error: Forbidden for url: https://transparencia.assembleia.pr.leg.br/api/passagens?ano=2027&mes=1"
  ],
- "duracao_s": 141.1,
+ "duracao_s": 142.4,
  "etapas_falhas": [
   "fontes vazias"
  ],
@@ -27,5 +27,5 @@
   "votacao": 687,
   "voto": 36650
  },
- "ultima_leitura": "2027-01-01"
+ "ultima_leitura": "2027-01-02"
 }

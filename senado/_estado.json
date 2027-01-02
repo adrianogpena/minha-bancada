@@ -5,7 +5,7 @@
   "recursos de senador: 404 Client Error: Not Found for url: https://adm.senado.gov.br/adm-dadosabertos/api/v1/senadores/6021/recursos-utilizados?ano=2027"
  ],
  "completaEm": "2026-12-22",
- "duracao_s": 330.3,
+ "duracao_s": 351.6,
  "etapas_falhas": [],
  "registros": {
   "aposentado": 59,
@@ -15,10 +15,11 @@
   "legislatura_parlamentar": 3012,
   "legislaturas_meta": 2,
   "parlamentar": 81,
+  "processo": 2,
   "proposicao": 16135,
   "recursos_senador": 80,
   "votacao": 88,
   "voto": 7128
  },
- "ultima_leitura": "2027-01-01"
+ "ultima_leitura": "2027-01-02"
 }

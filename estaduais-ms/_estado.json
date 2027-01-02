@@ -4,7 +4,7 @@
   "MS: remuneração 2027: nenhum PDF mensal na pasta; mantém o arquivo anterior"
  ],
  "completaEm": "2026-12-22",
- "duracao_s": 21.3,
+ "duracao_s": 22.0,
  "etapas_falhas": [],
  "registros": {
   "coleta_arquivo": 5,
@@ -14,5 +14,5 @@
   "regra_ressarcimento": 1,
   "sessao": 296
  },
- "ultima_leitura": "2027-01-01"
+ "ultima_leitura": "2027-01-02"
 }

@@ -6,7 +6,7 @@
   "estaduais-mt: regras das diárias: grupo \"Legislações de Diárias\" não achado em /publicacoes; mantém o arquivo anterior"
  ],
  "completaEm": "2026-12-22",
- "duracao_s": 44.0,
+ "duracao_s": 49.6,
  "etapas_falhas": [
   "diárias",
   "gabinete",
@@ -17,5 +17,5 @@
   "contrato": 133,
   "despesa": 324
  },
- "ultima_leitura": "2027-01-01"
+ "ultima_leitura": "2027-01-02"
 }
